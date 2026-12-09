@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>kubectl Command Builder — Complete Scenario Suite (Beginner to GOD Level)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--flag:#ffd479;
+  --wb:#fef3c7;--wf:#92400e;--exbg:#eff6ff;--exbd:#bfdbfe;
+  --t-beg:#15803d;--t-beg-bg:#dcfce7;--t-int:#0369a1;--t-int-bg:#e0f2fe;
+  --t-adv:#b45309;--t-adv-bg:#fef3c7;--t-god:#7e22ce;--t-god-bg:#f3e8ff;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
+    --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
+    --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
+    --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
+  --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
+  --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
+  --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:255px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:14px 10px 24px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px 10px}
+nav h1{font-size:16px;margin:0;letter-spacing:-.01em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer;border-radius:0;width:auto}
+.theme-sw button.active{background:var(--acc);color:#fff}
+nav h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin:14px 6px 4px}
+nav button.cmd-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:5px 8px;border-radius:6px;font:13.5px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+nav button.cmd-btn:hover{background:var(--accs)}
+nav button.cmd-btn.on{background:var(--acc);color:#fff;font-weight:600}
+nav button.cmd-btn .cnt{font-size:10.5px;opacity:.75;font-family:system-ui}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+main{padding:20px clamp(14px,3vw,34px);max-width:1040px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600}
+label small{display:block;font-weight:400;color:var(--mut);font-size:12px;line-height:1.35;margin-top:2px}
+label .ex-hint{display:block;font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);margin-top:3px;opacity:.9}
+input[type=text],select{width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink);font:13.5px ui-monospace,Menlo,Consolas,monospace}
+.ck{display:flex;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}.ck input{margin-top:4px}
+h2.t{font:700 25px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px;letter-spacing:-.02em}
+.d{color:var(--mut);max-width:74ch;margin:0 0 8px}
+ul.tips{margin:0 0 16px;padding-left:20px;max-width:76ch;font-size:14px}ul.tips li{margin:3px 0}
+.glob{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.glob b{font-size:13px}
+.fg{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.ex-box{margin-top:14px;background:var(--exbg);border:1px solid var(--exbd);border-radius:10px;padding:12px 14px;font-size:14px}
+.ex-box .ex-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.ex-box p{margin:4px 0 0;line-height:1.5}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em}
+.b-Beginner{background:var(--t-beg-bg);color:var(--t-beg)}
+.b-Intermediate{background:var(--t-int-bg);color:var(--t-int)}
+.b-Advanced{background:var(--t-adv-bg);color:var(--t-adv)}
+.b-GOD{background:var(--t-god-bg);color:var(--t-god)}
+.warn{background:var(--wb);color:var(--wf);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:13.5px;font-weight:500}
+.out{margin-top:16px;background:var(--out);border-radius:10px;padding:14px 16px;position:sticky;bottom:8px;z-index:10;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-all;color:var(--outt);font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.bar button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+.bar button.s{background:transparent;color:var(--outt);border:1px solid #3b4d70}
+.bar select{width:auto;min-width:260px;max-width:100%;margin:0;padding:5px 9px;font:600 13px system-ui;background:#162238;color:#e2e8f0;border:1px solid #3b4d70;border-radius:6px}
+.tier-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.tier-tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
+.tier-tabs button{font:700 11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #3b4d70;background:transparent;color:#94a3b8;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
+.tier-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tier-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;max-height:84px;overflow-y:auto}
+.tier-pills button{font:600 11.5px system-ui;padding:3px 9px;border-radius:99px;border:1px solid #3b4d70;background:rgba(255,255,255,.06);color:var(--outt);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.tier-pills button:hover,.tier-pills button.active-pill{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tier-pills .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-Beginner{background:#4ade80}.dot-Intermediate{background:#38bdf8}.dot-Advanced{background:#fbbf24}.dot-GOD{background:#c084fc}
+.bd{margin-top:18px}.bd h3{font-size:15px;margin:0 0 8px}
+.bd div{display:grid;grid-template-columns:minmax(140px,260px) 1fr;gap:4px 14px;padding:7px 0;border-top:1px solid var(--line)}
+.bd code{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);word-break:break-all}.bd span{color:var(--mut);font-size:14px}
+/* Hover Popover for Sidebar Subcommands */
+#hover-card{position:fixed;z-index:999;pointer-events:none;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;width:380px;max-width:calc(100vw - 24px);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:12.5px;display:none}
+#hover-card .hc-title{font-weight:700;margin-bottom:4px;font-size:13px}
+#hover-card .hc-row{margin-top:6px}
+#hover-card .hc-lbl{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#hover-card code{display:block;background:var(--out);color:var(--outt);padding:4px 7px;border-radius:5px;font:11.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:2px;white-space:pre-wrap;word-break:break-all}
+@media(max-width:780px){
+  .app{grid-template-columns:1fr}
+  nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  nav .l{display:flex;flex-wrap:wrap;gap:4px}
+  nav button.cmd-btn{width:auto}
+  .bd div{grid-template-columns:1fr}
+  #hover-card{display:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <div class="brand">
+      <h1>kubectl builder</h1>
+      <div class="theme-sw" role="group" aria-label="Color theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav"></div>
+  </nav>
+  <main>
+    <div id="head"></div>
+    <div class="glob">
+      <div><b>Global flags</b> <small style="color:var(--mut)">(apply across any subcommand)</small></div>
+      <div class="g" style="margin:8px 0 0" id="glob"></div>
+    </div>
+    <div class="fg" id="form"></div>
+    <div id="ex-info"></div>
+    <div id="warns"></div>
+    <div class="out">
+      <pre id="cmd"></pre>
+      <div class="bar">
+        <button id="cp" type="button">Copy command</button>
+        <select id="ex-sel" aria-label="Load grouped example"></select>
+        <button class="s" id="rs" type="button">Reset</button>
+      </div>
+      <div class="tier-bar">
+        <span style="font:600 11.5px system-ui;color:#94a3b8">Filter level:</span>
+        <div class="tier-tabs" id="tier-tabs"></div>
+      </div>
+      <div class="tier-pills" id="tier-pills"></div>
+    </div>
+    <div class="bd" id="bd"></div>
+  </main>
+</div>
+<div id="hover-card" role="tooltip"></div>
+
+<script>
+const T=(k,l,f,h,p,o,raw,ex)=>({k,l,f,t:'t',h,p,o,raw,ex});
+const S=(k,l,f,o,h,ex)=>({k,l,f,t:'s',o,h,ex});
+const C=(k,l,f,h,ex)=>({k,l,f,t:'c',h,ex});
+
+const SEL=T('sel','Label selector','-l','Filter objects by label (=, !=, in, notin).','app=web,tier!=db',null,false,'Basic: app=web | Adv: env in (prod,staging),!canary');
+const ALL=C('all','All namespaces','-A','Query across every namespace instead of only the current namespace.','Basic: list cluster-wide | Adv: pair with -o wide to locate pods');
+const DRY=S('dry','Dry run','--dry-run=',['client','server','none'],'client: validate locally. server: run admission webhooks on API server without persisting.','Basic: client | Adv: server (validates RBAC & webhooks)');
+const OUT=T('out','Output format','-o','Render format: wide, yaml, json, name, jsonpath=..., or custom-columns=...','yaml',['wide','yaml','json','name','jsonpath={.items[*].metadata.name}','custom-columns=POD:.metadata.name,NODE:.spec.nodeName,IP:.status.podIP'],false,'Basic: wide | Adv: jsonpath={.items[?(@.status.phase!="Running")].metadata.name}');
+const CONT=T('c','Container','-c','Target a specific container inside a multi-container pod (sidecar/init).','app',null,false,'Basic: app | Adv: istio-proxy or init-db');
+
+const G={
+  ctx:['--context=','Context','Kubeconfig cluster+user context to target.','prod-eks','Basic: minikube | Adv: arn:aws:eks:ap-south-1:123:cluster/prod'],
+  ns:['-n','Namespace','Namespace scope (ignored if -A is set).','kube-system','Basic: default | Adv: ingress-nginx'],
+  kc:['--kubeconfig=','Kubeconfig','Explicit kubeconfig file path.','~/.kube/prod.yaml','Basic: ~/.kube/config | Adv: /etc/kubernetes/admin.conf'],
+  to:['--request-timeout=','API timeout','Max wait time for a single API server request.','10s','Basic: 10s | Adv: 2s (fail fast on degraded control planes)']
+};
+
+const TIERS=['Beginner','Intermediate','Advanced','GOD Level'];
+
+const CMDS=[
+{
+  g:'Inspect',id:'get',
+  d:'Lists one or many resources as a summary table, wide view, YAML/JSON dump, or custom JSONPath projection.',
+  tips:['Combine multiple resource types with commas: pods,svc,deploy,ing.','Use --sort-by=.status.containerStatuses[0].restartCount to immediately spot crash-looping pods.'],
+  f:[
+    T('res','Resource type','','Resource kind(s): pods, deploy, svc, nodes, ns, ing, pvc, cm, secret, sts, ds, job, events, all.','pods',['pods','deploy','svc','nodes','ns','ing','cm','secret','sts','ds','job','pv','pvc','all'],false,'Basic: pods | Adv: pods,svc,deploy,hpa'),
+    T('name','Name(s)','','Specific object name(s), space-separated. Leave empty for all.','web-7d9c',null,true,'Basic: web-7d9c | Adv: web-1 web-2'),
+    OUT,SEL,
+    T('fs','Field selector','--field-selector','Server-side filter on object fields (status.phase, spec.nodeName).','status.phase=Running',null,false,'Basic: status.phase=Running | Adv: spec.nodeName=worker-01,status.phase!=Succeeded'),
+    ALL,
+    C('w','Watch','-w','Stream live resource updates via API watch.'),
+    C('sl','Show labels','--show-labels','Append a LABELS column to table output.'),
+    T('sort','Sort by','--sort-by','JSONPath expression to sort output rows.','.metadata.creationTimestamp',null,false,'Basic: .metadata.creationTimestamp | Adv: .status.containerStatuses[0].restartCount')
+  ],
+  examples:[
+    {tier:'Beginner',name:'List all pods in active namespace',v:{res:'pods'},exp:'Lists every Pod in your active namespace with READY count, STATUS, RESTARTS, and AGE.'},
+    {tier:'Beginner',name:'List services, deployments, and ingresses together',v:{res:'deploy,svc,ing'},exp:'Fetches multiple workload and networking resource kinds in a single API call.'},
+    {tier:'Beginner',name:'Get full live YAML of a specific pod',v:{res:'pod',name:'web-7d9c',out:'yaml'},exp:'Dumps the complete live API object including defaulted fields, volume mounts, and status conditions.'},
+    {tier:'Intermediate',name:'Wide pod view with Pod IPs & host Nodes',v:{res:'pods',out:'wide'},exp:'Adds IP, NODE, NOMINATED NODE, and READINESS GATES columns so you can trace network routing and node placement.'},
+    {tier:'Intermediate',name:'Filter pods using set-based label selectors',v:{res:'pods',sel:'env in (prod,staging),tier!=cache',sl:1},exp:'Uses set-based label matching (in / !=) and displays all labels (--show-labels) on matching pods.'},
+    {tier:'Intermediate',name:'Watch live pod transitions in real time',v:{res:'pods',w:1,out:'wide'},exp:'Opens a streaming watch connection to observe pod creation, scheduling, and termination events as they happen.'},
+    {tier:'Advanced',name:'List all pods scheduled on a specific worker node',v:{res:'pods',all:1,fs:'spec.nodeName=worker-01',out:'wide'},exp:'Uses a server-side --field-selector across all namespaces (-A) to audit every pod running on worker-01 prior to maintenance.'},
+    {tier:'Advanced',name:'Rank running pods by container restart count',v:{res:'pods',all:1,fs:'status.phase=Running',sort:'.status.containerStatuses[0].restartCount'},exp:'Sorts ascending by primary container restart count across the entire cluster so flapping pods surface at the bottom.'},
+    {tier:'Advanced',name:'Extract all container images running in namespace via JSONPath',v:{res:'pods',out:'jsonpath={range .items[*]}{.metadata.name}{"\\t"}{.spec.containers[*].image}{"\\n"}{end}'},exp:'Iterates over every pod with JSONPath range syntax to print a clean tab-separated inventory of pod names and container image tags.'},
+    {tier:'GOD Level',name:'Custom SRE triage table of unhealthy pods cluster-wide',v:{res:'pods',all:1,fs:'status.phase!=Running',out:'custom-columns=NS:.metadata.namespace,POD:.metadata.name,PHASE:.status.phase,REASON:.status.containerStatuses[0].state.waiting.reason,NODE:.spec.nodeName'},exp:'Filters out healthy Running pods server-side and renders a custom table pinpointing CrashLoopBackOff, ImagePullBackOff, and ErrImagePull reasons across all namespaces.'},
+    {tier:'GOD Level',name:'Audit Node Internal IPs, Kubelet versions & OS images',v:{res:'nodes',out:'custom-columns=NAME:.metadata.name,INTERNAL-IP:.status.addresses[?(@.type=="InternalIP")].address,KUBELET:.status.nodeInfo.kubeletVersion,KERNEL:.status.nodeInfo.kernelVersion,RUNTIME:.status.nodeInfo.containerRuntimeVersion'},exp:'Queries JSONPath predicates inside node status arrays to build an instant fleet hardware/kernel/runtime compliance matrix.'},
+    {tier:'GOD Level',name:'Find PVCs bound to specific StorageClasses & capacities',v:{res:'pvc',all:1,out:'custom-columns=NS:.metadata.namespace,PVC:.metadata.name,STATUS:.status.phase,CAPACITY:.status.capacity.storage,CLASS:.spec.storageClassName,VOLUME:.spec.volumeName'},exp:'Produces a cross-namespace storage audit mapping every PVC to its provisioned size, StorageClass, and backing PersistentVolume.'}
+  ]
+},
+{
+  g:'Inspect',id:'describe',
+  d:'Shows detailed human-readable state, configuration, conditions, and recent Events for one or more resources.',
+  tips:['Always inspect the Events table at the bottom: image pull backoffs, OOMKills, and failed readiness probes surface here first.'],
+  f:[
+    T('res','Resource type','','Resource kind to inspect (pod, node, deploy, svc, pvc, ing).','pod',null,false,'Basic: pod | Adv: node'),
+    T('name','Name','','Object name (omit to describe all matching resources).','web-7d9c',null,false,'Basic: web-7d9c | Adv: worker-node-01'),
+    SEL,ALL
+  ],
+  examples:[
+    {tier:'Beginner',name:'Inspect a single pod and its recent events',v:{res:'pod',name:'web-7d9c'},exp:'Prints container images, resource requests/limits, volume mounts, IP, and recent scheduling/kubelet events.'},
+    {tier:'Beginner',name:'Inspect Service endpoints & selector wiring',v:{res:'svc',name:'web-svc'},exp:'Verifies whether the Service selector actually resolved to live Pod IPs under the Endpoints field.'},
+    {tier:'Intermediate',name:'Inspect Ingress routing rules & TLS secret bindings',v:{res:'ing',name:'web-ingress'},exp:'Shows host/path routing rules, backend service ports, and TLS certificate Secret status.'},
+    {tier:'Intermediate',name:'Batch-describe all pods matching a label selector',v:{res:'pod',sel:'app=payments'},exp:'Describes every replica of app=payments in one pass to spot inconsistent environment variables or probe failures.'},
+    {tier:'Advanced',name:'Audit worker node allocatable capacity, taints & pressure',v:{res:'node',name:'worker-01'},exp:'Reveals taints, MemoryPressure/DiskPressure conditions, allocated CPU/memory percentages, and every pod scheduled onto worker-01.'},
+    {tier:'GOD Level',name:'Cluster-wide PVC provisioning & mount failure audit',v:{res:'pvc',all:1},exp:'Dumps binding status, StorageClass, access modes, and ProvisioningFailed events across every PersistentVolumeClaim in all namespaces.'}
+  ]
+},
+{
+  g:'Inspect',id:'logs',
+  d:'Streams or fetches stdout/stderr from containers in a Pod or workload (Deployment, StatefulSet, Job).',
+  tips:['Use --previous (-p) after a CrashLoopBackOff to see the panic/stacktrace from the dead container.','Combine -l selector with --all-containers and --prefix to tail a distributed microservice fleet in one stream.'],
+  f:[
+    T('pod','Pod or workload','','Pod name or type/NAME (deploy/web, sts/db, job/migrate).','deploy/web',null,false,'Basic: web-7d9c | Adv: deploy/api-gateway'),
+    CONT,
+    C('f','Follow','-f','Stream live log lines as they are written.'),
+    T('tail','Tail lines','--tail','Number of recent lines to display.','100',null,false,'Basic: 50 | Adv: 500'),
+    T('since','Since','--since','Relative duration window (30s, 15m, 2h).','15m',null,false,'Basic: 10m | Adv: 1h'),
+    C('prev','Previous container','--previous','Fetch logs from the previously terminated container instance.'),
+    C('ts','Timestamps','--timestamps','Prepend RFC3339 timestamps to every log line.'),
+    SEL,
+    C('ac','All containers','--all-containers=true','Include init containers and sidecars.'),
+    C('pf','Prefix source','--prefix','Prefix each line with [pod/container] for multi-pod streams.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Fetch full logs of a single pod',v:{pod:'web-7d9c'},exp:'Prints all buffered stdout/stderr logs from the primary container of web-7d9c.'},
+    {tier:'Beginner',name:'Follow live logs (tail -f equivalent)',v:{pod:'web-7d9c',f:1,tail:'50'},exp:'Displays the last 50 lines and streams new log lines in real time.'},
+    {tier:'Intermediate',name:'Read stacktrace from a crashed container (--previous)',v:{pod:'web-7d9c',prev:1,ts:1},exp:'Fetches logs from the prior terminated container instance before its CrashLoopBackOff restart, prefixed with exact timestamps.'},
+    {tier:'Intermediate',name:'Inspect init-container or sidecar logs',v:{pod:'web-7d9c',c:'init-db-migrate'},exp:'Targets a specific named container (-c) such as an init container or Envoy/Istio proxy.'},
+    {tier:'Advanced',name:'Tail a Deployment across all containers with prefixes',v:{pod:'deploy/web',f:1,tail:'100',ac:1,pf:1},exp:'Streams logs from every container (main + sidecars) of a selected deployment pod with [pod/container] prefixes.'},
+    {tier:'GOD Level',name:'Multi-replica microservice fleet live log aggregation',v:{sel:'app=checkout',f:1,since:'5m',ac:1,pf:1,ts:1},exp:'Aggregates live stdout/stderr across every pod matching app=checkout (including init/sidecars) over the last 5 minutes with source prefixes and timestamps.'}
+  ]
+},
+{
+  g:'Inspect',id:'events',
+  d:'Lists Kubernetes Event objects sorted chronologically to diagnose scheduling, pulling, and probe failures.',
+  tips:['Events default to a 1-hour TTL in etcd; check promptly during incidents.'],
+  f:[
+    ALL,
+    C('w','Watch','-w','Stream new cluster events in real time.'),
+    T('for','For object','--for','Filter events attached to a specific object (pod/NAME, node/NAME).','pod/web-7d9c',null,false,'Basic: pod/web-7d9c | Adv: deploy/api'),
+    T('types','Event types','--types','Filter by Normal, Warning, or Normal,Warning.','Warning',null,false,'Basic: Warning | Adv: Normal,Warning')
+  ],
+  examples:[
+    {tier:'Beginner',name:'List all recent events in namespace',v:{},exp:'Displays chronological Normal and Warning events in your active namespace.'},
+    {tier:'Beginner',name:'Filter only Warning events in namespace',v:{types:'Warning'},exp:'Suppresses routine Normal events to isolate scheduling, image pull, and probe errors.'},
+    {tier:'Intermediate',name:'Stream events for a specific Deployment',v:{for:'deploy/web',w:1},exp:'Watches live scaling, ReplicaSet creation, and rollout events attached to deploy/web.'},
+    {tier:'Advanced',name:'Cluster-wide real-time Warning radar',v:{all:1,types:'Warning',w:1},exp:'Monitors Warning events across all namespaces simultaneously during deployments or incidents.'},
+    {tier:'GOD Level',name:'Node-level kubelet & kernel fault timeline',v:{all:1,for:'node/worker-01',types:'Warning'},exp:'Isolates hardware, CNI, disk pressure, and container runtime warnings tied directly to a suspect worker node.'}
+  ]
+},
+{
+  g:'Inspect',id:'top',
+  d:'Displays real-time CPU (millicores) and Memory (Mi/Gi) metrics from metrics-server.',
+  tips:['Shows live consumption, not spec.resources.requests or limits.'],
+  f:[
+    S('what','Target','',['pods','nodes'],'Measure pod or node resource consumption.','Basic: pods | Adv: nodes'),
+    T('name','Name','','Optional single pod or node name.','',null,false,'Basic: web-7d9c | Adv: worker-01'),
+    C('ct','Per container','--containers','Break down pod metrics by individual container.'),
+    SEL,ALL,
+    S('sort','Sort by','--sort-by=',['cpu','memory'],'Sort descending by CPU or memory usage.','Basic: memory | Adv: cpu')
+  ],
+  examples:[
+    {tier:'Beginner',name:'View CPU & RAM usage across all cluster nodes',v:{what:'nodes'},exp:'Displays live CPU cores, CPU %, memory bytes, and memory % for every node.'},
+    {tier:'Beginner',name:'View pod resource consumption in active namespace',v:{what:'pods'},exp:'Lists live CPU (millicores) and Memory (Mi) for every pod in your namespace.'},
+    {tier:'Intermediate',name:'Rank pods by highest memory consumption',v:{what:'pods',sort:'memory'},exp:'Sorts pods descending by RAM usage to identify containers nearing OOMKill limits.'},
+    {tier:'Advanced',name:'Cluster-wide top CPU consumers',v:{what:'pods',all:1,sort:'cpu'},exp:'Scans every namespace and ranks all running pods by live CPU millicore usage.'},
+    {tier:'GOD Level',name:'Per-container sidecar memory leak audit across cluster',v:{what:'pods',all:1,ct:1,sort:'memory'},exp:'Splits metrics down to individual containers (--containers) across all namespaces to expose leaky service-mesh proxies or log agents.'}
+  ]
+},
+{
+  g:'Inspect',id:'explain',
+  d:'Queries the cluster OpenAPI schema directly from the terminal to document any manifest field and type.',
+  tips:['Pass --recursive to inspect an entire spec subtree without browsing a browser doc.'],
+  f:[
+    T('path','Schema path','','Dot-separated field path (pod.spec.containers.livenessProbe).','deployment.spec.strategy',null,false,'Basic: pod.spec | Adv: statefulset.spec.updateStrategy'),
+    C('rec','Recursive','--recursive','Print every nested field and its type beneath the path.'),
+    T('ver','API version','--api-version','Pin a specific API group/version.','apps/v1',null,false,'Basic: v1 | Adv: networking.k8s.io/v1')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Inspect top-level Pod spec fields',v:{path:'pod.spec'},exp:'Lists Pod spec fields (containers, volumes, restartPolicy, nodeSelector) with types and descriptions.'},
+    {tier:'Beginner',name:'Inspect livenessProbe configuration fields',v:{path:'pod.spec.containers.livenessProbe'},exp:'Documents httpGet, tcpSocket, exec, initialDelaySeconds, periodSeconds, and failureThreshold.'},
+    {tier:'Intermediate',name:'Full recursive Deployment spec tree',v:{path:'deployment.spec',rec:1},exp:'Prints the complete nested field hierarchy for Deployment specs offline from your cluster schema.'},
+    {tier:'Advanced',name:'Pod & Container SecurityContext hardening fields',v:{path:'pod.spec.containers.securityContext',rec:1},exp:'Details exact field names for runAsNonRoot, readOnlyRootFilesystem, capabilities, and seccompProfile.'},
+    {tier:'GOD Level',name:'NetworkPolicy ingress/egress rules in networking.k8s.io/v1',v:{path:'networkpolicy.spec',ver:'networking.k8s.io/v1',rec:1},exp:'Maps out podSelector, namespaceSelector, ipBlock, and port rules in networking.k8s.io/v1 for zero-trust manifest authoring.'}
+  ]
+},
+{
+  g:'Inspect',id:'api-resources',
+  d:'Enumerates all API resource types registered on the API server, including CRDs, short names, and allowed verbs.',
+  tips:['Use --verbs=list,get to discover every resource kind an audit script can safely enumerate.'],
+  f:[
+    S('ns','Namespaced','--namespaced=',['true','false'],'Filter to namespace-scoped (true) or cluster-scoped (false) kinds.','Basic: true | Adv: false'),
+    T('grp','API group','--api-group','Restrict output to a single API group (apps, batch, rbac.authorization.k8s.io).','apps',null,false,'Basic: apps | Adv: cert-manager.io'),
+    T('vb','Allowed verbs','--verbs','Only list resources supporting these verbs.','list,get',null,false,'Basic: get | Adv: delete,patch'),
+    OUT
+  ],
+  examples:[
+    {tier:'Beginner',name:'List all API resources & short names',v:{},exp:'Shows every built-in resource and CRD along with shortnames (po, deploy, svc, ing) and API groups.'},
+    {tier:'Intermediate',name:'List cluster-scoped (non-namespaced) resources',v:{ns:'false'},exp:'Filters to cluster-wide objects such as Nodes, Namespaces, ClusterRoles, PersistentVolumes, and CRDs.'},
+    {tier:'Advanced',name:'Inspect RBAC API group resources & verbs',v:{grp:'rbac.authorization.k8s.io',out:'wide'},exp:'Displays Roles, RoleBindings, ClusterRoles, and ClusterRoleBindings with supported verbs.'},
+    {tier:'GOD Level',name:'Discover all listable resources for automated backup scripts',v:{vb:'list,get',out:'name'},exp:'Outputs canonical resource names supporting list and get—ideal for feeding into automated cluster backup loops.'}
+  ]
+},
+{
+  g:'Inspect',id:'api-versions',
+  d:'Prints all group/version strings supported by the Kubernetes API server.',
+  tips:['Check this before upgrading clusters to spot deprecated beta APIs.'],
+  f:[],
+  examples:[
+    {tier:'Beginner',name:'Print all supported API group/versions',v:{},exp:'Lists every active API version (v1, apps/v1, batch/v1, networking.k8s.io/v1, plus installed CRD versions).'},
+    {tier:'Advanced',name:'Verify custom operator CRD API registration',v:{},exp:'Confirms that newly installed operators (Prometheus, Istio, Cert-Manager) have registered their API groups on the apiserver.'}
+  ]
+},
+{
+  g:'Inspect',id:'cluster-info',
+  d:'Displays control-plane API server and cluster add-on (CoreDNS) endpoints, or dumps full cluster state.',
+  tips:['cluster-info dump is invaluable for post-mortem bundles when combined with --output-directory.'],
+  f:[
+    S('sub','Mode','',['','dump'],'Leave empty for control plane URLs, or select dump for full cluster state.','Basic: (empty) | Adv: dump'),
+    C('allns','All namespaces (dump)','--all-namespaces','Include every namespace in the state dump.'),
+    T('dir','Output directory','--output-directory','Write dump files to disk instead of flooding stdout.','./cluster-dump',null,false,'Basic: ./dump | Adv: /tmp/incident-2026')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Show control plane & CoreDNS endpoints',v:{},exp:'Verifies connectivity and displays the API server URL and CoreDNS service URL.'},
+    {tier:'Intermediate',name:'Dump current namespace state to local directory',v:{sub:'dump',dir:'./ns-dump'},exp:'Saves pod logs, events, and JSON manifests for your current namespace into ./ns-dump.'},
+    {tier:'GOD Level',name:'Full cluster post-mortem state dump across all namespaces',v:{sub:'dump',allns:1,dir:'./cluster-postmortem'},exp:'Exports node info, pod manifests, and container logs across all namespaces into structured local directories for offline root-cause analysis.'}
+  ]
+},
+{
+  g:'Inspect',id:'diff',
+  d:'Computes a live server-side dry-run diff between local manifests and current cluster objects.',
+  tips:['Exit code 0 = no diff, 1 = diff found, >1 = error. Great for CI/CD pull-request checks.'],
+  f:[
+    T('f','Manifest file/dir','-f','Path to YAML/JSON manifest or directory.','deploy.yaml',null,false,'Basic: deploy.yaml | Adv: ./manifests/'),
+    T('k','Kustomize dir','-k','Diff a Kustomize overlay directory.','overlays/prod',null,false,'Basic: overlays/dev | Adv: overlays/prod'),
+    C('r','Recursive','-R','Recursively traverse subdirectories of -f.'),
+    C('ssa','Server-side apply','--server-side','Compute diff using server-side field ownership.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Preview changes in a single manifest file',v:{f:'deploy.yaml'},exp:'Shows a unified +/- diff of what kubectl apply -f deploy.yaml would modify in the cluster.'},
+    {tier:'Intermediate',name:'Preview rendered Kustomize overlay diff',v:{k:'overlays/prod'},exp:'Builds overlays/prod and diffs every generated manifest against live cluster state.'},
+    {tier:'GOD Level',name:'Recursive server-side diff across production repo',v:{f:'./manifests/',r:1,ssa:1},exp:'Recursively diffs an entire directory of manifests using Server-Side Apply field tracking before approving a production rollout.'}
+  ]
+},
+{
+  g:'Run',id:'apply',
+  d:'Declaratively creates or updates resources from files, directories, URLs, or Kustomize overlays.',
+  tips:['Use --server-side to prevent field-ownership fights between CI pipelines and cluster controllers (like HPA).'],
+  f:[
+    T('f','File, dir or URL','-f','Manifest path, directory, URL, or - for stdin.','deploy.yaml',null,false,'Basic: deploy.yaml | Adv: ./manifests/'),
+    T('k','Kustomize dir','-k','Build and apply a Kustomize directory.','overlays/prod',null,false,'Basic: overlays/dev | Adv: overlays/prod'),
+    C('r','Recursive','-R','Walk subdirectories recursively.'),
+    DRY,
+    C('ssa','Server-side apply','--server-side','Track field ownership on the API server.'),
+    C('fc','Force conflicts','--force-conflicts','Resolve field manager conflicts in favor of this apply.'),
+    T('o','Output','-o','Print applied objects (yaml, json, name) instead of summary lines.','yaml',null,false,'Basic: name | Adv: yaml'),
+    C('pr','Prune','--prune','Garbage-collect cluster resources matching -l that were removed from files.'),
+    SEL
+  ],
+  w:v=>v.pr&&!v.sel?['--prune without -l (label selector) can accidentally delete unrelated resources in the namespace.']:[],
+  examples:[
+    {tier:'Beginner',name:'Apply a single manifest file',v:{f:'deploy.yaml'},exp:'Creates or patches the resources defined in deploy.yaml.'},
+    {tier:'Beginner',name:'Client-side syntax dry-run check',v:{f:'deploy.yaml',dry:'client'},exp:'Validates YAML syntax and resource schema locally without contacting the API server.'},
+    {tier:'Intermediate',name:'Server-side dry-run admission validation',v:{f:'deploy.yaml',dry:'server'},exp:'Sends the manifest through API server validation, defaulting, and admission webhooks without persisting any changes.'},
+    {tier:'Intermediate',name:'Apply a Kustomize environment overlay',v:{k:'overlays/staging'},exp:'Renders Kustomize bases, patches, and generators in overlays/staging and applies them to the cluster.'},
+    {tier:'Advanced',name:'Server-Side Apply to eliminate HPA/controller field conflicts',v:{f:'deploy.yaml',ssa:1},exp:'Moves field ownership tracking onto the API server so HPA replica changes do not conflict with CI deploys.'},
+    {tier:'GOD Level',name:'GitOps-style recursive apply with scoped orphan pruning',v:{f:'./apps/',r:1,ssa:1,fc:1,pr:1,sel:'managed-by=gitops'},exp:'Recursively applies manifests using Server-Side Apply, takes ownership of conflicting fields, and automatically deletes orphaned resources labeled managed-by=gitops.'}
+  ]
+},
+{
+  g:'Run',id:'replace',
+  d:'Replaces a resource completely from a file (full object replacement rather than three-way merge).',
+  tips:['--force deletes and recreates resources when updating immutable fields (like Pod containers or Job selectors).'],
+  f:[
+    T('f','File or URL','-f','Manifest path or URL.','pod.yaml',null,false,'Basic: pod.yaml | Adv: job.yaml'),
+    C('force','Force recreate','--force','Delete and recreate the resource if in-place replacement fails.'),
+    DRY,OUT
+  ],
+  examples:[
+    {tier:'Beginner',name:'Replace a ConfigMap from file',v:{f:'cm.yaml'},exp:'Overwrites the entire ConfigMap specification with the contents of cm.yaml.'},
+    {tier:'Intermediate',name:'Dry-run full resource replacement',v:{f:'pod.yaml',dry:'server',out:'yaml'},exp:'Validates full object replacement against the API server without applying.'},
+    {tier:'GOD Level',name:'Force-recreate an immutable Job or Pod specification',v:{f:'job.yaml',force:1},exp:'Deletes the existing Job and recreates it cleanly when immutable pod template or selector fields have changed.'}
+  ]
+},
+{
+  g:'Run',id:'kustomize',
+  d:'Renders a Kustomize directory into pure Kubernetes YAML without touching the cluster.',
+  tips:['Equivalent to standalone kustomize build. Great for auditing generated manifests before applying.'],
+  f:[
+    T('dir','Kustomize directory','','Path containing kustomization.yaml.','overlays/prod',null,false,'Basic: base/ | Adv: overlays/prod'),
+    C('helm','Enable Helm','--enable-helm','Allow Kustomize to inflate HelmChartInflationGenerator charts.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Render base Kustomize manifests',v:{dir:'base/'},exp:'Outputs the combined, patched YAML from base/kustomization.yaml to stdout.'},
+    {tier:'Advanced',name:'Render production overlay with Helm chart inflation',v:{dir:'overlays/prod',helm:1},exp:'Evaluates Kustomize strategic-merge patches, image tags, configMapGenerators, and embedded Helm charts into final YAML.'}
+  ]
+},
+{
+  g:'Run',id:'run',
+  d:'Launches a single ephemeral or standalone Pod directly from a container image.',
+  tips:['Combine --rm -i -t --restart=Never to get an instant self-cleaning network/DNS debug shell inside the cluster.'],
+  f:[
+    T('name','Pod name','','Name of the pod to create.','netshoot',null,false,'Basic: tmp-nginx | Adv: netshoot-debug'),
+    T('img','Image','--image=','Container image tag.','nicolaka/netshoot',null,false,'Basic: nginx:1.27 | Adv: nicolaka/netshoot'),
+    C('rm','Auto-delete','--rm','Delete the pod immediately after the attached process exits.'),
+    C('i','Stdin','-i','Keep standard input open.'),
+    C('t','TTY','-t','Allocate a pseudo-TTY terminal.'),
+    S('rp','Restart policy','--restart=',['Never','OnFailure','Always'],'Never creates a bare Pod; Always creates a Deployment-style pod.','Basic: Never | Adv: Never'),
+    T('env','Env var','--env','Inject environment variable (KEY=VALUE).','DEBUG=1',null,false,'Basic: ENV=dev | Adv: TARGET_HOST=redis.default.svc'),
+    T('port','Expose port','--port','Container port metadata to declare.','8080',null,false,'Basic: 80 | Adv: 8080'),
+    T('lab','Labels','--labels','Attach comma-separated labels.','role=debug',null,false,'Basic: app=test | Adv: app=debug,netpol=allow-egress'),
+    DRY,
+    T('cmd','Command','--','Entrypoint command and arguments after --.','bash',null,true,'Basic: sh | Adv: curl -v http://api:8080/healthz')
+  ],
+  w:v=>v.rm&&!v.i?['--rm requires -i (interactive stdin) so kubectl stays attached until exit and deletes the pod.']:[],
+  examples:[
+    {tier:'Beginner',name:'Run a standalone Nginx pod',v:{name:'web-test',img:'nginx:1.27',port:'80',rp:'Never'},exp:'Starts a single Nginx pod listening on port 80 with restartPolicy=Never.'},
+    {tier:'Beginner',name:'Generate clean Pod YAML scaffold without running',v:{name:'worker',img:'python:3.12-slim',rp:'Never',dry:'client',out:'yaml',cmd:'python -m http.server 8000'},exp:'Uses --dry-run=client -o yaml to emit valid Pod boilerplate you can save and customize.'},
+    {tier:'Intermediate',name:'One-shot DNS lookup & HTTP probe pod',v:{name:'curl-probe',img:'curlimages/curl:8.10.1',rm:1,i:1,rp:'Never',cmd:'curl -i -s http://web-svc.default.svc.cluster.local/healthz'},exp:'Runs a single curl probe inside the cluster DNS domain, prints the HTTP response, and immediately deletes the pod.'},
+    {tier:'Advanced',name:'Self-cleaning BusyBox interactive shell',v:{name:'dns-check',img:'busybox:1.36',rm:1,i:1,t:1,rp:'Never',cmd:'sh'},exp:'Drops you into an interactive shell inside the cluster network and automatically deletes the pod when you type exit.'},
+    {tier:'GOD Level',name:'Netshoot packet-capture & DNS triage pod with NetworkPolicy label',v:{name:'net-triage',img:'nicolaka/netshoot',rm:1,i:1,t:1,rp:'Never',lab:'netpol=debug-egress',cmd:'bash'},exp:'Launches nicolaka/netshoot (tcpdump, dig, nmap, iperf3, ss) with a specific label to satisfy strict NetworkPolicies, cleaning up automatically on exit.'}
+  ]
+},
+{
+  g:'Run',id:'create',
+  d:'Imperatively creates Kubernetes resources or generates clean YAML templates via --dry-run=client -o yaml.',
+  tips:['Fastest way to bootstrap valid YAML for Deployments, Secrets, ConfigMaps, Jobs, CronJobs, and RBAC bindings.'],
+  f:[
+    S('kind','Resource kind','',['deployment','namespace','configmap','secret generic','secret docker-registry','serviceaccount','job','cronjob','service clusterip','service nodeport','service loadbalancer','ingress','role','rolebinding'],'Kind of object to create.','Basic: namespace | Adv: cronjob'),
+    T('name','Name','','Object name.','web',null,false,'Basic: my-ns | Adv: db-backup'),
+    T('img','Image','--image=','Container image (deployment, job, cronjob).','nginx:1.27',null,false,'Basic: nginx:1.27 | Adv: postgres:16-alpine'),
+    T('rep','Replicas','--replicas=','Replica count (deployment).','3',null,false,'Basic: 1 | Adv: 3'),
+    T('lit','From literal','--from-literal','KEY=VALUE data entry (configmap, secret generic).','LOG_LEVEL=info',null,false,'Basic: ENV=prod | Adv: DB_PASS=s3cr3t'),
+    T('ff','From file','--from-file','Load key/value from file path (configmap, secret).','app.conf',null,false,'Basic: config.json | Adv: tls.crt=./cert.pem'),
+    T('tcp','Port mapping','--tcp=','Service port:targetPort mapping.','80:8080',null,false,'Basic: 80:80 | Adv: 443:8443'),
+    DRY,OUT,
+    T('cmd','Command','--','Command arguments (for job/cronjob).','',null,true,'Basic: echo hello | Adv: pg_dump -h db -U app')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Create a new namespace',v:{kind:'namespace',name:'staging'},exp:'Immediately creates the staging namespace.'},
+    {tier:'Beginner',name:'Create a ConfigMap from literal key-value',v:{kind:'configmap',name:'app-cfg',lit:'APP_ENV=staging'},exp:'Creates a ConfigMap named app-cfg containing APP_ENV=staging.'},
+    {tier:'Intermediate',name:'Create a generic Secret from a local file',v:{kind:'secret generic',name:'tls-keys',ff:'tls.key=./private.key'},exp:'Reads ./private.key from disk and stores it base64-encoded inside Secret tls-keys.'},
+    {tier:'Intermediate',name:'Create a ServiceAccount for a microservice',v:{kind:'serviceaccount',name:'payments-sa'},exp:'Creates a dedicated ServiceAccount so pods do not inherit the overly permissive default SA.'},
+    {tier:'Advanced',name:'Scaffold a 3-replica Deployment YAML locally',v:{kind:'deployment',name:'api',img:'nginx:1.27',rep:'3',dry:'client',out:'yaml'},exp:'Generates a complete Deployment YAML manifest locally without touching the cluster so you can pipe it to a file.'},
+    {tier:'GOD Level',name:'Generate a batch Job manifest with custom shell command',v:{kind:'job',name:'schema-migrate',img:'alpine:3.20',dry:'client',out:'yaml',cmd:'/bin/sh -c "echo migrating && sleep 2"'},exp:'Emits a ready-to-edit batch/v1 Job YAML with restartPolicy=OnFailure and custom shell entrypoint.'}
+  ]
+},
+{
+  g:'Run',id:'expose',
+  d:'Creates a Kubernetes Service routing traffic to an existing Deployment, Pod, or ReplicaSet.',
+  tips:['Automatically copies the target workload’s pod selector labels onto the new Service.'],
+  f:[
+    T('res','Target workload','','Resource type/name to expose (deploy/web, pod/web).','deploy/web',null,false,'Basic: pod/web | Adv: deploy/api'),
+    T('port','Service port','--port=','Port exposed by the Service.','80',null,false,'Basic: 80 | Adv: 443'),
+    T('tp','Target port','--target-port=','Backend container port.','8080',null,false,'Basic: 80 | Adv: 8080'),
+    S('type','Service type','--type=',['ClusterIP','NodePort','LoadBalancer'],'ClusterIP (internal), NodePort (node IP:port), LoadBalancer (cloud LB).','Basic: ClusterIP | Adv: LoadBalancer'),
+    T('name','Service name','--name=','Override generated Service name.','web-svc',null,false,'Basic: web | Adv: web-internal')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Expose a deployment internally via ClusterIP',v:{res:'deploy/web',port:'80',tp:'8080',type:'ClusterIP'},exp:'Creates an internal ClusterIP Service forwarding port 80 to container port 8080.'},
+    {tier:'Intermediate',name:'Expose a deployment via NodePort for bare-metal access',v:{res:'deploy/web',port:'80',tp:'8080',type:'NodePort',name:'web-nodeport'},exp:'Allocates a high static port (30000-32767) on every cluster node IP routing to deploy/web.'},
+    {tier:'Advanced',name:'Expose via external cloud LoadBalancer',v:{res:'deploy/web',port:'443',tp:'8443',type:'LoadBalancer',name:'web-public'},exp:'Provisions a cloud LoadBalancer named web-public routing external port 443 to backend port 8443.'}
+  ]
+},
+{
+  g:'Run',id:'scale',
+  d:'Imperatively updates the replica count of a Deployment, StatefulSet, or ReplicaSet.',
+  tips:['Use --current-replicas as an optimistic lock to prevent race conditions during automated scaling scripts.'],
+  f:[
+    T('res','Target workload','','type/name to scale (deploy/web, sts/worker).','deploy/web',null,false,'Basic: deploy/web | Adv: sts/kafka'),
+    T('rep','Replicas','--replicas=','Desired replica count (0 scales down completely).','5',null,false,'Basic: 3 | Adv: 0'),
+    T('cur','If currently','--current-replicas','Only scale if current replica count equals this value.','3',null,false,'Basic: 2 | Adv: 3'),
+    SEL,
+    C('all','All of type','--all','Scale every workload of this type in the namespace.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Scale deployment to 4 replicas',v:{res:'deploy/web',rep:'4'},exp:'Adjusts deploy/web spec.replicas to 4.'},
+    {tier:'Intermediate',name:'Scale down a StatefulSet cleanly to 1 replica',v:{res:'sts/worker',rep:'1'},exp:'Terminates StatefulSet pods in reverse ordinal order down to worker-0.'},
+    {tier:'Advanced',name:'Conditional race-safe scale out (--current-replicas)',v:{res:'deploy/web',cur:'3',rep:'6'},exp:'Scales from 3 to 6 only if another operator or HPA has not already altered the count from 3.'},
+    {tier:'GOD Level',name:'Emergency maintenance scale-to-zero across labeled workloads',v:{res:'deploy',sel:'tier=batch-worker',rep:'0'},exp:'Halts all batch-worker deployments in the namespace by setting replicas=0 while preserving their manifests and PVCs.'}
+  ]
+},
+{
+  g:'Run',id:'autoscale',
+  d:'Creates a HorizontalPodAutoscaler (HPA) targeting CPU utilization thresholds.',
+  tips:['Target containers must define spec.resources.requests.cpu, otherwise the HPA cannot calculate utilization percentage.'],
+  f:[
+    T('res','Target workload','','type/name to autoscale (deploy/web, sts/api).','deploy/web',null,false,'Basic: deploy/web | Adv: deploy/checkout'),
+    T('min','Min replicas','--min=','Minimum pod count.','2',null,false,'Basic: 1 | Adv: 3'),
+    T('max','Max replicas','--max=','Maximum pod ceiling.','10',null,false,'Basic: 5 | Adv: 20'),
+    T('cpu','Target CPU %','--cpu-percent=','Average CPU utilization target across pods.','75',null,false,'Basic: 80 | Adv: 70'),
+    DRY,OUT
+  ],
+  examples:[
+    {tier:'Beginner',name:'Autoscale deployment between 2 and 6 pods at 80% CPU',v:{res:'deploy/web',min:'2',max:'6',cpu:'80'},exp:'Creates an HPA that adds replicas whenever average CPU crosses 80% of requested CPU.'},
+    {tier:'Advanced',name:'Generate HPA YAML scaffold for custom memory/behavior tuning',v:{res:'deploy/api',min:'3',max:'15',cpu:'65',dry:'client',out:'yaml'},exp:'Outputs the autoscaling HPA manifest locally so you can add memory metrics or scaleDown stabilization windows.'}
+  ]
+},
+{
+  g:'Run',id:'set',
+  d:'Updates specific pod-template fields (image, env, resources) on workloads and triggers a rolling update.',
+  tips:['Use *=image to update every container in a pod template simultaneously.'],
+  f:[
+    S('what','Property','',['image','env','resources'],'Which template attribute to mutate.','Basic: image | Adv: resources'),
+    T('res','Target workload','','type/name (deploy/web, ds/agent, sts/db).','deploy/web',null,false,'Basic: deploy/web | Adv: ds/node-agent'),
+    T('val','Assignment','','image: container=img | env: KEY=VAL (or KEY- to unset).','app=nginx:1.27',null,false,'Basic: app=nginx:1.27 | Adv: LOG_LEVEL=debug'),
+    T('lim','Limits','--limits=','For resources: cpu=500m,memory=512Mi','cpu=500m,memory=512Mi',null,false,'Basic: memory=256Mi | Adv: cpu=1000m,memory=1Gi'),
+    T('req','Requests','--requests=','For resources: cpu=100m,memory=128Mi','cpu=100m,memory=128Mi',null,false,'Basic: memory=128Mi | Adv: cpu=250m,memory=512Mi')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Bump container image tag on a Deployment',v:{what:'image',res:'deploy/web',val:'app=nginx:1.27.2'},exp:'Updates the app container image on deploy/web and initiates a zero-downtime rolling update.'},
+    {tier:'Intermediate',name:'Inject an environment variable into a Deployment',v:{what:'env',res:'deploy/web',val:'FEATURE_FLAG_X=true'},exp:'Sets FEATURE_FLAG_X=true on all containers in deploy/web and rolls out new pods.'},
+    {tier:'Intermediate',name:'Remove an environment variable (trailing dash)',v:{what:'env',res:'deploy/web',val:'DEBUG_TRACE-'},exp:'Unsets DEBUG_TRACE from the pod template and triggers a clean rollout.'},
+    {tier:'GOD Level',name:'Enforce CPU/Memory QoS requests & limits on a DaemonSet',v:{what:'resources',res:'ds/log-agent',req:'cpu=100m,memory=128Mi',lim:'cpu=300m,memory=256Mi'},exp:'Sets Guaranteed/Burstable QoS resource boundaries on a node DaemonSet without editing YAML manually.'}
+  ]
+},
+{
+  g:'Run',id:'rollout',
+  d:'Monitors, inspects, pauses, resumes, restarts, or rolls back workload rollouts.',
+  tips:['rollout restart performs a graceful rolling bounce—ideal for reloading mounted ConfigMaps or Secrets.'],
+  f:[
+    S('act','Action','',['status','history','undo','restart','pause','resume'],'Rollout lifecycle subcommand.','Basic: status | Adv: undo'),
+    T('res','Target workload','','type/name (deploy/web, sts/db, ds/agent).','deploy/web',null,false,'Basic: deploy/web | Adv: sts/redis'),
+    T('rev','To revision','--to-revision','Specific revision number for undo or history inspection.','2',null,false,'Basic: 1 | Adv: 4'),
+    T('to','Timeout','--timeout','Maximum wait duration for rollout status.','120s',null,false,'Basic: 60s | Adv: 300s')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Watch rollout status until completion',v:{act:'status',res:'deploy/web',to:'120s'},exp:'Blocks with live progress updates and exits 0 only when all new replicas are Ready (or non-zero on timeout).'},
+    {tier:'Beginner',name:'View deployment revision history',v:{act:'history',res:'deploy/web'},exp:'Lists past ReplicaSet revisions and change-cause annotations.'},
+    {tier:'Intermediate',name:'Rolling restart pods to reload Secrets/ConfigMaps',v:{act:'restart',res:'deploy/web'},exp:'Triggers a graceful pod-by-pod replacement without changing the image tag.'},
+    {tier:'Intermediate',name:'Pause an active canary rollout mid-flight',v:{act:'pause',res:'deploy/web'},exp:'Freezes rollout progression so you can observe metrics on the initial canary pods before resuming.'},
+    {tier:'Advanced',name:'Instant rollback to previous healthy revision',v:{act:'undo',res:'deploy/web'},exp:'Reverts deploy/web back to the immediately preceding ReplicaSet revision.'},
+    {tier:'GOD Level',name:'Surgical rollback to a pinned historical revision',v:{act:'undo',res:'deploy/web',rev:'3'},exp:'Rolls back directly to revision #3 after inspecting rollout history.'}
+  ]
+},
+{
+  g:'Run',id:'delete',
+  d:'Deletes resources by name, manifest file, label selector, or namespace-wide.',
+  tips:['Run kubectl get with identical flags first to verify the exact blast radius before deleting.'],
+  f:[
+    T('res','Resource type','','Kind to delete (pod, deploy, svc, job, pvc).','pod',null,false,'Basic: pod | Adv: job'),
+    T('name','Name(s)','','Space-separated resource names.','web-7d9c',null,true,'Basic: web-7d9c | Adv: pod-1 pod-2'),
+    T('f','From file','-f','Delete all resources defined in a manifest file.','',null,false,'Basic: deploy.yaml | Adv: ./manifests/'),
+    SEL,
+    C('all','All of type','--all','Delete every object of this kind in the namespace.'),
+    T('gp','Grace period','--grace-period','Termination grace seconds (0 = immediate).','30',null,false,'Basic: 30 | Adv: 0'),
+    C('force','Force','--force','Bypass graceful deletion waiting on the API server.'),
+    S('cas','Cascade','--cascade=',['background','foreground','orphan'],'orphan deletes the controller while leaving its Pods running.','Basic: background | Adv: orphan'),
+    C('wait','No wait','--wait=false','Return immediately without blocking on finalizers.'),
+    DRY
+  ],
+  w:v=>[
+    ...(v.force&&v.gp!=='0'?['--force should be paired with --grace-period=0 to force-remove stuck Terminating pods immediately.']:[]),
+    ...(v.all&&!v.dry?['--all will delete EVERY resource of this type in the namespace. Consider testing with --dry-run=server first.']:[])
+  ],
+  examples:[
+    {tier:'Beginner',name:'Delete a single pod',v:{res:'pod',name:'web-7d9c'},exp:'Sends SIGTERM to pod web-7d9c and waits the default 30s grace period before removal.'},
+    {tier:'Beginner',name:'Delete all resources defined in a YAML manifest',v:{f:'deploy.yaml'},exp:'Removes every object declared inside deploy.yaml.'},
+    {tier:'Intermediate',name:'Clean up completed Jobs by selector',v:{res:'job',sel:'app=etl-batch'},exp:'Removes all batch Jobs matching app=etl-batch along with their owned pods.'},
+    {tier:'Advanced',name:'Orphan-delete a Deployment while keeping Pods running',v:{res:'deploy',name:'web',cas:'orphan'},exp:'Deletes the Deployment controller object while leaving its running Pods untouched in the cluster—useful when migrating controllers.'},
+    {tier:'GOD Level',name:'Force-evict a wedged Terminating pod on a dead node',v:{res:'pod',name:'stuck-pod-0',gp:'0',force:1},exp:'Immediately purges a pod stuck in Terminating state from etcd when its host kubelet is unreachable.'}
+  ]
+},
+{
+  g:'Change',id:'patch',
+  d:'Applies targeted inline JSON/YAML mutations using strategic-merge, JSON merge, or RFC 6902 JSON patch.',
+  tips:['Use --type=json with [{"op":"remove","path":"/metadata/finalizers"}] to unstick namespaces or PVCs blocked on dead finalizers.'],
+  f:[
+    T('res','Target','','type/name (deploy/web, pvc/data, ns/stuck).','deploy/web',null,false,'Basic: deploy/web | Adv: pvc/data-0'),
+    T('p','Patch payload','-p','JSON or YAML patch body.','{"spec":{"replicas":3}}',null,false,'Basic: {"spec":{"replicas":3}} | Adv: [{"op":"remove","path":"/metadata/finalizers"}]'),
+    S('type','Patch strategy','--type=',['strategic','merge','json'],'strategic (K8s-aware), merge (RFC 7396), json (RFC 6902 array).','Basic: strategic | Adv: json'),
+    DRY
+  ],
+  examples:[
+    {tier:'Beginner',name:'Strategic-merge replica count',v:{res:'deploy/web',p:'{"spec":{"replicas":4}}',type:'strategic'},exp:'Patches spec.replicas to 4 in place without opening an editor.'},
+    {tier:'Intermediate',name:'Add annotation via RFC 7396 JSON merge patch',v:{res:'deploy/web',p:'{"metadata":{"annotations":{"owner":"sre-team"}}}',type:'merge'},exp:'Merges the owner annotation directly into the Deployment metadata.'},
+    {tier:'Advanced',name:'RFC 6902 JSON Patch image update on first container',v:{res:'deploy/web',type:'json',p:'[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"nginx:1.27"}]'},exp:'Uses RFC 6902 positional JSON Patch to update containers[0].image deterministically.'},
+    {tier:'GOD Level',name:'Strip stuck finalizers to unblock deletion',v:{res:'pvc/orphaned-vol',type:'json',p:'[{"op":"remove","path":"/metadata/finalizers"}]'},exp:'Removes blocking finalizers from a wedged PVC or CRD when its storage driver has already been uninstalled.'}
+  ]
+},
+{
+  g:'Change',id:'edit',
+  d:'Fetches a live resource manifest into $KUBE_EDITOR / $EDITOR and applies changes on save.',
+  tips:['Changes are validated by the API server upon closing the editor; invalid edits are saved to a temp file so you do not lose work.'],
+  f:[
+    T('res','Target','','type/name to edit interactively.','deploy/web',null,false,'Basic: deploy/web | Adv: cm/coredns'),
+    OUT
+  ],
+  examples:[
+    {tier:'Beginner',name:'Interactively edit a Deployment',v:{res:'deploy/web'},exp:'Opens deploy/web in your terminal editor to tweak env vars, probes, or image tags live.'},
+    {tier:'Advanced',name:'Edit CoreDNS ConfigMap in JSON format',v:{res:'cm/coredns',out:'json'},exp:'Opens the live resource serialized as JSON instead of YAML.'}
+  ]
+},
+{
+  g:'Change',id:'wait',
+  d:'Blocks execution until a specific condition or deletion completes—built for CI/CD pipelines and automation.',
+  tips:['Supports --for=condition=Ready, condition=Available, condition=Complete, or --for=delete.'],
+  f:[
+    T('res','Target','','type/name or resource kind with selector.','pod/web-7d9c',null,false,'Basic: pod/web-7d9c | Adv: job/db-migrate'),
+    T('for','Condition','--for=','Target state (condition=Ready, condition=Complete, delete).','condition=Ready',null,false,'Basic: condition=Ready | Adv: condition=Complete'),
+    SEL,
+    C('all','All of type','--all','Wait across every matching object of this kind.'),
+    T('to','Timeout','--timeout=','Max wait duration before failing (default 30s).','180s',null,false,'Basic: 60s | Adv: 300s')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Wait until a pod becomes Ready',v:{res:'pod/web-7d9c',for:'condition=Ready',to:'90s'},exp:'Pauses script execution until pod/web-7d9c passes all readiness probes.'},
+    {tier:'Intermediate',name:'Wait for a database migration Job to finish',v:{res:'job/db-migrate',for:'condition=Complete',to:'300s'},exp:'Blocks deployment pipelines until job/db-migrate reaches Complete status.'},
+    {tier:'GOD Level',name:'Wait until all labeled legacy pods finish terminating',v:{res:'pod',sel:'app=legacy',for:'delete',to:'120s'},exp:'Ensures old pods have completely terminated and released volumes before starting replacements.'}
+  ]
+},
+{
+  g:'Change',id:'label',
+  d:'Adds, updates, or removes metadata labels used by Services, NetworkPolicies, and selectors.',
+  tips:['Append a trailing minus sign (key-) to remove a label.'],
+  f:[
+    T('res','Target','','type/name or kind with selector.','pod/web-7d9c',null,false,'Basic: pod/web-7d9c | Adv: node/worker-01'),
+    T('kv','Labels','','Space-separated key=value pairs or key- removals.','tier=frontend',null,true,'Basic: env=prod | Adv: tier=canary env-'),
+    C('ow','Overwrite','--overwrite','Allow modifying an existing label value.'),
+    SEL,
+    C('all','All of type','--all','Apply to every resource of this kind.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Attach a label to a pod',v:{res:'pod/web-7d9c',kv:'track=canary'},exp:'Adds track=canary to pod/web-7d9c so a canary Service selector can route traffic to it.'},
+    {tier:'Intermediate',name:'Quarantine a misbehaving pod out of Service rotation',v:{res:'pod/web-7d9c',kv:'app-',ow:1},exp:'Removes the app label so the Service immediately pulls this pod out of load-balancing endpoints while keeping it alive for live debugging!'},
+    {tier:'Advanced',name:'Tag worker nodes with custom hardware roles',v:{res:'node/worker-01',kv:'node-role.kubernetes.io/edge=true topology=nvme',ow:1},exp:'Labels a node so workloads using nodeSelector can target NVMe-backed edge hardware.'}
+  ]
+},
+{
+  g:'Change',id:'annotate',
+  d:'Adds, updates, or removes non-identifying metadata annotations read by Ingress controllers, cert-manager, and service meshes.',
+  tips:['Unlike labels, annotations allow arbitrary characters and large values, and cannot be used in label selectors.'],
+  f:[
+    T('res','Target','','type/name (ing/web, svc/api, ns/prod).','ing/web',null,false,'Basic: ing/web | Adv: svc/api'),
+    T('kv','Annotations','','key=value pairs or key- to delete.','cert-manager.io/cluster-issuer=letsencrypt-prod',null,true,'Basic: description="web ingress" | Adv: kubernetes.io/ingress.class=nginx'),
+    C('ow','Overwrite','--overwrite','Permit updating an existing annotation.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Annotate an Ingress for automated TLS certificates',v:{res:'ing/web',kv:'cert-manager.io/cluster-issuer=letsencrypt-prod',ow:1},exp:'Triggers cert-manager to automatically provision a Let’s Encrypt TLS certificate for the Ingress.'},
+    {tier:'Advanced',name:'Configure AWS internal NLB on a Service',v:{res:'svc/api',kv:'service.beta.kubernetes.io/aws-load-balancer-scheme=internal service.beta.kubernetes.io/aws-load-balancer-type=nlb',ow:1},exp:'Instructs the AWS Load Balancer Controller to provision an internal Network Load Balancer.'}
+  ]
+},
+{
+  g:'Debug',id:'exec',
+  d:'Executes a command inside a running container using the kubelet streaming API.',
+  tips:['Always separate kubectl flags from the container command with -- so flags like -la are not parsed by kubectl.'],
+  f:[
+    T('pod','Pod or workload','','Pod name or deploy/NAME, sts/NAME.','web-7d9c',null,false,'Basic: web-7d9c | Adv: deploy/api'),
+    CONT,
+    C('i','Stdin','-i','Forward stdin to the container.'),
+    C('t','TTY','-t','Allocate an interactive terminal.'),
+    T('cmd','Command','--','Command and arguments to execute inside container.','sh',null,true,'Basic: sh | Adv: ss -tlpn')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Open an interactive shell in a pod',v:{pod:'web-7d9c',i:1,t:1,cmd:'sh'},exp:'Attaches an interactive POSIX shell inside the default container of web-7d9c.'},
+    {tier:'Beginner',name:'Run a one-shot diagnostic command without TTY',v:{pod:'web-7d9c',cmd:'env'},exp:'Prints all environment variables injected into the container and exits immediately.'},
+    {tier:'Intermediate',name:'Test internal DNS resolution from inside a pod',v:{pod:'deploy/web',cmd:'cat /etc/resolv.conf'},exp:'Inspects CoreDNS nameserver IP and search domains configured inside the pod network namespace.'},
+    {tier:'Advanced',name:'Exec into an Istio/Envoy sidecar container',v:{pod:'web-7d9c',c:'istio-proxy',i:1,t:1,cmd:'pilot-agent request GET clusters'},exp:'Targets the istio-proxy sidecar (-c) to inspect upstream Envoy cluster routing tables and health.'},
+    {tier:'GOD Level',name:'Inspect kernel TCP sockets & routes in minimal images',v:{pod:'deploy/api',c:'app',cmd:'cat /proc/net/tcp /proc/net/route'},exp:'Reads kernel /proc network tables directly even in stripped containers lacking netstat, ss, or ip.'}
+  ]
+},
+{
+  g:'Debug',id:'attach',
+  d:'Attaches terminal stdin/stdout directly to PID 1 (the main running process) of a container.',
+  tips:['Press Ctrl+P followed by Ctrl+Q to detach cleanly without sending SIGINT to PID 1.'],
+  f:[
+    T('pod','Pod or workload','','Pod name or deploy/NAME.','web-7d9c',null,false,'Basic: web-7d9c | Adv: pod/repl-console'),
+    CONT,
+    C('i','Stdin','-i','Connect standard input.'),
+    C('t','TTY','-t','Allocate terminal.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Attach to live container stdout/stderr',v:{pod:'web-7d9c'},exp:'Streams live console output from the main process without starting a new child process.'},
+    {tier:'Advanced',name:'Attach interactively to an emergency REPL pod',v:{pod:'debug-repl',i:1,t:1},exp:'Connects directly to an interactive REPL running as PID 1.'}
+  ]
+},
+{
+  g:'Debug',id:'port-forward',
+  d:'Creates a local encrypted tunnel through the API server to a Pod, Service, or Deployment port.',
+  tips:['Use :8080 (omitting local port) to let kubectl bind a random free ephemeral port automatically.'],
+  f:[
+    T('tgt','Target','','pod/NAME, svc/NAME, deploy/NAME, or sts/NAME.','svc/web',null,false,'Basic: pod/web-7d9c | Adv: svc/prometheus-operated'),
+    T('ports','Port pairs','','Space-separated LOCAL:REMOTE pairs.','8080:80',null,true,'Basic: 8080:80 | Adv: 8080:80 9090:9090'),
+    T('addr','Bind address','--address','Local interface IP(s) to bind (default 127.0.0.1).','127.0.0.1',null,false,'Basic: 127.0.0.1 | Adv: 0.0.0.0')
+  ],
+  w:v=>v.addr==='0.0.0.0'?['Binding --address 0.0.0.0 exposes the tunneled cluster service to your entire local network.']:[],
+  examples:[
+    {tier:'Beginner',name:'Forward localhost:8080 to a pod’s port 80',v:{tgt:'pod/web-7d9c',ports:'8080:80'},exp:'Opens http://127.0.0.1:8080 locally and tunnels TCP packets straight to port 80 of pod/web-7d9c.'},
+    {tier:'Intermediate',name:'Tunnel multiple ports to a Service simultaneously',v:{tgt:'svc/grafana',ports:'3000:80 9090:9090'},exp:'Forwards both HTTP UI (3000->80) and metrics (9090->9090) in a single tunnel session.'},
+    {tier:'Advanced',name:'Auto-assign a free local ephemeral port',v:{tgt:'deploy/redis',ports:':6379'},exp:'Binds a random unused local port to remote Redis port 6379—avoids local port collisions.'}
+  ]
+},
+{
+  g:'Debug',id:'proxy',
+  d:'Runs a local authenticated HTTP reverse proxy to the Kubernetes API server.',
+  tips:['Eliminates manual Bearer token and TLS client-cert wrangling when curling raw Kubernetes REST endpoints.'],
+  f:[
+    T('port','Local port','--port=','Local port to listen on (0 selects a free port).','8001',null,false,'Basic: 8001 | Adv: 0'),
+    T('addr','Bind address','--address=','Local bind address (default 127.0.0.1).','127.0.0.1',null,false,'Basic: 127.0.0.1 | Adv: 127.0.0.1'),
+    T('www','Static assets dir','--www=','Serve local static files under /static/.','',null,false,'Basic: ./public | Adv: ./dashboard')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Start API proxy on localhost:8001',v:{port:'8001'},exp:'Exposes the authenticated Kubernetes API at http://127.0.0.1:8001/api/v1/.'},
+    {tier:'Advanced',name:'Proxy API + serve local static SPA dashboard',v:{port:'8001',www:'./ui'},exp:'Serves local HTML/JS files at /static/ alongside authenticated API endpoints without CORS issues.'}
+  ]
+},
+{
+  g:'Debug',id:'cp',
+  d:'Copies files or directories between your local workstation and a container (requires tar in the container).',
+  tips:['Prefix container paths with namespace/pod:/path when copying across namespaces.'],
+  f:[
+    T('src','Source path','','Local path or [ns/]pod:/path.','web-7d9c:/var/log/app.log',null,false,'Basic: web-7d9c:/tmp/out.txt | Adv: prod/api-0:/tmp/heapdump.hprof'),
+    T('dst','Destination path','','Local path or [ns/]pod:/path.','./app.log',null,false,'Basic: ./out.txt | Adv: ./heapdump.hprof'),
+    CONT
+  ],
+  examples:[
+    {tier:'Beginner',name:'Download a log file from a container',v:{src:'web-7d9c:/var/log/app.log',dst:'./app.log'},exp:'Copies /var/log/app.log from pod web-7d9c to your current working directory.'},
+    {tier:'Intermediate',name:'Upload a test script or config into a running pod',v:{src:'./debug.py',dst:'web-7d9c:/tmp/debug.py'},exp:'Copies ./debug.py into /tmp inside pod web-7d9c.'},
+    {tier:'GOD Level',name:'Extract a Go pprof / JVM heap dump from a specific container',v:{src:'prod/api-7d9c:/tmp/profile.pprof',dst:'./profile.pprof',c:'app'},exp:'Pulls a binary CPU/heap profile out of a specific container in the prod namespace for local pprof analysis.'}
+  ]
+},
+{
+  g:'Debug',id:'debug',
+  d:'Injects an ephemeral debug container into a running Pod (even distroless/scratch images) or opens a host-namespace shell on a Node.',
+  tips:['--target shares the target container’s PID namespace so ps, strace, and /proc/1/root work on distroless images!'],
+  f:[
+    T('tgt','Target','','pod/NAME or node/NAME.','pod/web-7d9c',null,false,'Basic: pod/web-7d9c | Adv: node/worker-01'),
+    T('img','Debug image','--image=','Toolbox container image (nicolaka/netshoot, busybox, ubuntu).','nicolaka/netshoot',null,false,'Basic: busybox:1.36 | Adv: nicolaka/netshoot'),
+    C('it','Interactive TTY','-it','Attach interactive terminal immediately.'),
+    T('tc','Target container','--target=','Share PID namespace with this existing container.','app',null,false,'Basic: app | Adv: app'),
+    T('cp','Copy pod to','--copy-to=','Clone the pod under a new name for non-disruptive debugging.','web-debug',null,false,'Basic: web-debug | Adv: web-isolated'),
+    T('cmd','Command','--','Shell or command to run.','bash',null,true,'Basic: sh | Adv: bash')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Attach BusyBox debug container to a running pod',v:{tgt:'pod/web-7d9c',img:'busybox:1.36',it:1,cmd:'sh'},exp:'Injects an ephemeral BusyBox container into pod/web-7d9c without restarting the pod.'},
+    {tier:'Intermediate',name:'Clone a crashing pod into a safe copy',v:{tgt:'pod/web-7d9c',cp:'web-debug',img:'nicolaka/netshoot',it:1,cmd:'bash'},exp:'Creates a duplicate pod named web-debug with an attached netshoot container so you can debug safely without impacting live traffic.'},
+    {tier:'Advanced',name:'Inspect a distroless container via shared PID namespace',v:{tgt:'pod/web-7d9c',img:'nicolaka/netshoot',tc:'app',it:1,cmd:'bash'},exp:'Shares the app container’s process namespace (--target=app), letting you inspect /proc/1/root filesystem and run tcpdump/strace on distroless images.'},
+    {tier:'GOD Level',name:'Privileged host-level node debugging shell (no SSH needed)',v:{tgt:'node/worker-01',img:'ubuntu:24.04',it:1,cmd:'chroot /host bash'},exp:'Spawns a host-network, host-PID privileged container on worker-01 with the node’s root filesystem mounted at /host—giving full systemctl, journalctl, and iptables access via Kubernetes API alone.'}
+  ]
+},
+{
+  g:'Debug',id:'auth can-i',
+  d:'Evaluates RBAC permissions using SelfSubjectAccessReview / SubjectAccessReview.',
+  tips:['Combine --as with --list to audit the exact permission matrix of any ServiceAccount or IAM role.'],
+  f:[
+    T('verb','Verb','','get, list, watch, create, update, patch, delete, impersonate, *','create',null,false,'Basic: create | Adv: delete'),
+    T('res','Resource','','Resource kind or subresource (pods, pods/exec, secrets, deployments/scale).','pods',null,false,'Basic: pods | Adv: pods/exec'),
+    T('as','Impersonate (--as)','--as','User or system:serviceaccount:NS:NAME to test as.','system:serviceaccount:default:ci-runner',null,false,'Basic: alice | Adv: system:serviceaccount:prod:deployer'),
+    C('ls','List all permissions','--list','Dump every allowed verb/resource pair in the target namespace.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Check if you can create Deployments',v:{verb:'create',res:'deployments'},exp:'Returns yes or no for your current kubeconfig identity.'},
+    {tier:'Intermediate',name:'Verify if a CI ServiceAccount can exec into pods',v:{verb:'create',res:'pods/exec',as:'system:serviceaccount:default:ci-runner'},exp:'Tests subresource RBAC permissions (pods/exec) on behalf of a specific ServiceAccount.'},
+    {tier:'GOD Level',name:'Full RBAC capability audit of a ServiceAccount',v:{as:'system:serviceaccount:prod:app-sa',ls:1},exp:'Lists every API group, resource, and verb granted to prod:app-sa to spot overly broad wildcard (*) permissions.'}
+  ]
+},
+{
+  g:'Debug',id:'auth whoami',
+  d:'Displays the authenticated username, UID, groups, and extra attributes seen by the API server.',
+  tips:['Essential when debugging OIDC claims, cloud IAM role mappings, or X.509 client certificate subjects.'],
+  f:[OUT],
+  examples:[
+    {tier:'Beginner',name:'Show current authenticated identity',v:{},exp:'Prints your resolved Kubernetes username and RBAC groups.'},
+    {tier:'Advanced',name:'Inspect full token/OIDC extra claims in YAML',v:{out:'yaml'},exp:'Reveals exact extra attributes (such as AWS ARN or OIDC scopes) passed by the authenticator.'}
+  ]
+},
+{
+  g:'Cluster',id:'config',
+  d:'Inspects and modifies kubeconfig files, active contexts, clusters, and default namespaces.',
+  tips:['Use set-context --current --namespace=NS to avoid typing -n NS on every command.'],
+  f:[
+    S('act','Action','',['current-context','get-contexts','use-context','set-context','view','get-clusters','delete-context'],'Kubeconfig operation.','Basic: get-contexts | Adv: set-context'),
+    T('arg','Context name','','Target context name (for use-context, set-context, delete-context).','prod-eks',null,false,'Basic: minikube | Adv: prod-eks'),
+    C('cur','Current context','--current','Modify whichever context is currently active.'),
+    T('ns','Default namespace','--namespace=','Set default namespace for the context.','prod',null,false,'Basic: default | Adv: monitoring'),
+    C('min','Minify','--minify','Filter config view to only the active context.'),
+    C('raw','Show raw secrets','--raw','Output unredacted certificates and tokens in view mode.')
+  ],
+  w:v=>v.raw?['--raw prints client private keys and bearer tokens in plaintext to stdout.']:[],
+  examples:[
+    {tier:'Beginner',name:'List all available clusters/contexts',v:{act:'get-contexts'},exp:'Displays a table of all kubeconfig contexts with an asterisk (*) marking the active one.'},
+    {tier:'Beginner',name:'Print active context name',v:{act:'current-context'},exp:'Outputs the exact name of the currently active kubeconfig context.'},
+    {tier:'Intermediate',name:'Switch active cluster context',v:{act:'use-context',arg:'prod-eks'},exp:'Switches kubectl to target the prod-eks cluster.'},
+    {tier:'Advanced',name:'Pin default namespace on current context',v:{act:'set-context',cur:1,ns:'monitoring'},exp:'Updates your active context so all subsequent commands default to the monitoring namespace.'},
+    {tier:'GOD Level',name:'Export standalone minified kubeconfig with embedded certs',v:{act:'view',min:1,raw:1},exp:'Extracts a clean, self-contained single-cluster kubeconfig with unredacted certs/tokens ready to save to a separate file.'}
+  ]
+},
+{
+  g:'Cluster',id:'node',b:'',
+  d:'Safely marks nodes unschedulable (cordon), re-enables scheduling (uncordon), or gracefully evicts workloads (drain).',
+  tips:['Always follow the maintenance sequence: cordon/drain -> OS/kernel upgrade -> uncordon.'],
+  f:[
+    S('act','Action','',['cordon','uncordon','drain'],'Node lifecycle operation.','Basic: cordon | Adv: drain'),
+    T('node','Node name','','Target worker node name.','worker-01',null,false,'Basic: worker-01 | Adv: ip-10-0-1-42.ec2.internal'),
+    C('ids','Ignore DaemonSets','--ignore-daemonsets','Required on almost all clusters so CNI/log DaemonSets do not block drain.'),
+    C('ded','Delete emptyDir data','--delete-emptydir-data','Allow eviction of pods using ephemeral emptyDir volumes.'),
+    T('gp','Grace period','--grace-period','Override pod termination grace seconds.','60',null,false,'Basic: 30 | Adv: 120'),
+    T('to','Timeout','--timeout','Abort drain if PodDisruptionBudgets block eviction past this time.','5m',null,false,'Basic: 5m | Adv: 15m'),
+    C('force','Force unmanaged pods','--force','Evict bare pods not owned by any controller.')
+  ],
+  w:v=>v.act==='drain'&&!v.ids?['Drain will fail on almost every cluster unless --ignore-daemonsets is checked (CNI and kube-proxy run as DaemonSets).']:[],
+  examples:[
+    {tier:'Beginner',name:'Mark a node unschedulable (cordon)',v:{act:'cordon',node:'worker-01'},exp:'Prevents new pods from scheduling onto worker-01 while leaving existing pods running.'},
+    {tier:'Beginner',name:'Re-enable scheduling after maintenance (uncordon)',v:{act:'uncordon',node:'worker-01'},exp:'Marks worker-01 schedulable again once node maintenance completes.'},
+    {tier:'Advanced',name:'Gracefully drain a node respecting PodDisruptionBudgets',v:{act:'drain',node:'worker-01',ids:1,ded:1,to:'10m'},exp:'Cordons worker-01 and evicts all non-DaemonSet pods safely via the Eviction API (honoring PDBs) with a 10-minute timeout.'},
+    {tier:'GOD Level',name:'Force-drain a degraded node including unmanaged pods',v:{act:'drain',node:'worker-01',ids:1,ded:1,force:1,gp:'30',to:'5m'},exp:'Evicts both controller-managed and standalone pods (including emptyDir scratch pods) with a 30s termination cap.'}
+  ]
+},
+{
+  g:'Cluster',id:'taint',b:'taint nodes',
+  d:'Applies or removes node taints so only pods with matching tolerations can schedule onto specialized nodes.',
+  tips:['NoSchedule blocks new pods; PreferNoSchedule is soft; NoExecute evicts already-running pods without tolerations.'],
+  f:[
+    T('node','Node name','','Target node name (or leave blank with --all).','gpu-node-01',null,false,'Basic: worker-01 | Adv: gpu-node-01'),
+    T('t','Taint spec','','key=value:Effect (to add) or key:Effect- (trailing dash to remove).','dedicated=gpu:NoSchedule',null,false,'Basic: env=prod:NoSchedule | Adv: dedicated=gpu:NoExecute'),
+    C('all','All nodes','--all','Apply taint across every node in the cluster.'),
+    C('ow','Overwrite','--overwrite','Overwrite an existing taint with the same key.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Reserve a GPU node with NoSchedule taint',v:{node:'gpu-node-01',t:'dedicated=gpu:NoSchedule'},exp:'Prevents general workloads from landing on gpu-node-01 unless they explicitly tolerate dedicated=gpu.'},
+    {tier:'Intermediate',name:'Remove a taint from a node (trailing dash)',v:{node:'gpu-node-01',t:'dedicated:NoSchedule-'},exp:'The trailing minus (-) removes the dedicated NoSchedule taint from gpu-node-01.'},
+    {tier:'GOD Level',name:'Immediately evict non-tolerating pods via NoExecute',v:{node:'spot-node-02',t:'maintenance=imminent:NoExecute',ow:1},exp:'Applies a NoExecute taint that actively terminates existing pods lacking a matching toleration.'}
+  ]
+},
+{
+  g:'Cluster',id:'certificate',
+  d:'Approves or denies pending Kubernetes CertificateSigningRequests (CSRs).',
+  tips:['Inspect pending CSRs first using kubectl get csr and kubectl describe csr NAME.'],
+  f:[
+    S('act','Action','',['approve','deny'],'Approve or deny the CSR.','Basic: approve | Adv: deny'),
+    T('csr','CSR name','','CertificateSigningRequest resource name.','csr-9x4k2',null,false,'Basic: csr-9x4k2 | Adv: node-csr-worker-02'),
+    C('force','Force','--force','Update condition even if already approved/denied.')
+  ],
+  examples:[
+    {tier:'Beginner',name:'Approve a pending kubelet TLS CSR',v:{act:'approve',csr:'csr-9x4k2'},exp:'Signs and issues the client/serving certificate requested in csr-9x4k2.'},
+    {tier:'Advanced',name:'Deny an unauthorized CSR',v:{act:'deny',csr:'csr-rogue-1'},exp:'Explicitly rejects a suspicious certificate signing request.'}
+  ]
+},
+{
+  g:'Cluster',id:'version',
+  d:'Prints local kubectl client version and remote Kubernetes API server Git/Go/platform build metadata.',
+  tips:['Supported skew policy allows kubectl to be at most one minor version older or newer than the API server.'],
+  f:[
+    C('cl','Client only','--client','Print only local kubectl version without contacting a cluster.'),
+    OUT
+  ],
+  examples:[
+    {tier:'Beginner',name:'Check client and server Kubernetes versions',v:{},exp:'Verifies version compatibility between your local kubectl binary and the cluster control plane.'},
+    {tier:'Advanced',name:'Output full build metadata in JSON',v:{out:'json'},exp:'Displays exact Git commit hashes, Go compiler versions, and OS/architecture builds for both client and server.'}
+  ]
+}
+];
+
+const st={},gl={};let cur=CMDS[0],activeEx=null,tierFilter='ALL';
+const $=i=>document.getElementById(i);
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const q=v=>/^[\w@%+=:,.\/~-]+$/.test(v)?v:"'"+v.replace(/'/g,"'\\''")+"'";
+const base=c=>c.b!==undefined&&c.b!==''?c.b:c.b===''?'':c.id;
+
+/* Theme Management */
+function setTheme(t){
+  if(t==='auto')delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=t;
+  localStorage.setItem('kubectl_builder_theme',t);
+  document.querySelectorAll('.theme-sw button').forEach(b=>b.classList.toggle('active',b.dataset.th===t));
+}
+document.querySelectorAll('.theme-sw button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+setTheme(localStorage.getItem('kubectl_builder_theme')||'auto');
+
+/* Build command string helper for hover previews */
+function buildCmdStr(cmdObj,stateObj){
+  const p=['kubectl'],b=base(cmdObj);
+  if(b)p.push(b);
+  let tail='';
+  cmdObj.f.forEach(f=>{
+    const v=stateObj[f.k];if(!v)return;
+    if(f.t==='c')p.push(f.f);
+    else{
+      const val=f.raw?String(v).trim():(f.t==='t'?q(String(v).trim()):v);
+      if(f.f==='--')tail=val;
+      else if(f.f==='')p.push(val);
+      else if(f.f.endsWith('='))p.push(f.f+val);
+      else p.push(f.f+' '+val);
+    }
+  });
+  if(tail)p.push('--',tail);
+  return p.join(' ');
+}
+
+/* Hover Popover on Sidebar Subcommands */
+const hc=$('hover-card');
+function showHover(btn,cmdObj){
+  const exs=cmdObj.examples||[];
+  if(!exs.length)return;
+  const basic=exs[0];
+  const adv=exs[exs.length-1];
+  let html=`<div class="hc-title">kubectl ${e(cmdObj.id)} (${exs.length} scenarios)</div><div style="color:var(--mut)">${e(cmdObj.d)}</div>`;
+  html+=`<div class="hc-row"><span class="hc-lbl" style="color:var(--t-beg)">Basic (${e(basic.name)})</span><code>${e(buildCmdStr(cmdObj,basic.v))}</code></div>`;
+  if(adv!==basic){
+    html+=`<div class="hc-row"><span class="hc-lbl" style="color:var(--t-god)">${e(adv.tier)} (${e(adv.name)})</span><code>${e(buildCmdStr(cmdObj,adv.v))}</code></div>`;
+  }
+  hc.innerHTML=html;
+  hc.style.display='block';
+  const r=btn.getBoundingClientRect();
+  const top=Math.min(window.innerHeight-hc.offsetHeight-12,Math.max(8,r.top));
+  hc.style.top=top+'px';
+  hc.style.left=(r.right+10)+'px';
+}
+function hideHover(){hc.style.display='none'}
+
+function nav(){
+  let h='',g='';
+  CMDS.forEach(c=>{
+    if(c.g!==g){if(g)h+='</div>';g=c.g;h+=`<h2>${g}</h2><div class="l">`}
+    const cnt=(c.examples||[]).length;
+    h+=`<button type="button" data-id="${c.id}" class="cmd-btn ${c===cur?'on':''}"><span>${c.id}</span><span class="cnt">${cnt} ex</span></button>`;
+  });
+  $('nav').innerHTML=h+'</div>';
+  document.querySelectorAll('nav button.cmd-btn').forEach(b=>{
+    const cObj=CMDS.find(c=>c.id===b.dataset.id);
+    b.onclick=()=>{cur=cObj;activeEx=null;tierFilter='ALL';for(const k in st)delete st[k];hideHover();nav();draw()};
+    b.onmouseenter=()=>showHover(b,cObj);
+    b.onmouseleave=hideHover;
+  });
+}
+
+function field(f,s){
+  const v=s[f.k]??'';
+  const hint=f.ex?`<span class="ex-hint">${e(f.ex)}</span>`:'';
+  const titleAttr=f.ex?` title="${e(f.ex)}"`:'';
+  if(f.t==='c')return`<label class="ck"${titleAttr}><input type="checkbox" data-k="${f.k}" ${v?'checked':''}><span>${e(f.l)} <code>${e(f.f)}</code><small>${e(f.h)}</small>${hint}</span></label>`;
+  let i;
+  if(f.t==='s')i=`<select data-k="${f.k}"${titleAttr}><option value=""></option>${f.o.map(o=>`<option ${o===v?'selected':''}>${e(o)}</option>`).join('')}</select>`;
+  else i=`<input type="text" data-k="${f.k}" value="${e(v)}" placeholder="${e(f.p||'')}"${titleAttr} ${f.o?`list="dl-${f.k}"`:''} spellcheck="false" autocomplete="off">`+(f.o?`<datalist id="dl-${f.k}">${f.o.map(o=>`<option value="${e(o)}">`).join('')}</datalist>`:'');
+  return`<label${titleAttr}>${e(f.l)} ${f.f&&f.f!=='--'?`<code>${e(f.f)}</code>`:''}${i}<small>${e(f.h)}</small>${hint}</label>`;
+}
+
+function loadExample(idx){
+  const exs=cur.examples||[];
+  if(idx===''||idx===null||!exs[idx])return;
+  const item=exs[idx];
+  for(const k in st)delete st[k];
+  Object.assign(st,item.v);
+  activeEx=item;
+  draw();
+}
+
+function renderExamplesUI(){
+  const exs=cur.examples||[];
+  /* Grouped optgroup dropdown across all tiers */
+  let optHtml=`<option value="">Load example (${exs.length} scenarios across levels)...</option>`;
+  TIERS.forEach(tier=>{
+    const items=exs.map((x,i)=>({x,i})).filter(o=>o.x.tier===tier);
+    if(items.length){
+      optHtml+=`<optgroup label="${tier} (${items.length})">`+
+        items.map(o=>`<option value="${o.i}">${e(o.x.name)}</option>`).join('')+
+        `</optgroup>`;
+    }
+  });
+  $('ex-sel').innerHTML=optHtml;
+
+  /* Tier filter tabs */
+  const availTiers=['ALL',...TIERS.filter(t=>exs.some(x=>x.tier===t))];
+  $('tier-tabs').innerHTML=availTiers.map(t=>{
+    const cnt=t==='ALL'?exs.length:exs.filter(x=>x.tier===t).length;
+    return`<button type="button" data-tf="${t}" class="${tierFilter===t?'on':''}">${t} (${cnt})</button>`;
+  }).join('');
+  document.querySelectorAll('#tier-tabs button').forEach(b=>b.onclick=()=>{
+    tierFilter=b.dataset.tf;
+    renderExamplesUI();
+  });
+
+  /* Filtered clickable scenario pills */
+  const visible=exs.map((x,i)=>({x,i})).filter(o=>tierFilter==='ALL'||o.x.tier===tierFilter);
+  $('tier-pills').innerHTML=visible.map(o=>{
+    const dotCls='dot-'+o.x.tier.split(' ')[0];
+    const isAct=activeEx===o.x?'active-pill':'';
+    return`<button type="button" data-ex="${o.i}" class="${isAct}"><span class="dot ${dotCls}"></span>${e(o.x.name)}</button>`;
+  }).join('');
+  document.querySelectorAll('#tier-pills button').forEach(b=>b.onclick=()=>loadExample(b.dataset.ex));
+}
+
+function draw(){
+  const c=cur;
+  $('head').innerHTML=`<h2 class="t">kubectl ${e(c.id)}</h2><p class="d">${e(c.d)}</p><ul class="tips">${c.tips.map(t=>`<li>${e(t)}</li>`).join('')}</ul>`;
+  $('form').innerHTML=c.f.length?c.f.map(f=>field(f,st)).join(''):'<div style="color:var(--mut);font-size:13.5px">This subcommand takes no subcommand-specific flags (use Global flags above if needed).</div>';
+  document.querySelectorAll('#form [data-k]').forEach(el=>{
+    const h=()=>{st[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;activeEx=null;renderExamplesUI();out()};
+    el.oninput=h;el.onchange=h;
+  });
+  renderExamplesUI();
+  out();
+}
+
+function out(){
+  const c=cur,p=['kubectl'],bd=[];
+  const b=base(c);
+  if(b){p.push(b);bd.push([('kubectl '+b),c.d])}
+  else bd.push(['kubectl','The Kubernetes CLI client; reads ~/.kube/config by default.']);
+  let tail='';
+  const add=(f,v,h)=>{
+    let s;
+    if(f==='--'){tail=v;bd.push(['-- '+v,h]);return}
+    if(f==='')s=v;
+    else if(f.endsWith('='))s=f+v;
+    else s=f+' '+v;
+    p.push(s);bd.push([s,h]);
+  };
+  c.f.forEach(f=>{
+    const v=st[f.k];if(!v)return;
+    if(f.t==='c'){p.push(f.f);bd.push([f.f,f.h])}
+    else{
+      const val=f.raw?String(v).trim():(f.t==='t'?q(String(v).trim()):v);
+      add(f.f,val,f.h);
+    }
+  });
+  for(const k in G){
+    if(gl[k])add(G[k][0]==='-n'?'-n':G[k][0],q(gl[k].trim()),G[k][2]);
+  }
+  if(tail)p.push('--',tail);
+
+  if(activeEx){
+    const tierCls='b-'+activeEx.tier.split(' ')[0];
+    $('ex-info').innerHTML=`<div class="ex-box"><div class="ex-hdr"><span class="badge ${tierCls}">${e(activeEx.tier)}</span><strong>${e(activeEx.name)}</strong></div><p>${e(activeEx.exp)}</p></div>`;
+  }else{
+    $('ex-info').innerHTML='';
+  }
+
+  const W=c.w?c.w(st):[];
+  $('warns').innerHTML=W.map(w=>`<div class="warn">⚠ ${e(w)}</div>`).join('');
+  $('cmd').textContent=p.join(' ');
+  $('bd').innerHTML='<h3>What each part does</h3>'+bd.map(x=>`<div><code>${e(x[0])}</code><span>${e(x[1])}</span></div>`).join('');
+}
+
+$('glob').innerHTML=Object.entries(G).map(([k,g])=>`<label title="${e(g[4])}">${g[1]} <code>${g[0]}</code><input type="text" data-g="${k}" placeholder="${g[3]}" spellcheck="false"><small>${g[2]}</small><span class="ex-hint">${e(g[4])}</span></label>`).join('');
+document.querySelectorAll('[data-g]').forEach(el=>el.oninput=()=>{gl[el.dataset.g]=el.value;out()});
+
+$('ex-sel').onchange=e=>{loadExample(e.target.value);e.target.value=''};
+$('rs').onclick=()=>{for(const k in st)delete st[k];activeEx=null;draw()};
+$('cp').onclick=async()=>{
+  const t=$('cmd').textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){
+    const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy')}catch(_){}a.remove();
+  }
+  $('cp').textContent='Copied!';setTimeout(()=>$('cp').textContent='Copy command',1400);
+};
+nav();draw();
+</script>
+</body>
+</html>
