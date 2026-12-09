@@ -145,4 +145,140 @@ main{
 }
 .card h2{
   margin:0 0 6px;
-  font-size:17
+  font-size:17px;
+  font-weight:700;
+}
+.card p{
+  margin:0;
+  font-size:13.5px;
+  color:var(--mut);
+  line-height:1.45;
+}
+@media(max-width:600px){
+  .top-bar{padding:10px 14px}
+  .controls{width:100%;justify-content:space-between}
+  .nav-select{flex:1 1 auto;font-size:16px;min-height:38px}
+  .theme-sw{min-height:38px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="top-bar">
+    <a href="index.html" class="brand">SRETOOLKIT</a>
+    <div class="controls">
+      <select id="nav-builder-select" class="nav-select" aria-label="Open Command Builder" disabled>
+        <option value="">Loading builders...</option>
+      </select>
+      <div class="theme-sw" role="group" aria-label="Color theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="status-box" class="status">Fetching command builders from repository...</div>
+  <div id="builders-grid" class="grid" hidden></div>
+</main>
+
+<script>
+(function () {
+  const REPO = "Amitmund/amitmund.github.io";
+  const FOLDER = "builders";
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("kubectl_builder_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b =>
+      b.classList.toggle("active", b.dataset.th === t)
+    );
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b =>
+    b.onclick = () => setTheme(b.dataset.th)
+  );
+  setTheme(localStorage.getItem("kubectl_builder_theme") || "auto");
+
+  const formatLabel = f => f
+    .replace(/\.html?$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .trim();
+
+  const sel = document.getElementById("nav-builder-select");
+  const grid = document.getElementById("builders-grid");
+  const statusBox = document.getElementById("status-box");
+
+  sel.addEventListener("change", () => {
+    if (sel.value) location.href = sel.value;
+  });
+
+  function renderLiveFiles(files) {
+    const sorted = [...files]
+      .filter(f => /\.html?$/i.test(f) && f.toLowerCase() !== "index.html")
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
+    if (!sorted.length) {
+      statusBox.textContent = `No HTML builder files found in ${FOLDER}/ yet.`;
+      sel.innerHTML = `<option value="">No builders found</option>`;
+      return;
+    }
+
+    sel.innerHTML = `<option value="">Select builder (${sorted.length})...</option>` +
+      sorted.map(file => {
+        const href = `${FOLDER}/${encodeURIComponent(file)}`;
+        return `<option value="${href}">${formatLabel(file)}</option>`;
+      }).join("");
+    sel.disabled = false;
+
+    grid.innerHTML = sorted.map(file => {
+      const label = formatLabel(file);
+      const tag = label.split(" ")[0];
+      const href = `${FOLDER}/${encodeURIComponent(file)}`;
+      return `
+        <a href="${href}" class="card">
+          <div class="card-top">
+            <span class="tag">${tag}</span>
+            <span class="launch">Launch &rarr;</span>
+          </div>
+          <h2>${label}</h2>
+          <p>Interactive flag builder, live explanations, and tiered CLI scenarios.</p>
+        </a>
+      `;
+    }).join("");
+
+    statusBox.hidden = true;
+    grid.hidden = false;
+  }
+
+  async function loadBuilders() {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`, {
+        headers: { "Accept": "application/vnd.github.v3+json" }
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.message || `HTTP ${res.status}`);
+      }
+      const items = await res.json();
+      const files = items
+        .filter(i => i.type === "file" && /\.html?$/i.test(i.name))
+        .map(i => i.name);
+
+      renderLiveFiles(files);
+    } catch (err) {
+      statusBox.textContent = `Unable to load builders from ${REPO}/${FOLDER} (${err.message}).`;
+      sel.innerHTML = `<option value="">Unavailable</option>`;
+    }
+  }
+
+  loadBuilders();
+})();
+</script>
+</body>
+</html>
