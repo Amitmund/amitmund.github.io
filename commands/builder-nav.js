@@ -99,7 +99,7 @@
     }
 
     @media (max-width: 780px) {
-      #sre-burger { display: inline-flex; }
+      #sre-burger.has-drawer { display: inline-flex; }
       #sre-site-nav {
         padding: 6px 8px;
         gap: 6px;
@@ -117,8 +117,7 @@
       }
 
       .app { grid-template-columns: 1fr !important; }
-      .app > nav,
-      #sre-fallback-drawer {
+      .app > nav {
         display: block !important;
         position: fixed !important;
         top: 46px !important;
@@ -138,8 +137,7 @@
         transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: 10px 0 30px rgba(0, 0, 0, 0.28);
       }
-      body.sre-nav-open .app > nav,
-      body.sre-nav-open #sre-fallback-drawer {
+      body.sre-nav-open .app > nav {
         transform: translateX(0);
       }
       .app > nav .l {
@@ -173,18 +171,6 @@
   backdrop.id = "sre-nav-backdrop";
   document.body.appendChild(backdrop);
 
-  let sidebar = document.querySelector(".app > nav");
-  if (!sidebar) {
-    sidebar = document.createElement("aside");
-    sidebar.id = "sre-fallback-drawer";
-    sidebar.innerHTML = `
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <a href="../index.html" style="color:var(--acc);text-decoration:none;font-weight:600">&larr; Back to Index</a>
-      </div>
-    `;
-    document.body.appendChild(sidebar);
-  }
-
   const burgerBtn = document.getElementById("sre-burger");
   function setDrawerOpen(open) {
     document.body.classList.toggle("sre-nav-open", open);
@@ -199,11 +185,22 @@
     }
   });
 
-  sidebar.addEventListener("click", ev => {
-    if (window.innerWidth <= 780 && ev.target.closest("button.cmd-btn")) {
-      setDrawerOpen(false);
-    }
-  });
+  function bindSidebar() {
+    const sidebar = document.querySelector(".app > nav");
+    if (!sidebar) return;
+    burgerBtn.classList.add("has-drawer");
+    sidebar.addEventListener("click", ev => {
+      if (window.innerWidth <= 780 && ev.target.closest("button.cmd-btn")) {
+        setDrawerOpen(false);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bindSidebar);
+  } else {
+    bindSidebar();
+  }
 
   const selectEl = document.getElementById("sre-builder-jump");
 
