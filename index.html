@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>amitmund's command builder</title>
+<title>SRETOOLKIT</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -43,7 +43,7 @@ header{
 }
 .brand{
   font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;
-  letter-spacing:-0.02em;
+  letter-spacing:0.04em;
   color:var(--ink);
   text-decoration:none;
 }
@@ -129,7 +129,7 @@ main{
 
 <header>
   <div class="top-bar">
-    <a href="index.html" class="brand">amitmund's command builder</a>
+    <a href="index.html" class="brand">SRETOOLKIT</a>
     <div class="theme-sw" role="group" aria-label="Color theme">
       <button type="button" data-th="auto">Auto</button>
       <button type="button" data-th="light">Light</button>
@@ -145,15 +145,14 @@ main{
 <script>
 (function () {
   const REPO = "Amitmund/amitmund.github.io";
-  const FOLDER = "00_command_builder";
-  const CACHE_KEY = "sretoolkit_builders_v1";
+  const FOLDER = "builders";
+  const CACHE_KEY = "sretoolkit_builders_v2";
   const FALLBACK = [
-    "iptables Command Builder.html",
-    "kubectl command builder.html",
-    "OpenSSL Command Builder.html"
+    "iptables-command-builder.html",
+    "kubectl-command-builder.html",
+    "openssl-command-builder.html"
   ];
 
-  /* Theme toggle synced with kubectl builder */
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
@@ -183,40 +182,4 @@ main{
       const tag = label.split(" ")[0];
       const href = `${FOLDER}/${encodeURIComponent(file)}`;
       return `
-        <a href="${href}" class="card">
-          <div class="card-top">
-            <span class="tag">${tag}</span>
-            <span class="launch">Launch &rarr;</span>
-          </div>
-          <h2>${label}</h2>
-          <p>Interactive flag builder, live explanations, and tiered CLI scenarios.</p>
-        </a>
-      `;
-    }).join("");
-  }
-
-  async function loadBuilders() {
-    try {
-      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-      if (Array.isArray(cached) && cached.length) return renderCards(cached);
-    } catch (_) {}
-
-    try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`);
-      if (!res.ok) throw new Error(res.status);
-      const items = await res.json();
-      const files = items.filter(i => i.type === "file" && /\.html?$/i.test(i.name)).map(i => i.name);
-      if (files.length) {
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(files)); } catch (_) {}
-        return renderCards(files);
-      }
-    } catch (_) {}
-
-    renderCards(FALLBACK);
-  }
-
-  loadBuilders();
-})();
-</script>
-</body>
-</html>
+        <a href
