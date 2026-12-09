@@ -2,7 +2,7 @@
   if (document.getElementById("sre-top-nav")) return;
   const SITE_TITLE = "SRETOOLKIT";
   const REPO = "Amitmund/amitmund.github.io";
-  const FOLDER = "00_command_builder";
+  const FOLDER = "commands";
 
   const formatLabel = f => f
     .replace(/\.html?$/i, "")
