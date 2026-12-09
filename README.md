@@ -11,6 +11,23 @@ amitmund.github.io/
     └── openssl-command-builder.html  <-- Has <script src="builder-nav.js"> & <script src="md-docs.js">
 ```
 
+# For images in md file
+
+```
+Amitmund/learning/
+└── docs/
+    └── iptables/
+        ├── 01_Birdseye_examples.md
+        └── images/
+            └── netfilter-packet-flow.png
+```
+
+# In markdown
+
+```
+![Netfilter Packet Flow](images/netfilter-packet-flow.png)
+```
+
 # In Command-builder.html:
 
 Just add the following line under `<body>`
