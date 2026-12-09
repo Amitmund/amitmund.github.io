@@ -26,6 +26,12 @@ Amitmund/learning/
 
 ```
 ![Netfilter Packet Flow](images/netfilter-packet-flow.png)
+
+![Netfilter Packet Traversal](https://cdn.jsdelivr.net/gh/Amitmund/learning@main/documents/iptables/images/netfilter-packet-traversal.png)
+
+![Linux iptables Tables, Hook Priorities & Target Verdicts](https://cdn.jsdelivr.net/gh/Amitmund/learning@main/documents/iptables/images/iptables-tables-hook-priorities.png)
+
+
 ```
 
 # In Command-builder.html:
