@@ -1,14 +1,14 @@
 # amitmund.github.io
 
 ```
-amitmund.github.io/              <-- Repo root (CONFIG.REPO / CONFIG.BRANCH)
-├── index.html
-├── docs/                        <-- CONFIG.DOCS_FOLDER ("docs")
-│   └── netfilter-flow.md
-└── commands/                    <-- Active builder page location
-    ├── builder-nav.js
-    ├── md-docs.js               <-- Loaded via src="md-docs.js" from commands/
-    └── iptables-command-builder.html
+amitmund.github.io/
+├── index.html                        <-- Uses inline <script> (no .js file needed)
+└── commands/
+    ├── builder-nav.js                <-- Loaded by the HTML files below (set FOLDER = "commands")
+    ├── md-docs.js                    <-- Loaded by the HTML files below
+    ├── iptables-command-builder.html <-- Has <script src="builder-nav.js"> & <script src="md-docs.js">
+    ├── kubectl-command-builder.html  <-- Has <script src="builder-nav.js"> & <script src="md-docs.js">
+    └── openssl-command-builder.html  <-- Has <script src="builder-nav.js"> & <script src="md-docs.js">
 ```
 
 # In Command-builder.html:
