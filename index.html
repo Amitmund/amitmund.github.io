@@ -182,4 +182,40 @@ main{
       const tag = label.split(" ")[0];
       const href = `${FOLDER}/${encodeURIComponent(file)}`;
       return `
-        <a href
+        <a href="${href}" class="card">
+          <div class="card-top">
+            <span class="tag">${tag}</span>
+            <span class="launch">Launch &rarr;</span>
+          </div>
+          <h2>${label}</h2>
+          <p>Interactive flag builder, live explanations, and tiered CLI scenarios.</p>
+        </a>
+      `;
+    }).join("");
+  }
+
+  async function loadBuilders() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+      if (Array.isArray(cached) && cached.length) return renderCards(cached);
+    } catch (_) {}
+
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`);
+      if (!res.ok) throw new Error(res.status);
+      const items = await res.json();
+      const files = items.filter(i => i.type === "file" && /\.html?$/i.test(i.name)).map(i => i.name);
+      if (files.length) {
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(files)); } catch (_) {}
+        return renderCards(files);
+      }
+    } catch (_) {}
+
+    renderCards(FALLBACK);
+  }
+
+  loadBuilders();
+})();
+</script>
+</body>
+</html>
