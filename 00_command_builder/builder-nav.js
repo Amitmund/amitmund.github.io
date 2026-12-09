@@ -1,7 +1,8 @@
 (function () {
+  const SITE_TITLE = "SRETOOLKIT";
   const REPO = "Amitmund/amitmund.github.io";
-  const FOLDER = "00_command_builder";
-  const CACHE_KEY = "sretoolkit_builders_v1";
+  const FOLDER = "builders";
+  const CACHE_KEY = "sre_cli_builders_v1";
   const FALLBACK = [
     "iptables Command Builder.html",
     "kubectl command builder.html",
@@ -22,20 +23,21 @@
     "align-items:center",
     "justify-content:space-between",
     "gap:12px",
-    "padding:8px 16px",
+    "padding:10px 18px",
     "border-bottom:1px solid rgba(128,128,128,0.22)",
-    "font:500 13.5px/1.4 system-ui,-apple-system,sans-serif",
+    "font:500 13.5px/1.4 ui-monospace,Menlo,Consolas,system-ui,sans-serif",
     "background:inherit",
-    "color:inherit"
+    "color:inherit",
+    "flex-wrap:wrap"
   ].join(";");
 
   bar.innerHTML = `
-    <a href="../index.html" style="text-decoration:none;color:inherit;font-weight:600;display:inline-flex;align-items:center;gap:6px">
-      <span>&larr;</span><span>SRE Toolkit</span>
+    <a href="../index.html" style="text-decoration:none;color:inherit;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap">
+      <span>&larr;</span><span>${SITE_TITLE}</span>
     </a>
-    <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500">
-      <span style="opacity:0.75">Command Builders:</span>
-      <select id="sre-builder-switch" aria-label="Switch Command Builder" style="font:inherit;padding:4px 8px;border-radius:6px;border:1px solid rgba(128,128,128,0.35);background:inherit;color:inherit;cursor:pointer"></select>
+    <label style="display:inline-flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:500;white-space:nowrap">
+      <span style="opacity:0.75">Builder:</span>
+      <select id="sre-builder-switch" aria-label="Switch Command Builder" style="font:inherit;padding:4px 10px;border-radius:6px;border:1px solid rgba(128,128,128,0.35);background:inherit;color:inherit;cursor:pointer;width:auto"></select>
     </label>
   `;
 
