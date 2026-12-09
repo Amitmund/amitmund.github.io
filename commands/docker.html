@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Docker Command Builder &amp; SRE Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;
+  --ok:#0f766e;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+    --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+  --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:100vh;
+  position:sticky;
+  top:0;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 56px;max-width:1040px;width:100%;min-width:0}
+.desc{color:var(--mut);margin:0 0 12px;font-size:14.5px}
+.notes{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 18px}
+.notes summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acc);user-select:none}
+.notes ul{margin:8px 0 2px;padding-left:20px}
+.notes li{margin:4px 0;font-size:13.5px}
+.notes code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px;flex-wrap:wrap}
+.sec-h h2{margin:0;font:700 18px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.sec-h .sub{font-size:12.5px;color:var(--mut);font-family:ui-monospace,Menlo,Consolas,monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font:600 12px/1.25 system-ui;color:var(--ink)}
+.field .hint{font:400 11.5px/1.3 system-ui;color:var(--mut)}
+.field input[type="text"],.field select{
+  width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--pan);color:var(--ink);font:13.5px/1.35 ui-monospace,Menlo,Consolas,monospace;
+}
+.field input[type="text"]:focus,.field select:focus{outline:none;border-color:var(--acc)}
+.chk-row{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:var(--pan);cursor:pointer;user-select:none}
+.chk-row input{margin:0;accent-color:var(--acc);cursor:pointer}
+.chk-row span{font:500 12.5px/1.3 system-ui}
+.chk-row code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);margin-left:auto}
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;margin-top:6px}
+
+.out-box{
+  position:sticky;bottom:12px;z-index:20;margin-top:20px;
+  background:var(--out);border:1px solid #24324d;border-radius:10px;
+  padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);
+}
+.out-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.out-top span{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:#93c5fd}
+.out-btns{display:flex;gap:6px}
+.out-btns button{
+  border:0;border-radius:6px;padding:5px 11px;font:600 12px system-ui;cursor:pointer;
+}
+.cp-btn{background:var(--acc);color:#fff}
+.rst-btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155 !important}
+.out-cmd{
+  margin:0;white-space:pre-wrap;word-break:break-all;
+  color:var(--outt);font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+
+.ex-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ex-card{
+  background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.ex-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ex-title{font:700 13px system-ui;color:var(--ink)}
+.ex-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--acc);
+  border-radius:5px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.ex-btn:hover{background:var(--accs)}
+.ex-code{
+  font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);
+  background:var(--bg);padding:6px 8px;border-radius:6px;white-space:pre-wrap;word-break:break-all;
+}
+.ex-note{font:400 12px/1.35 system-ui;color:var(--mut)}
+
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  main{padding:16px 14px 72px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="Docker command sections">
+    <div class="hdr">
+      <h1>docker builder</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <h2 id="sec-title" style="margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace"></h2>
+    <p class="desc" id="sec-desc"></p>
+    <details class="notes" open>
+      <summary>Operational &amp; SRE Notes</summary>
+      <ul id="sec-notes"></ul>
+    </details>
+
+    <div class="sec-h">
+      <h2>Parameters &amp; Flags</h2>
+      <span class="sub" id="cmd-prefix"></span>
+    </div>
+    <div class="grid" id="param-grid"></div>
+    <div class="chk-grid" id="chk-grid"></div>
+
+    <div class="sec-h">
+      <h2>Production Examples</h2>
+      <span class="sub">Click "Load" to populate builder</span>
+    </div>
+    <div class="ex-list" id="ex-list"></div>
+
+    <div class="out-box">
+      <div class="out-top">
+        <span>Generated Command</span>
+        <div class="out-btns">
+          <button type="button" class="rst-btn" id="rst-btn">Reset</button>
+          <button type="button" class="cp-btn" id="cp-btn">Copy Command</button>
+        </div>
+      </div>
+      <pre class="out-cmd" id="out-cmd"></pre>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [
+  // Add Markdown docs here, e.g.:
+  // { title: "Docker Networking & Bridge Notes", url: "https://github.com/Amitmund/learning/blob/main/docker/01-networking.md" }
+];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const SECTIONS = [
+    {
+      group: "Containers & Lifecycle",
+      id: "run",
+      title: "docker run",
+      sub: "Create and start a container",
+      prefix: "docker run",
+      desc: "Runs a command in a new container with configurable detachment, restart policy, resource caps, ports, volumes, and network placement.",
+      notes: [
+        "Always set <code>--restart unless-stopped</code> or <code>on-failure:5</code> for long-running services; avoid <code>--restart always</code> during manual debug loops.",
+        "Pin explicit image tags or immutable digests (<code>image@sha256:...</code>) in production rather than relying on mutable <code>:latest</code>.",
+        "Combine <code>--read-only</code> with <code>--tmpfs /tmp:rw,noexec,nosuid,size=64m</code> to shrink writable container attack surface."
+      ],
+      fields: [
+        { id: "name", label: "Container Name (--name)", placeholder: "api-worker", flag: "--name" },
+        { id: "image", label: "Image / Tag", placeholder: "nginx:1.27-alpine", positional: true },
+        { id: "ports", label: "Port Mapping (-p)", placeholder: "8080:80", flag: "-p", multi: true },
+        { id: "volumes", label: "Volume / Bind Mount (-v)", placeholder: "app-data:/var/lib/app", flag: "-v", multi: true },
+        { id: "network", label: "Network (--network)", placeholder: "app-net", flag: "--network" },
+        { id: "env", label: "Environment Variable (-e)", placeholder: "ENV=prod", flag: "-e", multi: true },
+        {
+          id: "restart", label: "Restart Policy (--restart)", type: "select", flag: "--restart",
+          options: ["", "no", "on-failure:5", "unless-stopped", "always"]
+        },
+        { id: "cpus", label: "CPU Quota (--cpus)", placeholder: "2.0", flag: "--cpus" },
+        { id: "memory", label: "Memory Limit (-m)", placeholder: "512m", flag: "-m" },
+        { id: "cmd", label: "Override Command / Args", placeholder: "sh -c 'nginx -g \"daemon off;\"'", positional: true }
+      ],
+      flags: [
+        { id: "d", label: "Detached mode", code: "-d" },
+        { id: "rm", label: "Auto-remove on exit", code: "--rm" },
+        { id: "it", label: "Interactive + TTY", code: "-it" },
+        { id: "ro", label: "Read-only rootfs", code: "--read-only" }
+      ],
+      examples: [
+        {
+          title: "Run detached web service with resource limits and restart policy",
+          cmd: "docker run -d --name web-edge -p 8080:80 --cpus 1.5 -m 512m --restart unless-stopped nginx:1.27-alpine",
+          note: "Prevents a runaway container from starving host CPU or memory while surviving daemon restarts."
+        },
+        {
+          title: "One-off diagnostic shell removed automatically on exit",
+          cmd: "docker run -it --rm --network app-net nicolaka/netshoot sh",
+          note: "Ideal for DNS, TCP/UDP, and curl checks inside an isolated Docker network without leaving stopped containers behind."
+        }
+      ]
+    },
+    {
+      group: "Containers & Lifecycle",
+      id: "ps-inspect",
+      title: "docker ps & inspect",
+      sub: "List containers and inspect runtime state",
+      prefix: "docker ps",
+      desc: "Lists running or stopped containers with custom formatting, filters, and health/IP inspection.",
+      notes: [
+        "Use <code>--filter status=exited</code> or <code>--filter health=unhealthy</code> during incident triage to spot crash-looping or failing healthchecks.",
+        "Pair <code>docker inspect --format</code> with Go templates to extract container IPs, exit codes, or mount sources cleanly in scripts."
+      ],
+      fields: [
+        { id: "filter", label: "Filter (--filter)", placeholder: "status=running", flag: "--filter", multi: true },
+        { id: "format", label: "Custom Format (--format)", placeholder: "table {{.Names}}\\t{{.Status}}\\t{{.Ports}}", flag: "--format" },
+        { id: "last", label: "Last N Containers (-n)", placeholder: "10", flag: "-n" }
+      ],
+      flags: [
+        { id: "a", label: "Include stopped (-a)", code: "-a" },
+        { id: "q", label: "IDs only (-q)", code: "-q" },
+        { id: "s", label: "Show container sizes (-s)", code: "-s" }
+      ],
+      examples: [
+        {
+          title: "Show name, status, and published ports cleanly",
+          cmd: 'docker ps -a --format "table {{.Names}}\\t{{.Image}}\\t{{.Status}}\\t{{.Ports}}"',
+          note: "Faster to scan than wide default columns when checking multiple microservices."
+        },
+        {
+          title: "List unhealthy or exited containers",
+          cmd: "docker ps -a --filter health=unhealthy --filter status=exited",
+          note: "Quickly isolates containers failing application health probes."
+        }
+      ]
+    },
+    {
+      group: "Containers & Lifecycle",
+      id: "exec-logs-stats",
+      title: "docker exec / logs / stats",
+      sub: "Debug live containers, tail logs, and watch metrics",
+      prefix: "docker logs",
+      desc: "Streams container stdout/stderr, executes commands inside a running container, or monitors live CPU/memory/I/O usage.",
+      notes: [
+        "Always pass <code>--tail 200</code> before <code>-f</code> on chatty production containers to avoid dumping multi-gigabyte log buffers.",
+        "Use <code>docker stats --no-stream</code> in scripts or snapshots so it prints once and exits instead of streaming continuously."
+      ],
+      fields: [
+        { id: "target", label: "Container Name or ID", placeholder: "api-worker", positional: true },
+        { id: "tail", label: "Tail Lines (--tail)", placeholder: "200", flag: "--tail" },
+        { id: "since", label: "Since Timestamp/Duration (--since)", placeholder: "15m", flag: "--since" },
+        { id: "exec_cmd", label: "Exec Command (for docker exec)", placeholder: "sh", positional: true }
+      ],
+      flags: [
+        { id: "f", label: "Follow output (-f)", code: "-f" },
+        { id: "t", label: "Timestamps (-t)", code: "-t" },
+        { id: "it", label: "Interactive TTY (-it)", code: "-it" }
+      ],
+      examples: [
+        {
+          title: "Stream recent logs with timestamps",
+          cmd: "docker logs -f -t --tail 200 --since 30m api-worker",
+          note: "Correlates application log lines against exact kernel/system events."
+        },
+        {
+          title: "Open interactive shell inside a running container",
+          cmd: "docker exec -it api-worker sh",
+          note: "Attaches a new process inside the existing container namespaces without restarting it."
+        }
+      ]
+    },
+    {
+      group: "Images & Build",
+      id: "buildx",
+      title: "docker buildx build",
+      sub: "Build multi-arch OCI images with cache & build args",
+      prefix: "docker buildx build",
+      desc: "Builds container images using BuildKit with multi-platform targeting, inline/registry cache export/import, and build arguments.",
+      notes: [
+        "Prefer <code>--build-arg</code> only for non-secret build metadata; use BuildKit secrets (<code>--secret id=...</code>) so credentials never bake into image layers.",
+        "Use <code>--platform linux/amd64,linux/arm64</code> with <code>--push</code> when publishing images for mixed x86_64 and ARM/Graviton/Apple Silicon nodes."
+      ],
+      fields: [
+        { id: "tag", label: "Image Tag (-t)", placeholder: "ghcr.io/amitmund/app:1.0.0", flag: "-t", multi: true },
+        { id: "platform", label: "Target Platform(s) (--platform)", placeholder: "linux/amd64,linux/arm64", flag: "--platform" },
+        { id: "file", label: "Dockerfile Path (-f)", placeholder: "Dockerfile", flag: "-f" },
+        { id: "build_arg", label: "Build Arg (--build-arg)", placeholder: "APP_VERSION=1.0.0", flag: "--build-arg", multi: true },
+        { id: "context", label: "Build Context Path", placeholder: ".", positional: true }
+      ],
+      flags: [
+        { id: "push", label: "Push to registry (--push)", code: "--push" },
+        { id: "load", label: "Load into local daemon (--load)", code: "--load" },
+        { id: "no_cache", label: "Disable layer cache (--no-cache)", code: "--no-cache" }
+      ],
+      examples: [
+        {
+          title: "Build and push multi-architecture image",
+          cmd: "docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/amitmund/service:v1.2.0 --push .",
+          note: "Publishes a multi-arch manifest list supporting both amd64 and arm64 hosts."
+        },
+        {
+          title: "Build local image without cache",
+          cmd: "docker buildx build --no-cache -t local-api:dev --load .",
+          note: "Forces fresh dependency resolution and layer generation locally."
+        }
+      ]
+    },
+    {
+      group: "Storage & Networks",
+      id: "network-volume",
+      title: "docker network & volume",
+      sub: "Manage custom bridge networks and persistent volumes",
+      prefix: "docker network create",
+      desc: "Creates isolated user-defined bridge networks with explicit subnets/gateways and manages named volumes.",
+      notes: [
+        "User-defined bridge networks provide automatic container DNS resolution by container name, unlike the default <code>bridge</code> network.",
+        "Keep application state in named volumes or external storage—never rely on container writable layers across redeploys."
+      ],
+      fields: [
+        { id: "driver", label: "Driver (-d)", placeholder: "bridge", flag: "-d" },
+        { id: "subnet", label: "Subnet (--subnet)", placeholder: "172.28.0.0/16", flag: "--subnet" },
+        { id: "gateway", label: "Gateway (--gateway)", placeholder: "172.28.0.1", flag: "--gateway" },
+        { id: "net_name", label: "Network Name", placeholder: "app-net", positional: true }
+      ],
+      flags: [
+        { id: "internal", label: "Internal only (no external route)", code: "--internal" }
+      ],
+      examples: [
+        {
+          title: "Create subnetted bridge network for backend services",
+          cmd: "docker network create -d bridge --subnet 172.28.10.0/24 --gateway 172.28.10.1 backend-net",
+          note: "Gives deterministic IP addressing and isolated service-to-service DNS."
+        },
+        {
+          title: "Inspect unused volumes and prune dangling resources",
+          cmd: "docker volume ls -f dangling=true && docker system df",
+          note: "Checks disk consumption across images, containers, volumes, and build cache before pruning."
+        }
+      ]
+    },
+    {
+      group: "Cleanup & Maintenance",
+      id: "prune",
+      title: "docker system df & prune",
+      sub: "Reclaim disk space safely on hosts",
+      prefix: "docker system prune",
+      desc: "Removes unused containers, dangling/unused images, and build cache while optionally filtering by age.",
+      notes: [
+        "Always run <code>docker system df</code> first to verify where disk space is actually going (build cache vs. stopped containers vs. volumes).",
+        "Use <code>--filter \"until=168h\"</code> (7 days) on automated cleanup jobs so recently pulled rollback images aren't evicted immediately."
+      ],
+      fields: [
+        { id: "until", label: "Age Filter (--filter until=...)", placeholder: "until=168h", flag: "--filter" }
+      ],
+      flags: [
+        { id: "a", label: "All unused images too (-a)", code: "-a" },
+        { id: "volumes", label: "Prune unused volumes (--volumes)", code: "--volumes" },
+        { id: "f", label: "Skip confirmation (-f)", code: "-f" }
+      ],
+      examples: [
+        {
+          title: "Prune stopped containers and build cache older than 7 days",
+          cmd: 'docker system prune -f --filter "until=168h"',
+          note: "Reclaims stale build artifacts safely without prompting or wiping recent images."
+        }
+      ]
+    }
+  ];
+
+  // Theme switcher
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("docker_builder_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("docker_builder_theme") || "auto");
+
+  // Build sidebar
+  const navGroupsEl = document.getElementById("nav-groups");
+  const groups = [];
+  SECTIONS.forEach(s => {
+    let g = groups.find(x => x.name === s.group);
+    if (!g) { g = { name: s.group, items: [] }; groups.push(g); }
+    g.items.push(s);
+  });
+
+  navGroupsEl.innerHTML = groups.map(g => `
+    <h2>${g.name}</h2>
+    <div class="l">
+      ${g.items.map(s => `
+        <button type="button" class="cmd-btn" data-sec="${s.id}">
+          <span>${s.title}</span>
+          <span class="cnt">${s.examples.length}</span>
+        </button>
+      `).join("")}
+    </div>
+  `).join("");
+
+  let activeSec = SECTIONS[0];
+  let values = {};
+  let checked = {};
+
+  function buildCommand() {
+    const parts = [activeSec.prefix];
+    (activeSec.flags || []).forEach(fl => {
+      if (checked[fl.id]) parts.push(fl.code);
+    });
+    (activeSec.fields || []).forEach(f => {
+      const val = (values[f.id] || "").trim();
+      if (!val) return;
+      if (f.positional) {
+        parts.push(val);
+      } else if (f.multi) {
+        val.split(/\s*,\s*|\s+/).filter(Boolean).forEach(item => {
+          parts.push(`${f.flag} ${item}`);
+        });
+      } else {
+        parts.push(`${f.flag} ${val}`);
+      }
+    });
+    return parts.join(" ");
+  }
+
+  function renderOutput() {
+    document.getElementById("out-cmd").textContent = buildCommand();
+  }
+
+  function loadSection(sec, presetCmd) {
+    activeSec = sec;
+    values = {};
+    checked = {};
+
+    document.querySelectorAll("#nav-groups .cmd-btn").forEach(b => {
+      b.classList.toggle("on", b.dataset.sec === sec.id);
+    });
+
+    document.getElementById("sec-title").textContent = sec.title;
+    document.getElementById("sec-desc").textContent = sec.desc;
+    document.getElementById("cmd-prefix").textContent = sec.prefix;
+    document.getElementById("sec-notes").innerHTML = sec.notes.map(n => `<li>${n}</li>`).join("");
+
+    const paramGrid = document.getElementById("param-grid");
+    paramGrid.innerHTML = (sec.fields || []).map(f => {
+      if (f.type === "select") {
+        return `
+          <div class="field">
+            <label for="fld-${f.id}">${f.label}</label>
+            <select id="fld-${f.id}" data-fld="${f.id}">
+              ${f.options.map(o => `<option value="${o}">${o || "(none)"}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }
+      return `
+        <div class="field">
+          <label for="fld-${f.id}">${f.label}</label>
+          <input type="text" id="fld-${f.id}" data-fld="${f.id}" placeholder="${f.placeholder || ""}">
+          ${f.multi ? `<span class="hint">Space or comma separated for multiple values</span>` : ""}
+        </div>
+      `;
+    }).join("");
+
+    paramGrid.querySelectorAll("[data-fld]").forEach(el => {
+      const handler = () => { values[el.dataset.fld] = el.value; renderOutput(); };
+      el.addEventListener("input", handler);
+      el.addEventListener("change", handler);
+    });
+
+    const chkGrid = document.getElementById("chk-grid");
+    chkGrid.innerHTML = (sec.flags || []).map(fl => `
+      <label class="chk-row">
+        <input type="checkbox" data-chk="${fl.id}">
+        <span>${fl.label}</span>
+        <code>${fl.code}</code>
+      </label>
+    `).join("");
+
+    chkGrid.querySelectorAll("[data-chk]").forEach(el => {
+      el.addEventListener("change", () => { checked[el.dataset.chk] = el.checked; renderOutput(); });
+    });
+
+    const exList = document.getElementById("ex-list");
+    exList.innerHTML = (sec.examples || []).map((ex, idx) => `
+      <div class="ex-card">
+        <div class="ex-head">
+          <span class="ex-title">${ex.title}</span>
+          <button type="button" class="ex-btn" data-ex="${idx}">Load</button>
+        </div>
+        <div class="ex-code">${ex.cmd}</div>
+        ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ""}
+      </div>
+    `).join("");
+
+    exList.querySelectorAll("[data-ex]").forEach(btn => {
+      btn.onclick = () => {
+        const ex = sec.examples[Number(btn.dataset.ex)];
+        document.getElementById("out-cmd").textContent = ex.cmd;
+      };
+    });
+
+    if (presetCmd) {
+      document.getElementById("out-cmd").textContent = presetCmd;
+    } else {
+      renderOutput();
+    }
+  }
+
+  navGroupsEl.querySelectorAll(".cmd-btn").forEach(btn => {
+    btn.onclick = () => {
+      const sec = SECTIONS.find(s => s.id === btn.dataset.sec);
+      if (sec) loadSection(sec);
+    };
+  });
+
+  document.getElementById("rst-btn").onclick = () => loadSection(activeSec);
+  document.getElementById("cp-btn").onclick = async () => {
+    const text = document.getElementById("out-cmd").textContent;
+    try { await navigator.clipboard.writeText(text); } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    const btn = document.getElementById("cp-btn");
+    const prev = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = prev, 1300);
+  };
+
+  loadSection(SECTIONS[0]);
+})();
+</script>
+</body>
+</html>
