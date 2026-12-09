@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>iptables Command Builder — Beginner to GOD Level</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--flag:#ffd479;
+  --wb:#fef3c7;--wf:#92400e;--exbg:#eff6ff;--exbd:#bfdbfe;
+  --t-beg:#15803d;--t-beg-bg:#dcfce7;--t-int:#0369a1;--t-int-bg:#e0f2fe;
+  --t-adv:#b45309;--t-adv-bg:#fef3c7;--t-god:#7e22ce;--t-god-bg:#f3e8ff;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
+    --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
+    --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
+    --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
+  --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
+  --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
+  --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
+}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:265px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:14px 10px 24px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px 10px}
+nav h1{font-size:16px;margin:0;letter-spacing:-.01em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer;border-radius:0;width:auto}
+.theme-sw button.active{background:var(--acc);color:#fff}
+nav h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin:14px 6px 4px}
+nav button.cmd-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:5px 8px;border-radius:6px;font:13px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+nav button.cmd-btn:hover{background:var(--accs)}
+nav button.cmd-btn.on{background:var(--acc);color:#fff;font-weight:600}
+nav button.cmd-btn .cnt{font-size:10.5px;opacity:.75;font-family:system-ui}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+main{padding:20px clamp(14px,3vw,34px);max-width:1060px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:10px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600}
+label small{display:block;font-weight:400;color:var(--mut);font-size:12px;line-height:1.35;margin-top:2px}
+label .ex-hint{display:block;font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);margin-top:3px;opacity:.95}
+input[type=text],input[type=number],select,textarea{width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink);font:13.5px ui-monospace,Menlo,Consolas,monospace}
+textarea{min-height:120px;line-height:1.5}
+.ck{display:flex;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}.ck input{margin-top:4px}
+h2.t{font:700 24px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px;letter-spacing:-.02em}
+.d{color:var(--mut);max-width:76ch;margin:0 0 8px}
+ul.tips{margin:0 0 16px;padding-left:20px;max-width:78ch;font-size:14px}ul.tips li{margin:3px 0}
+.glob{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.glob b{font-size:13px}
+.fg{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:14px}
+.ex-box{margin-top:14px;background:var(--exbg);border:1px solid var(--exbd);border-radius:10px;padding:12px 14px;font-size:14px}
+.ex-box .ex-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.ex-box p{margin:4px 0 0;line-height:1.5}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em}
+.b-Beginner{background:var(--t-beg-bg);color:var(--t-beg)}
+.b-Intermediate{background:var(--t-int-bg);color:var(--t-int)}
+.b-Advanced{background:var(--t-adv-bg);color:var(--t-adv)}
+.b-GOD{background:var(--t-god-bg);color:var(--t-god)}
+.warn{background:var(--wb);color:var(--wf);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:13.5px;font-weight:500}
+.out{margin-top:16px;background:var(--out);border-radius:10px;padding:14px 16px;position:sticky;bottom:8px;z-index:10;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--outt);font:13.5px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.bar button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+.bar button.s{background:transparent;color:var(--outt);border:1px solid #3b4d70}
+.bar select{width:auto;min-width:260px;max-width:100%;margin:0;padding:5px 9px;font:600 13px system-ui;background:#162238;color:#e2e8f0;border:1px solid #3b4d70;border-radius:6px}
+.tier-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.tier-tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
+.tier-tabs button{font:700 11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #3b4d70;background:transparent;color:#94a3b8;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
+.tier-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tier-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;max-height:90px;overflow-y:auto}
+.tier-pills button{font:600 11.5px system-ui;padding:3px 9px;border-radius:99px;border:1px solid #3b4d70;background:rgba(255,255,255,.06);color:var(--outt);cursor:pointer;display:inline-flex;align-items:center;gap:5px;text-align:left}
+.tier-pills button:hover,.tier-pills button.active-pill{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tier-pills .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+.dot-Beginner{background:#4ade80}.dot-Intermediate{background:#38bdf8}.dot-Advanced{background:#fbbf24}.dot-GOD{background:#c084fc}
+.bd{margin-top:18px}.bd h3{font-size:15px;margin:0 0 8px}
+.bd div{display:grid;grid-template-columns:minmax(150px,270px) 1fr;gap:4px 14px;padding:7px 0;border-top:1px solid var(--line)}
+.bd code{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);word-break:break-all}.bd span{color:var(--mut);font-size:14px}
+.scratch{margin-top:18px;background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px}
+.scratch h3{margin:0 0 4px;font-size:15px}
+.hb-card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.hb-card h3{margin:0 0 8px;font-size:16px}
+.hb-flow{background:var(--out);color:var(--outt);padding:12px;border-radius:8px;font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+#hover-card{position:fixed;z-index:999;pointer-events:none;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;width:400px;max-width:calc(100vw - 24px);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:12.5px;display:none}
+#hover-card .hc-title{font-weight:700;margin-bottom:4px;font-size:13px}
+#hover-card .hc-row{margin-top:6px}
+#hover-card .hc-lbl{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#hover-card code{display:block;background:var(--out);color:var(--outt);padding:4px 7px;border-radius:5px;font:11.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:2px;white-space:pre-wrap;word-break:break-all}
+@media(max-width:780px){
+  .app{grid-template-columns:1fr}
+  nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  nav .l{display:flex;flex-wrap:wrap;gap:4px}
+  nav button.cmd-btn{width:auto}
+  .bd div{grid-template-columns:1fr}
+  #hover-card{display:none!important}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav>
+    <div class="brand">
+      <h1>iptables builder</h1>
+      <div class="theme-sw" role="group" aria-label="Color theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav"></div>
+  </nav>
+  <main>
+    <div id="head"></div>
+    <div id="builder-workspace">
+      <div class="glob">
+        <div><b>Global binary &amp; runtime options</b> <small style="color:var(--mut)">(applies across all rules — IPv4, IPv6, legacy, and nf_tables backends)</small></div>
+        <div class="g" style="margin:8px 0 0" id="glob"></div>
+      </div>
+      <div class="fg" id="form"></div>
+      <div id="ex-info"></div>
+      <div id="warns"></div>
+      <div class="out">
+        <pre id="cmd"></pre>
+        <div class="bar">
+          <button id="cp" type="button">Copy command</button>
+          <button class="s" id="add-scr" type="button">+ Add to script</button>
+          <select id="ex-sel" aria-label="Load grouped example"></select>
+          <button class="s" id="rs" type="button">Reset</button>
+        </div>
+        <div class="tier-bar">
+          <span style="font:600 11.5px system-ui;color:#94a3b8">Filter level:</span>
+          <div class="tier-tabs" id="tier-tabs"></div>
+        </div>
+        <div class="tier-pills" id="tier-pills"></div>
+      </div>
+      <div class="bd" id="bd"></div>
+      <div class="scratch">
+        <h3>Script Accumulator</h3>
+        <p style="margin:0 0 6px;font-size:13px;color:var(--mut)">Click <b>+ Add to script</b> on any rule above to assemble a complete firewall script. Save persistently with <code>iptables-save &gt; /etc/iptables/rules.v4</code>.</p>
+        <textarea id="scratch-box" spellcheck="false" placeholder="#!/bin/bash&#10;# Added iptables rules collect here..."></textarea>
+        <div class="bar">
+          <button id="cp-scr" type="button">Copy script</button>
+          <button class="s" id="clr-scr" type="button" style="color:var(--ink);border-color:var(--line)">Clear</button>
+        </div>
+      </div>
+    </div>
+    <div id="special-workspace" hidden></div>
+  </main>
+</div>
+<div id="hover-card" role="tooltip"></div>
+
+<script>
+const T=(k,l,f,h,p,o,ex)=>({k,l,f,t:'t',h,p,o,ex});
+const S=(k,l,f,o,h,ex)=>({k,l,f,t:'s',o,h,ex});
+const C=(k,l,f,h,ex)=>({k,l,f,t:'c',h,ex});
+
+const q=v=>/^[\w.,:\/@%+=-]+$/.test(v)?v:"'"+String(v).replace(/'/g,"'\\''")+"'";
+const TIERS=['Beginner','Intermediate','Advanced','GOD Level'];
+
+const G={
+  sudo:true,
+  bin:'iptables',
+  table:'filter',
+  wait:''
+};
+
+const MATCH_COMMON=[
+  S('proto','Protocol','-p',['','tcp','udp','icmp','icmpv6','ipv6-icmp','sctp','esp','ah','gre','all'],'Layer-4 protocol to match.','Basic: tcp | Adv: icmpv6'),
+  C('n_proto','Negate protocol (!)','','Invert protocol match (! -p).'),
+  T('src','Source IP / CIDR','-s','Source address or network (e.g. 203.0.113.0/24).','192.168.1.0/24',null,'Basic: 203.0.113.5 | Adv: 10.0.0.0/8'),
+  C('n_src','Negate source (!)','','Invert source match (! -s).'),
+  T('dst','Destination IP / CIDR','-d','Destination address or network.','192.168.1.10',null,'Basic: 198.51.100.23 | Adv: 10.0.0.25'),
+  C('n_dst','Negate destination (!)','','Invert destination match (! -d).'),
+  T('in','In interface','-i','Ingress network interface (INPUT, FORWARD, PREROUTING).','eth0',null,'Basic: lo | Adv: eth0'),
+  C('n_in','Negate in-if (!)','','Invert ingress interface (! -i eth0).'),
+  T('out','Out interface','-o','Egress network interface (OUTPUT, FORWARD, POSTROUTING).','eth1',null,'Basic: eth0 | Adv: wg0'),
+  C('n_out','Negate out-if (!)','','Invert egress interface (! -o docker0).'),
+  T('sport','Source port(s)','--sport','Single port or range (1024:65535).','',null,'Basic: 67 | Adv: 1024:65535'),
+  T('dport','Dest port(s)','--dport','Single port or range (8000:8100).','22',null,'Basic: 22 | Adv: 8000:8100'),
+  C('n_dport','Negate dest port (!)','','Invert destination port (! --dport 443).')
+];
+
+const SCRIPTS=[
+  {
+    num:'Script 1',title:'Safe apply with 30-second automatic rollback',
+    what:'Applies a rules file atomically after syntax testing, then waits 30 seconds for you to type YES. If SSH is cut off, it automatically restores the backup.',
+    how:'iptables-restore loads the whole ruleset in one transaction. Run inside screen or tmux so the timer survives an SSH drop.',
+    code:`#!/bin/bash
+# safe-apply.sh <rules-file>
+RULES=\${1:?usage: safe-apply.sh rules-file}
+BACKUP=/root/iptables.before.\$(date +%s)
+
+iptables-save > \$BACKUP
+iptables-restore --test < \$RULES || { echo 'Syntax error, nothing applied'; exit 1; }
+iptables-restore < \$RULES
+
+echo 'Rules applied. Type YES within 30 seconds to keep them.'
+read -t 30 ANSWER
+if [[ \$ANSWER == YES ]]; then
+  echo 'Kept.'
+else
+  iptables-restore < \$BACKUP
+  echo 'Rolled back to the previous rules.'
+fi`
+  },
+  {
+    num:'Script 2',title:'Single server baseline (default deny)',
+    what:'Secures a public web server: sets ACCEPT policies before flushing, allows lo, ESTABLISHED/RELATED, rate-limited ICMP, admin SSH, HTTP/HTTPS, logs drops, and sets DROP policy last.',
+    how:'Established traffic sits near the top (fast path). Unmatched packets get rate-limited logging before hitting the INPUT DROP policy.',
+    code:`#!/bin/bash
+# server-baseline.sh
+IPT=/sbin/iptables
+ADMIN=203.0.113.0/24
+
+$IPT -P INPUT ACCEPT; $IPT -P FORWARD ACCEPT; $IPT -P OUTPUT ACCEPT
+$IPT -F; $IPT -X; $IPT -Z
+
+$IPT -A INPUT -i lo -j ACCEPT
+$IPT -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+$IPT -A INPUT -m conntrack --ctstate INVALID -j DROP
+
+$IPT -A INPUT -p icmp --icmp-type echo-request -m limit --limit 1/s --limit-burst 5 -j ACCEPT
+$IPT -A INPUT -p icmp --icmp-type destination-unreachable -j ACCEPT
+$IPT -A INPUT -p icmp --icmp-type time-exceeded -j ACCEPT
+
+$IPT -A INPUT -p tcp -s $ADMIN --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+$IPT -A INPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW -j ACCEPT
+
+$IPT -A INPUT -m limit --limit 5/min -j LOG --log-prefix 'IPT-INPUT-DROP: '
+$IPT -P INPUT DROP
+$IPT -P FORWARD DROP`
+  },
+  {
+    num:'Script 3',title:'SSH brute-force guard with 1-hour ipset auto-ban',
+    what:'Exempts admin CIDR, tracks new SSH hits with recent, logs & adds offenders to a 3600s timed ipset on the 4th hit within 60s, and drops them at position 1.',
+    how:'Uses -C idempotency checks so the script can be re-run safely at any time without duplicating rules.',
+    code:`#!/bin/bash
+# ssh-guard.sh
+ADMIN=203.0.113.0/24
+ipset create -exist banned hash:ip timeout 3600
+
+iptables -C INPUT -m set --match-set banned src -j DROP 2>/dev/null || iptables -I INPUT 1 -m set --match-set banned src -j DROP
+
+iptables -N SSH_GUARD 2>/dev/null
+iptables -F SSH_GUARD
+iptables -A SSH_GUARD -s $ADMIN -j ACCEPT
+iptables -A SSH_GUARD -m recent --name SSH --set
+iptables -A SSH_GUARD -m recent --name SSH --update --seconds 60 --hitcount 4 -j LOG --log-prefix 'SSH-BAN: '
+iptables -A SSH_GUARD -m recent --name SSH --update --seconds 60 --hitcount 4 -j SET --add-set banned src --exist
+iptables -A SSH_GUARD -m recent --name SSH --update --seconds 60 --hitcount 4 -j DROP
+
+SPEC='-p tcp --dport 22 -m conntrack --ctstate NEW -j SSH_GUARD'
+iptables -C INPUT $SPEC 2>/dev/null || iptables -A INPUT $SPEC`
+  },
+  {
+    num:'Script 4',title:'3-zone gateway router (WAN, LAN, Guest Wi-Fi + Hairpin NAT)',
+    what:'Turns a Linux box into a 3-zone router: isolates Guest Wi-Fi (eth2) from LAN (eth1), publishes internal web server 192.168.1.10 with Hairpin NAT, and clamps TCP MSS.',
+    how:'conntrack --ctstate DNAT permits all forwarded connections created by nat PREROUTING rules automatically.',
+    code:`#!/bin/bash
+# gateway.sh
+WAN=eth0; LAN=eth1; GUEST=eth2
+LANNET=192.168.1.0/24
+WEB=192.168.1.10
+PUBIP=203.0.113.10
+IPT=iptables
+
+sysctl -w net.ipv4.ip_forward=1 > /dev/null
+$IPT -P INPUT ACCEPT; $IPT -P FORWARD ACCEPT; $IPT -P OUTPUT ACCEPT
+$IPT -F; $IPT -X; $IPT -Z; $IPT -t nat -F; $IPT -t mangle -F
+
+$IPT -A INPUT -i lo -j ACCEPT
+$IPT -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+$IPT -A INPUT -m conntrack --ctstate INVALID -j DROP
+$IPT -A INPUT -i $LAN -p tcp --dport 22 -j ACCEPT
+$IPT -A INPUT -i $LAN -p udp -m multiport --dports 53,67 -j ACCEPT
+$IPT -A INPUT -i $LAN -p tcp --dport 53 -j ACCEPT
+$IPT -A INPUT -i $GUEST -p udp -m multiport --dports 53,67 -j ACCEPT
+$IPT -A INPUT -p icmp --icmp-type echo-request -m limit --limit 5/s -j ACCEPT
+
+$IPT -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+$IPT -A FORWARD -m conntrack --ctstate INVALID -j DROP
+$IPT -A FORWARD -i $LAN -o $WAN -j ACCEPT
+$IPT -A FORWARD -i $GUEST -o $WAN -j ACCEPT
+$IPT -A FORWARD -m conntrack --ctstate DNAT -j ACCEPT
+
+$IPT -t nat -A POSTROUTING -o $WAN -j MASQUERADE
+$IPT -t nat -A PREROUTING -i $WAN -p tcp -m multiport --dports 80,443 -j DNAT --to-destination $WEB
+$IPT -t nat -A PREROUTING -i $LAN -d $PUBIP -p tcp -m multiport --dports 80,443 -j DNAT --to-destination $WEB
+$IPT -t nat -A POSTROUTING -o $LAN -s $LANNET -d $WEB -j MASQUERADE
+
+$IPT -t mangle -A FORWARD -p tcp --tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu
+$IPT -P INPUT DROP; $IPT -P FORWARD DROP`
+  },
+  {
+    num:'Script 5',title:'Layered DDoS, scan & SYNPROXY hardening',
+    what:'4-layer defense: (1) raw-table stateless drops of scans & bogons, (2) per-IP SYN rate limits, (3) per-IP connlimit, (4) kernel SYNPROXY TCP handshake validation.',
+    how:'Filters attacks from cheapest (raw PREROUTING before conntrack) to full TCP SYN cookie validation.',
+    code:`#!/bin/bash
+# ddos-hardening.sh
+WAN=eth0
+PORTS=80,443
+
+sysctl -w net.ipv4.tcp_syncookies=1 net.ipv4.tcp_timestamps=1 net.netfilter.nf_conntrack_tcp_loose=0 net.ipv4.conf.all.rp_filter=1 > /dev/null
+
+# Layer 1: raw table pre-conntrack drops
+iptables -t raw -A PREROUTING -i $WAN -f -j DROP
+iptables -t raw -A PREROUTING -i $WAN -p tcp --tcp-flags ALL NONE -j DROP
+iptables -t raw -A PREROUTING -i $WAN -p tcp --tcp-flags ALL ALL -j DROP
+iptables -t raw -A PREROUTING -i $WAN -p tcp --tcp-flags SYN,FIN SYN,FIN -j DROP
+iptables -t raw -A PREROUTING -i $WAN -p tcp --tcp-flags SYN,RST SYN,RST -j DROP
+iptables -t raw -A PREROUTING -i $WAN -s 10.0.0.0/8 -j DROP
+iptables -t raw -A PREROUTING -i $WAN -s 172.16.0.0/12 -j DROP
+iptables -t raw -A PREROUTING -i $WAN -s 192.168.0.0/16 -j DROP
+iptables -t raw -A PREROUTING -i $WAN -s 127.0.0.0/8 -j DROP
+
+# Layer 2 & 3: per-source SYN rate and concurrent connection limits
+iptables -A INPUT -p tcp -m multiport --dports $PORTS --syn -m hashlimit --hashlimit-name syn --hashlimit-mode srcip --hashlimit-above 30/sec --hashlimit-burst 60 -j DROP
+iptables -A INPUT -p tcp -m multiport --dports $PORTS --syn -m connlimit --connlimit-above 80 --connlimit-mask 32 -j REJECT --reject-with tcp-reset
+
+# Layer 4: SYNPROXY
+iptables -t raw -A PREROUTING -p tcp -m multiport --dports $PORTS --syn -j CT --notrack
+iptables -A INPUT -p tcp -m multiport --dports $PORTS -m conntrack --ctstate INVALID,UNTRACKED -j SYNPROXY --sack-perm --timestamps --wscale 7 --mss 1460
+iptables -A INPUT -m conntrack --ctstate INVALID -j DROP`
+  },
+  {
+    num:'Script 6',title:'Dual-WAN load balancing with CONNMARK & failover',
+    what:'Balances LAN flows 50/50 across two uplinks (eth0 and eth3), pins established flows via CONNMARK, and ensures inbound connections reply via the link they arrived on.',
+    how:'rp_filter=2 enables loose reverse-path filtering so asymmetric multi-WAN packets are accepted.',
+    code:`#!/bin/bash
+# dual-wan.sh
+LAN=eth1
+A=eth0; A_GW=203.0.113.1
+B=eth3; B_GW=198.18.0.1
+
+sysctl -w net.ipv4.conf.all.rp_filter=2 > /dev/null
+
+ip route replace default via $A_GW dev $A table 101
+ip route replace default via $B_GW dev $B table 102
+ip rule del fwmark 1 table 101 2>/dev/null; ip rule add fwmark 1 table 101 priority 100
+ip rule del fwmark 2 table 102 2>/dev/null; ip rule add fwmark 2 table 102 priority 101
+
+iptables -t mangle -A PREROUTING -i $LAN -j CONNMARK --restore-mark
+iptables -t mangle -A PREROUTING -i $LAN -m mark ! --mark 0 -j ACCEPT
+iptables -t mangle -A PREROUTING -i $LAN -m statistic --mode random --probability 0.5 -j MARK --set-mark 1
+iptables -t mangle -A PREROUTING -i $LAN -m mark --mark 0 -j MARK --set-mark 2
+iptables -t mangle -A PREROUTING -i $LAN -j CONNMARK --save-mark
+
+iptables -t mangle -A PREROUTING -i $A -m conntrack --ctstate NEW -j CONNMARK --set-mark 1
+iptables -t mangle -A PREROUTING -i $B -m conntrack --ctstate NEW -j CONNMARK --set-mark 2
+iptables -t mangle -A OUTPUT -j CONNMARK --restore-mark
+
+iptables -t nat -A POSTROUTING -o $A -j MASQUERADE
+iptables -t nat -A POSTROUTING -o $B -j MASQUERADE`
+  },
+  {
+    num:'Script 7',title:'Transparent web proxy (Squid 3128) with bypass list',
+    what:'Redirects outbound LAN HTTP (port 80) into Squid on port 3128 via custom nat chain PROXY while exempting local RFC1918 and server IPs.',
+    how:'Blocks UDP/443 (QUIC) on FORWARD so browsers cleanly fall back to TCP/443.',
+    code:`#!/bin/bash
+# transparent-proxy.sh
+LAN=eth1
+
+iptables -t nat -N PROXY 2>/dev/null
+iptables -t nat -F PROXY
+iptables -t nat -A PROXY -d 192.168.0.0/16 -j RETURN
+iptables -t nat -A PROXY -s 192.168.1.10 -j RETURN
+iptables -t nat -A PROXY -p tcp --dport 80 -j REDIRECT --to-ports 3128
+
+iptables -t nat -C PREROUTING -i $LAN -p tcp --dport 80 -j PROXY 2>/dev/null || iptables -t nat -A PREROUTING -i $LAN -p tcp --dport 80 -j PROXY
+iptables -I FORWARD 1 -i $LAN -p udp --dport 443 -j REJECT --reject-with icmp-port-unreachable`
+  },
+  {
+    num:'Script 8',title:'Docker host guard (DOCKER-USER chain)',
+    what:'Restricts published Docker container ports from WAN without touching Docker auto-generated chains, matching original pre-DNAT ports via --ctorigdstport.',
+    how:'Never write rules into Docker own DOCKER or DOCKER-ISOLATION-* chains; Docker rebuilds them on restart.',
+    code:`#!/bin/bash
+# docker-guard.sh
+WAN=eth0
+OFFICE=203.0.113.0/24
+
+iptables -N DOCKER-USER 2>/dev/null
+iptables -F DOCKER-USER
+iptables -A DOCKER-USER -i $WAN -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN
+iptables -A DOCKER-USER -i $WAN -s $OFFICE -j RETURN
+iptables -A DOCKER-USER -i $WAN -p tcp -m conntrack --ctorigdstport 443 --ctdir ORIGINAL -j RETURN
+iptables -A DOCKER-USER -i $WAN -j DROP
+iptables -A DOCKER-USER -j RETURN`
+  },
+  {
+    num:'Script 9',title:'Dual-stack IPv6 baseline (ip6tables + ICMPv6 NDP)',
+    what:'Default-deny IPv6 firewall preserving mandatory ICMPv6 Neighbor Discovery (hop-limit 255), Packet Too Big (PMTUD), DHCPv6, and SSH/HTTP/HTTPS.',
+    how:'ip6tables maintains completely separate tables from IPv4 iptables; dual-stack hosts need both.',
+    code:`#!/bin/bash
+# ipv6-baseline.sh
+IP6=ip6tables
+$IP6 -P INPUT ACCEPT; $IP6 -P FORWARD ACCEPT; $IP6 -F; $IP6 -X
+
+$IP6 -A INPUT -i lo -j ACCEPT
+$IP6 -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+$IP6 -A INPUT -m conntrack --ctstate INVALID -j DROP
+
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type neighbour-solicitation -m hl --hl-eq 255 -j ACCEPT
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type neighbour-advertisement -m hl --hl-eq 255 -j ACCEPT
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type router-advertisement -s fe80::/10 -m hl --hl-eq 255 -j ACCEPT
+
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type destination-unreachable -j ACCEPT
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type packet-too-big -j ACCEPT
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type time-exceeded -j ACCEPT
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type parameter-problem -j ACCEPT
+$IP6 -A INPUT -p ipv6-icmp --icmpv6-type echo-request -m limit --limit 5/s -j ACCEPT
+
+$IP6 -A INPUT -s fe80::/10 -p udp --dport 546 -j ACCEPT
+$IP6 -A INPUT -p tcp -m multiport --dports 22,80,443 -m conntrack --ctstate NEW -j ACCEPT
+
+$IP6 -P INPUT DROP; $IP6 -P FORWARD DROP`
+  },
+  {
+    num:'Script 10',title:'Persistence, systemd service & rule-hit audit',
+    what:'Saves ipset and iptables rules for atomic boot restoration before network-pre.target, plus commands to audit top hit rules and zero-hit dead rules.',
+    how:'ipset restore must run before iptables-restore because rules referencing a missing ipset fail to load.',
+    code:`# Save ipset and iptables rules
+ipset save > /etc/ipset.conf
+iptables-save > /etc/iptables/rules.v4
+
+# /etc/systemd/system/firewall.service
+# [Unit]
+# Description=Restore ipset and iptables rules
+# Before=network-pre.target
+# Wants=network-pre.target
+# [Service]
+# Type=oneshot
+# RemainAfterExit=yes
+# ExecStart=/sbin/ipset restore -exist -file /etc/ipset.conf
+# ExecStart=/sbin/iptables-restore /etc/iptables/rules.v4
+# [Install]
+# WantedBy=multi-user.target
+
+# Top 10 busiest rules vs zero-hit rules:
+iptables -L INPUT -n -v -x --line-numbers | awk 'NR>2' | sort -k2 -nr | head -10
+iptables -L INPUT -n -v -x --line-numbers | awk 'NR>2 && $2==0'`
+  }
+];
+
+const CMDS=[
+{
+  g:'Filtering & Rules',id:'append-insert',label:'Allow / Block Rules (-A / -I)',
+  d:'Appends (-A) or inserts (-I) packet-filtering rules into filter/FORWARD chains with stateful conntrack, multiport, rate-limit, and logging targets.',
+  tips:['Rules evaluate top-to-bottom and first terminating match wins: use -I 1 to place emergency blocks above existing ACCEPT rules.','Always allow lo and ESTABLISHED,RELATED before setting -P INPUT DROP.'],
+  f:[
+    S('act','Rule action','',['A (-A Append at bottom)','I (-I Insert at position)'],'Append to end of chain or insert at a specific index.',null,'Basic: A | Adv: I'),
+    T('chain','Chain','','Built-in or custom chain (INPUT, FORWARD, OUTPUT, DOCKER-USER).','INPUT',['INPUT','FORWARD','OUTPUT','DOCKER-USER','SSH_GUARD'],'Basic: INPUT | Adv: DOCKER-USER'),
+    T('num','Insert position','','Rule index when using -I (default 1 = top).','',null,'Basic: 1 | Adv: 2'),
+    ...MATCH_COMMON,
+    T('ctstate','Conntrack states','-m conntrack --ctstate','NEW, ESTABLISHED, RELATED, INVALID, UNTRACKED, DNAT.','',null,'Basic: ESTABLISHED,RELATED | Adv: NEW'),
+    T('ctorigport','Orig pre-DNAT port','--ctorigdstport','Original destination port before Docker/DNAT rewrite.','',null,'Basic: 8080 | Adv: 443'),
+    T('mports','Multiport dports','-m multiport --dports','Up to 15 comma-separated ports or ranges.','',null,'Basic: 80,443 | Adv: 22,80,443,8080'),
+    T('icmp','ICMP / ICMPv6 type','--icmp-type','echo-request, destination-unreachable, packet-too-big, neighbour-solicitation.','',null,'Basic: echo-request | Adv: packet-too-big'),
+    T('limit','Rate limit','-m limit --limit','Token-bucket rate limit (1/s, 2/sec, 5/min).','',null,'Basic: 1/s | Adv: 5/min'),
+    T('burst','Rate burst','--limit-burst','Initial burst bucket size.','',null,'Basic: 5 | Adv: 10'),
+    T('comment','Rule comment','-m comment --comment','Human-readable note stored inside the rule.','',null,'Basic: allow ssh | Adv: monitoring server'),
+    S('target','Target verdict (-j)','-j',['ACCEPT','DROP','REJECT','LOG','RETURN','CUSTOM_CHAIN'],'Action taken when packet matches.','Basic: ACCEPT | Adv: LOG'),
+    S('rej','Reject with','--reject-with',['','tcp-reset','icmp-port-unreachable','icmp-admin-prohibited'],'Error packet sent when Target is REJECT.','Basic: tcp-reset'),
+    T('logpfx','Log prefix','--log-prefix','Kernel log prefix (up to 29 chars) when Target is LOG.','',null,'Basic: IPT-DROP: | Adv: SSH-NEW: '),
+    T('cchain','Custom target chain','','Target chain name when Target is CUSTOM_CHAIN.','',null,'Basic: SSH_GUARD | Adv: WEB')
+  ],
+  w:v=>[
+    ...(v.target==='REJECT'&&v.rej==='tcp-reset'&&v.proto!=='tcp'?['--reject-with tcp-reset requires -p tcp.']:[]),
+    ...((v.sport||v.dport||v.mports)&&!['tcp','udp','sctp'].includes(v.proto)?['Port flags require -p tcp or -p udp.']:[])
+  ],
+  b:v=>{
+    const p=[];
+    const a=v.act&&v.act.startsWith('I')?'-I':'-A';
+    const ch=v.chain||'INPUT';
+    p.push([a+' '+ch+(a==='-I'&&v.num?' '+q(v.num):''),a==='-I'?'Insert rule into '+ch:'Append rule to end of '+ch]);
+    if(v.in)p.push([(v.n_in?'! ':'')+'-i '+q(v.in),'Match ingress interface '+v.in]);
+    if(v.out)p.push([(v.n_out?'! ':'')+'-o '+q(v.out),'Match egress interface '+v.out]);
+    if(v.proto)p.push([(v.n_proto?'! ':'')+'-p '+v.proto,'Match protocol '+v.proto]);
+    if(v.src)p.push([(v.n_src?'! ':'')+'-s '+q(v.src),'Match source '+v.src]);
+    if(v.dst)p.push([(v.n_dst?'! ':'')+'-d '+q(v.dst),'Match destination '+v.dst]);
+    if(v.sport)p.push(['--sport '+q(v.sport),'Match source port(s) '+v.sport]);
+    if(v.dport)p.push([(v.n_dport?'! ':'')+'--dport '+q(v.dport),'Match destination port(s) '+v.dport]);
+    if(v.mports)p.push(['-m multiport --dports '+q(v.mports),'Match multiple destination ports']);
+    if(v.icmp){
+      const isV6=G.bin.startsWith('ip6tables');
+      p.push([isV6?'-m icmpv6 --icmpv6-type '+q(v.icmp):'--icmp-type '+q(v.icmp),'Match ICMP type '+v.icmp]);
+    }
+    if(v.ctstate||v.ctorigport){
+      const sub=['-m conntrack'];
+      if(v.ctstate)sub.push('--ctstate '+q(v.ctstate));
+      if(v.ctorigport)sub.push('--ctorigdstport '+q(v.ctorigport),'--ctdir ORIGINAL');
+      p.push([sub.join(' '),'Connection tracking state/original-port match']);
+    }
+    if(v.limit){
+      p.push(['-m limit --limit '+q(v.limit)+(v.burst?' --limit-burst '+q(v.burst):''),'Rate-limit matching packets']);
+    }
+    if(v.comment)p.push(['-m comment --comment '+q(v.comment),'Attach inline rule comment']);
+    if(v.target){
+      if(v.target==='CUSTOM_CHAIN'&&v.cchain)p.push(['-j '+q(v.cchain),'Jump to user-defined chain '+v.cchain]);
+      else if(v.target==='REJECT')p.push(['-j REJECT'+(v.rej?' --reject-with '+v.rej:''),'Reject packet with immediate error']);
+      else if(v.target==='LOG')p.push(['-j LOG'+(v.logpfx?' --log-prefix '+q(v.logpfx):''),'Write packet header to kernel log (non-terminating)']);
+      else if(v.target!=='CUSTOM_CHAIN')p.push(['-j '+v.target,'Verdict: '+v.target]);
+    }
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'#8 Allow loopback interface (lo)',v:{act:'A (-A Append at bottom)',chain:'INPUT',in:'lo',target:'ACCEPT'},exp:'Always allow loopback—local daemons (Redis, Postgres, systemd) break without 127.0.0.1/::1 access.'},
+    {tier:'Beginner',name:'#10 Allow incoming SSH (TCP 22)',v:{act:'A (-A Append at bottom)',chain:'INPUT',proto:'tcp',dport:'22',target:'ACCEPT'},exp:'Opens TCP port 22 for SSH. Add before setting -P INPUT DROP.'},
+    {tier:'Beginner',name:'#15 Allow SSH only from office network (203.0.113.0/24)',v:{act:'A (-A Append at bottom)',chain:'INPUT',proto:'tcp',src:'203.0.113.0/24',dport:'22',target:'ACCEPT'},exp:'Restricts SSH logins strictly to the trusted office CIDR.'},
+    {tier:'Beginner',name:'#20 Insert trusted IP at position 1 (-I INPUT 1)',v:{act:'I (-I Insert at position)',chain:'INPUT',num:'1',src:'203.0.113.5',target:'ACCEPT'},exp:'Places 203.0.113.5 at the very top of INPUT so it wins over any lower DROP rules.'},
+    {tier:'Intermediate',name:'#9 / #26 Allow ESTABLISHED,RELATED return traffic',v:{act:'A (-A Append at bottom)',chain:'INPUT',ctstate:'ESTABLISHED,RELATED',target:'ACCEPT'},exp:'Core stateful rule: permits replies to outbound connections initiated by this host.'},
+    {tier:'Intermediate',name:'#33 Allow HTTP, HTTPS & 8080 in one rule (multiport)',v:{act:'A (-A Append at bottom)',chain:'INPUT',proto:'tcp',mports:'80,443,8080',target:'ACCEPT'},exp:'Matches multiple ports in a single rule using -m multiport.'},
+    {tier:'Intermediate',name:'#35 Drop all TCP ports EXCEPT 443 from subnet (! --dport)',v:{act:'A (-A Append at bottom)',chain:'INPUT',src:'198.51.100.0/24',proto:'tcp',n_dport:1,dport:'443',target:'DROP'},exp:'Uses ! negation to block every TCP port other than 443 from 198.51.100.0/24.'},
+    {tier:'Intermediate',name:'#45 Drop INVALID conntrack state packets',v:{act:'A (-A Append at bottom)',chain:'INPUT',ctstate:'INVALID',target:'DROP'},exp:'Drops malformed or out-of-window packets belonging to no valid connection.'},
+    {tier:'Intermediate',name:'#48 Rate-limit ICMP ping to 1/s (burst 4)',v:{act:'A (-A Append at bottom)',chain:'INPUT',proto:'icmp',icmp:'echo-request',limit:'1/s',burst:'4',target:'ACCEPT'},exp:'Allows 1 ping/sec with a burst of 4; follow with a DROP rule for excess pings.'},
+    {tier:'Intermediate',name:'#52 Refuse Telnet with immediate TCP Reset',v:{act:'A (-A Append at bottom)',chain:'INPUT',proto:'tcp',dport:'23',target:'REJECT',rej:'tcp-reset'},exp:'Sends an immediate TCP RST so internal clients fail fast instead of timing out.'},
+    {tier:'Intermediate',name:'#56 Rate-limited kernel logging (5/min)',v:{act:'A (-A Append at bottom)',chain:'INPUT',limit:'5/min',burst:'10',target:'LOG',logpfx:'IPT-DROP: '},exp:'Logs unmatched packets to journalctl -k / dmesg at max 5 lines/min so floods cannot fill /var/log.'},
+    {tier:'Intermediate',name:'#58 Annotate rule with inline comment',v:{act:'A (-A Append at bottom)',chain:'INPUT',src:'203.0.113.5',comment:'monitoring server',target:'ACCEPT'},exp:'Stores human documentation directly inside iptables -L and -S output.'},
+    {tier:'Advanced',name:'#86 Allow all DNAT port-forwarded flows in one rule',v:{act:'A (-A Append at bottom)',chain:'FORWARD',ctstate:'DNAT',target:'ACCEPT'},exp:'Authorizes any forwarded connection translated by a nat PREROUTING DNAT rule.'},
+    {tier:'Advanced',name:'#89 Guest Wi-Fi isolation (block eth2 -> eth1)',v:{act:'I (-I Insert at position)',chain:'FORWARD',num:'1',in:'eth2',out:'eth1',target:'DROP'},exp:'Prevents guest Wi-Fi clients on eth2 from reaching the private LAN on eth1.'},
+    {tier:'GOD Level',name:'#158 Docker pre-DNAT port guard on DOCKER-USER',v:{act:'I (-I Insert at position)',chain:'DOCKER-USER',in:'eth0',proto:'tcp',ctorigport:'8080',n_src:1,src:'203.0.113.0/24',target:'DROP'},exp:'Matches original pre-DNAT port 8080 on Docker-published containers before Docker rewrites destination ports.'}
+  ]
+},
+{
+  g:'Filtering & Rules',id:'manage-rules',label:'Delete / Replace / Check (-D/-R/-C)',
+  d:'Deletes rules by index or exact match (-D), replaces a rule in place (-R), or tests whether a rule exists (-C) in idempotent scripts.',
+  tips:['-C returns exit code 0 if the exact rule exists and 1 otherwise—ideal for shell scripts without creating duplicate rules.'],
+  f:[
+    S('act','Operation','',['D (-D Delete rule)','R (-R Replace rule)','C (-C Check rule exists)'],'Delete, replace in-place, or check rule existence.','Basic: D | Adv: C'),
+    T('chain','Chain','','Target chain name.','INPUT',['INPUT','FORWARD','OUTPUT','DOCKER-USER'],'Basic: INPUT | Adv: DOCKER-USER'),
+    T('num','Rule number (for -D / -R)','','Line number from iptables -L -n --line-numbers (leave empty if matching by spec).','3',null,'Basic: 3 | Adv: 2'),
+    S('proto','Protocol','-p',['','tcp','udp','icmp'],'Protocol (when matching by rule spec).','Basic: tcp'),
+    T('src','Source IP','-s','Source address (when matching by rule spec).','',null,'Basic: 198.51.100.23'),
+    T('dport','Dest port','--dport','Destination port (when matching by rule spec).','',null,'Basic: 22 | Adv: 2222'),
+    S('target','Target (-j)','-j',['','ACCEPT','DROP','REJECT'],'Target verdict (when matching by rule spec).','Basic: DROP | Adv: ACCEPT')
+  ],
+  b:v=>{
+    const a=v.act.split(' ')[0];
+    const ch=v.chain||'INPUT';
+    const p=[['-'+a+' '+ch+(v.num?' '+q(v.num):''),{D:'Delete rule from ',R:'Replace rule in ',C:'Check rule in '}[a]+ch]];
+    if(v.proto)p.push(['-p '+v.proto,'Protocol '+v.proto]);
+    if(v.src)p.push(['-s '+q(v.src),'Source '+v.src]);
+    if(v.dport)p.push(['--dport '+q(v.dport),'Destination port '+v.dport]);
+    if(v.target)p.push(['-j '+v.target,'Target '+v.target]);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'#22 Delete rule number 3 from INPUT',v:{act:'D (-D Delete rule)',chain:'INPUT',num:'3'},exp:'Deletes rule at index 3 in INPUT (get exact index numbers from iptables -L INPUT -n --line-numbers).'},
+    {tier:'Beginner',name:'#23 Delete rule by exact specification',v:{act:'D (-D Delete rule)',chain:'INPUT',src:'198.51.100.23',target:'DROP'},exp:'Removes the rule matching -s 198.51.100.23 -j DROP without needing its line number.'},
+    {tier:'Beginner',name:'#24 Replace rule number 2 in INPUT (-R)',v:{act:'R (-R Replace rule)',chain:'INPUT',num:'2',src:'198.51.100.24',target:'DROP'},exp:'Atomically overwrites rule #2 in INPUT in place.'},
+    {tier:'Intermediate',name:'#7 Check if SSH allow rule already exists (-C)',v:{act:'C (-C Check rule exists)',chain:'INPUT',proto:'tcp',dport:'22',target:'ACCEPT'},exp:'Exits 0 if the rule exists and 1 if missing—used in automation scripts to avoid duplicate rules.'}
+  ]
+},
+{
+  g:'Inspection & Chains',id:'inspect-flush',label:'List / Flush / Counters (-L/-S/-F/-Z)',
+  d:'Inspects active rules and packet/byte hit counters (-L, -S), zeroes counters (-Z), or flushes chains (-F).',
+  tips:['Always use -n (numeric) with -L so iptables does not stall on reverse DNS timeouts.','Flushing (-F) does NOT reset default chain policies (-P); set -P INPUT ACCEPT before flushing if INPUT is DROP.'],
+  f:[
+    S('act','Command','',['L (-L List rules)','S (-S Print rules as commands)','F (-F Flush chain)','Z (-Z Zero counters)'],'Inspection or maintenance operation.','Basic: L | Adv: S'),
+    T('chain','Chain (optional)','','Leave blank for all chains in the table, or specify INPUT/FORWARD/OUTPUT.','',null,'Basic: (blank = all) | Adv: INPUT'),
+    C('n','Numeric output (-n)','-n','Skip DNS lookups and show raw IPs and port numbers.'),
+    C('v','Verbose counters (-v)','-v','Show packet/byte counters, interfaces, and rule options.'),
+    C('x','Exact counters (-x)','-x','Print exact unrounded byte/packet counts instead of K/M/G.'),
+    C('ln','Line numbers (--line-numbers)','--line-numbers','Show rule index numbers for -D / -I / -R.')
+  ],
+  w:v=>v.act&&v.act.startsWith('F')?['Flushing (-F) removes all allow rules while leaving -P policy untouched—ensure default policy is ACCEPT first to prevent SSH lockout.']:[],
+  b:v=>{
+    const a=v.act.split(' ')[0];
+    const p=[['-'+a+(v.chain?' '+q(v.chain):''),{L:'List rules',S:'Print rules in iptables-save syntax',F:'Flush (delete all rules)',Z:'Zero packet and byte counters'}[a]]];
+    if(a==='L'){
+      if(v.n)p.push(['-n','Numeric IP and port output (no DNS)']);
+      if(v.v)p.push(['-v','Verbose output with packet/byte counters and interfaces']);
+      if(v.x)p.push(['-x','Exact unrounded integer counters']);
+      if(v.ln)p.push(['--line-numbers','Print rule index numbers']);
+    }
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'#2 Everyday view: numeric, verbose, with line numbers',v:{act:'L (-L List rules)',n:1,v:1,ln:1},exp:'Shows all filter rules with packet/byte hit counters, numeric IPs/ports, and rule index numbers.'},
+    {tier:'Beginner',name:'#3 Inspect INPUT chain with line numbers',v:{act:'L (-L List rules)',chain:'INPUT',n:1,ln:1},exp:'Lists only the INPUT chain with index numbers.'},
+    {tier:'Beginner',name:'#5 Print active rules as copy-pasteable commands (-S)',v:{act:'S (-S Print rules as commands)'},exp:'Outputs exact iptables commands recreating every rule and policy in the table.'},
+    {tier:'Beginner',name:'#29 Zero packet and byte counters (-Z)',v:{act:'Z (-Z Zero counters)'},exp:'Resets all counters to 0 so you can measure fresh packet hits.'},
+    {tier:'Advanced',name:'#144 Print exact unrounded counters for monitoring scripts (-x)',v:{act:'L (-L List rules)',chain:'INPUT',n:1,v:1,x:1},exp:'Outputs exact byte and packet integers without K/M/G rounding.'}
+  ]
+},
+{
+  g:'Inspection & Chains',id:'chains-policy',label:'Policies & Custom Chains (-P/-N/-X/-E)',
+  d:'Sets default chain verdicts (-P ACCEPT/DROP) and creates (-N), renames (-E), or deletes (-X) user-defined chains.',
+  tips:['Set -P INPUT DROP and -P FORWARD DROP only AFTER adding allow rules for lo, ESTABLISHED,RELATED, and SSH.','A custom chain must have zero incoming jump references and be empty (-F) before -X can delete it.'],
+  f:[
+    S('act','Operation','',['P (-P Set default policy)','N (-N Create custom chain)','X (-X Delete empty chain)','E (-E Rename chain)'],'Chain or policy management operation.','Basic: P | Adv: N'),
+    T('chain','Chain name','','Built-in chain (for -P) or custom chain name (for -N/-X/-E).','INPUT',['INPUT','FORWARD','OUTPUT','SSH_GUARD','WEB'],'Basic: INPUT | Adv: SSH_GUARD'),
+    S('pol','Default policy (for -P)','',['DROP','ACCEPT'],'Default verdict when no rule in the chain matches.','Basic: DROP | Adv: ACCEPT'),
+    T('newname','New chain name (for -E)','','Destination name when renaming a chain.','SSH_FILTER',null,'Basic: SSH_FILTER')
+  ],
+  w:v=>v.act.startsWith('P')&&v.pol==='DROP'&&(v.chain==='INPUT'||v.chain==='OUTPUT')?['Setting -P '+v.chain+' DROP blocks all unmatched traffic immediately, including active SSH sessions if no allow rule exists.']:[],
+  b:v=>{
+    const a=v.act.split(' ')[0];
+    const ch=v.chain||'INPUT';
+    if(a==='P')return[['-P '+q(ch)+' '+(v.pol||'DROP'),'Set default policy of '+ch+' to '+(v.pol||'DROP')]];
+    if(a==='N')return[['-N '+q(ch),'Create new user-defined chain '+ch]];
+    if(a==='X')return[['-X'+(v.chain?' '+q(v.chain):''),'Delete empty user-defined chain'+(v.chain?' '+v.chain:'s')]];
+    return[['-E '+q(ch)+' '+q(v.newname||'NEW_CHAIN'),'Rename chain '+ch+' to '+(v.newname||'NEW_CHAIN')]];
+  },
+  examples:[
+    {tier:'Beginner',name:'#25 Set default INPUT policy to DROP (run LAST)',v:{act:'P (-P Set default policy)',chain:'INPUT',pol:'DROP'},exp:'Enforces default-deny on INPUT after allow rules are in place.'},
+    {tier:'Beginner',name:'#26 Emergency undo: set INPUT policy back to ACCEPT',v:{act:'P (-P Set default policy)',chain:'INPUT',pol:'ACCEPT'},exp:'Restores default-allow on INPUT.'},
+    {tier:'Intermediate',name:'#35 Create custom chain SSH_GUARD (-N)',v:{act:'N (-N Create custom chain)',chain:'SSH_GUARD'},exp:'Creates a dedicated user-defined chain to isolate SSH brute-force rules.'},
+    {tier:'Intermediate',name:'#61 Rename custom chain WEB to WEBSERVER (-E)',v:{act:'E (-E Rename chain)',chain:'WEB',newname:'WEBSERVER'},exp:'Renames a user-defined chain in place.'}
+  ]
+},
+{
+  g:'NAT & Mangling',id:'nat-dnat',label:'NAT, Port Forward & Redirect',
+  d:'Rewrites source and destination addresses/ports in the nat table: MASQUERADE, SNAT, DNAT port forwarding, Hairpin NAT, REDIRECT, and NETMAP.',
+  tips:['nat PREROUTING/POSTROUTING only inspects the FIRST packet of each connection; conntrack translates all subsequent packets automatically.','Remember to enable net.ipv4.ip_forward=1 and allow translated traffic in filter FORWARD.'],
+  f:[
+    S('mode','NAT operation','',['MASQUERADE (dynamic outbound SNAT)','SNAT (static public IP outbound)','DNAT (port forward inbound)','REDIRECT (local port proxy)','NETMAP (1:1 subnet mapping)'],'Address/port translation mode.','Basic: MASQUERADE | Adv: DNAT or TPROXY'),
+    T('chain','NAT chain','',['PREROUTING','POSTROUTING','OUTPUT'],'PREROUTING for inbound DNAT/REDIRECT; POSTROUTING for outbound SNAT/MASQUERADE.','POSTROUTING',['PREROUTING','POSTROUTING','OUTPUT'],'Basic: POSTROUTING | Adv: PREROUTING'),
+    S('proto','Protocol','-p',['','tcp','udp'],'Transport protocol (required when matching ports).','tcp'),
+    T('in','In interface','-i','Ingress interface (e.g. eth0 for WAN, eth1 for LAN).','',null,'Basic: eth0 | Adv: eth1'),
+    T('out','Out interface','-o','Egress WAN interface (for MASQUERADE/SNAT).','eth0',null,'Basic: eth0'),
+    T('src','Source IP / CIDR','-s','Client source address/subnet.','',null,'Basic: 192.168.1.0/24'),
+    T('dst','Destination IP / CIDR','-d','Original destination address/subnet.','',null,'Basic: 203.0.113.10'),
+    T('dport','External port(s)','--dport','Incoming destination port or range.','',null,'Basic: 8080 | Adv: 5000:5010'),
+    T('to','Target IP:port / CIDR','','--to-destination (DNAT), --to-source (SNAT), --to-ports (REDIRECT), or --to (NETMAP).','',null,'Basic: 192.168.1.10:80 | Adv: 3128'),
+    T('stat','Load-balance split','','Optional -m statistic rule (e.g. --mode nth --every 3 --packet 0).','',null,'Adv: --mode nth --every 3 --packet 0')
+  ],
+  b:v=>{
+    const ch=v.chain||'POSTROUTING';
+    const p=[['-A '+ch,'Append rule to nat '+ch]];
+    if(v.in)p.push(['-i '+q(v.in),'Ingress interface '+v.in]);
+    if(v.out)p.push(['-o '+q(v.out),'Egress interface '+v.out]);
+    if(v.proto)p.push(['-p '+v.proto,'Protocol '+v.proto]);
+    if(v.src)p.push(['-s '+q(v.src),'Source '+v.src]);
+    if(v.dst)p.push(['-d '+q(v.dst),'Destination '+v.dst]);
+    if(v.dport)p.push(['--dport '+q(v.dport),'Destination port '+v.dport]);
+    if(v.stat)p.push(['-m statistic '+v.stat,'Statistical load-balancing match']);
+    if(v.mode.startsWith('MASQUERADE'))p.push(['-j MASQUERADE','Rewrite source IP to outgoing interface address']);
+    else if(v.mode.startsWith('SNAT'))p.push(['-j SNAT --to-source '+q(v.to||'203.0.113.10'),'Rewrite source IP to static address/pool']);
+    else if(v.mode.startsWith('DNAT'))p.push(['-j DNAT --to-destination '+q(v.to||'192.168.1.10:80'),'Port-forward destination to '+v.to]);
+    else if(v.mode.startsWith('REDIRECT'))p.push(['-j REDIRECT --to-ports '+q(v.to||'3128'),'Redirect packet to local port '+v.to]);
+    else if(v.mode.startsWith('NETMAP'))p.push(['-j NETMAP --to '+q(v.to||'10.50.0.0/24'),'Stateless 1-to-1 subnet mapping']);
+    return p;
+  },
+  examples:[
+    {tier:'Intermediate',name:'#68 MASQUERADE LAN traffic sharing dynamic WAN IP',v:{mode:'MASQUERADE (dynamic outbound SNAT)',chain:'POSTROUTING',out:'eth0'},exp:'Shares eth0 dynamic/DHCP public IP with all routed outbound traffic.'},
+    {tier:'Intermediate',name:'#69 Static SNAT to fixed public IP 203.0.113.10',v:{mode:'SNAT (static public IP outbound)',chain:'POSTROUTING',out:'eth0',to:'203.0.113.10'},exp:'Faster than MASQUERADE when eth0 has a static IPv4 address.'},
+    {tier:'Intermediate',name:'#73 Port-forward external TCP 8080 to 192.168.1.10:80',v:{mode:'DNAT (port forward inbound)',chain:'PREROUTING',in:'eth0',proto:'tcp',dport:'8080',to:'192.168.1.10:80'},exp:'Forwards WAN TCP/8080 to internal web server 192.168.1.10:80 (pair with FORWARD ACCEPT).'},
+    {tier:'Intermediate',name:'#82 Transparent HTTP proxy redirect (80 -> local Squid 3128)',v:{mode:'REDIRECT (local port proxy)',chain:'PREROUTING',in:'eth1',proto:'tcp',dport:'80',to:'3128'},exp:'Redirects LAN HTTP traffic transparently to local proxy port 3128.'},
+    {tier:'Advanced',name:'#92 Nth-packet round-robin L4 load balancing across 3 backends',v:{mode:'DNAT (port forward inbound)',chain:'PREROUTING',proto:'tcp',dport:'80',stat:'--mode nth --every 3 --packet 0',to:'10.0.0.11'},exp:'Routes 1 out of every 3 new TCP/80 flows to backend 10.0.0.11.'},
+    {tier:'GOD Level',name:'#80 Stateless 1-to-1 subnet mapping (NETMAP)',v:{mode:'NETMAP (1:1 subnet mapping)',chain:'PREROUTING',dst:'198.51.100.0/24',to:'10.50.0.0/24'},exp:'Maps an entire /24 CIDR block 1-to-1 onto another /24 subnet.'}
+  ]
+},
+{
+  g:'NAT & Mangling',id:'adv-abuse',label:'Rate-Limit, Flood, Scanner & Payload',
+  d:'Protects services using per-IP hashlimit, connlimit, recent brute-force tracking, ipset O(1) blacklists, raw TCP flag scan drops, and string/time/owner matches.',
+  tips:['Drop malformed TCP scans (NULL, XMAS, SYN+FIN) in the raw table so conntrack never allocates state memory for them.','Use ipset when blocking more than a few dozen IPs to keep packet evaluation O(1).'],
+  f:[
+    S('preset_type','Protection module','',['hashlimit (per-IP rate limit)','connlimit (max concurrent sockets)','recent (SSH brute-force brake)','ipset (--match-set O(1) lookup)','TCP flags (NULL / XMAS / SYN+FIN scan)','string / hex-string (payload match)','time (office hours / date freeze)','owner (UID/GID outbound lock)'],
+      'Select specialized Netfilter extension module.',null,'Basic: recent | Adv: hashlimit or ipset'),
+    T('chain','Chain','','Target chain (INPUT, FORWARD, OUTPUT, PREROUTING).','INPUT',['INPUT','FORWARD','OUTPUT','PREROUTING'],'Basic: INPUT | Adv: PREROUTING'),
+    S('proto','Protocol','-p',['','tcp','udp','icmp'],'Transport protocol.','tcp'),
+    T('dport','Dest port','--dport','Destination port (e.g. 22, 80, 443).','22',null,'Basic: 22 | Adv: 80'),
+    C('syn','SYN packets only','--syn','Match initial TCP SYN handshakes.'),
+    T('arg1','Primary module parameter','','e.g. hashlimit-above (50/sec), connlimit-above (50), recent name (SSH), set name (blocklist src), tcp-flags mask (ALL), string (BitTorrent protocol), timestart (09:00), uid-owner (1001).','SSH',null),
+    T('arg2','Secondary parameter','','e.g. hashlimit-name (http), connlimit-mask (32), recent seconds:hitcount (60:4), tcp-flags comp (NONE), algo (bm), timestop (18:00).','60:4',null),
+    S('target','Action (-j)','-j',['DROP','REJECT','ACCEPT','SET'],'Verdict when matched.','DROP')
+  ],
+  b:v=>{
+    const ch=v.chain||'INPUT';
+    const p=[['-A '+ch,'Append protection rule to '+ch]];
+    if(v.proto)p.push(['-p '+v.proto,'Protocol '+v.proto]);
+    if(v.syn)p.push(['--syn','Match TCP SYN packets only']);
+    if(v.dport)p.push(['--dport '+q(v.dport),'Destination port '+v.dport]);
+    const m=v.preset_type;
+    if(m.startsWith('hashlimit')){
+      p.push([`-m hashlimit --hashlimit-name ${q(v.arg2||'http')} --hashlimit-mode srcip --hashlimit-above ${q(v.arg1||'50/sec')} --hashlimit-burst 100`,'Per-source-IP token bucket rate limit']);
+    }else if(m.startsWith('connlimit')){
+      p.push([`-m connlimit --connlimit-above ${q(v.arg1||'50')} --connlimit-mask ${q(v.arg2||'32')}`,'Limit simultaneous TCP connections per host/subnet']);
+    }else if(m.startsWith('recent')){
+      const [sec,cnt]=(v.arg2||'60:4').split(':');
+      p.push([`-m conntrack --ctstate NEW -m recent --name ${q(v.arg1||'SSH')} --update --seconds ${sec||'60'} --hitcount ${cnt||'4'}`,'Block IPs exceeding hit threshold in time window']);
+    }else if(m.startsWith('ipset')){
+      p.push([`-m set --match-set ${v.arg1||'blocklist src'}`,'O(1) kernel ipset lookup']);
+    }else if(m.startsWith('TCP flags')){
+      p.push([`--tcp-flags ${q(v.arg1||'ALL')} ${q(v.arg2||'NONE')}`,'Inspect TCP header flags for illegal scan combinations']);
+    }else if(m.startsWith('string')){
+      p.push([`-m string --string ${q(v.arg1||'BitTorrent protocol')} --algo ${v.arg2||'bm'}`,'Inspect packet payload bytes']);
+    }else if(m.startsWith('time')){
+      p.push([`-m time --timestart ${q(v.arg1||'09:00')} --timestop ${q(v.arg2||'18:00')} --weekdays Mon,Tue,Wed,Thu,Fri`,'Restrict rule to scheduled hours']);
+    }else if(m.startsWith('owner')){
+      p.push([`-m owner --uid-owner ${q(v.arg1||'1001')}`,'Match local socket owner UID/GID in OUTPUT']);
+    }
+    if(v.target==='REJECT')p.push(['-j REJECT --reject-with tcp-reset','Reject with TCP Reset']);
+    else p.push(['-j '+(v.target||'DROP'),'Verdict: '+(v.target||'DROP')]);
+    return p;
+  },
+  examples:[
+    {tier:'Advanced',name:'#95 SSH brute-force brake (drop 4th try within 60s)',v:{preset_type:'recent (SSH brute-force brake)',chain:'INPUT',proto:'tcp',dport:'22',arg1:'SSH',arg2:'60:4',target:'DROP'},exp:'Drops any source IP opening 4 or more new SSH connections within 60 seconds.'},
+    {tier:'Advanced',name:'#96 Per-source HTTP rate limit (hashlimit 50/sec)',v:{preset_type:'hashlimit (per-IP rate limit)',chain:'INPUT',proto:'tcp',dport:'80',arg1:'50/sec',arg2:'http',target:'DROP'},exp:'Maintains a separate rate bucket per client IP so one flooder cannot starve legitimate users.'},
+    {tier:'Advanced',name:'#98 Cap simultaneous HTTP sockets per IP at 50 (connlimit)',v:{preset_type:'connlimit (max concurrent sockets)',chain:'INPUT',proto:'tcp',dport:'80',syn:1,arg1:'50',arg2:'32',target:'REJECT'},exp:'Mitigates Slowloris attacks by rejecting >50 concurrent connections from one /32 IP with TCP RST.'},
+    {tier:'Advanced',name:'#103 Drop TCP NULL scans in raw PREROUTING',v:{preset_type:'TCP flags (NULL / XMAS / SYN+FIN scan)',chain:'PREROUTING',proto:'tcp',arg1:'ALL',arg2:'NONE',target:'DROP'},exp:'Set Table to raw in Global Options: drops zero-flag scan packets before conntrack allocates memory.'},
+    {tier:'Advanced',name:'#104 Drop TCP XMAS scans (FIN,PSH,URG)',v:{preset_type:'TCP flags (NULL / XMAS / SYN+FIN scan)',chain:'PREROUTING',proto:'tcp',arg1:'ALL',arg2:'FIN,PSH,URG',target:'DROP'},exp:'Set Table to raw in Global Options: drops Nmap Xmas-tree port scans.'},
+    {tier:'Advanced',name:'#110 Block BitTorrent handshake text (string Boyer-Moore)',v:{preset_type:'string / hex-string (payload match)',chain:'FORWARD',proto:'tcp',arg1:'BitTorrent protocol',arg2:'bm',target:'DROP'},exp:'Inspects packet payload using the Boyer-Moore algorithm.'},
+    {tier:'Advanced',name:'#112 Allow HTTPS only during weekday office hours',v:{preset_type:'time (office hours / date freeze)',chain:'FORWARD',proto:'tcp',dport:'443',arg1:'09:00',arg2:'18:00',target:'ACCEPT'},exp:'Permits forwarded HTTPS only Mon–Fri 09:00–18:00 UTC.'},
+    {tier:'Advanced',name:'#115 Block all outbound network access for UID 1001',v:{preset_type:'owner (UID/GID outbound lock)',chain:'OUTPUT',arg1:'1001',target:'REJECT'},exp:'Prevents processes running as UID 1001 from making outbound connections.'},
+    {tier:'Advanced',name:'#120 Match 200,000+ blacklisted IPs in O(1) via ipset',v:{preset_type:'ipset (--match-set O(1) lookup)',chain:'INPUT',arg1:'blocklist src',target:'DROP'},exp:'Matches an in-kernel hash:ip set in constant O(1) time.'}
+  ]
+},
+{
+  g:'NAT & Mangling',id:'mangle-raw',label:'Mangle, Raw, TPROXY & SYNPROXY',
+  d:'Kernel packet mangling and pre-conntrack control: MARK/CONNMARK policy routing, TCPMSS clamping, DSCP QoS, TTL/HL normalization, CT --notrack, TRACE, NFQUEUE, and TPROXY.',
+  tips:['mangle PREROUTING runs BEFORE the kernel routing decision—ideal for stamping fwmarks used by ip rule policy routing.','Use raw PREROUTING -j CT --notrack on high-PPS DNS servers to prevent nf_conntrack table exhaustion.'],
+  f:[
+    S('op','Kernel mechanism','',['TCPMSS clamp to PMTU (VPN/WireGuard)','MARK --set-mark (policy routing)','CONNMARK --save-mark / --restore-mark','DSCP --set-dscp-class (VoIP QoS)','TTL / HL --ttl-set (normalize hop count)','CT --notrack (bypass conntrack in raw)','TRACE (live kernel packet trace in raw)','NFQUEUE (userspace Suricata/Snort IDS)','TPROXY (transparent proxy in mangle)'],
+      'Select mangle, raw, or userspace queue target.',null,'Basic: TCPMSS | Adv: CONNMARK or TPROXY'),
+    T('chain','Chain','','PREROUTING, FORWARD, INPUT, OUTPUT, or POSTROUTING.','FORWARD',['PREROUTING','FORWARD','INPUT','OUTPUT','POSTROUTING'],'Basic: FORWARD | Adv: PREROUTING'),
+    S('proto','Protocol','-p',['','tcp','udp'],'Transport protocol.','tcp'),
+    T('in','In interface','-i','Ingress interface (e.g. eth1, eth0).','',null,'Basic: eth1'),
+    T('out','Out interface','-o','Egress interface (e.g. wg0, eth0).','',null,'Basic: wg0'),
+    T('dport','Dest port','--dport','Destination port (e.g. 443, 53, 5060).','',null,'Basic: 443 | Adv: 53'),
+    T('val','Target parameter','','Mark value (0x1), DSCP class (EF), TTL (64), queue num (0), or TPROXY port (3129).','0x1',null,'Basic: 0x1 | Adv: EF or 3129')
+  ],
+  b:v=>{
+    const ch=v.chain||'FORWARD';
+    const p=[['-A '+ch,'Append rule to '+ch]];
+    if(v.in)p.push(['-i '+q(v.in),'Ingress interface '+v.in]);
+    if(v.out)p.push(['-o '+q(v.out),'Egress interface '+v.out]);
+    if(v.proto)p.push(['-p '+v.proto,'Protocol '+v.proto]);
+    if(v.dport)p.push(['--dport '+q(v.dport),'Destination port '+v.dport]);
+    const op=v.op;
+    if(op.startsWith('TCPMSS'))p.push(['--tcp-flags SYN,RST SYN -j TCPMSS --clamp-mss-to-pmtu','Clamp TCP SYN MSS to Path MTU']);
+    else if(op.startsWith('MARK'))p.push(['-j MARK --set-mark '+q(v.val||'0x1'),'Stamp kernel fwmark for ip rule / tc']);
+    else if(op.startsWith('CONNMARK'))p.push(['-j CONNMARK '+(v.val==='restore'?'--restore-mark':'--save-mark'),'Persist/restore fwmark across entire conntrack flow']);
+    else if(op.startsWith('DSCP'))p.push(['-j DSCP --set-dscp-class '+q(v.val||'EF'),'Stamp DSCP QoS class']);
+    else if(op.startsWith('TTL'))p.push(['-j TTL --ttl-set '+q(v.val||'64'),'Set IPv4 TTL to '+(v.val||'64')]);
+    else if(op.startsWith('CT'))p.push(['-j CT --notrack','Bypass nf_conntrack state tracking (raw table)']);
+    else if(op.startsWith('TRACE'))p.push(['-j TRACE','Log every Netfilter table/chain hop to kernel log (raw table)']);
+    else if(op.startsWith('NFQUEUE'))p.push([`-j NFQUEUE --queue-num ${q(v.val||'0')} --queue-bypass`,'Send packets to userspace IPS with fail-open bypass']);
+    else if(op.startsWith('TPROXY'))p.push([`-j TPROXY --on-port ${q(v.val||'3129')} --tproxy-mark 0x1/0x1`,'Transparently proxy without NAT IP rewrite']);
+    return p;
+  },
+  examples:[
+    {tier:'Advanced',name:'#91 Clamp TCP MSS to Path MTU for WireGuard / PPPoE',v:{op:'TCPMSS clamp to PMTU (VPN/WireGuard)',chain:'FORWARD',proto:'tcp'},exp:'Set Table to mangle: prevents stalled HTTPS/large downloads over WireGuard or PPPoE tunnels.'},
+    {tier:'Advanced',name:'#126 Stamp fwmark 2 on LAN HTTPS for policy routing',v:{op:'MARK --set-mark (policy routing)',chain:'PREROUTING',in:'eth1',proto:'tcp',dport:'443',val:'2'},exp:'Set Table to mangle: marks LAN HTTPS flows before routing so ip rule can direct them to a secondary WAN.'},
+    {tier:'Advanced',name:'#129 Stamp DSCP EF on outbound VoIP UDP 5060',v:{op:'DSCP --set-dscp-class (VoIP QoS)',chain:'POSTROUTING',proto:'udp',dport:'5060',val:'EF'},exp:'Set Table to mangle: marks SIP/VoIP traffic with Expedited Forwarding QoS priority.'},
+    {tier:'GOD Level',name:'#135 Bypass conntrack (NOTRACK) for high-PPS DNS',v:{op:'CT --notrack (bypass conntrack in raw)',chain:'PREROUTING',proto:'udp',dport:'53'},exp:'Set Table to raw: skips nf_conntrack allocation on port 53 to prevent conntrack table exhaustion.'},
+    {tier:'GOD Level',name:'#137 Live kernel packet trace (-j TRACE in raw)',v:{op:'TRACE (live kernel packet trace in raw)',chain:'PREROUTING',proto:'tcp',dport:'80'},exp:'Set Table to raw: logs every Netfilter table and chain hop to journalctl -k / xtables-monitor --trace.'},
+    {tier:'GOD Level',name:'#139 Send HTTP to userspace Suricata/Snort IDS (NFQUEUE)',v:{op:'NFQUEUE (userspace Suricata/Snort IDS)',chain:'FORWARD',proto:'tcp',dport:'80',val:'0'},exp:'Hands matching packets to userspace IDS queue 0 with --queue-bypass fail-open protection.'},
+    {tier:'GOD Level',name:'#148 TPROXY transparent proxy preserving real destination IP',v:{op:'TPROXY (transparent proxy in mangle)',chain:'PREROUTING',proto:'tcp',dport:'80',val:'3129'},exp:'Set Table to mangle: delivers packets to local IP_TRANSPARENT socket on 3129 without NAT rewriting.'}
+  ]
+},
+{
+  g:'Field Manual & Scripts',id:'scripts-view',special:'scripts',label:'10 Annotated Scripts',
+  d:'Complete, production-tested firewall scripts covering safe 30-second rollback, server baseline, SSH auto-ban, 3-zone gateway with Hairpin NAT, DDoS SYNPROXY, Dual-WAN CONNMARK, Docker guard, IPv6 baseline, and systemd persistence.',
+  tips:['Always test new rulesets with Script 1 (safe-apply.sh) inside screen/tmux so an accidental lockout rolls back automatically after 30 seconds.']
+},
+{
+  g:'Field Manual & Scripts',id:'handbook-view',special:'handbook',label:'Packet Flow & Debug Lab',
+  d:'Netfilter table/chain traversal diagram, 7-step packet-drop debugging routine, 12 common firewall pitfalls, backend migration (iptables-nft vs legacy), and isolated network namespace lab.',
+  tips:['Use ip netns to build a disposable 2-namespace virtual network where you can test DROP policies safely without risking your real SSH connection.']
+}
+];
+
+const st={};let cur=CMDS[0],activeEx=null,tierFilter='ALL';
+const $=i=>document.getElementById(i);
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Theme synced across index.html, kubectl, and openssl builders */
+function setTheme(t){
+  if(t==='auto')delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=t;
+  localStorage.setItem('kubectl_builder_theme',t);
+  document.querySelectorAll('.theme-sw button').forEach(b=>b.classList.toggle('active',b.dataset.th===t));
+}
+document.querySelectorAll('.theme-sw button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+setTheme(localStorage.getItem('kubectl_builder_theme')||'auto');
+
+function buildFullCmd(cmdObj,stateObj){
+  if(!cmdObj.b)return'';
+  const parts=cmdObj.b(stateObj).map(x=>x[0]);
+  const prefix=[];
+  if(G.sudo)prefix.push('sudo');
+  prefix.push(G.bin);
+  if(G.wait)prefix.push('-w',q(G.wait));
+  if(G.table&&G.table!=='filter')prefix.push('-t',G.table);
+  return[...prefix,...parts].join(' ');
+}
+
+/* Hover Popover on Sidebar Items */
+const hc=$('hover-card');
+function showHover(btn,cmdObj){
+  if(cmdObj.special){
+    hc.innerHTML=`<div class="hc-title">${e(cmdObj.label)}</div><div style="color:var(--mut)">${e(cmdObj.d)}</div>`;
+    hc.style.display='block';
+  }else{
+    const exs=cmdObj.examples||[];
+    if(!exs.length)return;
+    const basic=exs[0];
+    const adv=exs[exs.length-1];
+    let html=`<div class="hc-title">${e(cmdObj.label)} (${exs.length} examples)</div><div style="color:var(--mut)">${e(cmdObj.d)}</div>`;
+    html+=`<div class="hc-row"><span class="hc-lbl" style="color:var(--t-beg)">Basic (${e(basic.name)})</span><code>${e(buildFullCmd(cmdObj,basic.v))}</code></div>`;
+    if(adv!==basic){
+      html+=`<div class="hc-row"><span class="hc-lbl" style="color:var(--t-god)">${e(adv.tier)} (${e(adv.name)})</span><code>${e(buildFullCmd(cmdObj,adv.v))}</code></div>`;
+    }
+    hc.innerHTML=html;
+    hc.style.display='block';
+  }
+  const r=btn.getBoundingClientRect();
+  const top=Math.min(window.innerHeight-hc.offsetHeight-12,Math.max(8,r.top));
+  hc.style.top=top+'px';
+  hc.style.left=(r.right+10)+'px';
+}
+function hideHover(){hc.style.display='none'}
+
+function nav(){
+  let h='',g='';
+  CMDS.forEach(c=>{
+    if(c.g!==g){if(g)h+='</div>';g=c.g;h+=`<h2>${g}</h2><div class="l">`}
+    const badge=c.special==='scripts'?'10':c.special==='handbook'?'ref':((c.examples||[]).length+' ex');
+    h+=`<button type="button" data-id="${c.id}" class="cmd-btn ${c===cur?'on':''}"><span>${e(c.label)}</span><span class="cnt">${badge}</span></button>`;
+  });
+  $('nav').innerHTML=h+'</div>';
+  document.querySelectorAll('nav button.cmd-btn').forEach(b=>{
+    const cObj=CMDS.find(c=>c.id===b.dataset.id);
+    b.onclick=()=>{cur=cObj;activeEx=null;tierFilter='ALL';for(const k in st)delete st[k];hideHover();nav();draw()};
+    b.onmouseenter=()=>showHover(b,cObj);
+    b.onmouseleave=hideHover;
+  });
+}
+
+function renderGlobalBar(){
+  $('glob').innerHTML=`
+    <label>Binary <code>program</code>
+      <select id="g-bin">
+        ${['iptables','ip6tables','iptables-legacy','iptables-nft','ip6tables-legacy','ip6tables-nft'].map(o=>`<option ${G.bin===o?'selected':''}>${o}</option>`).join('')}
+      </select>
+      <small>IPv4/IPv6 &amp; nf_tables vs legacy backend</small>
+    </label>
+    <label>Table <code>-t</code>
+      <select id="g-table">
+        ${['filter','nat','mangle','raw','security'].map(o=>`<option ${G.table===o?'selected':''}>${o}</option>`).join('')}
+      </select>
+      <small>Default is filter; nat/mangle/raw for L3/L4 rewrites</small>
+    </label>
+    <label>Wait lock <code>-w</code>
+      <input type="text" id="g-wait" value="${e(G.wait)}" placeholder="e.g. 5 (seconds)">
+      <small>Avoid xtables lock contention in scripts</small>
+    </label>
+    <label class="ck" style="align-self:center"><input type="checkbox" id="g-sudo" ${G.sudo?'checked':''}><span>Prefix with <code>sudo</code><small>Root privileges required</small></span></label>
+  `;
+  $('g-bin').onchange=ev=>{G.bin=ev.target.value;out()};
+  $('g-table').onchange=ev=>{G.table=ev.target.value;out()};
+  $('g-wait').oninput=ev=>{G.wait=ev.target.value.trim();out()};
+  $('g-sudo').onchange=ev=>{G.sudo=ev.target.checked;out()};
+}
+
+function field(f,s){
+  const v=s[f.k]??'';
+  const hint=f.ex?`<span class="ex-hint">${e(f.ex)}</span>`:'';
+  if(f.t==='c')return`<label class="ck"><input type="checkbox" data-k="${f.k}" ${v?'checked':''}><span>${e(f.l)} ${f.f?`<code>${e(f.f)}</code>`:''}<small>${e(f.h)}</small>${hint}</span></label>`;
+  let i;
+  if(f.t==='s')i=`<select data-k="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${e(o)}</option>`).join('')}</select>`;
+  else i=`<input type="text" data-k="${f.k}" value="${e(v)}" placeholder="${e(f.p||'')}" ${f.o?`list="dl-${f.k}"`:''} spellcheck="false" autocomplete="off">`+(f.o?`<datalist id="dl-${f.k}">${f.o.map(o=>`<option value="${e(o)}">`).join('')}</datalist>`:'');
+  return`<label>${e(f.l)} ${f.f?`<code>${e(f.f)}</code>`:''}${i}<small>${e(f.h)}</small>${hint}</label>`;
+}
+
+function loadExample(idx){
+  const exs=cur.examples||[];
+  if(idx===''||idx===null||!exs[idx])return;
+  const item=exs[idx];
+  for(const k in st)delete st[k];
+  Object.assign(st,item.v);
+  /* Auto-select appropriate table for NAT/Mangle/Raw examples */
+  if(cur.id==='nat-dnat')G.table='nat';
+  else if(cur.id==='mangle-raw')G.table=item.v.op&&(item.v.op.startsWith('CT')||item.v.op.startsWith('TRACE'))?'raw':'mangle';
+  else if(cur.id==='adv-abuse'&&item.v.chain==='PREROUTING')G.table='raw';
+  else G.table='filter';
+  renderGlobalBar();
+  activeEx=item;
+  draw();
+}
+
+function renderExamplesUI(){
+  const exs=cur.examples||[];
+  let optHtml=`<option value="">Load handbook example (${exs.length} scenarios)...</option>`;
+  TIERS.forEach(tier=>{
+    const items=exs.map((x,i)=>({x,i})).filter(o=>o.x.tier===tier);
+    if(items.length){
+      optHtml+=`<optgroup label="${tier} (${items.length})">`+
+        items.map(o=>`<option value="${o.i}">${e(o.x.name)}</option>`).join('')+
+        `</optgroup>`;
+    }
+  });
+  $('ex-sel').innerHTML=optHtml;
+
+  const availTiers=['ALL',...TIERS.filter(t=>exs.some(x=>x.tier===t))];
+  $('tier-tabs').innerHTML=availTiers.map(t=>{
+    const cnt=t==='ALL'?exs.length:exs.filter(x=>x.tier===t).length;
+    return`<button type="button" data-tf="${t}" class="${tierFilter===t?'on':''}">${t} (${cnt})</button>`;
+  }).join('');
+  document.querySelectorAll('#tier-tabs button').forEach(b=>b.onclick=()=>{
+    tierFilter=b.dataset.tf;
+    renderExamplesUI();
+  });
+
+  const visible=exs.map((x,i)=>({x,i})).filter(o=>tierFilter==='ALL'||o.x.tier===tierFilter);
+  $('tier-pills').innerHTML=visible.map(o=>{
+    const dotCls='dot-'+o.x.tier.split(' ')[0];
+    const isAct=activeEx===o.x?'active-pill':'';
+    return`<button type="button" data-ex="${o.i}" class="${isAct}"><span class="dot ${dotCls}"></span>${e(o.x.name)}</button>`;
+  }).join('');
+  document.querySelectorAll('#tier-pills button').forEach(b=>b.onclick=()=>loadExample(b.dataset.ex));
+}
+
+function renderSpecialView(type){
+  const box=$('special-workspace');
+  if(type==='scripts'){
+    box.innerHTML=SCRIPTS.map((s,idx)=>`
+      <div class="hb-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <h3 style="margin:0"><span class="badge b-Advanced" style="margin-right:8px">${e(s.num)}</span>${e(s.title)}</h3>
+          <button type="button" class="cp-script-btn" data-sidx="${idx}" style="background:var(--acc);color:#fff;border:0;border-radius:6px;padding:5px 11px;font:600 12.5px system-ui;cursor:pointer">Copy script</button>
+        </div>
+        <p style="margin:4px 0;font-size:14px"><b>What it does:</b> ${e(s.what)}</p>
+        <p style="margin:4px 0 8px;font-size:13.5px;color:var(--mut)"><b>How it works:</b> ${e(s.how)}</p>
+        <pre class="hb-flow">${e(s.code)}</pre>
+      </div>
+    `).join('');
+    box.querySelectorAll('.cp-script-btn').forEach(btn=>btn.onclick=async()=>{
+      const code=SCRIPTS[btn.dataset.sidx].code;
+      try{await navigator.clipboard.writeText(code)}catch(_){}
+      btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy script',1400);
+    });
+  }else{
+    box.innerHTML=`
+      <div class="hb-card">
+        <h3>0. Golden Rules That Prevent SSH Lockouts</h3>
+        <ol style="margin:6px 0;padding-left:20px;font-size:14px">
+          <li>Rules are evaluated top-to-bottom and the first terminating match wins (<code>-A</code> appends at bottom, <code>-I</code> inserts at top).</li>
+          <li>Add allow rules (<code>lo</code>, <code>ESTABLISHED,RELATED</code>, SSH) <b>first</b> and set <code>-P INPUT DROP</code> <b>last</b>.</li>
+          <li>Keep a second SSH session open while testing changes.</li>
+          <li>Arm a 3-minute automatic rollback before risky remote changes:</li>
+        </ol>
+        <pre class="hb-flow">iptables-save &gt; /root/iptables.good
+echo 'iptables-restore &lt; /root/iptables.good' | at now + 3 minutes
+# If everything works, cancel rollback: atq &amp;&amp; atrm &lt;job-id&gt;</pre>
+      </div>
+      <div class="hb-card">
+        <h3>1. Netfilter Packet Traversal Diagram</h3>
+        <pre class="hb-flow">Packet arrives
+  raw PREROUTING &gt; conntrack &gt; mangle PREROUTING &gt; nat PREROUTING (DNAT) &gt; routing decision
+     |-- for this machine:   mangle INPUT &gt; filter INPUT
+     '-- for another host:   mangle FORWARD &gt; filter FORWARD &gt; mangle POSTROUTING &gt; nat POSTROUTING (SNAT)
+
+Packet made by this machine
+  raw OUTPUT &gt; mangle OUTPUT &gt; nat OUTPUT &gt; filter OUTPUT &gt; mangle POSTROUTING &gt; nat POSTROUTING</pre>
+      </div>
+      <div class="hb-card">
+        <h3>8. Why Is My Packet Dropped? (7-Step Debugging Routine)</h3>
+        <ol style="margin:6px 0;padding-left:20px;font-size:14px">
+          <li><b>Is the service listening?</b> Run <code>ss -tlnp</code> or <code>ss -ulnp</code> (a closed port looks identical to a firewall drop).</li>
+          <li><b>Watch rule counters:</b> Run <code>iptables -Z</code>, trigger traffic once, then run <code>iptables -L -n -v --line-numbers</code>.</li>
+          <li><b>Capture on the wire:</b> <code>tcpdump -ni eth0 port 22 and host 203.0.113.5</code>.</li>
+          <li><b>Insert temporary top LOG rule:</b> <code>iptables -I INPUT 1 -s 203.0.113.5 -j LOG --log-prefix 'DEBUG: '</code>.</li>
+          <li><b>Kernel TRACE:</b> <code>iptables -t raw -A PREROUTING -s 203.0.113.5 -j TRACE</code> (read via <code>journalctl -k</code>).</li>
+          <li><b>Check conntrack &amp; route:</b> <code>conntrack -L | grep 203.0.113.5</code> and <code>ip route get 192.168.1.10</code>.</li>
+          <li><b>Check competing managers:</b> <code>ufw status</code>, <code>firewall-cmd --list-all</code>, <code>nft list ruleset</code>, Docker, Kubernetes, fail2ban.</li>
+        </ol>
+      </div>
+      <div class="hb-card">
+        <h3>Safe Practice Lab (Isolated Network Namespaces)</h3>
+        <p style="margin:0 0 8px;font-size:14px;color:var(--mut)">Build a private two-namespace network stack so you can practice <code>DROP</code> policies without touching your real SSH session:</p>
+        <pre class="hb-flow">ip netns add lab1; ip netns add lab2
+ip link add v1 type veth peer name v2
+ip link set v1 netns lab1; ip link set v2 netns lab2
+ip -n lab1 addr add 10.9.0.1/24 dev v1; ip -n lab2 addr add 10.9.0.2/24 dev v2
+ip -n lab1 link set v1 up; ip -n lab2 link set v2 up
+ip -n lab1 link set lo up; ip -n lab2 link set lo up
+
+ip netns exec lab1 iptables -P INPUT DROP           # isolated inside lab1 only
+ip netns exec lab2 ping -c1 -W1 10.9.0.1            # fails
+ip netns exec lab1 iptables -A INPUT -p icmp -j ACCEPT
+ip netns exec lab2 ping -c1 -W1 10.9.0.1            # succeeds
+
+ip netns del lab1; ip netns del lab2                # clean up</pre>
+      </div>
+    `;
+  }
+}
+
+function draw(){
+  const c=cur;
+  $('head').innerHTML=`<h2 class="t">${e(c.label)}</h2><p class="d">${e(c.d)}</p><ul class="tips">${c.tips.map(t=>`<li>${e(t)}</li>`).join('')}</ul>`;
+  if(c.special){
+    $('builder-workspace').hidden=true;
+    $('special-workspace').hidden=false;
+    renderSpecialView(c.special);
+    return;
+  }
+  $('builder-workspace').hidden=false;
+  $('special-workspace').hidden=true;
+  renderGlobalBar();
+  $('form').innerHTML=c.f.map(f=>field(f,st)).join('');
+  document.querySelectorAll('#form [data-k]').forEach(el=>{
+    const h=()=>{st[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;activeEx=null;renderExamplesUI();out()};
+    el.oninput=h;el.onchange=h;
+  });
+  renderExamplesUI();
+  out();
+}
+
+function out(){
+  const c=cur;
+  if(c.special)return;
+  const bd=[];
+  if(G.sudo)bd.push(['sudo','Run with root privileges (required for Netfilter kernel updates)']);
+  bd.push([G.bin,'Firewall CLI binary ('+G.bin+')']);
+  if(G.wait)bd.push(['-w '+q(G.wait),'Wait up to '+G.wait+'s for xtables lock']);
+  if(G.table&&G.table!=='filter')bd.push(['-t '+G.table,'Select '+G.table+' table (default is filter)']);
+  c.b(st).forEach(x=>bd.push(x));
+
+  if(activeEx){
+    const tierCls='b-'+activeEx.tier.split(' ')[0];
+    $('ex-info').innerHTML=`<div class="ex-box"><div class="ex-hdr"><span class="badge ${tierCls}">${e(activeEx.tier)}</span><strong>${e(activeEx.name)}</strong></div><p>${e(activeEx.exp)}</p></div>`;
+  }else{
+    $('ex-info').innerHTML='';
+  }
+
+  const W=c.w?c.w(st):[];
+  $('warns').innerHTML=W.map(w=>`<div class="warn">⚠ ${e(w)}</div>`).join('');
+  $('cmd').textContent=bd.map(x=>x[0]).join(' ');
+  $('bd').innerHTML='<h3>What each part does</h3>'+bd.map(x=>`<div><code>${e(x[0])}</code><span>${e(x[1])}</span></div>`).join('');
+}
+
+$('ex-sel').onchange=ev=>{loadExample(ev.target.value);ev.target.value=''};
+$('rs').onclick=()=>{for(const k in st)delete st[k];activeEx=null;draw()};
+$('add-scr').onclick=()=>{
+  const box=$('scratch-box');
+  const line=$('cmd').textContent;
+  box.value+=(box.value&&!box.value.endsWith('\n')?'\n':'')+line+'\n';
+};
+$('cp-scr').onclick=async()=>{
+  const t=$('scratch-box').value;
+  try{await navigator.clipboard.writeText(t)}catch(_){}
+  $('cp-scr').textContent='Copied!';setTimeout(()=>$('cp-scr').textContent='Copy script',1400);
+};
+$('clr-scr').onclick=()=>{$('scratch-box').value=''};
+$('cp').onclick=async()=>{
+  const t=$('cmd').textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){
+    const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy')}catch(_){}a.remove();
+  }
+  $('cp').textContent='Copied!';setTimeout(()=>$('cp').textContent='Copy command',1400);
+};
+
+nav();draw();
+</script>
+</body>
+</html>
