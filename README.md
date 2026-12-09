@@ -18,3 +18,14 @@ Just add the following line under `<body>`
 <!-- This is the amitmund.github.io website to add new-command-builder.html files  -->
 <script src="builder-nav.js"></script>
 ```
+
+# In html file:
+
+Make sure you point to correct `REPO` and `FOLDER`
+
+```
+<script>
+(function () {
+  const REPO = "Amitmund/amitmund.github.io";
+  const FOLDER = "commands";
+```
