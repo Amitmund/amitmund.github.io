@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SREToolkit</title>
+    <link rel="icon" type="image/x-icon" href="/images/SREtoolkit.svg">
+    <!-- Use the Inter font from Google Fonts -->
+    <link rel="stylesheet" href="footer.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Load Tailwind CSS from CDN for utility-first styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+        }
+        /* Custom CSS for the submenu, hidden by default */
+        .submenu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: #ffffff;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            min-width: 14rem;
+            z-index: 20;
+        }
+        /* Show the submenu on hover */
+        .group:hover .submenu {
+            display: block;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo Section -->
+            <a href="#" class="flex items-center text-2xl font-bold text-gray-800">
+                <img src="images/SREtoolkit.svg" alt="SREToolkit Logo" class="h-8 w-8 mr-2 text-ind" loading="lazy">
+                SRE toolkit
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">Home</a>
+
+                <!-- Auto-Populated Command Builders Dropdown -->
+                <div class="relative group">
+                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
+                        Command Builders
+                        <span id="builder-count-badge" class="ml-1.5 px-1.5 py-0.5 text-xs font-semibold bg-indigo-50 text-indigo-600 rounded-full">...</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <!-- Sub-menu auto-populated from 00_command_builder/ -->
+                    <div id="desktop-builders-menu" class="submenu rounded-xl p-2 space-y-1 max-h-96 overflow-y-auto">
+                        <span class="block px-4 py-2 text-xs text-gray-400">Loading builders...</span>
+                    </div>
+                </div>
+
+                <!-- Menu Item with Sub-Menu -->
+                <div class="relative group">
+                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
+                        Services
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="submenu rounded-xl p-2 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Building Websites</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Cloud Services</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Linux Performance</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Ansible Playbooks</a>
+                    </div>
+                </div>
+
+                <!-- Menu Item with Sub-Menu -->
+                <div class="relative group">
+                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
+                        System Design
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="submenu rounded-xl p-2 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">API Gateways</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Pubsubs</a>
+                    </div>
+                </div>
+
+                <!-- Menu Item with Sub-Menu -->
+                <div class="relative group">
+                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
+                        Teaching
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="submenu rounded-xl p-2 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Linux</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Python</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Django</a>
+                    </div>
+                </div>
+
+                <!-- Menu Item with Sub-Menu -->
+                <div class="relative group">
+                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
+                        About
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                    <div class="submenu rounded-xl p-2 space-y-1">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">AmitMund</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Works</a>
+                    </div>
+                </div>
+
+                <a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">Contact</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" type="button" class="md:hidden text-gray-600 hover:text-indigo-600 focus:outline-none">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Menu (hidden by default) -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white px-6 pb-4">
+            <a href="#" class="block py-2 text-gray-600 hover:text-indigo-600 font-medium border-b border-gray-200">Home</a>
+
+            <!-- Mobile Auto-Populated Command Builders Submenu -->
+            <div class="relative py-2">
+                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
+                    <span>Command Builders <span id="mobile-builder-count" class="text-xs text-indigo-600 font-semibold"></span></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div class="pl-4 mt-2 hidden space-y-1" id="mobile-builders-menu">
+                    <span class="block py-1 text-xs text-gray-400">Loading builders...</span>
+                </div>
+            </div>
+
+            <div class="relative py-2">
+                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
+                    Services
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div class="pl-4 mt-2 hidden">
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Building Websites</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Cloud Services</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Linux Performance</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Ansible Playbook</a>
+                </div>
+            </div>
+
+            <div class="relative py-2">
+                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
+                    System Design
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div class="pl-4 mt-2 hidden">
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">API Gateways</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Pubsubs</a>
+                </div>
+            </div>
+
+            <div class="relative py-2">
+                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
+                    Teaching
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div class="pl-4 mt-2 hidden">
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Linux</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Python</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Django</a>
+                </div>
+            </div>
+
+            <div class="relative py-2">
+                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
+                    About
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                    </svg>
+                </button>
+                <div class="pl-4 mt-2 hidden">
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">AmitMund</a>
+                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Works</a>
+                </div>
+            </div>
+
+            <a href="#" class="block py-2 text-gray-600 hover:text-indigo-600 font-medium">Contact</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow container mx-auto px-6 py-12">
+        <!-- Hero Section -->
+        <section class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Welcome to SRE toolkit</h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto mb-6">
+                Explore our interactive CLI command builders, Linux performance guides, and infrastructure engineering resources.
+            </p>
+
+            <!-- Quick Launcher Dropdown Bar -->
+            <div class="max-w-md mx-auto bg-white p-3 rounded-xl shadow-md border border-gray-200 flex items-center gap-2">
+                <select id="quick-builder-select" aria-label="Select a Command Builder" class="w-full bg-gray-50 border border-gray-300 text-gray-800 text-sm rounded-lg focus:ring-indigo-500 focus:border-indigo-500 p-2.5 font-medium">
+                    <option value="">Jump to a Command Builder...</option>
+                </select>
+                <button id="quick-builder-go" type="button" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-lg transition-colors whitespace-nowrap">
+                    Open
+                </button>
+            </div>
+        </section>
+
+        <!-- Auto-Populated Command Builders Grid -->
+        <section class="mb-14">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">Interactive Command Builders</h2>
+                <span class="text-xs font-mono text-gray-500 bg-gray-200 px-2.5 py-1 rounded">00_command_builder/</span>
+            </div>
+            <div id="builders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Auto-populated cards appear here -->
+            </div>
+        </section>
+
+        <!-- Existing Feature Cards Section -->
+        <section class="flex flex-wrap justify-center md:justify-between gap-8">
+            <!-- Card 1 -->
+            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
+                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+1" alt="Placeholder image 1" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title One</h3>
+                    <p class="text-gray-600">This is a brief description for card number one. It provides a summary of the content or product. This is where you can add more details.</p>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
+                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+2" alt="Placeholder image 2" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title Two</h3>
+                    <p class="text-gray-600">This is a brief description for card number two. It provides a summary of the content or product. This is where you can add more details.</p>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
+                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+3" alt="Placeholder image 3" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title Three</h3>
+                    <p class="text-gray-600">This is a brief description for card number three. It provides a summary of the content or product. This is where you can add more details.</p>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
+                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+4" alt="Placeholder image 4" class="w-full h-48 object-cover">
+                <div class="p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title Four</h3>
+                    <p class="text-gray-600">This is a brief description for card number four. It provides a summary of the content or product. This is where you can add more details.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-[#3586ff] text-white py-6 mt-16">
+        <div class="waves">
+            <div class="wave" id="wave1"></div>
+            <div class="wave" id="wave2"></div>
+            <div class="wave" id="wave3"></div>
+            <div class="wave" id="wave4"></div>
+        </div>
+        <ul class="social_icon">
+            <li><a href="#"><ion-icon name="logo-facebook"></ion-icon></a></li>
+            <li><a href="#"><ion-icon name="logo-twitter"></ion-icon></a></li>
+            <li><a href="https://www.youtube.com/user/Amitmund" target="_blank"><ion-icon name="logo-youtube"></ion-icon></a></li>
+            <li><a href="https://in.linkedin.com/in/amit-mund-0b98843" target="_blank"><ion-icon name="logo-linkedin"></ion-icon></a></li>
+        </ul>
+
+        <ul class="menu">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Services</a></li>
+            <li><a href="#">About</a></li>
+            <li><a href="#">Team</a></li>
+            <li><a href="#">Contact</a></li>
+        </ul>
+
+        <p>
+            ©2026 SREToolKit | All rights reserved.
+        </p>
+    </footer>
+
+    <!-- Auto-Discovery Script for 00_command_builder/ + Mobile Menu Logic -->
+    <script>
+        (function () {
+            const REPO_OWNER = "Amitmund";
+            const REPO_NAME = "amitmund.github.io";
+            const FOLDER_PATH = "00_command_builder";
+            const CACHE_KEY = "sretoolkit_builders_v1";
+
+            // Fallback list used only when offline or if GitHub API rate limit is reached
+            const FALLBACK_FILES = [
+                "iptables Command Builder.html",
+                "kubectl command builder.html",
+                "OpenSSL Command Builder.html"
+            ];
+
+            function formatLabel(filename) {
+                return filename
+                    .replace(/\.html?$/i, "")
+                    .replace(/[-_]+/g, " ")
+                    .replace(/\b\w/g, ch => ch.toUpperCase())
+                    .trim();
+            }
+
+            function buildHref(filename) {
+                return `${FOLDER_PATH}/${encodeURIComponent(filename)}`;
+            }
+
+            function renderBuilders(files) {
+                const sorted = [...files]
+                    .filter(f => /\.html?$/i.test(f) && f.toLowerCase() !== "index.html")
+                    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
+                const desktopMenu = document.getElementById("desktop-builders-menu");
+                const mobileMenu = document.getElementById("mobile-builders-menu");
+                const quickSelect = document.getElementById("quick-builder-select");
+                const grid = document.getElementById("builders-grid");
+                const countBadge = document.getElementById("builder-count-badge");
+                const mobileCount = document.getElementById("mobile-builder-count");
+
+                if (countBadge) countBadge.textContent = sorted.length;
+                if (mobileCount) mobileCount.textContent = `(${sorted.length})`;
+
+                if (!sorted.length) {
+                    const emptyMsg = '<span class="block px-4 py-2 text-sm text-gray-500">No builders found in 00_command_builder/</span>';
+                    desktopMenu.innerHTML = emptyMsg;
+                    mobileMenu.innerHTML = emptyMsg;
+                    return;
+                }
+
+                // 1. Desktop Dropdown Items
+                desktopMenu.innerHTML = sorted.map(file => {
+                    const label = formatLabel(file);
+                    const href = buildHref(file);
+                    return `<a href="${href}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600 rounded-lg transition-colors duration-200 font-medium">${label}</a>`;
+                }).join("");
+
+                // 2. Mobile Submenu Items
+                mobileMenu.innerHTML = sorted.map(file => {
+                    const label = formatLabel(file);
+                    const href = buildHref(file);
+                    return `<a href="${href}" class="block py-1.5 text-sm text-gray-700 hover:text-indigo-600">${label}</a>`;
+                }).join("");
+
+                // 3. Hero Quick-Select Dropdown
+                quickSelect.innerHTML = '<option value="">Jump to a Command Builder...</option>' +
+                    sorted.map(file => `<option value="${buildHref(file)}">${formatLabel(file)}</option>`).join("");
+
+                // 4. Main Page Showcase Cards
+                grid.innerHTML = sorted.map(file => {
+                    const label = formatLabel(file);
+                    const href = buildHref(file);
+                    const toolToken = label.split(" ")[0];
+                    return `
+                        <a href="${href}" class="group block bg-white rounded-xl shadow-md hover:shadow-xl border border-gray-100 p-6 transition-all duration-200 hover:-translate-y-0.5">
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="px-2.5 py-1 text-xs font-mono font-semibold bg-indigo-50 text-indigo-600 rounded-md">${toolToken}</span>
+                                <span class="text-xs text-gray-400 group-hover:text-indigo-600 transition-colors">Launch &rarr;</span>
+                            </div>
+                            <h3 class="text-lg font-bold text-gray-800 group-hover:text-indigo-600 transition-colors mb-1">${label}</h3>
+                            <p class="text-sm text-gray-500">Interactive flag builder, live explanations, and tiered CLI scenarios.</p>
+                        </a>
+                    `;
+                }).join("");
+
+                // Re-bind mobile menu close handler for newly injected links
+                mobileMenu.querySelectorAll("a").forEach(link => {
+                    link.addEventListener("click", closeMobileMenu);
+                });
+            }
+
+            async function loadCommandBuilders() {
+                // Check sessionStorage cache first
+                try {
+                    const cached = sessionStorage.getItem(CACHE_KEY);
+                    if (cached) {
+                        const parsed = JSON.parse(cached);
+                        if (Array.isArray(parsed) && parsed.length) {
+                            renderBuilders(parsed);
+                            return;
+                        }
+                    }
+                } catch (_) {}
+
+                // Query GitHub Contents API for 00_command_builder/
+                const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${FOLDER_PATH}`;
+                try {
+                    const res = await fetch(apiUrl, {
+                        headers: { "Accept": "application/vnd.github.v3+json" }
+                    });
+                    if (!res.ok) throw new Error(`GitHub API ${res.status}`);
+                    const items = await res.json();
+                    const htmlFiles = items
+                        .filter(item => item.type === "file" && /\.html?$/i.test(item.name))
+                        .map(item => item.name);
+
+                    if (htmlFiles.length) {
+                        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(htmlFiles)); } catch (_) {}
+                        renderBuilders(htmlFiles);
+                        return;
+                    }
+                } catch (err) {
+                    console.warn("Falling back to local builder list:", err);
+                }
+
+                renderBuilders(FALLBACK_FILES);
+            }
+
+            // Quick launcher button & select change
+            document.getElementById("quick-builder-go").addEventListener("click", () => {
+                const url = document.getElementById("quick-builder-select").value;
+                if (url) window.location.href = url;
+            });
+            document.getElementById("quick-builder-select").addEventListener("change", (e) => {
+                if (e.target.value) window.location.href = e.target.value;
+            });
+
+            // Mobile Menu Toggle & Mutually Exclusive Submenu Accordion
+            const mobileMenuButton = document.getElementById("mobile-menu-button");
+            const mobileMenu = document.getElementById("mobile-menu");
+
+            function closeMobileMenu() {
+                mobileMenu.classList.add("hidden");
+                document.querySelectorAll("#mobile-menu > div > div:not(.hidden)").forEach(sub => sub.classList.add("hidden"));
+                document.querySelectorAll(".mobile-submenu-toggle svg.rotate-180").forEach(icon => icon.classList.remove("rotate-180"));
+            }
+
+            mobileMenuButton.addEventListener("click", () => {
+                mobileMenu.classList.toggle("hidden");
+            });
+
+            document.querySelectorAll(".mobile-submenu-toggle").forEach(button => {
+                button.addEventListener("click", () => {
+                    const submenu = button.nextElementSibling;
+                    const arrowIcon = button.querySelector("svg");
+                    const isOpening = submenu.classList.contains("hidden");
+
+                    // Collapse other open submenus
+                    document.querySelectorAll(".mobile-submenu-toggle").forEach(otherBtn => {
+                        if (otherBtn !== button) {
+                            otherBtn.nextElementSibling?.classList.add("hidden");
+                            otherBtn.querySelector("svg")?.classList.remove("rotate-180");
+                        }
+                    });
+
+                    if (submenu) submenu.classList.toggle("hidden", !isOpening);
+                    if (arrowIcon) arrowIcon.classList.toggle("rotate-180", isOpening);
+                });
+            });
+
+            document.querySelectorAll("#mobile-menu a").forEach(link => {
+                link.addEventListener("click", closeMobileMenu);
+            });
+
+            loadCommandBuilders();
+        })();
+    </script>
+
+    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</body>
+</html>
