@@ -52,6 +52,11 @@ window.REF_DOCS = [
     title: "Netfilter Packet Flow Notes",
     url: "netfilter-flow.md"
   },
+  {
+    title: "Netfilter Packet Flow Notes v2",
+    url: "iptables/netfilter-flow.md"
+  },
+
 
   // 2. Standard GitHub web URL (automatically converted to raw for fetching; keeps GitHub editor link)
   {
