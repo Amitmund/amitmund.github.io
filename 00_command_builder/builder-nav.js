@@ -1,7 +1,7 @@
 (function () {
   const SITE_TITLE = "SRETOOLKIT";
   const REPO = "Amitmund/amitmund.github.io";
-  const FOLDER = "builders";
+  const FOLDER = "00_command_builder";
 
   const formatLabel = f => f
     .replace(/\.html?$/i, "")
