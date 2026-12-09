@@ -236,9 +236,10 @@
       background:var(--accs, #e6eefc);
       border-radius:0 6px 6px 0;
     }
-    #ref-md-body code{
+    #ref-md-body :not(pre) > code{
       font:13px ui-monospace,Menlo,Consolas,monospace;
       background:var(--bg, #f2f5fa);
+      color:var(--ink, #14213d);
       padding:1px 5px;
       border-radius:4px;
       border:1px solid var(--line, #d5dcea);
@@ -259,7 +260,13 @@
       font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
       padding-right:62px;
     }
-    .md-code-wrap pre code{background:none;border:0;padding:0;color:inherit}
+    #ref-md-body pre code{
+      background:transparent !important;
+      border:0 !important;
+      padding:0 !important;
+      color:inherit !important;
+      font:inherit;
+    }
     .md-cp-btn{
       position:absolute;top:8px;right:8px;
       background:var(--acc, #2563eb);color:#fff;
