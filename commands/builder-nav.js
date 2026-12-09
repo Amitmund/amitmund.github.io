@@ -3,13 +3,7 @@
 
   const REPO = "Amitmund/amitmund.github.io";
   const FOLDER = "commands";
-
-  const FALLBACK_PAGES = [
-    { name: "sre-master-reference.html", title: "SRE Master Reference" },
-    { name: "iptables-command-builder.html", title: "iptables Command Builder" },
-    { name: "kubectl-command-builder.html", title: "kubectl Command Builder" },
-    { name: "openssl-command-builder.html", title: "OpenSSL Command Builder" }
-  ];
+  const EXCLUDED_PAGES = new Set(["sre-master-reference.html"]);
 
   const currentFile = window.location.pathname.split("/").pop() || "";
 
@@ -114,9 +108,6 @@
         padding: 6px 8px;
         font-size: 12px;
       }
-      #sre-site-nav a.sre-master-link {
-        display: none;
-      }
       #sre-site-nav select.sre-jump {
         min-width: 0;
         flex: 1 1 135px;
@@ -171,9 +162,10 @@
         <span>Sections</span>
       </button>
       <a class="sre-pill" href="../index.html">&larr; Index</a>
-      <a class="sre-pill sre-master-link" href="sre-master-reference.html">Master Reference</a>
     </div>
-    <select class="sre-jump" id="sre-builder-jump" aria-label="Switch command builder"></select>
+    <select class="sre-jump" id="sre-builder-jump" aria-label="Switch command builder">
+      <option value="">Switch tool...</option>
+    </select>
   `;
   document.body.insertBefore(bar, document.body.firstChild);
 
@@ -188,7 +180,6 @@
     sidebar.innerHTML = `
       <div style="display:flex;flex-direction:column;gap:8px">
         <a href="../index.html" style="color:var(--acc);text-decoration:none;font-weight:600">&larr; Back to Index</a>
-        <a href="sre-master-reference.html" style="color:var(--acc);text-decoration:none;font-weight:600">SRE Master Reference</a>
       </div>
     `;
     document.body.appendChild(sidebar);
@@ -233,14 +224,12 @@
     }
   };
 
-  populate(FALLBACK_PAGES);
-
   fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`)
     .then(r => (r.ok ? r.json() : Promise.reject()))
     .then(files => {
       if (!Array.isArray(files)) return;
       const htmlPages = files
-        .filter(f => f.type === "file" && /\.html?$/i.test(f.name))
+        .filter(f => f.type === "file" && /\.html?$/i.test(f.name) && !EXCLUDED_PAGES.has(f.name))
         .map(f => ({ name: f.name, title: toTitle(f.name) }));
       if (htmlPages.length) populate(htmlPages);
     })
