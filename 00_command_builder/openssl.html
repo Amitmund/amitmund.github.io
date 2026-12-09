@@ -1,0 +1,879 @@
+Here is the upgraded **OpenSSL Command Builder** redesigned to match the exact architecture, layout, and learning depth of your `kubectl` builder:
+
+* **Workflow-grouped sidebar** (*Keys & PKI*, *Inspect & Verify*, *TLS & Diagnostics*, *Crypto & Hashing*) with **live hover popovers** showing Basic and GOD Level examples before you even click.
+* **Auto / Light / Dark theme switcher** in the sidebar (synced via `localStorage` with `index.html` and the `kubectl` builder) plus `<script src="builder-nav.js"></script>` right after `<body>` for seamless integration into `00_command_builder/`.
+* **Pro-tips & Field hints:** Actionable OpenSSL 3.x vs. 1.1.1 tips on every task, plus Basic → Advanced inline hints on every form input.
+* **80+ Tiered Examples (`Beginner` → `Intermediate` → `Advanced` → `GOD Level`):** Grouped dropdown (`<optgroup>`), tier filter tabs, clickable scenario pills, and a dedicated explanation box detailing why specific ciphers, curves, padding modes, and pipelines are used in production.
+
+Save the code below into `00_command_builder/openssl-command-builder.html`:
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenSSL Command Builder — Beginner to GOD Level</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#f2f6f5;--pan:#ffffff;--ink:#142420;--mut:#556963;--line:#d1ddd9;
+  --acc:#0b6b52;--accs:#e3f1ec;--out:#0b1716;--outt:#d1fae5;--flag:#fcd34d;
+  --wb:#fef3c7;--wf:#92400e;--exbg:#ecfdf5;--exbd:#a7f3d0;
+  --t-beg:#15803d;--t-beg-bg:#dcfce7;--t-int:#0369a1;--t-int-bg:#e0f2fe;
+  --t-adv:#b45309;--t-adv-bg:#fef3c7;--t-god:#7e22ce;--t-god-bg:#f3e8ff;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1312;--pan:#121e1c;--ink:#e2ece9;--mut:#8fa59e;--line:#233734;
+    --acc:#34d399;--accs:#132e27;--out:#050b0a;--outt:#d1fae5;--flag:#fcd34d;
+    --wb:#3b270c;--wf:#fcd34d;--exbg:#0f2620;--exbd:#1b4338;
+    --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
+    --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1312;--pan:#121e1c;--ink:#e2ece9;--mut:#8fa59e;--line:#233734;
+  --acc:#34d399;--accs:#132e27;--out:#050b0a;--outt:#d1fae5;--flag:#fcd34d;
+  --wb:#3b270c;--wf:#fcd34d;--exbg:#0f2620;--exbd:#1b4338;
+  --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
+  --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:265px minmax(0,1fr);min-height:100vh}
+nav{border-right:1px solid var(--line);padding:14px 10px 24px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px 10px}
+nav h1{font-size:16px;margin:0;letter-spacing:-.01em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer;border-radius:0;width:auto}
+.theme-sw button.active{background:var(--acc);color:#042018}
+nav h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin:14px 6px 4px}
+nav button.cmd-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:5px 8px;border-radius:6px;font:13.5px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+nav button.cmd-btn:hover{background:var(--accs)}
+nav button.cmd-btn.on{background:var(--acc);color:#042018;font-weight:700}
+nav button.cmd-btn .cnt{font-size:10.5px;opacity:.75;font-family:system-ui}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+main{padding:20px clamp(14px,3vw,34px);max-width:1040px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600}
+label small{display:block;font-weight:400;color:var(--mut);font-size:12px;line-height:1.35;margin-top:2px}
+label .ex-hint{display:block;font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);margin-top:3px;opacity:.95}
+input[type=text],input[type=number],select{width:100%;margin-top:4px;padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--pan);color:var(--ink);font:13.5px ui-monospace,Menlo,Consolas,monospace}
+.ck{display:flex;gap:8px;align-items:flex-start;font-weight:600;cursor:pointer}.ck input{margin-top:4px}
+h2.t{font:700 25px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px;letter-spacing:-.02em}
+.d{color:var(--mut);max-width:74ch;margin:0 0 8px}
+ul.tips{margin:0 0 16px;padding-left:20px;max-width:76ch;font-size:14px}ul.tips li{margin:3px 0}
+.glob{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.glob b{font-size:13px}
+.fg{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(265px,1fr));gap:14px}
+.ex-box{margin-top:14px;background:var(--exbg);border:1px solid var(--exbd);border-radius:10px;padding:12px 14px;font-size:14px}
+.ex-box .ex-hdr{display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap}
+.ex-box p{margin:4px 0 0;line-height:1.5}
+.badge{display:inline-block;padding:1px 8px;border-radius:99px;font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em}
+.b-Beginner{background:var(--t-beg-bg);color:var(--t-beg)}
+.b-Intermediate{background:var(--t-int-bg);color:var(--t-int)}
+.b-Advanced{background:var(--t-adv-bg);color:var(--t-adv)}
+.b-GOD{background:var(--t-god-bg);color:var(--t-god)}
+.warn{background:var(--wb);color:var(--wf);border-radius:6px;padding:8px 12px;margin-top:10px;font-size:13.5px;font-weight:500}
+.out{margin-top:16px;background:var(--out);border-radius:10px;padding:14px 16px;position:sticky;bottom:8px;z-index:10;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
+.out pre{margin:0;white-space:pre-wrap;word-break:break-all;color:var(--outt);font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.bar button{background:var(--acc);color:#042018;border:0;border-radius:6px;padding:6px 12px;font:700 13px system-ui;cursor:pointer}
+.bar button.s{background:transparent;color:var(--outt);border:1px solid #2e4b45;font-weight:600}
+.bar select{width:auto;min-width:260px;max-width:100%;margin:0;padding:5px 9px;font:600 13px system-ui;background:#102320;color:#e2ece9;border:1px solid #2e4b45;border-radius:6px}
+.tier-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.tier-tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
+.tier-tabs button{font:700 11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #2e4b45;background:transparent;color:#8fa59e;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
+.tier-tabs button.on{background:var(--acc);color:#042018;border-color:var(--acc)}
+.tier-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;max-height:84px;overflow-y:auto}
+.tier-pills button{font:600 11.5px system-ui;padding:3px 9px;border-radius:99px;border:1px solid #2e4b45;background:rgba(255,255,255,.06);color:var(--outt);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.tier-pills button:hover,.tier-pills button.active-pill{background:var(--acc);color:#042018;border-color:var(--acc)}
+.tier-pills .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-Beginner{background:#4ade80}.dot-Intermediate{background:#38bdf8}.dot-Advanced{background:#fbbf24}.dot-GOD{background:#c084fc}
+.bd{margin-top:18px}.bd h3{font-size:15px;margin:0 0 8px}
+.bd div{display:grid;grid-template-columns:minmax(140px,260px) 1fr;gap:4px 14px;padding:7px 0;border-top:1px solid var(--line)}
+.bd code{font:13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);word-break:break-all}.bd span{color:var(--mut);font-size:14px}
+#hover-card{position:fixed;z-index:999;pointer-events:none;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;width:390px;max-width:calc(100vw - 24px);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:12.5px;display:none}
+#hover-card .hc-title{font-weight:700;margin-bottom:4px;font-size:13px}
+#hover-card .hc-row{margin-top:6px}
+#hover-card .hc-lbl{font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#hover-card code{display:block;background:var(--out);color:var(--outt);padding:4px 7px;border-radius:5px;font:11.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:2px;white-space:pre-wrap;word-break:break-all}
+@media(max-width:780px){
+  .app{grid-template-columns:1fr}
+  nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  nav .l{display:flex;flex-wrap:wrap;gap:4px}
+  nav button.cmd-btn{width:auto}
+  .bd div{grid-template-columns:1fr}
+  #hover-card{display:none!important}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav>
+    <div class="brand">
+      <h1>openssl builder</h1>
+      <div class="theme-sw" role="group" aria-label="Color theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav"></div>
+  </nav>
+  <main>
+    <div id="head"></div>
+    <div class="glob">
+      <div><b>Global options</b> <small style="color:var(--mut)">(optional environment / provider / engine flags)</small></div>
+      <div class="g" style="margin:8px 0 0" id="glob"></div>
+    </div>
+    <div class="fg" id="form"></div>
+    <div id="ex-info"></div>
+    <div id="warns"></div>
+    <div class="out">
+      <pre id="cmd"></pre>
+      <div class="bar">
+        <button id="cp" type="button">Copy command</button>
+        <select id="ex-sel" aria-label="Load grouped example"></select>
+        <button class="s" id="rs" type="button">Reset</button>
+      </div>
+      <div class="tier-bar">
+        <span style="font:600 11.5px system-ui;color:#8fa59e">Filter level:</span>
+        <div class="tier-tabs" id="tier-tabs"></div>
+      </div>
+      <div class="tier-pills" id="tier-pills"></div>
+    </div>
+    <div class="bd" id="bd"></div>
+  </main>
+</div>
+<div id="hover-card" role="tooltip"></div>
+
+<script>
+const T=(k,l,f,h,p,o,s,r,ex)=>({k,l,f,t:'t',h,p,o,s,r,ex});
+const N=(k,l,f,h,p,s,r,ex)=>({k,l,f,t:'n',h,p,s,r,ex});
+const S=(k,l,f,o,h,s,ex)=>({k,l,f,t:'s',o,h,s,ex});
+const C=(k,l,f,h,s,ex)=>({k,l,f,t:'c',h,s,ex});
+
+const q=s=>/^[\w@%+=:,./-]+$/.test(s)?s:"'"+String(s).replace(/'/g,"'\\''")+"'";
+const subj=v=>{let s='';[['C','c'],['ST','st'],['L','l'],['O','o'],['OU','ou'],['CN','cn']].forEach(([a,b])=>{if(v[b])s+='/'+a+'='+v[b]});return s};
+const dgsts=['sha256','sha384','sha512','sha3-256','blake2b512','sha1','md5'];
+const TIERS=['Beginner','Intermediate','Advanced','GOD Level'];
+
+const G={
+  prov:['-provider ','Provider (3.x)','Load OpenSSL 3.x provider (default, legacy, fips).','','Basic: default | Adv: legacy (for old PKCS#12/RC2)'],
+  cfg:['OPENSSL_CONF=','Config override','Prefix command with custom openssl.cnf path.','','Basic: ./openssl.cnf | Adv: /etc/ssl/custom-ca.cnf'],
+  passin:['-passin ','Passphrase source','Non-interactive passphrase source (pass:..., env:VAR, file:path).','','Basic: pass:secret | Adv: env:KEY_PASS']
+};
+
+const CMDS=[
+{
+  g:'Keys & PKI',id:'genpkey',label:'Generate private key',
+  d:'Generates asymmetric private keys using the unified PKCS#8 EVP interface (Ed25519, ECDSA, RSA, X25519), superseding legacy genrsa and ecparam.',
+  tips:['genpkey always writes modern PKCS#8 PEM format (-----BEGIN PRIVATE KEY-----).','Prefer Ed25519 for SSH/signing and EC P-256 (prime256v1) or RSA-3072 for TLS certificates.'],
+  f:[
+    S('type','Algorithm','',['Ed25519','EC','RSA','X25519','Ed448'],'Cryptographic key algorithm.',null,'Basic: Ed25519 | Adv: EC or RSA'),
+    S('bits','RSA modulus bits','',['2048','3072','4096'],'Key length in bits (2048 minimum; 3072/4096 for long-lived CAs).',v=>v.type==='RSA','Basic: 2048 | Adv: 4096'),
+    S('curve','Elliptic curve','',['prime256v1','secp384r1','secp521r1'],'NIST named curve (prime256v1 = P-256).',v=>v.type==='EC','Basic: prime256v1 | Adv: secp384r1'),
+    C('enc','Encrypt with AES-256',' -aes-256-cbc','Protect private key on disk with an AES-256 passphrase.',null,'Basic: unchecked | Adv: checked for CA root keys'),
+    T('out','Output file','-out','Destination file path for the generated private key.','private.key',null,null,1,'Basic: private.key | Adv: ca-root.key')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['genpkey','unified private key generator']];
+    if(v.type==='RSA')p.push(['-algorithm RSA','select RSA algorithm'],['-pkeyopt rsa_keygen_bits:'+(v.bits||'3072'),'set RSA modulus bit length']);
+    else if(v.type==='EC')p.push(['-algorithm EC','select Elliptic Curve algorithm'],['-pkeyopt ec_paramgen_curve:'+(v.curve||'prime256v1'),'choose named elliptic curve'],['-pkeyopt ec_param_enc:named_curve','encode curve by OID name rather than explicit parameters']);
+    else if(v.type==='X25519')p.push(['-algorithm X25519','Curve25519 Diffie-Hellman key agreement key']);
+    else if(v.type==='Ed448')p.push(['-algorithm ED448','high-security 448-bit Edwards-curve signing key']);
+    else p.push(['-algorithm ED25519','fast, modern EdDSA signing key (256-bit security)']);
+    if(v.enc)p.push(['-aes-256-cbc','encrypt private key on disk with AES-256 passphrase']);
+    if(v.out)p.push(['-out '+q(v.out),'write PEM private key to file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Generate a modern Ed25519 private key',v:{type:'Ed25519',out:'ed25519.key'},exp:'Creates a compact, high-speed Ed25519 private key in PKCS#8 PEM format.'},
+    {tier:'Beginner',name:'Generate a standard 2048-bit RSA server key',v:{type:'RSA',bits:'2048',out:'server.key'},exp:'Generates a 2048-bit RSA key compatible with all legacy and modern TLS clients.'},
+    {tier:'Intermediate',name:'Generate an ECDSA P-256 key for TLS',v:{type:'EC',curve:'prime256v1',out:'tls-ec.key'},exp:'Produces a fast prime256v1 (secp256r1) elliptic-curve key ideal for modern HTTPS servers.'},
+    {tier:'Advanced',name:'Generate a passphrase-encrypted P-384 intermediate CA key',v:{type:'EC',curve:'secp384r1',enc:1,out:'intermediate-ca.key'},exp:'Uses NIST P-384 and encrypts the private key at rest with AES-256-CBC.'},
+    {tier:'GOD Level',name:'Generate an air-gapped 4096-bit AES-256 Root CA key',v:{type:'RSA',bits:'4096',enc:1,out:'root-ca.key'},exp:'Generates a maximum-compatibility 4096-bit RSA root key protected with AES-256 encryption for offline root CA storage.'}
+  ]
+},
+{
+  g:'Keys & PKI',id:'pkey',label:'Convert / export key',
+  d:'Converts keys between PEM (Base64) and DER (binary), extracts public keys (-pubout), or adds/removes passphrase encryption.',
+  tips:['Use -pubout to derive the public key for JWT verification, SSH/age conversion, or asymmetric encryption.','Running pkey on an encrypted key without -aes-256-cbc strips the passphrase (useful for systemd services).'],
+  f:[
+    S('act','Operation','',['Extract public key','Convert format / strip passphrase','Encrypt private key (AES-256)'],'What transformation to perform on the key.',null,'Basic: Extract public key | Adv: Convert format / strip passphrase'),
+    T('in','Input key file','-in','Path to existing private or public key.','private.key',null,null,1,'Basic: private.key | Adv: encrypted.key'),
+    S('inf','Input format','-inform',['PEM','DER'],'Encoding of the input key file.',null,'Basic: PEM | Adv: DER'),
+    S('outf','Output format','-outform',['PEM','DER'],'Encoding of the output key file.',null,'Basic: PEM | Adv: DER'),
+    T('out','Output file','-out','Destination file path.','public.pem',null,null,1,'Basic: public.pem | Adv: private.der')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['pkey','public/private key processing utility']];
+    if(v.inf&&v.inf!=='PEM')p.push(['-inform '+v.inf,'read binary DER input']);
+    if(v.outf&&v.outf!=='PEM')p.push(['-outform '+v.outf,'write binary DER output']);
+    if(v.in)p.push(['-in '+q(v.in),'input key file']);
+    if(v.act==='Extract public key')p.push(['-pubout','extract and output only the public key']);
+    else if(v.act==='Encrypt private key (AES-256)')p.push(['-aes-256-cbc','encrypt output private key with AES-256 passphrase']);
+    if(v.out)p.push(['-out '+q(v.out),'output file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Extract public key from a private key',v:{act:'Extract public key',in:'private.key',inf:'PEM',outf:'PEM',out:'public.pem'},exp:'Derives the SubjectPublicKeyInfo PEM block so you can safely share public.pem.'},
+    {tier:'Intermediate',name:'Remove passphrase from an encrypted key for Nginx/Envoy',v:{act:'Convert format / strip passphrase',in:'encrypted.key',inf:'PEM',outf:'PEM',out:'unencrypted.key'},exp:'Decrypts the private key into a plaintext PEM file so reverse proxies can reload without prompting for a password.'},
+    {tier:'Advanced',name:'Convert PEM key to binary DER for Java / embedded devices',v:{act:'Convert format / strip passphrase',in:'private.key',inf:'PEM',outf:'DER',out:'private.der'},exp:'Transcodes Base64 PEM into raw ASN.1 DER binary format.'},
+    {tier:'GOD Level',name:'Extract binary DER public key for hardware security pinning',v:{act:'Extract public key',in:'private.key',inf:'PEM',outf:'DER',out:'pubkey.spki.der'},exp:'Extracts raw SubjectPublicKeyInfo DER bytes—ready to pipe into openssl dgst -sha256 -binary | base64 for HTTP HPKP/TLS public-key pinning.'}
+  ]
+},
+{
+  g:'Keys & PKI',id:'req',label:'CSR / self-signed cert',
+  d:'Generates PKCS#10 Certificate Signing Requests (CSRs) for CAs or standalone X.509 self-signed certificates with Subject Alternative Names (SANs).',
+  tips:['Modern browsers and Go/Java TLS clients ignore Common Name (CN) and require Subject Alternative Names (-addext subjectAltName=...).','In OpenSSL 3.x use -noenc instead of deprecated -nodes when generating unencrypted keys.'],
+  f:[
+    S('mode','Output type','',['CSR','Self-signed certificate'],'Create a signing request (-new) or a self-signed X.509 cert (-x509).',null,'Basic: CSR | Adv: Self-signed certificate'),
+    S('km','Key source','',['Use existing key file','Generate new RSA-2048 key','Generate new EC P-256 key'],'Sign with an existing private key or generate one inline.',null,'Basic: Use existing key file | Adv: Generate new EC P-256 key'),
+    T('key','Existing key file','-key','Path to your private key.','private.key',null,v=>v.km==='Use existing key file',1,'Basic: private.key | Adv: server.key'),
+    T('keyout','New key output','-keyout','Where to save the newly generated private key.','private.key',null,v=>v.km!=='Use existing key file',1,'Basic: private.key | Adv: tls.key'),
+    T('cn','Common Name (CN)','','Primary domain or service name.','example.com',null,null,0,'Basic: example.com | Adv: *.internal.corp'),
+    T('o','Organization (O)','','Company or team name.','',null,null,0,'Basic: Acme Corp | Adv: Platform SRE'),
+    T('ou','Org Unit (OU)','','Department or cluster name.','',null,null,0,'Basic: Infrastructure | Adv: K8s Ingress'),
+    T('c','Country (C)','','2-letter ISO country code.','',null,null,0,'Basic: IN | Adv: US'),
+    T('st','State (ST)','','State or province.','',null,null,0,'Basic: Odisha | Adv: Karnataka'),
+    T('l','Locality / City (L)','','City name.','',null,null,0,'Basic: Bengaluru | Adv: Bhawanipatna'),
+    T('san','Subject Alt Names','-addext','Comma-separated DNS: and IP: entries.','DNS:example.com,DNS:www.example.com',null,null,0,'Basic: DNS:app.local | Adv: DNS:api.local,DNS:*.api.local,IP:10.0.0.10'),
+    N('days','Validity (days)','-days','Certificate lifetime in days (self-signed only).','365',v=>v.mode==='Self-signed certificate',0,'Basic: 365 | Adv: 3650'),
+    S('dg','Digest algorithm','',['sha256','sha384','sha512'],'Signature hash algorithm.',null,'Basic: sha256 | Adv: sha384'),
+    T('out','Output file','-out','Destination CSR or certificate path.','request.csr',null,null,1,'Basic: request.csr | Adv: fullchain.crt')
+  ],
+  b:v=>{
+    const ss=v.mode==='Self-signed certificate';
+    const p=[['openssl','OpenSSL CLI binary'],['req',ss?'X.509 self-signed certificate generator':'PKCS#10 certificate request generator']];
+    p.push([ss?'-x509':'-new',ss?'output a self-signed X.509 certificate instead of a CSR':'generate a new Certificate Signing Request']);
+    if(v.km==='Generate new RSA-2048 key'){
+      p.push(['-newkey rsa:2048','generate a fresh 2048-bit RSA private key inline'],['-noenc','do not encrypt the generated private key (OpenSSL 3.x)']);
+      if(v.keyout)p.push(['-keyout '+q(v.keyout),'save generated private key to file']);
+    }else if(v.km==='Generate new EC P-256 key'){
+      p.push(['-newkey ec','-pkeyopt ec_paramgen_curve:prime256v1','generate a fresh ECDSA P-256 private key inline'],['-noenc','do not encrypt the generated private key (OpenSSL 3.x)']);
+      if(v.keyout)p.push(['-keyout '+q(v.keyout),'save generated private key to file']);
+    }else if(v.key){
+      p.push(['-key '+q(v.key),'sign using this existing private key']);
+    }
+    if(ss&&v.days)p.push(['-days '+v.days,'certificate validity period in days']);
+    p.push(['-'+(v.dg||'sha256'),'cryptographic digest for signature']);
+    const s=subj(v);if(s)p.push(['-subj '+q(s),'non-interactive X.509 Subject Distinguished Name']);
+    if(v.san)p.push(['-addext '+q('subjectAltName='+v.san),'embed X.509v3 Subject Alternative Name extension']);
+    if(v.out)p.push(['-out '+q(v.out),'write output to file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Generate CSR from an existing private key',v:{mode:'CSR',km:'Use existing key file',key:'private.key',cn:'app.example.com',o:'SREToolkit',c:'IN',san:'DNS:app.example.com',dg:'sha256',out:'app.csr'},exp:'Creates a standard SHA-256 CSR with Subject Alternative Name ready to upload to a public or internal CA.'},
+    {tier:'Beginner',name:'One-liner self-signed localhost cert + RSA key',v:{mode:'Self-signed certificate',km:'Generate new RSA-2048 key',keyout:'localhost.key',cn:'localhost',san:'DNS:localhost,IP:127.0.0.1',days:'365',dg:'sha256',out:'localhost.crt'},exp:'Generates both localhost.key and a 1-year self-signed localhost.crt valid for localhost and 127.0.0.1 in a single command.'},
+    {tier:'Intermediate',name:'Multi-SAN wildcard internal service certificate (EC P-256)',v:{mode:'Self-signed certificate',km:'Generate new EC P-256 key',keyout:'wildcard.key',cn:'*.internal.local',o:'Platform Engineering',san:'DNS:*.internal.local,DNS:internal.local,IP:10.240.0.1',days:'825',dg:'sha256',out:'wildcard.crt'},exp:'Creates an ECDSA P-256 certificate covering wildcard subdomains and a private VIP.'},
+    {tier:'Advanced',name:'mTLS client authentication CSR with organizational unit',v:{mode:'CSR',km:'Use existing key file',key:'client.key',cn:'billing-worker-01',o:'Production Mesh',ou:'mTLS-Clients',dg:'sha384',out:'client.csr'},exp:'Generates a client certificate CSR where CN and OU encode service identity for mutual-TLS authorization.'},
+    {tier:'GOD Level',name:'10-year offline Root CA self-signed certificate',v:{mode:'Self-signed certificate',km:'Use existing key file',key:'root-ca.key',cn:'SREToolkit Internal Root CA',o:'SREToolkit',c:'IN',days:'3650',dg:'sha512',out:'root-ca.crt'},exp:'Signs a 10-year SHA-512 root certificate using an existing encrypted Root CA key (add -addext basicConstraints=critical,CA:TRUE,pathlen:1 if your openssl.cnf lacks v3_ca).'}
+  ]
+},
+{
+  g:'Keys & PKI',id:'ca',label:'Sign CSR / issue cert',
+  d:'Signs incoming CSRs using either a full CA database (openssl ca) or lightweight stateless CA signing (openssl x509 -req -CA).',
+  tips:['Use stateless x509 -req -CA for quick lab/Kubernetes PKI without setting up index.txt and serial files.','Use openssl ca when you need serial tracking, policy enforcement, and CRL revocation support.'],
+  f:[
+    S('engine','Signing mode','',['Stateless CA (x509 -req -CA)','Stateful CA database (openssl ca)'],'Stateless needs only CA cert+key; Stateful tracks issued certs in index.txt.',null,'Basic: Stateless CA (x509 -req -CA) | Adv: Stateful CA database (openssl ca)'),
+    T('in','CSR input file','-in','Incoming certificate signing request.','request.csr',null,null,1,'Basic: request.csr | Adv: service.csr'),
+    T('cacert','CA certificate','-CA','Root or intermediate CA certificate file.','ca.crt',null,v=>v.engine.startsWith('Stateless'),1,'Basic: ca.crt | Adv: intermediate-ca.crt'),
+    T('cakey','CA private key','-CAkey','CA private key file.','ca.key',null,v=>v.engine.startsWith('Stateless'),1,'Basic: ca.key | Adv: intermediate-ca.key'),
+    T('cfg','OpenSSL CA config','-config','Path to openssl.cnf defining [ CA_default ].','openssl.cnf',null,v=>!v.engine.startsWith('Stateless'),1,'Basic: openssl.cnf | Adv: /etc/pki/ca.cnf'),
+    T('ext','Extensions file/section','','Path to extfile (Stateless) or section name in openssl.cnf (Stateful).','',null,null,0,'Basic: v3.ext | Adv: v3_server'),
+    N('days','Validity (days)','-days','Issued certificate lifetime in days.','365',null,0,'Basic: 365 | Adv: 90'),
+    C('copyext','Copy SAN extensions from CSR',' -copy_extensions copy','Preserve subjectAltName from CSR (OpenSSL 3.x stateless mode).',v=>v.engine.startsWith('Stateless'),'Basic: checked | Adv: checked'),
+    T('out','Signed cert output','-out','Output path for the issued certificate.','signed.crt',null,null,1,'Basic: signed.crt | Adv: server.crt')
+  ],
+  b:v=>{
+    if(v.engine.startsWith('Stateless')){
+      const p=[['openssl','OpenSSL CLI binary'],['x509 -req','sign a CSR directly into an X.509 certificate']];
+      if(v.in)p.push(['-in '+q(v.in),'incoming CSR file']);
+      if(v.cacert)p.push(['-CA '+q(v.cacert),'issuer CA certificate']);
+      if(v.cakey)p.push(['-CAkey '+q(v.cakey),'issuer CA private key']);
+      p.push(['-CAcreateserial','create/increment CA serial number file automatically']);
+      if(v.copyext)p.push(['-copy_extensions copy','copy SANs and extensions from the CSR (OpenSSL 3.x)']);
+      if(v.ext)p.push(['-extfile '+q(v.ext),'X.509v3 extensions file (basicConstraints, keyUsage, SAN)']);
+      if(v.days)p.push(['-days '+v.days,'validity period in days']);
+      p.push(['-sha256','sign with SHA-256']);
+      if(v.out)p.push(['-out '+q(v.out),'output signed certificate']);
+      return p;
+    }else{
+      const p=[['openssl','OpenSSL CLI binary'],['ca','stateful Certificate Authority database manager']];
+      if(v.cfg)p.push(['-config '+q(v.cfg),'CA configuration file']);
+      p.push(['-batch','non-interactive mode (auto-confirm signing)']);
+      if(v.days)p.push(['-days '+v.days,'validity period in days']);
+      if(v.ext)p.push(['-extensions '+q(v.ext),'extensions section inside openssl.cnf']);
+      if(v.in)p.push(['-in '+q(v.in),'CSR file to sign']);
+      if(v.out)p.push(['-out '+q(v.out),'issued certificate file']);
+      return p;
+    }
+  },
+  examples:[
+    {tier:'Beginner',name:'Sign a CSR with a local CA cert & key (stateless)',v:{engine:'Stateless CA (x509 -req -CA)',in:'app.csr',cacert:'ca.crt',cakey:'ca.key',days:'365',copyext:1,out:'app.crt'},exp:'Signs app.csr with ca.crt/ca.key, auto-generates ca.srl, and copies SAN extensions directly from the CSR.'},
+    {tier:'Intermediate',name:'Issue a short-lived 30-day zero-trust microservice cert',v:{engine:'Stateless CA (x509 -req -CA)',in:'svc.csr',cacert:'mesh-ca.crt',cakey:'mesh-ca.key',ext:'mtls-leaf.ext',days:'30',copyext:1,out:'svc.crt'},exp:'Applies strict extendedKeyUsage=serverAuth,clientAuth from mtls-leaf.ext with a 30-day rotation window.'},
+    {tier:'Advanced',name:'Issue certificate via stateful CA database (openssl ca)',v:{engine:'Stateful CA database (openssl ca)',cfg:'openssl.cnf',in:'server.csr',ext:'server_cert',days:'365',out:'server.crt'},exp:'Signs server.csr, logs serial and subject into index.txt, and archives the issued cert in newcerts/.'},
+    {tier:'GOD Level',name:'Sign an Intermediate CA CSR with v3_intermediate_ca constraints',v:{engine:'Stateful CA database (openssl ca)',cfg:'root-ca.cnf',in:'intermediate.csr',ext:'v3_intermediate_ca',days:'1825',out:'intermediate.crt'},exp:'Issues a 5-year Intermediate CA certificate with CA:TRUE,pathlen:0 constraints from your offline Root CA database.'}
+  ]
+},
+{
+  g:'Keys & PKI',id:'pkcs12',label:'PKCS#12 (.p12 / .pfx)',
+  d:'Packages private keys, leaf certificates, and intermediate CA chains into encrypted .p12/.pfx archives, or extracts them back to PEM.',
+  tips:['Windows IIS, Java keystores, macOS Keychain, and browsers require PKCS#12 (.pfx/.p12) bundles.','When extracting in OpenSSL 3.x, pass -legacy if the .p12 was exported by older Java/Windows tools using RC2/3DES.'],
+  f:[
+    S('mode','Action','',['Create .p12 bundle','Extract all to PEM','Extract certificate only','Extract private key only'],'Bundle key+cert into .p12 or unpack an existing .p12.',null,'Basic: Create .p12 bundle | Adv: Extract private key only'),
+    T('crt','Certificate file','-in','Leaf certificate PEM file.','cert.pem',null,v=>v.mode==='Create .p12 bundle',1,'Basic: cert.pem | Adv: fullchain.pem'),
+    T('key','Private key file','-inkey','Matching private key PEM file.','private.key',null,v=>v.mode==='Create .p12 bundle',1,'Basic: private.key | Adv: tls.key'),
+    T('chain','CA chain file (optional)','-certfile','Intermediate CA bundle to embed.','',null,v=>v.mode==='Create .p12 bundle',0,'Basic: chain.pem | Adv: ca-bundle.crt'),
+    T('name','Friendly alias','-name','Display name inside keystore/Keychain.','my-service',null,v=>v.mode==='Create .p12 bundle',0,'Basic: my-cert | Adv: prod-api-2026'),
+    T('p12','Input .p12 / .pfx file','-in','Existing PKCS#12 archive to unpack.','bundle.p12',null,v=>v.mode!=='Create .p12 bundle',1,'Basic: bundle.p12 | Adv: legacy.pfx'),
+    C('noenc','Do not encrypt extracted key',' -noenc','Write extracted private key without a passphrase (OpenSSL 3.x).',v=>v.mode==='Extract all to PEM'||v.mode==='Extract private key only','Basic: checked | Adv: unchecked'),
+    T('out','Output file','-out','Destination .p12 or .pem file.','bundle.p12',null,null,1,'Basic: bundle.p12 | Adv: extracted.pem')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['pkcs12','PKCS#12 archive packager and extractor']];
+    if(v.mode==='Create .p12 bundle'){
+      p.push(['-export','create a PKCS#12 archive']);
+      if(v.crt)p.push(['-in '+q(v.crt),'leaf certificate']);
+      if(v.key)p.push(['-inkey '+q(v.key),'private key']);
+      if(v.chain)p.push(['-certfile '+q(v.chain),'include intermediate CA chain']);
+      if(v.name)p.push(['-name '+q(v.name),'friendly alias name inside bundle']);
+    }else{
+      if(v.p12)p.push(['-in '+q(v.p12),'input PKCS#12 file']);
+      if(v.mode==='Extract certificate only')p.push(['-nokeys','omit private keys (output certificates only)']);
+      if(v.mode==='Extract private key only')p.push(['-nocerts','omit certificates (output private key only)']);
+      if(v.noenc&&v.mode!=='Extract certificate only')p.push(['-noenc','do not encrypt extracted private key']);
+    }
+    if(v.out)p.push(['-out '+q(v.out),'output file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Create a .p12 bundle from cert + key',v:{mode:'Create .p12 bundle',crt:'cert.pem',key:'private.key',name:'web-cert',out:'bundle.p12'},exp:'Exports cert.pem and private.key into a password-protected PKCS#12 archive.'},
+    {tier:'Intermediate',name:'Create full-chain .pfx for Windows IIS / Azure App Gateway',v:{mode:'Create .p12 bundle',crt:'leaf.crt',key:'leaf.key',chain:'intermediates.crt',name:'prod-gateway',out:'prod-gateway.pfx'},exp:'Embeds the leaf certificate, private key, and full intermediate CA chain into a single .pfx file.'},
+    {tier:'Advanced',name:'Extract unencrypted private key from a .p12 archive',v:{mode:'Extract private key only',p12:'bundle.p12',noenc:1,out:'private.key'},exp:'Strips certificates (-nocerts) and passphrase encryption (-noenc) to recover a clean PEM private key.'},
+    {tier:'GOD Level',name:'Extract certificates from a legacy 3DES/RC2 .pfx (use -provider legacy)',v:{mode:'Extract certificate only',p12:'legacy-windows.pfx',out:'certs.pem'},exp:'Extracts only the public certificate chain (-nokeys); pair with -provider legacy in Global Options if OpenSSL 3 rejects RC2-40-CBC.'}
+  ]
+},
+{
+  g:'Inspect & Verify',id:'inspect',label:'Inspect cert / CSR / CRL',
+  d:'Decodes X.509 certificates, CSRs, private keys, or CRLs into human-readable fields, dates, SANs, public keys, and SHA-256 fingerprints.',
+  tips:['Always pass -noout unless you also want the raw Base64 PEM block echoed at the bottom.','Compare modulus/pubkey hashes of a key and certificate to confirm they belong together.'],
+  f:[
+    S('obj','Object type','',['Certificate','CSR','Private key','CRL'],'Type of PEM/DER file to inspect.',null,'Basic: Certificate | Adv: CSR or CRL'),
+    T('in','Input file','-in','File path to inspect.','cert.pem',null,null,1,'Basic: cert.pem | Adv: request.csr'),
+    C('der','Input is binary DER',' -inform DER','Parse binary DER instead of Base64 PEM.',null,'Basic: unchecked | Adv: checked'),
+    S('what','Certificate view','',['Full decoded text','Subject & Issuer','Validity dates','Subject Alt Names (SAN)','SHA-256 fingerprint','Public key only'],'Specific fields to print for X.509 certificates.',v=>v.obj==='Certificate','Basic: Full decoded text | Adv: Subject Alt Names (SAN)')
+  ],
+  b:v=>{
+    const cmd={Certificate:'x509',CSR:'req','Private key':'pkey',CRL:'crl'}[v.obj];
+    const p=[['openssl','OpenSSL CLI binary'],[cmd,'inspect '+v.obj.toLowerCase()]];
+    if(v.der)p.push(['-inform DER','parse binary DER encoding']);
+    if(v.in)p.push(['-in '+q(v.in),'input file']);
+    if(v.obj==='Certificate'){
+      const m={
+        'Full decoded text':['-text','print all X.509v3 fields, extensions, and signature'],
+        'Subject & Issuer':['-subject -issuer','print Subject DN and Issuer DN'],
+        'Validity dates':['-dates','print notBefore and notAfter timestamps'],
+        'Subject Alt Names (SAN)':['-ext subjectAltName','print only DNS/IP Subject Alternative Names'],
+        'SHA-256 fingerprint':['-fingerprint -sha256','compute SHA-256 certificate thumbprint'],
+        'Public key only':['-pubkey','extract embedded public key']
+      }[v.what];
+      p.push(m);
+    }else if(v.obj==='CSR'){
+      p.push(['-text','print requested subject and SAN extensions'],['-verify','cryptographically verify the CSR self-signature']);
+    }else{
+      p.push(['-text','print full decoded structure']);
+    }
+    if(v.what!=='Public key only'||v.obj!=='Certificate')p.push(['-noout','suppress raw Base64 PEM output']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Print full decoded details of a certificate',v:{obj:'Certificate',in:'cert.pem',what:'Full decoded text'},exp:'Displays version, serial number, signature algorithm, issuer, validity window, public key, and all X.509v3 extensions.'},
+    {tier:'Beginner',name:'Check certificate expiration dates',v:{obj:'Certificate',in:'cert.pem',what:'Validity dates'},exp:'Prints only notBefore and notAfter timestamps—ideal for quick expiry checks.'},
+    {tier:'Intermediate',name:'Verify CSR signature & inspect requested SANs',v:{obj:'CSR',in:'request.csr'},exp:'Verifies that the CSR was signed by its corresponding private key (-verify) and prints all requested domains.'},
+    {tier:'Advanced',name:'Compute SHA-256 thumbprint for cert pinning / inventory',v:{obj:'Certificate',in:'cert.pem',what:'SHA-256 fingerprint'},exp:'Outputs the canonical colon-separated SHA-256 fingerprint used by load balancers, SAML metadata, and MDM profiles.'},
+    {tier:'GOD Level',name:'Inspect a binary DER certificate from an embedded/Java store',v:{obj:'Certificate',in:'device.der',der:1,what:'Subject Alt Names (SAN)'},exp:'Decodes binary ASN.1 DER directly without converting to PEM first and extracts Subject Alternative Names.'}
+  ]
+},
+{
+  g:'Inspect & Verify',id:'verify',label:'Verify certificate chain',
+  d:'Validates that a leaf certificate cryptographically chains up to a trusted Root CA via any intermediate certificates.',
+  tips:['Pass intermediate certificates with -untrusted (not -CAfile) so OpenSSL still validates the root trust anchor properly.','Add -purpose sslserver or sslclient to verify Extended Key Usage (EKU) constraints.'],
+  f:[
+    T('ca','Trusted Root CA file','-CAfile','Root CA certificate or system CA bundle.','/etc/ssl/certs/ca-certificates.crt',null,null,1,'Basic: ca.pem | Adv: /etc/ssl/certs/ca-certificates.crt'),
+    T('mid','Intermediate chain (optional)','-untrusted','File containing intermediate CA certificates.','',null,null,0,'Basic: chain.pem | Adv: intermediates.pem'),
+    S('purp','Purpose check','-purpose',['Any','sslserver','sslclient','smimesign'],'Verify X.509 KeyUsage / ExtendedKeyUsage for a specific role.',null,'Basic: Any | Adv: sslserver'),
+    C('show','Show resolved chain',' -show_chain','Print the full subject/issuer chain built during verification.',null,'Basic: unchecked | Adv: checked'),
+    T('crt','Target certificate','','Leaf certificate file to validate.','cert.pem',null,null,1,'Basic: cert.pem | Adv: leaf.crt')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['verify','X.509 trust chain validator']];
+    if(v.ca)p.push(['-CAfile '+q(v.ca),'trusted root CA certificate(s)']);
+    if(v.mid)p.push(['-untrusted '+q(v.mid),'intermediate CA certificates to build the chain']);
+    if(v.purp&&v.purp!=='Any')p.push(['-purpose '+v.purp,'enforce X.509 extensions for '+v.purp]);
+    if(v.show)p.push(['-show_chain','display each certificate in the verified chain']);
+    if(v.crt)p.push([q(v.crt),'leaf certificate to verify']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Verify a cert against a local Root CA',v:{ca:'root-ca.crt',crt:'server.crt'},exp:'Confirms server.crt was signed by root-ca.crt and is within its validity dates.'},
+    {tier:'Intermediate',name:'Verify a leaf cert with a separate intermediate bundle',v:{ca:'root-ca.crt',mid:'intermediate.crt',crt:'leaf.crt',show:1},exp:'Passes intermediate.crt via -untrusted so OpenSSL builds leaf -> intermediate -> root and prints the resolved chain.'},
+    {tier:'Advanced',name:'Validate a public server cert against OS trust store',v:{ca:'/etc/ssl/certs/ca-certificates.crt',mid:'chain.pem',crt:'cert.pem',purp:'sslserver'},exp:'Checks both trust chain against system roots and sslserver Extended Key Usage.'},
+    {tier:'GOD Level',name:'Audit mTLS client certificate purpose & full trust chain',v:{ca:'mesh-root.crt',mid:'mesh-intermediates.crt',crt:'worker-client.crt',purp:'sslclient',show:1},exp:'Verifies that worker-client.crt chains to mesh-root.crt AND carries valid TLS Web Client Authentication extensions.'}
+  ]
+},
+{
+  g:'Inspect & Verify',id:'ocsp',label:'Check OCSP revocation',
+  d:'Queries an Online Certificate Status Protocol (OCSP) responder to check whether a certificate is good, revoked, or unknown in real time.',
+  tips:['Find a certificate’s OCSP responder URL with: openssl x509 -in cert.pem -noout -ocsp_uri'],
+  f:[
+    T('iss','Issuer certificate','-issuer','Intermediate/Root CA cert that signed the target cert.','chain.pem',null,null,1,'Basic: chain.pem | Adv: issuer.crt'),
+    T('crt','Certificate to check','-cert','Target leaf certificate to query.','cert.pem',null,null,1,'Basic: cert.pem | Adv: leaf.crt'),
+    T('url','OCSP responder URL','-url','HTTP OCSP endpoint URL from AIA extension.','http://ocsp.example.com',null,null,1,'Basic: http://ocsp.int-x3.letsencrypt.org | Adv: http://ocsp.digicert.com'),
+    T('va','Trusted CA verify file (optional)','-VAfile','CA bundle used to verify the signed OCSP response.','',null,null,0,'Basic: ca.pem | Adv: /etc/ssl/certs/ca-certificates.crt')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['ocsp','OCSP revocation status client']];
+    if(v.iss)p.push(['-issuer '+q(v.iss),'issuer CA certificate']);
+    if(v.crt)p.push(['-cert '+q(v.crt),'certificate whose serial number is queried']);
+    if(v.url)p.push(['-url '+q(v.url),'OCSP responder HTTP endpoint']);
+    if(v.va)p.push(['-VAfile '+q(v.va),'verify OCSP response signature against this CA file']);
+    p.push(['-resp_text','print human-readable OCSP response status and timestamps']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Query OCSP responder for certificate status',v:{iss:'issuer.pem',crt:'cert.pem',url:'http://ocsp.example.com'},exp:'Sends an OCSP request for cert.pem to the responder and prints Cert Status: good or revoked.'},
+    {tier:'GOD Level',name:'Cryptographically verify OCSP response signature against trust store',v:{iss:'issuer.pem',crt:'cert.pem',url:'http://ocsp.example.com',va:'/etc/ssl/certs/ca-certificates.crt'},exp:'Queries the OCSP responder and validates the cryptographic signature of the OCSP response itself.'}
+  ]
+},
+{
+  g:'Inspect & Verify',id:'crl',label:'Generate / revoke CRL',
+  d:'Revokes compromised certificates in a local CA database or generates a signed Certificate Revocation List (CRL).',
+  tips:['Web servers (Nginx ssl_crl, Envoy validation_context) ingest CRLs to reject revoked client/server certificates offline.'],
+  f:[
+    S('act','Action','',['Generate CRL (-gencrl)','Revoke a certificate (-revoke)'],'Generate an updated CRL or mark a certificate revoked in index.txt.',null,'Basic: Generate CRL (-gencrl) | Adv: Revoke a certificate (-revoke)'),
+    T('cfg','OpenSSL CA config','-config','Path to CA configuration file.','openssl.cnf',null,null,1,'Basic: openssl.cnf | Adv: /etc/pki/ca.cnf'),
+    T('rev','Cert to revoke','-revoke','Path to compromised certificate PEM file.','compromised.crt',null,v=>!v.act.startsWith('Generate'),1,'Basic: compromised.crt | Adv: old-worker.crt'),
+    N('days','CRL validity (days)','-crldays','Days until next CRL publication.','30',v=>v.act.startsWith('Generate'),0,'Basic: 30 | Adv: 7'),
+    T('out','Output CRL file','-out','Destination path for signed CRL PEM.','crl.pem',null,v=>v.act.startsWith('Generate'),1,'Basic: crl.pem | Adv: /etc/nginx/ca.crl')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['ca','CA database and revocation utility']];
+    if(v.cfg)p.push(['-config '+q(v.cfg),'CA configuration file']);
+    if(v.act.startsWith('Generate')){
+      p.push(['-gencrl','generate a signed Certificate Revocation List']);
+      if(v.days)p.push(['-crldays '+v.days,'validity window until next CRL update']);
+      if(v.out)p.push(['-out '+q(v.out),'output CRL file']);
+    }else if(v.rev){
+      p.push(['-revoke '+q(v.rev),'mark certificate as revoked in CA index.txt']);
+    }
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Generate a 30-day Certificate Revocation List',v:{act:'Generate CRL (-gencrl)',cfg:'openssl.cnf',days:'30',out:'crl.pem'},exp:'Publishes a signed CRL listing all revoked serial numbers in your CA database.'},
+    {tier:'Advanced',name:'Revoke a compromised certificate in the CA database',v:{act:'Revoke a certificate (-revoke)',cfg:'openssl.cnf',rev:'compromised-pod.crt'},exp:'Updates index.txt with an R (revoked) timestamp; follow with Generate CRL to publish.'}
+  ]
+},
+{
+  g:'TLS & Diagnostics',id:'s_client',label:'Test TLS server (s_client)',
+  d:'Connects to remote TLS endpoints to inspect handshake negotiation, SNI routing, ALPN protocols, certificate chains, and cipher suites.',
+  tips:['Always pass -servername HOST (SNI) when testing CDNs, Ingress controllers, or multi-tenant HTTPS servers.','Pipe s_client </dev/null 2>/dev/null | openssl x509 to inspect live remote certs in scripts without hanging on stdin.'],
+  f:[
+    T('host','Target host','-connect','Hostname or IP address.','example.com',null,null,1,'Basic: example.com | Adv: api.internal.svc'),
+    N('port','Port','','TCP port number (443, 8443, 587, 636).','443',null,1,'Basic: 443 | Adv: 8443'),
+    C('sni','Send SNI (-servername)',' -servername','Send TLS Server Name Indication matching Host.',null,'Basic: checked | Adv: checked'),
+    S('tls','TLS protocol version','',['Any','TLS 1.2 (-tls1_2)','TLS 1.3 (-tls1_3)'],'Restrict handshake to a specific TLS version.',null,'Basic: Any | Adv: TLS 1.3 (-tls1_3)'),
+    S('st','STARTTLS protocol','-starttls',['None','smtp','imap','pop3','ftp','postgres','mysql'],'Upgrade plaintext protocol to TLS via STARTTLS.',null,'Basic: None | Adv: smtp or postgres'),
+    T('alpn','ALPN protocols','-alpn','Comma-separated ALPN list (h2,http/1.1).','',null,null,0,'Basic: h2,http/1.1 | Adv: h2'),
+    T('cert','Client cert (mTLS)','-cert','Client certificate file for mutual-TLS testing.','',null,null,0,'Basic: client.crt | Adv: mTLS client cert'),
+    T('key','Client key (mTLS)','-key','Client private key file for mutual-TLS testing.','',null,null,0,'Basic: client.key | Adv: mTLS client key'),
+    C('chain','Show full chain (-showcerts)',' -showcerts','Print every PEM certificate sent by the server.',null,'Basic: unchecked | Adv: checked'),
+    S('pipe','Post-handshake pipeline','',['Interactive session','Close stdin (</dev/null)','Extract dates (| x509 -dates)','Extract Subject & Issuer','Extract SANs (| x509 -ext)'],
+      'Close stdin immediately or pipe the server cert into openssl x509.',null,'Basic: Close stdin (</dev/null) | Adv: Extract SANs (| x509 -ext)')
+  ],
+  b:v=>{
+    const target=(v.host||'example.com')+':'+(v.port||'443');
+    const p=[['openssl','OpenSSL CLI binary'],['s_client','interactive TLS/SSL diagnostic client'],['-connect '+q(target),'TCP host and port to connect to']];
+    if(v.sni&&v.host)p.push(['-servername '+q(v.host),'send SNI extension for virtual-hosted TLS']);
+    if(v.tls==='TLS 1.2 (-tls1_2)')p.push(['-tls1_2','force TLS 1.2 handshake']);
+    if(v.tls==='TLS 1.3 (-tls1_3)')p.push(['-tls1_3','force TLS 1.3 handshake']);
+    if(v.st&&v.st!=='None')p.push(['-starttls '+v.st,'negotiate '+v.st.toUpperCase()+' STARTTLS before TLS handshake']);
+    if(v.alpn)p.push(['-alpn '+q(v.alpn),'advertise Application-Layer Protocol Negotiation']);
+    if(v.cert)p.push(['-cert '+q(v.cert),'present client certificate for mTLS']);
+    if(v.key)p.push(['-key '+q(v.key),'client private key for mTLS']);
+    if(v.chain)p.push(['-showcerts','print full PEM certificate chain sent by server']);
+    if(v.pipe!=='Interactive session'){
+      p.push(['</dev/null','send EOF immediately so s_client exits after handshake']);
+      if(v.pipe!=='Close stdin (</dev/null)'){
+        p.push(['2>/dev/null','hide handshake stderr logs'],['|','pipe leaf PEM certificate into x509']);
+        const xmap={
+          'Extract dates (| x509 -dates)':'openssl x509 -noout -dates',
+          'Extract Subject & Issuer':'openssl x509 -noout -subject -issuer',
+          'Extract SANs (| x509 -ext)':'openssl x509 -noout -ext subjectAltName'
+        };
+        p.push([xmap[v.pipe],'parse decoded certificate fields']);
+      }
+    }
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Test HTTPS handshake with SNI and exit cleanly',v:{host:'example.com',port:'443',sni:1,pipe:'Close stdin (</dev/null)'},exp:'Connects over TLS with SNI, prints negotiated protocol/cipher and verify return code, and exits immediately.'},
+    {tier:'Intermediate',name:'Check remote certificate expiration dates in one line',v:{host:'example.com',port:'443',sni:1,pipe:'Extract dates (| x509 -dates)'},exp:'Fetches the live server certificate and extracts notBefore and notAfter without saving any files.'},
+    {tier:'Intermediate',name:'Test SMTP STARTTLS encryption on port 587',v:{host:'smtp.example.com',port:'587',sni:1,st:'smtp',pipe:'Close stdin (</dev/null)'},exp:'Initiates plain SMTP, sends STARTTLS, and verifies the mail server’s TLS certificate chain.'},
+    {tier:'Advanced',name:'Verify HTTP/2 ALPN negotiation and dump full cert chain',v:{host:'example.com',port:'443',sni:1,tls:'TLS 1.3 (-tls1_3)',alpn:'h2,http/1.1',chain:1,pipe:'Close stdin (</dev/null)'},exp:'Forces TLS 1.3, negotiates HTTP/2 via ALPN, and prints all leaf + intermediate PEM blocks to diagnose missing intermediates.'},
+    {tier:'GOD Level',name:'Mutual-TLS (mTLS) client cert handshake & SAN audit',v:{host:'mtls.internal.corp',port:'8443',sni:1,tls:'TLS 1.3 (-tls1_3)',cert:'client.crt',key:'client.key',pipe:'Extract SANs (| x509 -ext)'},exp:'Authenticates to an mTLS gateway using a client certificate/key pair over TLS 1.3 and inspects the server’s Subject Alternative Names.'}
+  ]
+},
+{
+  g:'TLS & Diagnostics',id:'ciphers',label:'Ciphers & benchmarks',
+  d:'Inspects available TLS 1.2/1.3 cipher suites matching an OpenSSL cipher string, or benchmarks local CPU crypto speed.',
+  tips:['Use openssl ciphers -V "ALL:@SECLEVEL=2" to see exact hex cipher codes, key exchange, and TLS protocol versions.'],
+  f:[
+    S('mode','Utility','',['List cipher suites','Benchmark CPU speed'],'Inspect cipher filter rules or run single-core/multi-core crypto benchmarks.',null,'Basic: List cipher suites | Adv: Benchmark CPU speed'),
+    T('spec','Cipher filter string','','OpenSSL cipher list expression.','HIGH:!aNULL:!MD5:!RC4',null,v=>v.mode==='List cipher suites',0,'Basic: HIGH:!aNULL | Adv: TLSv1.3:ECDHE+AESGCM:ECDHE+CHACHA20'),
+    C('v','Verbose table (-V)',' -V','Show hex ID, protocol version, Kx, Au, Enc, and Mac.',v=>v.mode==='List cipher suites','Basic: unchecked | Adv: checked'),
+    S('alg','Algorithm to benchmark','',['aes-256-gcm','chacha20-poly1305','sha256','sha512','rsa2048','ecdsap256','ed25519'],'Cryptographic primitive to benchmark.',v=>v.mode==='Benchmark speed','Basic: aes-256-gcm | Adv: ed25519'),
+    N('multi','Parallel threads (optional)','-multi','Run benchmark across N CPU cores (e.g. 4).','',v=>v.mode==='Benchmark speed',0,'Basic: (empty) | Adv: 4')
+  ],
+  b:v=>{
+    if(v.mode==='List cipher suites'){
+      const p=[['openssl','OpenSSL CLI binary'],['ciphers','evaluate and list matching TLS cipher suites']];
+      if(v.v)p.push(['-V','print detailed cipher suite table with hex IDs and key exchange']);
+      if(v.spec)p.push([q(v.spec),'OpenSSL cipher selection rule']);
+      return p;
+    }else{
+      const p=[['openssl','OpenSSL CLI binary'],['speed','cryptographic performance benchmark']];
+      if(v.multi)p.push(['-multi '+v.multi,'spawn '+v.multi+' parallel worker processes']);
+      p.push([v.alg||'aes-256-gcm','algorithm to measure']);
+      return p;
+    }
+  },
+  examples:[
+    {tier:'Beginner',name:'List strong TLS cipher suites (no NULL/MD5)',v:{mode:'List cipher suites',spec:'HIGH:!aNULL:!MD5',v:1},exp:'Prints a verbose table of all high-strength cipher suites enabled in your OpenSSL build.'},
+    {tier:'Intermediate',name:'Audit modern AEAD-only (AES-GCM & ChaCha20) suites',v:{mode:'List cipher suites',spec:'ECDHE+AESGCM:ECDHE+CHACHA20',v:1},exp:'Verifies forward-secret AEAD cipher suites suitable for hardened Nginx/HAProxy configs.'},
+    {tier:'Advanced',name:'Benchmark AES-256-GCM vs ChaCha20 throughput on CPU',v:{mode:'Benchmark speed',alg:'aes-256-gcm'},exp:'Measures hardware AES-NI acceleration throughput across block sizes (16B to 16KB).'},
+    {tier:'GOD Level',name:'Multi-core Ed25519 signature throughput benchmark',v:{mode:'Benchmark speed',alg:'ed25519',multi:'4'},exp:'Measures aggregate Ed25519 sign/verify operations per second across 4 CPU cores.'}
+  ]
+},
+{
+  g:'Crypto & Hashing',id:'dgst',label:'Hash / HMAC / sign',
+  d:'Computes cryptographic file digests (SHA-256, SHA-512, BLAKE2b), keyed HMACs, or digital signatures.',
+  tips:['Use -r (coreutils format) to match sha256sum output for checksum verification scripts.','For Ed25519/Ed448 signatures, use pkeyutl -sign -rawin instead of dgst.'],
+  f:[
+    S('mode','Operation','',['File digest (hash)','Keyed HMAC','Sign with private key','Verify signature'],'Compute hash, authenticated HMAC, or asymmetric signature.',null,'Basic: File digest (hash) | Adv: Sign with private key'),
+    S('alg','Hash algorithm','',['sha256','sha384','sha512','sha3-256','blake2b512','sha1','md5'],'Digest algorithm.',null,'Basic: sha256 | Adv: blake2b512'),
+    T('hk','HMAC secret key','-hmac','Shared secret string for HMAC authentication.','my-webhook-secret',null,v=>v.mode==='Keyed HMAC',1,'Basic: secret | Adv: webhook-signing-key'),
+    T('sk','Private key file','-sign','RSA or EC private key to sign with.','private.key',null,v=>v.mode==='Sign with private key',1,'Basic: private.key | Adv: release-signing.key'),
+    T('pk','Public key file','-verify','RSA or EC public key to verify signature.','public.pem',null,v=>v.mode==='Verify signature',1,'Basic: public.pem | Adv: release-signing.pub'),
+    T('sig','Signature file','','Output path (Sign) or input signature file (Verify).','artifact.sig',null,v=>v.mode==='Sign with private key'||v.mode==='Verify signature',1,'Basic: file.sig | Adv: release.tar.gz.sig'),
+    C('core','Coreutils format (-r)',' -r','Print "<hash> *<filename>" matching sha256sum.',v=>v.mode==='File digest (hash)','Basic: unchecked | Adv: checked'),
+    T('in','Target file','','File to hash, sign, or verify.','release.tar.gz',null,null,1,'Basic: file.txt | Adv: release.tar.gz')
+  ],
+  w:v=>(v.alg==='md5'||v.alg==='sha1')?['MD5 and SHA-1 are vulnerable to collision attacks; use SHA-256, SHA-512, or BLAKE2b for integrity and signatures.']:[],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['dgst','message digest and signature utility'],['-'+(v.alg||'sha256'),'select hash algorithm']];
+    if(v.mode==='File digest (hash)'&&v.core)p.push(['-r','output in standard sha256sum format']);
+    if(v.mode==='Keyed HMAC'&&v.hk)p.push(['-hmac '+q(v.hk),'compute keyed HMAC using shared secret']);
+    if(v.mode==='Sign with private key'){
+      if(v.sk)p.push(['-sign '+q(v.sk),'sign digest using private key']);
+      if(v.sig)p.push(['-out '+q(v.sig),'write binary signature to file']);
+    }
+    if(v.mode==='Verify signature'){
+      if(v.pk)p.push(['-verify '+q(v.pk),'verify digest using public key']);
+      if(v.sig)p.push(['-signature '+q(v.sig),'detached signature file to verify']);
+    }
+    if(v.in)p.push([q(v.in),'input file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Compute SHA-256 checksum in sha256sum format',v:{mode:'File digest (hash)',alg:'sha256',core:1,in:'ubuntu-24.04.iso'},exp:'Outputs a standard "<hex> *filename" line compatible with sha256sum -c.'},
+    {tier:'Intermediate',name:'Compute HMAC-SHA256 for webhook payload verification',v:{mode:'Keyed HMAC',alg:'sha256',hk:'whsec_8f9a7b6c',in:'payload.json'},exp:'Computes a keyed HMAC-SHA256 tag over payload.json to verify webhook authenticity.'},
+    {tier:'Advanced',name:'Sign a release tarball with a private key',v:{mode:'Sign with private key',alg:'sha256',sk:'release.key',sig:'release.tar.gz.sig',in:'release.tar.gz'},exp:'Hashes release.tar.gz with SHA-256 and signs the digest using release.key.'},
+    {tier:'GOD Level',name:'Verify a detached release signature with a public key',v:{mode:'Verify signature',alg:'sha256',pk:'release-pub.pem',sig:'release.tar.gz.sig',in:'release.tar.gz'},exp:'Cryptographically verifies release.tar.gz against release.tar.gz.sig and outputs "Verified OK" or "Verification Failure".'}
+  ]
+},
+{
+  g:'Crypto & Hashing',id:'enc',label:'Encrypt / decrypt file',
+  d:'Encrypts or decrypts files symmetrically using AES-256 or ChaCha20 with PBKDF2 key derivation and random salts.',
+  tips:['Always include -pbkdf2 -iter 600000 -salt when encrypting with a passphrase; OpenSSL’s legacy key derivation is weak.','Note that openssl enc provides confidentiality, not authenticated integrity (AEAD); for tamper-proof archives, pair with HMAC or age/GPG.'],
+  f:[
+    S('mode','Action','',['Encrypt (-e)','Decrypt (-d)'],'Encrypt plaintext or decrypt ciphertext.',null,'Basic: Encrypt (-e) | Adv: Decrypt (-d)'),
+    S('ci','Cipher','',['aes-256-cbc','aes-256-ctr','chacha20','aes-128-cbc'],'Symmetric encryption cipher.',null,'Basic: aes-256-cbc | Adv: chacha20'),
+    N('it','PBKDF2 iterations','-iter','Key derivation iteration count (OWASP recommends 600,000+).','600000',null,0,'Basic: 600000 | Adv: 1000000'),
+    C('b64','Base64 ASCII armor (-a)',' -a','Encode ciphertext as Base64 text (safe for email/JSON).',null,'Basic: unchecked | Adv: checked'),
+    T('in','Input file','-in','Source file path.','secret.tar.gz',null,null,1,'Basic: secret.txt | Adv: backup.tar.gz'),
+    T('out','Output file','-out','Destination file path.','secret.tar.gz.enc',null,null,1,'Basic: secret.txt.enc | Adv: backup.tar.gz.enc')
+  ],
+  w:v=>Number(v.it)<100000?['PBKDF2 iterations below 100,000 weaken passphrase resistance against GPU brute-force attacks.']:[],
+  b:v=>{
+    const enc=v.mode.startsWith('Encrypt');
+    const p=[['openssl','OpenSSL CLI binary'],['enc','symmetric file encryption utility'],['-'+(v.ci||'aes-256-cbc'),'select cipher'],[enc?'-e':'-d',enc?'encrypt input file':'decrypt input file'],['-pbkdf2','use PBKDF2 key derivation function'],['-iter '+(v.it||'600000'),'PBKDF2 iteration count'],['-salt','use random 64-bit salt']];
+    if(v.b64)p.push(['-a','Base64 encode/decode output']);
+    if(v.in)p.push(['-in '+q(v.in),'input file']);
+    if(v.out)p.push(['-out '+q(v.out),'output file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Encrypt a backup archive with AES-256-CBC + PBKDF2',v:{mode:'Encrypt (-e)',ci:'aes-256-cbc',it:'600000',in:'backup.tar.gz',out:'backup.tar.gz.enc'},exp:'Prompts for a passphrase, derives a 256-bit key via 600,000 PBKDF2 rounds, and encrypts backup.tar.gz.'},
+    {tier:'Intermediate',name:'Decrypt an AES-256-CBC encrypted archive',v:{mode:'Decrypt (-d)',ci:'aes-256-cbc',it:'600000',in:'backup.tar.gz.enc',out:'backup.tar.gz'},exp:'Reverses the encryption using the same cipher, PBKDF2 mode, and iteration count.'},
+    {tier:'Advanced',name:'Encrypt secret text into copy-pasteable Base64 (-a)',v:{mode:'Encrypt (-e)',ci:'aes-256-ctr',it:'600000',b64:1,in:'env.secrets',out:'env.secrets.b64'},exp:'Produces ASCII Base64 output safe to paste into tickets, chat, or Git secrets.'},
+    {tier:'GOD Level',name:'High-iteration ChaCha20 encryption for non-AES-NI ARM/edge nodes',v:{mode:'Encrypt (-e)',ci:'chacha20',it:'1000000',in:'snapshot.img',out:'snapshot.img.enc'},exp:'Uses ChaCha20 stream cipher (faster than AES on CPUs without AES-NI hardware instructions) with 1,000,000 PBKDF2 iterations.'}
+  ]
+},
+{
+  g:'Crypto & Hashing',id:'pkeyutl',label:'Asymmetric encrypt / sign',
+  d:'Performs raw public-key encryption (RSA-OAEP), decryption, and modern Ed25519/Ed448 signing and verification.',
+  tips:['Ed25519 and Ed448 keys cannot use openssl dgst; always use openssl pkeyutl -sign -rawin for EdDSA signatures.','RSA encryption is limited by key size minus OAEP overhead (~190 bytes for RSA-2048); use it to wrap symmetric keys, not large files.'],
+  f:[
+    S('act','Operation','',['Sign (Ed25519 / RSA)','Verify signature','Encrypt (RSA-OAEP)','Decrypt (RSA-OAEP)'],'Public-key operation to execute.',null,'Basic: Sign (Ed25519 / RSA) | Adv: Encrypt (RSA-OAEP)'),
+    T('key','Key file','-inkey','Private key (Sign/Decrypt) or Public key (Verify/Encrypt).','ed25519.key',null,null,1,'Basic: ed25519.key | Adv: public.pem'),
+    T('in','Input file','-in','Data file to sign, verify, encrypt, or decrypt.','manifest.json',null,null,1,'Basic: manifest.json | Adv: aes-key.bin'),
+    T('sig','Signature file','-sigfile','Detached signature file (Verify only).','manifest.sig',null,v=>v.act==='Verify signature',1,'Basic: manifest.sig | Adv: release.sig'),
+    T('out','Output file','-out','Output signature or ciphertext path.','manifest.sig',null,v=>v.act!=='Verify signature',1,'Basic: manifest.sig | Adv: aes-key.enc')
+  ],
+  b:v=>{
+    const p=[['openssl','OpenSSL CLI binary'],['pkeyutl','asymmetric public-key operations utility']];
+    if(v.act==='Sign (Ed25519 / RSA)'){
+      p.push(['-sign','create digital signature'],['-rawin','pass raw unhashed input (required for Ed25519/Ed448)']);
+    }else if(v.act==='Verify signature'){
+      p.push(['-verify','verify digital signature'],['-pubin','input key is a public key'],['-rawin','pass raw unhashed input']);
+      if(v.sig)p.push(['-sigfile '+q(v.sig),'detached signature file']);
+    }else if(v.act==='Encrypt (RSA-OAEP)'){
+      p.push(['-encrypt','encrypt small payload with public key'],['-pubin','input key is a public key'],['-pkeyopt rsa_padding_mode:oaep','use secure OAEP padding (never PKCS#1 v1.5)']);
+    }else{
+      p.push(['-decrypt','decrypt ciphertext with private key'],['-pkeyopt rsa_padding_mode:oaep','use OAEP padding']);
+    }
+    if(v.key)p.push(['-inkey '+q(v.key),'key file']);
+    if(v.in)p.push(['-in '+q(v.in),'input file']);
+    if(v.act!=='Verify signature'&&v.out)p.push(['-out '+q(v.out),'output file']);
+    return p;
+  },
+  examples:[
+    {tier:'Beginner',name:'Sign a file using an Ed25519 private key',v:{act:'Sign (Ed25519 / RSA)',key:'ed25519.key',in:'config.json',out:'config.sig'},exp:'Signs config.json directly using PureEdDSA (-rawin) and writes the 64-byte signature to config.sig.'},
+    {tier:'Intermediate',name:'Verify an Ed25519 signature with a public key',v:{act:'Verify signature',key:'ed25519.pub',in:'config.json',sig:'config.sig'},exp:'Verifies config.json against config.sig using the Ed25519 public key.'},
+    {tier:'Advanced',name:'Wrap a symmetric key using RSA-OAEP public key encryption',v:{act:'Encrypt (RSA-OAEP)',key:'recipient-pub.pem',in:'session-aes.key',out:'session-aes.key.enc'},exp:'Encrypts a 32-byte symmetric key with RSA-OAEP so only the holder of recipient.key can unwrap it.'},
+    {tier:'GOD Level',name:'Unwrap an RSA-OAEP encrypted key envelope',v:{act:'Decrypt (RSA-OAEP)',key:'recipient.key',in:'session-aes.key.enc',out:'session-aes.key'},exp:'Decrypts the hybrid-encryption session key envelope using the matching RSA private key.'}
+  ]
+},
+{
+  g:'Crypto & Hashing',id:'rand',label:'Random secrets & hashes',
+  d:'Generates cryptographically secure random tokens/keys (openssl rand) or salted /etc/shadow & htpasswd hashes (openssl passwd).',
+  tips:['Use openssl rand -hex 32 for 256-bit API tokens, webhook secrets, or WireGuard/session keys.','Always use -6 (SHA-512 crypt) for Linux /etc/shadow password hashes; avoid -1 (MD5).'],
+  f:[
+    S('tool','Generator','',['Random bytes (openssl rand)','Linux/htpasswd hash (openssl passwd)'],'Choose CSPRNG byte generator or crypt password hasher.',null,'Basic: Random bytes (openssl rand) | Adv: Linux/htpasswd hash (openssl passwd)'),
+    N('n','Byte length','','Number of random bytes (16 = 128-bit, 32 = 256-bit).','32',v=>v.tool.startsWith('Random'),1,'Basic: 16 | Adv: 32 or 64'),
+    S('fm','Output encoding','',['hex','base64'],'Hexadecimal or Base64 encoding.',v=>v.tool.startsWith('Random'),'Basic: hex | Adv: base64'),
+    S('al','Crypt scheme','',['-6 (SHA-512)','-5 (SHA-256)','-apr1 (Apache MD5)','-1 (MD5, weak)'],'Password hashing scheme.',v=>!v.tool.startsWith('Random'),'Basic: -6 (SHA-512) | Adv: -6 (SHA-512)'),
+    T('pw','Password string','','Plaintext password to hash (omit to prompt interactively).','changeme',null,v=>!v.tool.startsWith('Random'),0,'Basic: changeme | Adv: (leave empty for prompt)')
+  ],
+  w:v=>!v.tool.startsWith('Random')&&(v.al.startsWith('-1')||v.al.startsWith('-apr1'))?['MD5-based password hashes are trivially cracked on modern GPUs; prefer -6 (SHA-512).']:[],
+  b:v=>{
+    if(v.tool.startsWith('Random')){
+      return [['openssl','OpenSSL CLI binary'],['rand','CSPRNG random byte generator'],['-'+(v.fm||'hex'),'encode output as '+(v.fm||'hex')],[String(v.n||'32'),'number of random bytes to generate']];
+    }else{
+      const p=[['openssl','OpenSSL CLI binary'],['passwd','salted crypt password hash generator'],[v.al.split(' ')[0],'select '+v.al+' algorithm']];
+      if(v.pw)p.push([q(v.pw),'password string (note: recorded in shell history)']);
+      return p;
+    }
+  },
+  examples:[
+    {tier:'Beginner',name:'Generate a 256-bit (32-byte) hex API secret',v:{tool:'Random bytes (openssl rand)',n:'32',fm:'hex'},exp:'Outputs 64 cryptographically random hex characters suitable for JWT signing secrets or API keys.'},
+    {tier:'Intermediate',name:'Generate a 256-bit Base64 AES key',v:{tool:'Random bytes (openssl rand)',n:'32',fm:'base64'},exp:'Generates 32 random bytes encoded as a compact 44-character Base64 string.'},
+    {tier:'Advanced',name:'Generate a salted SHA-512 hash for /etc/shadow or cloud-init',v:{tool:'Linux/htpasswd hash (openssl passwd)',al:'-6 (SHA-512)',pw:'S3cur3P@ss!'},exp:'Produces a $6$ salted SHA-512 crypt hash ready for Ansible user modules or cloud-init user-data.'},
+    {tier:'GOD Level',name:'Prompt interactively for password without leaking to shell history',v:{tool:'Linux/htpasswd hash (openssl passwd)',al:'-6 (SHA-512)',pw:''},exp:'Omits the password argument so OpenSSL prompts securely on /dev/tty without exposing the plaintext password in ~/.bash_history or ps.'}
+  ]
+}
+];
+
+const st={},gl={};let cur=CMDS[0],activeEx=null,tierFilter='ALL';
+const $=i=>document.getElementById(i);
+const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* Theme synced with index.html and kubectl builder */
+function setTheme(t){
+  if(t==='auto')delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme=t;
+  localStorage.setItem('kubectl_builder_theme',t);
+  document.querySelectorAll('.theme-sw button').forEach(b=>b.classList.toggle('active',b.dataset.th===t));
+}
+document.querySelectorAll('.theme-sw button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
+setTheme(localStorage.getItem('kubectl_builder_theme')||'auto');
+
+function buildCmdStr(cmdObj,stateObj){
+  const parts=cmdObj.b(stateObj).map(x=>x[0]);
+  const prefix=[];
+  if(gl.cfg)prefix.push('OPENSSL_CONF='+q(gl.cfg.trim()));
+  const full=[...prefix,...parts];
+  if(gl.prov)full.splice(prefix.length+2,0,'-provider',q(gl.prov.trim()));
+  if(gl.passin)full.splice(prefix.length+2,0,'-passin',q(gl.passin.trim()));
+  return full.join(' ');
+}
+
+/* Hover Popover on Sidebar Tasks */
+const hc=$('hover-card');
+function showHover(btn,cmdObj){
+  const exs=cmdObj.examples||[];
+  if(!exs.length)return;
+  const basic=exs[0];
+  const adv=exs[exs.length-1];
+  let html=`<div class="hc-title">${e(cmdObj.label)} (${exs.length} scenarios)</div><div style="color:var(--mut)">${e(cmdObj.d)}</div>`;
+  html+=`<div class="hc-row"><span class="hc-lbl" style="color:var(--t-beg)">Basic (${e(basic.name)})</span><code>${e(buildCmdStr(cmdObj,basic.v))}</code></div>`;
+  if(adv!==basic){
+    html+=`<div class="hc-row"><span class="hc-lbl" style="color:var(--t-god)">${e(adv.tier)} (${e(adv.name)})</span><code>${e(buildCmdStr(cmdObj,adv.v))}</code></div>`;
+  }
+  hc.innerHTML=html;
+  hc.style.display='block';
+  const r=btn.getBoundingClientRect();
+  const top=Math.min(window.innerHeight-hc.offsetHeight-12,Math.max(8,r.top));
+  hc.style.top=top+'px';
+  hc.style.left=(r.right+10)+'px';
+}
+function hideHover(){hc.style.display='none'}
+
+function nav(){
+  let h='',g='';
+  CMDS.forEach(c=>{
+    if(c.g!==g){if(g)h+='</div>';g=c.g;h+=`<h2>${g}</h2><div class="l">`}
+    const cnt=(c.examples||[]).length;
+    h+=`<button type="button" data-id="${c.id}" class="cmd-btn ${c===cur?'on':''}"><span>${e(c.label)}</span><span class="cnt">${cnt} ex</span></button>`;
+  });
+  $('nav').innerHTML=h+'</div>';
+  document.querySelectorAll('nav button.cmd-btn').forEach(b=>{
+    const cObj=CMDS.find(c=>c.id===b.dataset.id);
+    b.onclick=()=>{cur=cObj;activeEx=null;tierFilter='ALL';for(const k in st)delete st[k];hideHover();nav();draw()};
+    b.onmouseenter=()=>showHover(b,cObj);
+    b.onmouseleave=hideHover;
+  });
+}
+
+function initDefaults(c){
+  c.f.forEach(f=>{if(st[f.k]===undefined)st[f.k]=f.t==='c'?false:(f.p||'')});
+}
+
+function field(f,s){
+  const v=s[f.k]??'';
+  const hint=f.ex?`<span class="ex-hint">${e(f.ex)}</span>`:'';
+  const titleAttr=f.ex?` title="${e(f.ex)}"`:'';
+  if(f.t==='c')return`<label class="ck"${titleAttr}><input type="checkbox" data-k="${f.k}" ${v?'checked':''}><span>${e(f.l)} <code>${e(f.f.trim())}</code><small>${e(f.h)}</small>${hint}</span></label>`;
+  let i;
+  if(f.t==='s')i=`<select data-k="${f.k}"${titleAttr}>${f.o.map(o=>`<option ${o===v?'selected':''}>${e(o)}</option>`).join('')}</select>`;
+  else i=`<input type="${f.t==='n'?'number':'text'}" data-k="${f.k}" value="${e(v)}" placeholder="${e(f.p||'')}"${titleAttr} spellcheck="false" autocomplete="off">`;
+  return`<label${titleAttr}>${e(f.l)}${f.r?' *':''} ${f.f?`<code>${e(f.f.trim())}</code>`:''}${i}<small>${e(f.h)}</small>${hint}</label>`;
+}
+
+function loadExample(idx){
+  const exs=cur.examples||[];
+  if(idx===''||idx===null||!exs[idx])return;
+  const item=exs[idx];
+  for(const k in st)delete st[k];
+  cur.f.forEach(f=>{st[f.k]=f.t==='c'?false:''});
+  Object.assign(st,item.v);
+  activeEx=item;
+  draw();
+}
+
+function renderExamplesUI(){
+  const exs=cur.examples||[];
+  let optHtml=`<option value="">Load example (${exs.length} scenarios across levels)...</option>`;
+  TIERS.forEach(tier=>{
+    const items=exs.map((x,i)=>({x,i})).filter(o=>o.x.tier===tier);
+    if(items.length){
+      optHtml+=`<optgroup label="${tier} (${items.length})">`+
+        items.map(o=>`<option value="${o.i}">${e(o.x.name)}</option>`).join('')+
+        `</optgroup>`;
+    }
+  });
+  $('ex-sel').innerHTML=optHtml;
+
+  const availTiers=['ALL',...TIERS.filter(t=>exs.some(x=>x.tier===t))];
+  $('tier-tabs').innerHTML=availTiers.map(t=>{
+    const cnt=t==='ALL'?exs.length:exs.filter(x=>x.tier===t).length;
+    return`<button type="button" data-tf="${t}" class="${tierFilter===t?'on':''}">${t} (${cnt})</button>`;
+  }).join('');
+  document.querySelectorAll('#tier-tabs button').forEach(b=>b.onclick=()=>{
+    tierFilter=b.dataset.tf;
+    renderExamplesUI();
+  });
+
+  const visible=exs.map((x,i)=>({x,i})).filter(o=>tierFilter==='ALL'||o.x.tier===tierFilter);
+  $('tier-pills').innerHTML=visible.map(o=>{
+    const dotCls='dot-'+o.x.tier.split(' ')[0];
+    const isAct=activeEx===o.x?'active-pill':'';
+    return`<button type="button" data-ex="${o.i}" class="${isAct}"><span class="dot ${dotCls}"></span>${e(o.x.name)}</button>`;
+  }).join('');
+  document.querySelectorAll('#tier-pills button').forEach(b=>b.onclick=()=>loadExample(b.dataset.ex));
+}
+
+function draw(){
+  const c=cur;
+  initDefaults(c);
+  $('head').innerHTML=`<h2 class="t">openssl ${e(c.id)} — ${e(c.label)}</h2><p class="d">${e(c.d)}</p><ul class="tips">${c.tips.map(t=>`<li>${e(t)}</li>`).join('')}</ul>`;
+  const visibleFields=c.f.filter(f=>!f.s||f.s(st));
+  $('form').innerHTML=visibleFields.map(f=>field(f,st)).join('');
+  document.querySelectorAll('#form [data-k]').forEach(el=>{
+    const h=()=>{
+      st[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;
+      activeEx=null;
+      if(el.tagName==='SELECT')draw();
+      else{renderExamplesUI();out()}
+    };
+    el.oninput=h;el.onchange=h;
+  });
+  renderExamplesUI();
+  out();
+}
+
+function out(){
+  const c=cur;
+  const bd=[];
+  if(gl.cfg)bd.push(['OPENSSL_CONF='+q(gl.cfg.trim()),'Override default OpenSSL configuration file path']);
+  const rawParts=c.b(st);
+  rawParts.forEach((x,idx)=>{
+    bd.push(x);
+    if(idx===1){
+      if(gl.prov)bd.push(['-provider '+q(gl.prov.trim()),'Load OpenSSL 3.x cryptographic provider']);
+      if(gl.passin)bd.push(['-passin '+q(gl.passin.trim()),'Supply passphrase non-interactively']);
+    }
+  });
+
+  const cmdText=bd.map(x=>x[0]).join(' ');
+
+  if(activeEx){
+    const tierCls='b-'+activeEx.tier.split(' ')[0];
+    $('ex-info').innerHTML=`<div class="ex-box"><div class="ex-hdr"><span class="badge ${tierCls}">${e(activeEx.tier)}</span><strong>${e(activeEx.name)}</strong></div><p>${e(activeEx.exp)}</p></div>`;
+  }else{
+    $('ex-info').innerHTML='';
+  }
+
+  const miss=c.f.filter(f=>(!f.s||f.s(st))&&f.r&&!String(st[f.k]||'').trim()).map(f=>f.l);
+  const W=[
+    ...(miss.length?['Required field'+(miss.length>1?'s':'')+' empty: '+miss.join(', ')+'.']:[]),
+    ...(c.w?c.w(st):[])
+  ];
+  $('warns').innerHTML=W.map(w=>`<div class="warn">⚠ ${e(w)}</div>`).join('');
+  $('cmd').textContent=cmdText;
+  $('bd').innerHTML='<h3>What each part does</h3>'+bd.map(x=>`<div><code>${e(x[0])}</code><span>${e(x[1])}</span></div>`).join('');
+}
+
+$('glob').innerHTML=Object.entries(G).map(([k,g])=>`<label title="${e(g[4])}">${g[1]} <code>${g[0].trim()}</code><input type="text" data-g="${k}" placeholder="${g[3]}" spellcheck="false"><small>${g[2]}</small><span class="ex-hint">${e(g[4])}</span></label>`).join('');
+document.querySelectorAll('[data-g]').forEach(el=>el.oninput=()=>{gl[el.dataset.g]=el.value;out()});
+
+$('ex-sel').onchange=e=>{loadExample(e.target.value);e.target.value=''};
+$('rs').onclick=()=>{for(const k in st)delete st[k];activeEx=null;draw()};
+$('cp').onclick=async()=>{
+  const t=$('cmd').textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){
+    const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy')}catch(_){}a.remove();
+  }
+  $('cp').textContent='Copied!';setTimeout(()=>$('cp').textContent='Copy command',1400);
+};
+nav();draw();
+</script>
+</body>
+</html>
+
+```
