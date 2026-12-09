@@ -1,352 +1,222 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SREToolkit</title>
-    <link rel="icon" type="image/x-icon" href="/images/SREtoolkit.svg">
-    <link rel="stylesheet" href="footer.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f7f7f7;
-        }
-        .submenu {
-            display: none;
-            position: absolute;
-            top: 100%;
-            left: 0;
-            background-color: #ffffff;
-            border-radius: 0.5rem;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            min-width: 12rem;
-            z-index: 10;
-        }
-        .group:hover .submenu {
-            display: block;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>amitmund's command builder</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
+}
+header{
+  border-bottom:1px solid var(--line);
+  background:var(--pan);
+}
+.top-bar{
+  max-width:1080px;
+  margin:0 auto;
+  padding:14px 20px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.brand{
+  font:700 18px/1.2 ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:-0.02em;
+  color:var(--ink);
+  text-decoration:none;
+}
+.theme-sw{
+  display:inline-flex;
+  border:1px solid var(--line);
+  border-radius:7px;
+  overflow:hidden;
+  background:var(--bg);
+}
+.theme-sw button{
+  border:0;
+  background:none;
+  color:var(--mut);
+  padding:4px 9px;
+  font:600 11.5px system-ui;
+  cursor:pointer;
+}
+.theme-sw button.active{
+  background:var(--acc);
+  color:#fff;
+}
+main{
+  max-width:1080px;
+  margin:0 auto;
+  padding:32px 20px 48px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(290px,1fr));
+  gap:16px;
+}
+.card{
+  display:block;
+  background:var(--pan);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:20px;
+  text-decoration:none;
+  color:inherit;
+  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
+}
+.card:hover{
+  transform:translateY(-2px);
+  border-color:var(--acc);
+  box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+.card-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:14px;
+}
+.tag{
+  font:700 12px ui-monospace,Menlo,Consolas,monospace;
+  padding:3px 9px;
+  border-radius:6px;
+  background:var(--accs);
+  color:var(--acc);
+}
+.launch{
+  font-size:13px;
+  color:var(--mut);
+  transition:color .15s ease;
+}
+.card:hover .launch{
+  color:var(--acc);
+}
+.card h2{
+  margin:0 0 6px;
+  font-size:17px;
+  font-weight:700;
+}
+.card p{
+  margin:0;
+  font-size:13.5px;
+  color:var(--mut);
+  line-height:1.45;
+}
+</style>
 </head>
-<body class="flex flex-col min-h-screen">
+<body>
 
-    <!-- NAVIGATION BAR -->
-    <nav class="bg-white shadow-lg sticky top-0 z-50">
-        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
-            <a href="#" class="flex items-center text-2xl font-bold text-gray-800">
-                <img src="images/SREtoolkit.svg" alt="SREToolkit Logo" class="h-8 w-8 mr-2" loading="lazy">
-                SRE toolkit
-            </a>
+<header>
+  <div class="top-bar">
+    <a href="index.html" class="brand">amitmund's command builder</a>
+    <div class="theme-sw" role="group" aria-label="Color theme">
+      <button type="button" data-th="auto">Auto</button>
+      <button type="button" data-th="light">Light</button>
+      <button type="button" data-th="dark">Dark</button>
+    </div>
+  </div>
+</header>
 
-            <!-- Desktop Menu -->
-            <div class="hidden md:flex items-center space-x-6">
-                <a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">Home</a>
+<main>
+  <div id="builders-grid" class="grid"></div>
+</main>
 
-                <div class="relative group">
-                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
-                        Services
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div class="submenu rounded-xl p-2 space-y-1">
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Building Websites</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Cloud Services</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Linux Performance</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Ansible Playbooks</a>
-                    </div>
-                </div>
+<script>
+(function () {
+  const REPO = "Amitmund/amitmund.github.io";
+  const FOLDER = "00_command_builder";
+  const CACHE_KEY = "sretoolkit_builders_v1";
+  const FALLBACK = [
+    "iptables Command Builder.html",
+    "kubectl command builder.html",
+    "OpenSSL Command Builder.html"
+  ];
 
-                <div class="relative group">
-                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
-                        System Design
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div class="submenu rounded-xl p-2 space-y-1">
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">API Gateways</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Pubsubs</a>
-                    </div>
-                </div>
+  /* Theme toggle synced with kubectl builder */
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("kubectl_builder_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b =>
+      b.classList.toggle("active", b.dataset.th === t)
+    );
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b =>
+    b.onclick = () => setTheme(b.dataset.th)
+  );
+  setTheme(localStorage.getItem("kubectl_builder_theme") || "auto");
 
-                <div class="relative group">
-                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
-                        Teaching
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div class="submenu rounded-xl p-2 space-y-1">
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Linux</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Python</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Django</a>
-                    </div>
-                </div>
+  const formatLabel = f => f
+    .replace(/\.html?$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .trim();
 
-                <div class="relative group">
-                    <button type="button" class="flex items-center text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">
-                        About
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-1 transform transition-transform duration-200 group-hover:rotate-180" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                        </svg>
-                    </button>
-                    <div class="submenu rounded-xl p-2 space-y-1">
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">AmitMund</a>
-                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 rounded-lg transition-colors duration-200">Works</a>
-                    </div>
-                </div>
+  function renderCards(files) {
+    const sorted = [...files]
+      .filter(f => /\.html?$/i.test(f) && f.toLowerCase() !== "index.html")
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
 
-                <a href="#" class="text-gray-600 hover:text-indigo-600 transition-colors duration-300 font-medium">Contact</a>
-            </div>
+    document.getElementById("builders-grid").innerHTML = sorted.map(file => {
+      const label = formatLabel(file);
+      const tag = label.split(" ")[0];
+      const href = `${FOLDER}/${encodeURIComponent(file)}`;
+      return `
+        <a href="${href}" class="card">
+          <div class="card-top">
+            <span class="tag">${tag}</span>
+            <span class="launch">Launch &rarr;</span>
+          </div>
+          <h2>${label}</h2>
+          <p>Interactive flag builder, live explanations, and tiered CLI scenarios.</p>
+        </a>
+      `;
+    }).join("");
+  }
 
-            <!-- Mobile Menu Button -->
-            <button id="mobile-menu-button" type="button" class="md:hidden text-gray-600 hover:text-indigo-600 focus:outline-none">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-                </svg>
-            </button>
-        </div>
+  async function loadBuilders() {
+    try {
+      const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
+      if (Array.isArray(cached) && cached.length) return renderCards(cached);
+    } catch (_) {}
 
-        <!-- Mobile Menu -->
-        <div id="mobile-menu" class="hidden md:hidden bg-white px-6 pb-4">
-            <a href="#" class="block py-2 text-gray-600 hover:text-indigo-600 font-medium border-b border-gray-200">Home</a>
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`);
+      if (!res.ok) throw new Error(res.status);
+      const items = await res.json();
+      const files = items.filter(i => i.type === "file" && /\.html?$/i.test(i.name)).map(i => i.name);
+      if (files.length) {
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(files)); } catch (_) {}
+        return renderCards(files);
+      }
+    } catch (_) {}
 
-            <div class="relative py-2">
-                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
-                    Services
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-                <div class="pl-4 mt-2 hidden">
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Building Websites</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Cloud Services</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Linux Performance</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Ansible Playbook</a>
-                </div>
-            </div>
+    renderCards(FALLBACK);
+  }
 
-            <div class="relative py-2">
-                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
-                    System Design
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-                <div class="pl-4 mt-2 hidden">
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">API Gateways</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Pubsubs</a>
-                </div>
-            </div>
-
-            <div class="relative py-2">
-                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
-                    Teaching
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-                <div class="pl-4 mt-2 hidden">
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Linux</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Python</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Django</a>
-                </div>
-            </div>
-
-            <div class="relative py-2">
-                <button type="button" class="mobile-submenu-toggle w-full text-left flex justify-between items-center text-gray-600 hover:text-indigo-600 font-medium">
-                    About
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                    </svg>
-                </button>
-                <div class="pl-4 mt-2 hidden">
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">AmitMund</a>
-                    <a href="#" class="block py-1 text-sm text-gray-700 hover:text-indigo-600">Works</a>
-                </div>
-            </div>
-
-            <a href="#" class="block py-2 text-gray-600 hover:text-indigo-600 font-medium">Contact</a>
-        </div>
-    </nav>
-
-    <!-- MAIN CONTENT AREA -->
-    <main class="flex-grow container mx-auto px-6 py-12">
-        <!-- Hero Section -->
-        <section class="text-center mb-12">
-            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">Welcome to SRE toolkit</h1>
-            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-                Explore our amazing products and services. We are dedicated to providing the best experience possible.
-            </p>
-        </section>
-
-        <!-- Auto-Populated Interactive Command Builders -->
-        <section class="mb-14">
-            <h2 class="text-2xl font-bold text-gray-800 mb-6">Interactive Command Builders</h2>
-            <div id="builders-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        </section>
-
-        <!-- Existing Feature Cards Section -->
-        <section class="flex flex-wrap justify-center md:justify-between gap-8">
-            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
-                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+1" alt="Placeholder image 1" class="w-full h-48 object-cover">
-                <div class="p-6">
-                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title One</h3>
-                    <p class="text-gray-600">This is a brief description for card number one. It provides a summary of the content or product. This is where you can add more details.</p>
-                </div>
-            </div>
-
-            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
-                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+2" alt="Placeholder image 2" class="w-full h-48 object-cover">
-                <div class="p-6">
-                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title Two</h3>
-                    <p class="text-gray-600">This is a brief description for card number two. It provides a summary of the content or product. This is where you can add more details.</p>
-                </div>
-            </div>
-
-            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
-                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+3" alt="Placeholder image 3" class="w-full h-48 object-cover">
-                <div class="p-6">
-                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title Three</h3>
-                    <p class="text-gray-600">This is a brief description for card number three. It provides a summary of the content or product. This is where you can add more details.</p>
-                </div>
-            </div>
-
-            <div class="w-full sm:w-80 bg-white rounded-xl shadow-lg overflow-hidden flex-shrink-0">
-                <img src="https://placehold.co/600x400/5C6BC0/FFFFFF?text=Card+Image+4" alt="Placeholder image 4" class="w-full h-48 object-cover">
-                <div class="p-6">
-                    <h3 class="text-xl font-semibold text-gray-800 mb-2">Card Title Four</h3>
-                    <p class="text-gray-600">This is a brief description for card number four. It provides a summary of the content or product. This is where you can add more details.</p>
-                </div>
-            </div>
-        </section>
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-[#3586ff] text-white py-6 mt-16">
-        <div class="waves">
-            <div class="wave" id="wave1"></div>
-            <div class="wave" id="wave2"></div>
-            <div class="wave" id="wave3"></div>
-            <div class="wave" id="wave4"></div>
-        </div>
-        <ul class="social_icon">
-            <li><a href="#"><ion-icon name="logo-facebook"></ion-icon></a></li>
-            <li><a href="#"><ion-icon name="logo-twitter"></ion-icon></a></li>
-            <li><a href="https://www.youtube.com/user/Amitmund" target="_blank"><ion-icon name="logo-youtube"></ion-icon></a></li>
-            <li><a href="https://in.linkedin.com/in/amit-mund-0b98843" target="_blank"><ion-icon name="logo-linkedin"></ion-icon></a></li>
-        </ul>
-
-        <ul class="menu">
-            <li><a href="#">Home</a></li>
-            <li><a href="#">Services</a></li>
-            <li><a href="#">About</a></li>
-            <li><a href="#">Team</a></li>
-            <li><a href="#">Contact</a></li>
-        </ul>
-
-        <p>©2026 SREToolKit | All rights reserved.</p>
-    </footer>
-
-    <script>
-        (function () {
-            const REPO = "Amitmund/amitmund.github.io";
-            const FOLDER = "00_command_builder";
-            const CACHE_KEY = "sretoolkit_builders_v1";
-            const FALLBACK = [
-                "iptables Command Builder.html",
-                "kubectl command builder.html",
-                "OpenSSL Command Builder.html"
-            ];
-
-            const formatLabel = f => f
-                .replace(/\.html?$/i, "")
-                .replace(/[-_]+/g, " ")
-                .replace(/\b\w/g, c => c.toUpperCase())
-                .trim();
-
-            function renderCards(files) {
-                const sorted = [...files]
-                    .filter(f => /\.html?$/i.test(f) && f.toLowerCase() !== "index.html")
-                    .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
-
-                document.getElementById("builders-grid").innerHTML = sorted.map(file => {
-                    const label = formatLabel(file);
-                    const tag = label.split(" ")[0];
-                    const href = `${FOLDER}/${encodeURIComponent(file)}`;
-                    return `
-                        <a href="${href}" class="group block bg-white rounded-2xl shadow-sm hover:shadow-md border border-gray-100 p-6 transition-all duration-200 hover:-translate-y-0.5">
-                            <div class="flex items-center justify-between mb-4">
-                                <span class="px-3 py-1 text-xs font-mono font-semibold bg-indigo-50 text-indigo-600 rounded-md">${tag}</span>
-                                <span class="text-sm text-gray-400 group-hover:text-indigo-600 transition-colors">Launch &rarr;</span>
-                            </div>
-                            <h3 class="text-lg font-bold text-gray-900 group-hover:text-indigo-600 transition-colors mb-1.5">${label}</h3>
-                            <p class="text-sm text-gray-500 leading-relaxed">Interactive flag builder, live explanations, and tiered CLI scenarios.</p>
-                        </a>
-                    `;
-                }).join("");
-            }
-
-            async function loadBuilders() {
-                try {
-                    const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || "null");
-                    if (Array.isArray(cached) && cached.length) return renderCards(cached);
-                } catch (_) {}
-
-                try {
-                    const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`);
-                    if (!res.ok) throw new Error(res.status);
-                    const items = await res.json();
-                    const files = items.filter(i => i.type === "file" && /\.html?$/i.test(i.name)).map(i => i.name);
-                    if (files.length) {
-                        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify(files)); } catch (_) {}
-                        return renderCards(files);
-                    }
-                } catch (_) {}
-
-                renderCards(FALLBACK);
-            }
-
-            // Mobile Menu Toggle & Mutually Exclusive Submenu Accordion
-            const mobileMenuButton = document.getElementById("mobile-menu-button");
-            const mobileMenu = document.getElementById("mobile-menu");
-
-            mobileMenuButton.addEventListener("click", () => mobileMenu.classList.toggle("hidden"));
-
-            document.querySelectorAll(".mobile-submenu-toggle").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const sub = btn.nextElementSibling;
-                    const arrow = btn.querySelector("svg");
-                    const open = sub.classList.contains("hidden");
-                    document.querySelectorAll(".mobile-submenu-toggle").forEach(other => {
-                        if (other !== btn) {
-                            other.nextElementSibling?.classList.add("hidden");
-                            other.querySelector("svg")?.classList.remove("rotate-180");
-                        }
-                    });
-                    sub?.classList.toggle("hidden", !open);
-                    arrow?.classList.toggle("rotate-180", open);
-                });
-            });
-
-            document.querySelectorAll("#mobile-menu a").forEach(link => {
-                link.addEventListener("click", () => {
-                    mobileMenu.classList.add("hidden");
-                    document.querySelectorAll("#mobile-menu > div > div:not(.hidden)").forEach(s => s.classList.add("hidden"));
-                    document.querySelectorAll(".mobile-submenu-toggle svg.rotate-180").forEach(a => a.classList.remove("rotate-180"));
-                });
-            });
-
-            loadBuilders();
-        })();
-    </script>
-
-    <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
-    <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+  loadBuilders();
+})();
+</script>
 </body>
 </html>
