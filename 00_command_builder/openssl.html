@@ -1,11 +1,148 @@
-Here is the upgraded **OpenSSL Command Builder** redesigned to match the exact architecture, layout, and learning depth of your `kubectl` builder:
+Here is the updated **OpenSSL Command Builder** matched to the exact blue/slate color palette of `index.html` and `kubectl`, along with an idempotency guard for `builder-nav.js` so a duplicate top bar never renders even if the script tag is included twice.
 
-* **Workflow-grouped sidebar** (*Keys & PKI*, *Inspect & Verify*, *TLS & Diagnostics*, *Crypto & Hashing*) with **live hover popovers** showing Basic and GOD Level examples before you even click.
-* **Auto / Light / Dark theme switcher** in the sidebar (synced via `localStorage` with `index.html` and the `kubectl` builder) plus `<script src="builder-nav.js"></script>` right after `<body>` for seamless integration into `00_command_builder/`.
-* **Pro-tips & Field hints:** Actionable OpenSSL 3.x vs. 1.1.1 tips on every task, plus Basic → Advanced inline hints on every form input.
-* **80+ Tiered Examples (`Beginner` → `Intermediate` → `Advanced` → `GOD Level`):** Grouped dropdown (`<optgroup>`), tier filter tabs, clickable scenario pills, and a dedicated explanation box detailing why specific ciphers, curves, padding modes, and pipelines are used in production.
+---
 
-Save the code below into `00_command_builder/openssl-command-builder.html`:
+### 1. Why Two Nav Bars & Extra Text Appeared
+
+In your screenshot, the previous message's Markdown summary text was pasted above `<!DOCTYPE html>`, and `builder-nav.js` ran twice. Adding a one-line guard (`if (document.getElementById("sre-top-nav")) return;`) to `00_command_builder/builder-nav.js` ensures the top bar only renders once:
+
+```javascript
+(function () {
+  if (document.getElementById("sre-top-nav")) return;
+  const SITE_TITLE = "SRETOOLKIT";
+  const REPO = "Amitmund/amitmund.github.io";
+  const FOLDER = "00_command_builder";
+
+  const formatLabel = f => f
+    .replace(/\.html?$/i, "")
+    .replace(/[-_]+/g, " ")
+    .replace(/\b\w/g, c => c.toUpperCase())
+    .trim();
+
+  const normalize = f => f.toLowerCase().replace(/[\s_-]+/g, "-");
+  const currentFile = decodeURIComponent(location.pathname.split("/").pop() || "");
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #sre-top-nav{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px 14px;
+      padding:10px 16px;
+      border-bottom:1px solid rgba(128,128,128,0.24);
+      font:500 13.5px/1.3 ui-monospace,Menlo,Consolas,system-ui,sans-serif;
+      background:inherit;
+      color:inherit;
+      flex-wrap:wrap;
+    }
+    #sre-top-nav a{
+      text-decoration:none;
+      color:inherit;
+      font-weight:700;
+      letter-spacing:0.04em;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      white-space:nowrap;
+      min-height:34px;
+    }
+    #sre-top-nav .sre-nav-right{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      max-width:100%;
+    }
+    #sre-builder-switch{
+      font:inherit;
+      padding:5px 10px;
+      border-radius:7px;
+      border:1px solid rgba(128,128,128,0.35);
+      background:inherit;
+      color:inherit;
+      cursor:pointer;
+      min-height:34px;
+      max-width:100%;
+    }
+    @media(max-width:600px){
+      #sre-top-nav{padding:8px 12px}
+      #sre-top-nav .sre-nav-right{flex:1 1 auto;justify-content:flex-end}
+      #sre-builder-switch{font-size:16px;min-height:38px;max-width:220px}
+    }
+  `;
+  document.head.appendChild(style);
+
+  const bar = document.createElement("div");
+  bar.id = "sre-top-nav";
+  bar.innerHTML = `
+    <a href="../index.html"><span>&larr;</span><span>${SITE_TITLE}</span></a>
+    <div class="sre-nav-right">
+      <span style="opacity:0.75;font-size:12.5px">Builder:</span>
+      <select id="sre-builder-switch" aria-label="Switch Command Builder" disabled>
+        <option value="">Loading...</option>
+      </select>
+    </div>
+  `;
+
+  document.body.prepend(bar);
+  const sel = document.getElementById("sre-builder-switch");
+  sel.addEventListener("change", () => {
+    if (sel.value) location.href = encodeURIComponent(sel.value);
+  });
+
+  function populate(files) {
+    const sorted = [...files]
+      .filter(f => /\.html?$/i.test(f) && f.toLowerCase() !== "index.html")
+      .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: "base" }));
+
+    if (!sorted.length) {
+      sel.innerHTML = `<option value="">No builders found</option>`;
+      return;
+    }
+
+    const curNorm = normalize(currentFile);
+    let matched = false;
+    const opts = sorted.map(f => {
+      const isCur = normalize(f) === curNorm;
+      if (isCur) matched = true;
+      return `<option value="${f}" ${isCur ? "selected" : ""}>${formatLabel(f)}</option>`;
+    });
+
+    if (!matched) {
+      opts.unshift(`<option value="" selected>Switch builder...</option>`);
+    }
+
+    sel.innerHTML = opts.join("");
+    sel.disabled = false;
+  }
+
+  async function init() {
+    try {
+      const res = await fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`, {
+        headers: { "Accept": "application/vnd.github.v3+json" }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const items = await res.json();
+      const files = items
+        .filter(i => i.type === "file" && /\.html?$/i.test(i.name))
+        .map(i => i.name);
+
+      populate(files);
+    } catch (err) {
+      sel.innerHTML = `<option value="">Unable to load list</option>`;
+    }
+  }
+
+  init();
+})();
+
+```
+
+---
+
+### 2. `00_command_builder/openssl-command-builder.html` (`kubectl` Blue/Slate Color Palette)
+
+Replace the entire contents of `00_command_builder/openssl-command-builder.html` starting strictly from `<!DOCTYPE html>`:
 
 ```html
 <!DOCTYPE html>
@@ -16,25 +153,25 @@ Save the code below into `00_command_builder/openssl-command-builder.html`:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
-  --bg:#f2f6f5;--pan:#ffffff;--ink:#142420;--mut:#556963;--line:#d1ddd9;
-  --acc:#0b6b52;--accs:#e3f1ec;--out:#0b1716;--outt:#d1fae5;--flag:#fcd34d;
-  --wb:#fef3c7;--wf:#92400e;--exbg:#ecfdf5;--exbd:#a7f3d0;
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--flag:#ffd479;
+  --wb:#fef3c7;--wf:#92400e;--exbg:#eff6ff;--exbd:#bfdbfe;
   --t-beg:#15803d;--t-beg-bg:#dcfce7;--t-int:#0369a1;--t-int-bg:#e0f2fe;
   --t-adv:#b45309;--t-adv-bg:#fef3c7;--t-god:#7e22ce;--t-god-bg:#f3e8ff;
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0b1312;--pan:#121e1c;--ink:#e2ece9;--mut:#8fa59e;--line:#233734;
-    --acc:#34d399;--accs:#132e27;--out:#050b0a;--outt:#d1fae5;--flag:#fcd34d;
-    --wb:#3b270c;--wf:#fcd34d;--exbg:#0f2620;--exbd:#1b4338;
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
+    --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
     --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
     --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0b1312;--pan:#121e1c;--ink:#e2ece9;--mut:#8fa59e;--line:#233734;
-  --acc:#34d399;--accs:#132e27;--out:#050b0a;--outt:#d1fae5;--flag:#fcd34d;
-  --wb:#3b270c;--wf:#fcd34d;--exbg:#0f2620;--exbd:#1b4338;
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
+  --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
   --t-beg:#4ade80;--t-beg-bg:#052e16;--t-int:#38bdf8;--t-int-bg:#082f49;
   --t-adv:#fbbf24;--t-adv-bg:#451a03;--t-god:#c084fc;--t-god-bg:#2e1065;
 }
@@ -46,11 +183,11 @@ nav{border-right:1px solid var(--line);padding:14px 10px 24px;background:var(--p
 nav h1{font-size:16px;margin:0;letter-spacing:-.01em}
 .theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
 .theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer;border-radius:0;width:auto}
-.theme-sw button.active{background:var(--acc);color:#042018}
+.theme-sw button.active{background:var(--acc);color:#fff}
 nav h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin:14px 6px 4px}
 nav button.cmd-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:5px 8px;border-radius:6px;font:13.5px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
 nav button.cmd-btn:hover{background:var(--accs)}
-nav button.cmd-btn.on{background:var(--acc);color:#042018;font-weight:700}
+nav button.cmd-btn.on{background:var(--acc);color:#fff;font-weight:600}
 nav button.cmd-btn .cnt{font-size:10.5px;opacity:.75;font-family:system-ui}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 main{padding:20px clamp(14px,3vw,34px);max-width:1040px}
@@ -78,16 +215,16 @@ ul.tips{margin:0 0 16px;padding-left:20px;max-width:76ch;font-size:14px}ul.tips 
 .out{margin-top:16px;background:var(--out);border-radius:10px;padding:14px 16px;position:sticky;bottom:8px;z-index:10;box-shadow:0 -8px 24px rgba(0,0,0,.18)}
 .out pre{margin:0;white-space:pre-wrap;word-break:break-all;color:var(--outt);font:14px/1.6 ui-monospace,Menlo,Consolas,monospace}
 .bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
-.bar button{background:var(--acc);color:#042018;border:0;border-radius:6px;padding:6px 12px;font:700 13px system-ui;cursor:pointer}
-.bar button.s{background:transparent;color:var(--outt);border:1px solid #2e4b45;font-weight:600}
-.bar select{width:auto;min-width:260px;max-width:100%;margin:0;padding:5px 9px;font:600 13px system-ui;background:#102320;color:#e2ece9;border:1px solid #2e4b45;border-radius:6px}
+.bar button{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:6px 12px;font:600 13px system-ui;cursor:pointer}
+.bar button.s{background:transparent;color:var(--outt);border:1px solid #3b4d70}
+.bar select{width:auto;min-width:260px;max-width:100%;margin:0;padding:5px 9px;font:600 13px system-ui;background:#162238;color:#e2e8f0;border:1px solid #3b4d70;border-radius:6px}
 .tier-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
 .tier-tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
-.tier-tabs button{font:700 11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #2e4b45;background:transparent;color:#8fa59e;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
-.tier-tabs button.on{background:var(--acc);color:#042018;border-color:var(--acc)}
+.tier-tabs button{font:700 11px system-ui;padding:3px 8px;border-radius:5px;border:1px solid #3b4d70;background:transparent;color:#94a3b8;cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
+.tier-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tier-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;max-height:84px;overflow-y:auto}
-.tier-pills button{font:600 11.5px system-ui;padding:3px 9px;border-radius:99px;border:1px solid #2e4b45;background:rgba(255,255,255,.06);color:var(--outt);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.tier-pills button:hover,.tier-pills button.active-pill{background:var(--acc);color:#042018;border-color:var(--acc)}
+.tier-pills button{font:600 11.5px system-ui;padding:3px 9px;border-radius:99px;border:1px solid #3b4d70;background:rgba(255,255,255,.06);color:var(--outt);cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.tier-pills button:hover,.tier-pills button.active-pill{background:var(--acc);color:#fff;border-color:var(--acc)}
 .tier-pills .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .dot-Beginner{background:#4ade80}.dot-Intermediate{background:#38bdf8}.dot-Advanced{background:#fbbf24}.dot-GOD{background:#c084fc}
 .bd{margin-top:18px}.bd h3{font-size:15px;margin:0 0 8px}
@@ -125,7 +262,7 @@ ul.tips{margin:0 0 16px;padding-left:20px;max-width:76ch;font-size:14px}ul.tips 
   <main>
     <div id="head"></div>
     <div class="glob">
-      <div><b>Global options</b> <small style="color:var(--mut)">(optional environment / provider / engine flags)</small></div>
+      <div><b>Global options</b> <small style="color:var(--mut)">(optional environment / provider / passphrase flags)</small></div>
       <div class="g" style="margin:8px 0 0" id="glob"></div>
     </div>
     <div class="fg" id="form"></div>
@@ -139,7 +276,7 @@ ul.tips{margin:0 0 16px;padding-left:20px;max-width:76ch;font-size:14px}ul.tips 
         <button class="s" id="rs" type="button">Reset</button>
       </div>
       <div class="tier-bar">
-        <span style="font:600 11.5px system-ui;color:#8fa59e">Filter level:</span>
+        <span style="font:600 11.5px system-ui;color:#94a3b8">Filter level:</span>
         <div class="tier-tabs" id="tier-tabs"></div>
       </div>
       <div class="tier-pills" id="tier-pills"></div>
@@ -692,7 +829,6 @@ const st={},gl={};let cur=CMDS[0],activeEx=null,tierFilter='ALL';
 const $=i=>document.getElementById(i);
 const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
-/* Theme synced with index.html and kubectl builder */
 function setTheme(t){
   if(t==='auto')delete document.documentElement.dataset.theme;
   else document.documentElement.dataset.theme=t;
@@ -712,7 +848,6 @@ function buildCmdStr(cmdObj,stateObj){
   return full.join(' ');
 }
 
-/* Hover Popover on Sidebar Tasks */
 const hc=$('hover-card');
 function showHover(btn,cmdObj){
   const exs=cmdObj.examples||[];
