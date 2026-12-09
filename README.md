@@ -1,2 +1,20 @@
 # amitmund.github.io
-Learning website
+
+```
+amitmund.github.io/
+├── index.html
+└── builders/
+    ├── builder-nav.js
+    ├── iptables-command-builder.html
+    ├── kubectl-command-builder.html
+    └── openssl-command-builder.html
+```
+
+# In Command-builder.html:
+
+Just add the following line under `<body>`
+
+```
+<!-- This is the amitmund.github.io website to add new-command-builder.html files  -->
+<script src="builder-nav.js"></script>
+```
