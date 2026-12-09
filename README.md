@@ -29,3 +29,12 @@ Make sure you point to correct `REPO` and `FOLDER`
   const REPO = "Amitmund/amitmund.github.io";
   const FOLDER = "commands";
 ```
+
+# In js file
+
+Similar at `builder-nav.js` file. It should point to correct `REPO` and `FOLDER`
+
+```
+  const REPO = "Amitmund/amitmund.github.io";
+  const FOLDER = "commands";
+```
