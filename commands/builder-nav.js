@@ -159,7 +159,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round"/></svg>
         <span>Sections</span>
       </button>
-      <a class="sre-pill" href="../index.html">&larr; Index</a>
+      <a class="sre-pill" href="../index.html">&larr; Home</a>
     </div>
     <select class="sre-jump" id="sre-builder-jump" aria-label="Switch command builder">
       <option value="">Switch tool...</option>
