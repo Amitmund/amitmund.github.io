@@ -1065,5 +1065,38 @@ $('cp').onclick=async()=>{
 
 nav();draw();
 </script>
+
+<!-- For external docs -->
+<script>
+window.REF_DOCS = [
+  // 1. Shorthand filename (automatically resolves using CONFIG.REPO + CONFIG.BRANCH + CONFIG.DOCS_FOLDER)
+  // {
+  //   title: "Netfilter Packet Flow Notes",
+  //   url: "netfilter-flow.md"
+  // },
+
+  // 2. Standard GitHub web URL (automatically converted to raw for fetching; keeps GitHub editor link)
+  {
+    title: "iptables Field Manual",
+    url: "https://github.com/Amitmund/learning/blob/main/iptables/02-Few-more-example.md"
+  },
+
+  // 3. Direct raw.githubusercontent.com URL (useful for external public repos or specific commit hashes)
+  // {
+  //   title: "External Repo Cheat Sheet",
+  //   url: "https://raw.githubusercontent.com/Amitmund/amitmund.github.io/main/docs/netfilter-flow.md"
+  // },
+
+  // 4. GitHub Gist URL (supports both the normal Gist URL and the gist.githubusercontent.com raw URL)
+  // {
+  //   title: "Quick Lab Notes (Gist)",
+  //   url: "https://gist.github.com/Amitmund/0123456789abcdef0123456789abcdef"
+  // }
+];
+</script>
+<script src="md-docs.js"></script>
+</body>
+
+  
 </body>
 </html>
