@@ -2,97 +2,116 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>SRE Master Command Reference — Kernel, Network, Containers, Distributed &amp; Edge</title>
+<title>SRE Master Command Reference &amp; Learning Tracker</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
   --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--flag:#ffd479;
   --wb:#fef3c7;--wf:#92400e;--exbg:#eff6ff;--exbd:#bfdbfe;
-  --t-l1:#15803d;--t-l1-bg:#dcfce7;
-  --t-l2:#0369a1;--t-l2-bg:#e0f2fe;
-  --t-l3:#b45309;--t-l3-bg:#fef3c7;
-  --t-l4:#7e22ce;--t-l4-bg:#f3e8ff;
+  --st-done:#15803d;--st-done-bg:#dcfce7;
+  --st-docs:#b45309;--st-docs-bg:#fef3c7;
+  --st-todo:#0369a1;--st-todo-bg:#e0f2fe;
+  --lv-core:#334155;--lv-core-bg:#e2e8f0;
+  --lv-adv:#0f766e;--lv-adv-bg:#ccfbf1;
+  --lv-deep:#7e22ce;--lv-deep-bg:#f3e8ff;
 }
 @media(prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
     --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
     --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
-    --t-l1:#4ade80;--t-l1-bg:#052e16;
-    --t-l2:#38bdf8;--t-l2-bg:#082f49;
-    --t-l3:#fbbf24;--t-l3-bg:#451a03;
-    --t-l4:#c084fc;--t-l4-bg:#2e1065;
+    --st-done:#4ade80;--st-done-bg:#052e16;
+    --st-docs:#fbbf24;--st-docs-bg:#451a03;
+    --st-todo:#38bdf8;--st-todo-bg:#082f49;
+    --lv-core:#cbd5e1;--lv-core-bg:#1e293b;
+    --lv-adv:#2dd4bf;--lv-adv-bg:#042f2e;
+    --lv-deep:#c084fc;--lv-deep-bg:#2e1065;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
   --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--flag:#fcd34d;
   --wb:#3b270c;--wf:#fcd34d;--exbg:#13213c;--exbd:#1e3a6e;
-  --t-l1:#4ade80;--t-l1-bg:#052e16;
-  --t-l2:#38bdf8;--t-l2-bg:#082f49;
-  --t-l3:#fbbf24;--t-l3-bg:#451a03;
-  --t-l4:#c084fc;--t-l4-bg:#2e1065;
+  --st-done:#4ade80;--st-done-bg:#052e16;
+  --st-docs:#fbbf24;--st-docs-bg:#451a03;
+  --st-todo:#38bdf8;--st-todo-bg:#082f49;
+  --lv-core:#cbd5e1;--lv-core-bg:#1e293b;
+  --lv-adv:#2dd4bf;--lv-adv-bg:#042f2e;
+  --lv-deep:#c084fc;--lv-deep-bg:#2e1065;
 }
 *{box-sizing:border-box}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.app{display:grid;grid-template-columns:275px minmax(0,1fr);min-height:100vh}
+.app{display:grid;grid-template-columns:280px minmax(0,1fr);min-height:100vh}
 nav{border-right:1px solid var(--line);padding:14px 10px 28px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
 .brand{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 4px 10px}
 nav h1{font-size:15.5px;margin:0;letter-spacing:-.01em}
 .theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
 .theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer;border-radius:0;width:auto}
 .theme-sw button.active{background:var(--acc);color:#fff}
-.nav-search{width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px system-ui;margin-bottom:6px}
+.nav-search{width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px system-ui;margin-bottom:8px}
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12px}
+.prog-top{display:flex;justify-content:space-between;font-weight:600;margin-bottom:5px}
+.prog-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}
+.prog-done{background:var(--st-done);transition:width .2s}
+.prog-docs{background:var(--st-docs);transition:width .2s}
 nav h2{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:700;margin:13px 6px 4px}
-nav button.cmd-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:5px 8px;border-radius:6px;font:13px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+nav button.cmd-btn{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:6px 8px;border-radius:6px;font:13px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;gap:6px}
 nav button.cmd-btn:hover{background:var(--accs)}
 nav button.cmd-btn.on{background:var(--acc);color:#fff;font-weight:600}
-nav button.cmd-btn .cnt{font-size:10.5px;opacity:.75;font-family:system-ui}
-button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+nav button.cmd-btn .cnt{font-size:11px;opacity:.8;font-family:system-ui;white-space:nowrap}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
 main{padding:22px clamp(14px,3vw,36px) 54px;max-width:1060px}
-h2.t{font:700 25px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px;letter-spacing:-.02em}
+.top-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+h2.t{font:700 24px/1.2 ui-monospace,Menlo,Consolas,monospace;margin:0 0 6px;letter-spacing:-.02em}
 .d{color:var(--mut);max-width:78ch;margin:0 0 12px;font-size:14.5px}
-.principle{background:var(--wb);color:var(--wf);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13.5px;line-height:1.5}
-.principle strong{display:block;margin-bottom:2px;font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+.hdr-actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 12.5px system-ui;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.principle{background:var(--wb);color:var(--wf);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13.5px;line-height:1.5}
+.principle strong{display:block;margin-bottom:2px;font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
 .filter-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
-.filter-bar input{flex:1 1 260px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:13.5px system-ui}
+.filter-bar input{flex:1 1 240px;padding:7px 10px;border-radius:7px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:13.5px system-ui}
 .pill-tabs{display:inline-flex;gap:4px;flex-wrap:wrap}
 .pill-tabs button{font:700 11px system-ui;padding:5px 9px;border-radius:6px;border:1px solid var(--line);background:var(--pan);color:var(--mut);cursor:pointer;text-transform:uppercase;letter-spacing:.03em}
 .pill-tabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .sec-card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 16px;margin-bottom:14px}
+.sec-card.is-done{border-left:4px solid var(--st-done)}
+.sec-card.is-docs{border-left:4px solid var(--st-docs)}
+.sec-card.is-todo{border-left:4px solid var(--st-todo)}
 .sec-hdr{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .sec-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.sec-title h3{margin:0;font-size:16px;font-weight:700}
+.sec-title h3{margin:0;font:700 16.5px/1.3 ui-monospace,Menlo,Consolas,monospace}
 .sec-desc{margin:0 0 10px;font-size:13.5px;color:var(--mut)}
-.badge{display:inline-block;padding:1px 8px;border-radius:99px;font:700 10.5px system-ui;text-transform:uppercase;letter-spacing:.04em}
-.b-Core{background:var(--t-l1-bg);color:var(--t-l1)}
-.b-Advanced{background:var(--t-l2-bg);color:var(--t-l2)}
-.b-Deep{background:var(--t-l3-bg);color:var(--t-l3)}
-.b-Kernel{background:var(--t-l4-bg);color:var(--t-l4)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:99px;font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em}
+.b-Core{background:var(--lv-core-bg);color:var(--lv-core)}
+.b-Advanced{background:var(--lv-adv-bg);color:var(--lv-adv)}
+.b-Kernel{background:var(--lv-deep-bg);color:var(--lv-deep)}
+.st-btn{border:0;cursor:pointer;padding:3px 10px;border-radius:99px;font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em;transition:transform .1s}
+.st-btn:hover{transform:scale(1.03)}
+.st-done{background:var(--st-done-bg);color:var(--st-done)}
+.st-docs{background:var(--st-docs-bg);color:var(--st-docs)}
+.st-todo{background:var(--st-todo-bg);color:var(--st-todo)}
+.builder-link{font:600 12px system-ui;color:var(--acc);text-decoration:none;padding:3px 8px;border-radius:6px;background:var(--accs)}
+.builder-link:hover{text-decoration:underline}
 .code-wrap{position:relative;background:var(--out);border-radius:8px;padding:12px 14px;border:1px solid #24324d}
 .code-wrap pre{margin:0;white-space:pre-wrap;word-break:break-word;color:var(--outt);font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;padding-right:64px}
 .cp-btn{position:absolute;top:9px;right:9px;background:var(--acc);color:#fff;border:0;border-radius:5px;padding:4px 10px;font:600 12px system-ui;cursor:pointer}
-.chain-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
-.chain-card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px}
-.chain-card h3{margin:0 0 8px;font-size:15.5px}
-.chain-card ol{margin:6px 0 8px;padding-left:20px;font-size:13.5px}
-.chain-card li{margin:5px 0}
-.chain-card code{font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
-table.layer-tbl{width:100%;border-collapse:collapse;background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
+.add-drawer{background:var(--pan);border:1px solid var(--acc);border-radius:10px;padding:16px;margin-bottom:18px}
+.add-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:10px 0}
+.add-drawer label{display:block;font-size:12.5px;font-weight:600}
+.add-drawer input,.add-drawer select,.add-drawer textarea{width:100%;margin-top:4px;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px ui-monospace,Menlo,Consolas,monospace}
+.add-drawer textarea{min-height:85px}
+table.layer-tbl{width:100%;border-collapse:collapse;background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px;margin-bottom:16px}
 table.layer-tbl th,table.layer-tbl td{padding:10px 12px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 table.layer-tbl th{background:var(--accs);color:var(--acc);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-top:0}
 table.layer-tbl td:first-child{font:700 14px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);white-space:nowrap}
 table.layer-tbl code{font:12.5px ui-monospace,Menlo,Consolas,monospace}
-#hover-card{position:fixed;z-index:999;pointer-events:none;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:8px;padding:10px 12px;width:410px;max-width:calc(100vw - 24px);box-shadow:0 10px 28px rgba(0,0,0,.22);font-size:12.5px;display:none}
-#hover-card .hc-title{font-weight:700;margin-bottom:4px;font-size:13px}
-#hover-card code{display:block;background:var(--out);color:var(--outt);padding:5px 8px;border-radius:5px;font:11.5px/1.45 ui-monospace,Menlo,Consolas,monospace;margin-top:6px;white-space:pre-wrap;word-break:break-all}
 @media(max-width:780px){
   .app{grid-template-columns:1fr}
   nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
   nav .l{display:flex;flex-wrap:wrap;gap:4px}
   nav button.cmd-btn{width:auto}
-  #hover-card{display:none!important}
 }
 </style>
 </head>
@@ -101,128 +120,227 @@ table.layer-tbl code{font:12.5px ui-monospace,Menlo,Consolas,monospace}
 <div class="app">
   <nav>
     <div class="brand">
-      <h1>sre field reference</h1>
+      <h1>sre master list</h1>
       <div class="theme-sw" role="group" aria-label="Color theme">
         <button type="button" data-th="auto">Auto</button>
         <button type="button" data-th="light">Light</button>
         <button type="button" data-th="dark">Dark</button>
       </div>
     </div>
-    <input type="search" id="global-search" class="nav-search" placeholder="Search all commands & flags..." aria-label="Search all commands">
+    <input type="search" id="global-search" class="nav-search" placeholder="Search all commands..." aria-label="Search all commands">
+    <div class="prog-box" id="prog-box"></div>
     <div id="nav"></div>
   </nav>
   <main>
-    <div id="head"></div>
+    <div class="top-hdr">
+      <div id="head"></div>
+      <div class="hdr-actions">
+        <button type="button" class="btn p" id="toggle-add">+ Add Command / Export JS</button>
+        <button type="button" class="btn" id="reset-status">Reset Progress</button>
+      </div>
+    </div>
+
+    <div id="add-drawer" class="add-drawer" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong>Add Command to Browser &amp; Generate Snippet for <code>sre-master-reference.html</code></strong>
+        <button type="button" class="btn" id="close-add">Close</button>
+      </div>
+      <p style="margin:4px 0 8px;font-size:13px;color:var(--mut)">Add a command here to test it immediately in this session, then copy the generated JS object into the <code>SECTIONS</code> array in your HTML file to make it permanent.</p>
+      <div class="add-grid">
+        <label>Target Section
+          <select id="new-sec"></select>
+        </label>
+        <label>Command Name
+          <input type="text" id="new-name" placeholder="e.g. iproute2 (ip / ss)">
+        </label>
+        <label>Complexity Level
+          <select id="new-level">
+            <option>Core</option>
+            <option>Advanced</option>
+            <option>Kernel</option>
+          </select>
+        </label>
+        <label>Initial Status
+          <select id="new-status">
+            <option value="todo">In Progress</option>
+            <option value="docs">Needs Doc Update</option>
+            <option value="done">Completed</option>
+          </select>
+        </label>
+      </div>
+      <label style="margin-bottom:8px">Description
+        <input type="text" id="new-desc" placeholder="What problem this command solves and key flags...">
+      </label>
+      <label style="margin-bottom:10px">Command Examples
+        <textarea id="new-cmd" placeholder="# Example command&#10;ip -s link show eth0"></textarea>
+      </label>
+      <div class="hdr-actions">
+        <button type="button" class="btn p" id="save-new-cmd">Add &amp; Copy JS Snippet</button>
+      </div>
+      <div id="snippet-out" hidden style="margin-top:10px">
+        <div style="font-size:12px;color:var(--mut);margin-bottom:4px">Paste this object inside the section's <code>items: [ ... ]</code> array in <code>sre-master-reference.html</code>:</div>
+        <div class="code-wrap"><button type="button" class="cp-btn">Copy</button><pre id="snippet-code"></pre></div>
+      </div>
+    </div>
+
     <div id="principle-box"></div>
     <div class="filter-bar" id="filter-bar">
-      <input type="search" id="local-search" placeholder="Filter commands in this domain..." aria-label="Filter commands in current section">
-      <div class="pill-tabs" id="level-tabs"></div>
+      <input type="search" id="local-search" placeholder="Filter commands in this section..." aria-label="Filter commands in current section">
+      <div class="pill-tabs" id="status-tabs"></div>
     </div>
     <div id="content"></div>
   </main>
 </div>
-<div id="hover-card" role="tooltip"></div>
 
 <script>
-const DATA=[
-{
-  g:'1. Kernel & Performance',id:'perf-tuning',label:'Kernel, Memory & CPU Tuning',
-  d:'Kernel sysctl tuning, CPU profiling (perf), eBPF kernel tracing (bpftrace), cgroups v2 limits, NUMA placement, CPU pinning, and sysfs I/O schedulers.',
-  principle:'Measure first (vmstat, iostat -x 1, sar -r 1 5, perf stat), change one parameter at a time, re-benchmark, and only persist what actually moved the metric. Blindly copying tuning lists is the single most common mistake.',
-  items:[
-    {
-      level:'Core',title:'Baseline Measurement (Run Before Any Tuning)',
-      desc:'Establish CPU, memory, virtual memory paging, and block device I/O baselines before mutating kernel parameters.',
-      cmd:`vmstat 1 5
-iostat -x 1
-sar -r 1 5
-perf stat ./myapp`
-    },
-    {
-      level:'Core',title:'sysctl — Virtual Memory & Dirty Page Management',
-      desc:'Controls swap aggressiveness, dirty page writeback thresholds, and max memory-mapped areas (required by Elasticsearch, Kafka, and large JVM/DB workloads).',
-      cmd:`# Memory management
+// ============================================================================
+// MASTER COMMAND CATALOG
+// To add a new section or command manually in the future:
+//   1. Add a new section object to SECTIONS below, or add an entry to `items`.
+//   2. status options:
+//        "done" -> Completed (builder + handbook docs finished)
+//        "docs" -> Needs Doc Update (builder exists, needs handbook section)
+//        "todo" -> In Progress / Planned
+// ============================================================================
+const SECTIONS = [
+  {
+    group: "0. Interactive Builders",
+    id: "core-builders",
+    label: "Completed & Active Builders",
+    desc: "Interactive CLI command builders already built in 00_command_builder/. Click status badges on any card to update your learning progress.",
+    principle: "Standardize every builder with: (1) task-grouped left sidebar + hover previews, (2) Beginner -> GOD Level examples on every task, and (3) dedicated Handbook & Annotated Scripts sections.",
+    items: [
+      {
+        id: "iptables",
+        name: "iptables / ip6tables (nft & legacy)",
+        level: "Kernel",
+        status: "done",
+        builder: "iptables-command-builder.html",
+        desc: "Complete interactive builder + 166-example field manual (Levels 1–5) + 10 annotated production scripts + netns lab.",
+        cmd: `sudo iptables -L -n -v --line-numbers
+sudo iptables -t raw -A PREROUTING -p tcp --dport 443 -j TRACE`
+      },
+      {
+        id: "kubectl",
+        name: "kubectl",
+        level: "Core",
+        status: "docs",
+        builder: "kubectl-command-builder.html",
+        desc: "27 subcommands with Beginner -> GOD Level examples and live warnings. Next: add dedicated Handbook & Production Scripts sidebar sections like iptables.",
+        cmd: `kubectl get pods -A --field-selector=status.phase!=Running -o wide
+kubectl debug -it node/worker-01 --image=ubuntu:24.04 -- chroot /host bash`
+      },
+      {
+        id: "openssl",
+        name: "openssl",
+        level: "Core",
+        status: "docs",
+        builder: "openssl-command-builder.html",
+        desc: "PKI, CSR, CA signing, PKCS#12, s_client, OCSP, CRL, dgst, enc, and pkeyutl with tiered examples. Next: add dedicated PKI Handbook & Scripts sidebar sections.",
+        cmd: `openssl genpkey -algorithm ED25519 -out private.key
+openssl s_client -connect example.com:443 -servername example.com </dev/null 2>/dev/null | openssl x509 -noout -dates`
+      }
+    ]
+  },
+  {
+    group: "1. Kernel & Performance",
+    id: "kernel-perf",
+    label: "Sysctl, Perf, eBPF & Cgroups",
+    desc: "Kernel memory/scheduler tuning, CPU sampling, eBPF kernel probes, cgroups v2 limits, NUMA/CPU pinning, and block I/O schedulers.",
+    principle: "Measure first (vmstat, iostat -x 1, sar -r 1 5, perf stat), change one parameter at a time, re-benchmark, and only persist what actually moved the metric.",
+    items: [
+      {
+        id: "sysctl-mem-sched",
+        name: "sysctl (Memory & CFS Scheduler)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Virtual memory swap/dirty-page thresholds and low-latency CFS scheduler preemption granularities.",
+        cmd: `# Memory management
 sysctl -w vm.swappiness=10
 sysctl -w vm.dirty_ratio=40
 sysctl -w vm.dirty_background_ratio=10
 sysctl -w vm.max_map_count=262144
 
-# Persist to /etc/sysctl.d/99-tuning.conf and reload all sysctl files:
-sysctl --system`
-    },
-    {
-      level:'Advanced',title:'sysctl — CFS Scheduler Tuning (Low-Latency Workloads)',
-      desc:'Tightens Completely Fair Scheduler preemption granularity in nanoseconds to reduce tail latency on latency-sensitive services.',
-      cmd:`# Scheduler tuning (low-latency workloads)
+# Scheduler tuning (low-latency workloads)
 sysctl -w kernel.sched_latency_ns=10000000
 sysctl -w kernel.sched_min_granularity_ns=1000000
-sysctl -w kernel.sched_wakeup_granularity_ns=2000000`
-    },
-    {
-      level:'Advanced',title:'perf — Call-Graph Sampling & Hardware Counter Profiling',
-      desc:'Samples stack traces on a live PID and inspects CPU cycles, cache misses, and hot functions.',
-      cmd:`perf record -g -p <pid> -- sleep 10   # 10s profile with call graphs
+sysctl -w kernel.sched_wakeup_granularity_ns=2000000
+
+# Persist to /etc/sysctl.d/99-tuning.conf and apply:
+sysctl --system`
+      },
+      {
+        id: "perf",
+        name: "perf (CPU & Hardware Counters)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Call-graph stack sampling on live PIDs and real-time CPU cycle / cache-miss profiling.",
+        cmd: `perf record -g -p <pid> -- sleep 10   # 10s profile with call graphs
 perf report --sort=dso,symbol,ip      # analyze by binary, function, instruction
 perf top -e cycles,cache-misses       # live view`
-    },
-    {
-      level:'Kernel',title:'bpftrace — Kernel-Space Context Switch, Syscall & Block I/O Tracing',
-      desc:'Attaches dynamic eBPF kprobes and tracepoints with near-zero overhead to inspect scheduler switches, file opens, and block latency histograms.',
-      cmd:`# Trace every context switch with full context
+      },
+      {
+        id: "bpftrace-kernel",
+        name: "bpftrace (Kernel Probes & Block I/O)",
+        level: "Kernel",
+        status: "todo",
+        desc: "Custom kernel-space eBPF one-liners for scheduler context switches, openat syscalls, and block I/O latency histograms.",
+        cmd: `# Trace every context switch with full context
 bpftrace -e 'kprobe:sched_switch { printf("PID %d -> %d\\n", prev_pid, next_pid); }'
 
 # Trace openat syscalls with file paths
 bpftrace -e 'kprobe:openat { printf("PID %d: %s\\n", pid, str(arg1)); }'
 
-# Count disk I/O latency per block request
+# Count disk I/O latency per syscall
 bpftrace -e 'tracepoint:block:block_rq_complete { @latency = hist(nsecs - start[tid]); }'`
-    },
-    {
-      level:'Deep',title:'cgroups v2 — Unified Hierarchy CPU & Memory Limits',
-      desc:'Manually creates a cgroup v2 slice, caps CPU bandwidth to 2 cores (200ms per 100ms period), limits RAM to 1 GiB, and migrates a live PID.',
-      cmd:`# Create a cgroup, limit it to 2 CPUs and 1 GiB RAM
-mkdir /sys/fs/cgroup/mygroup
+      },
+      {
+        id: "cgroups-v2",
+        name: "cgroups v2 (Unified Resource Control)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Direct sysfs cgroup v2 CPU quota, memory hard limits, and live PID migration.",
+        cmd: `mkdir /sys/fs/cgroup/mygroup
 echo "max 200000 100000" > /sys/fs/cgroup/mygroup/cpu.max
 echo "1073741824" > /sys/fs/cgroup/mygroup/memory.max
 echo $PID > /sys/fs/cgroup/mygroup/cgroup.procs`
-    },
-    {
-      level:'Core',title:'tuned-adm — Profile-Based System Tuning',
-      desc:'Applies coordinated sysctl, cpufreq governor, I/O scheduler, and NIC ring/buffer profiles.',
-      cmd:`tuned-adm profile network-throughput   # 16 MB TCP buffers, performance governor
-tuned-adm profile latency-performance  # busy_poll, NUMA balancing off
-tuned-adm recommend                    # auto-detect best profile`
-    },
-    {
-      level:'Advanced',title:'numactl & taskset — NUMA Node & CPU Core Affinity Pinning',
-      desc:'Prevents cross-socket QPI/UPI memory latency on multi-socket servers and pins threads to dedicated CPU cores.',
-      cmd:`# NUMA-aware process placement (multi-socket servers)
-numactl --cpunodebind=0 --membind=0 ./myapp   # pin CPU and memory to NUMA node 0
-numactl --interleave=all stress-ng --cpu 4    # spread memory across all nodes
+      },
+      {
+        id: "tuned-numa-taskset",
+        name: "tuned-adm, numactl, taskset & I/O Scheduler",
+        level: "Core",
+        status: "todo",
+        desc: "Profile-based OS tuning, multi-socket NUMA memory/CPU binding, core pinning, and NVMe/SATA sysfs schedulers.",
+        cmd: `# Automated profiles
+tuned-adm profile network-throughput
+tuned-adm profile latency-performance
+tuned-adm recommend
 
-# CPU core affinity pinning
-taskset -c 0,1,2,3 ./myapp                    # pin process to cores 0-3`
-    },
-    {
-      level:'Core',title:'sysfs Block I/O Schedulers (NVMe vs SATA)',
-      desc:'Selects the optimal Linux block queue scheduler per storage media type.',
-      cmd:`# NVMe -> none (hardware multi-queue handles queuing directly)
+# NUMA & CPU affinity pinning
+numactl --cpunodebind=0 --membind=0 ./myapp
+numactl --interleave=all stress-ng --cpu 4
+taskset -c 0,1,2,3 ./myapp
+
+# Block I/O scheduler (NVMe vs SATA)
 echo none > /sys/block/nvme0n1/queue/scheduler
-
-# SATA / SAS -> mq-deadline
 echo mq-deadline > /sys/block/sda/queue/scheduler`
-    }
-  ]
-},
-{
-  g:'2. Network Observability',id:'net-mon',label:'Network Stack & Packet Tracing',
-  d:'Socket netlink diagnostics (ss), live Netfilter rule tracing (nft monitor trace), qdisc drops (tc -s), BPF packet captures (tcpdump), conntrack, eBPF/BCC, and kernel counters (nstat).',
-  principle:'Correlate multiple layers simultaneously: high TCP retransmits (ss -tin / nstat) + qdisc drops (tc -s) + owning process (bpftrace per-comm) + silent firewall drops (nft monitor trace) reveals the true root cause.',
-  items:[
-    {
-      level:'Core',title:'ss — Kernel Netlink Socket & TCP RTT/Retransmit Inspection',
-      desc:'Replaces netstat (10–100x faster via netlink). Exposes per-socket RTT, congestion window, retransmits, and TIME_WAIT accumulation.',
-      cmd:`# Per-connection TCP RTT, retransmits, RTO
+      }
+    ]
+  },
+  {
+    group: "2. Network Observability",
+    id: "net-obs",
+    label: "ss, tcpdump, tc, nft & eBPF Net",
+    desc: "Netlink socket metrics, Netfilter trace streams, qdisc drop counters, header-offset BPF packet captures, conntrack, and BCC network tracers.",
+    principle: "Correlate layers in parallel: high TCP retransmits (ss -tin / nstat) + qdisc drops (tc -s) + owning process (bpftrace per-comm) + silent drops (nft monitor trace).",
+    items: [
+      {
+        id: "ss",
+        name: "ss (Socket Statistics & TCP RTT)",
+        level: "Core",
+        status: "todo",
+        desc: "Reads kernel netlink sockets directly (10–100x faster than netstat) for per-socket RTT, RTO, retransmits, and TIME_WAIT leaks.",
+        cmd: `# Per-connection TCP RTT, retransmits, RTO
 ss -tin state established
 
 # Connection leak detection (TIME_WAIT buildup)
@@ -231,623 +349,429 @@ ss -tn state time-wait | wc -l
 # Filter by port expression
 ss -tn state established '( dport = :443 or sport = :443 )'
 
-# System-wide socket summary (memory, retransmits, drops)
+# System-wide socket summary
 ss -s`
-    },
-    {
-      level:'Kernel',title:'nft monitor trace — Live Firewall Rule & Verdict Tracing',
-      desc:'The strace equivalent for Netfilter: prints every chain, rule handle, and verdict traversed by marked packets.',
-      cmd:`# Enable tracing on a chain
-nft add rule inet filter prerouting meta nftrace set 1
-
-# Watch live packet flow through all rules
-nft monitor trace
-
-# Remove the trace rule afterward (tracing incurs heavy overhead)
-nft delete rule inet filter prerouting handle <N>`
-    },
-    {
-      level:'Advanced',title:'tc -s — Traffic Control Qdisc & Bufferbloat Introspection',
-      desc:'Inspects qdisc packet/byte/drop counters and fq_codel queue stats to locate traffic-shaping bottlenecks.',
-      cmd:`# Show all qdiscs with packet/byte/drop counters
-tc -s qdisc show dev eth0
-
-# Show class hierarchy (HTB) with per-class stats
-tc -s class show dev eth0
-
-# Show filter matches
-tc -s filter show dev eth0
-
-# Check if fq_codel is active and its drop/quantum stats
-tc -s qdisc show dev eth0 | grep -A5 codel`
-    },
-    {
-      level:'Deep',title:'tcpdump — Complex Header-Offset BPF Filter Expressions',
-      desc:'Isolates pure SYN handshakes, TCP retransmissions, fragmented IP packets, and payload-bearing segments (excluding pure ACKs).',
-      cmd:`# Capture only SYN packets
+      },
+      {
+        id: "tcpdump",
+        name: "tcpdump (Header-Offset BPF Filters)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Isolates SYN-only handshakes, retransmissions, IP fragments, and payload-bearing TCP segments excluding pure ACKs.",
+        cmd: `# Capture SYN packets
 tcpdump -i eth0 'tcp[tcpflags] & tcp-syn != 0'
 
 # Capture only new connections (SYN without ACK)
 tcpdump -i eth0 'tcp[tcpflags] == tcp-syn and tcp[tcpflags] & tcp-ack == 0'
 
-# Capture only TCP retransmissions / ACKed data segments
-tcpdump -i eth0 'tcp[tcpflags] & (tcp-syn|tcp-ack) != tcp-syn and tcp[tcpflags] & tcp-ack != 0'
-
-# Filter fragmented IP packets
-tcpdump -i eth0 'ip[2:2] - (ip[0]&0xf) > 0 and (ip[12] & 0x1f) != 5'
-
-# Capture only packets carrying TCP payload (exclude pure zero-byte ACKs)
+# Capture only packets carrying TCP payload (exclude zero-byte ACKs)
 tcpdump -i eth0 'ip[2:2] - (ip[0]&0xf) - ((tcp[12]>>4)*4) > 0'`
-    },
-    {
-      level:'Advanced',title:'conntrack — Stateful NAT & Connection Table Inspection',
-      desc:'Inspects live connection tracking entries, streams state events, and detects conntrack table exhaustion (insert failures).',
-      cmd:`# List all tracked connections
-conntrack -L
-
-# Filter by protocol and port
-conntrack -L -p tcp --dport 443
-
-# Watch live events (NEW, UPDATE, DESTROY)
+      },
+      {
+        id: "nft-monitor",
+        name: "nft monitor trace (Netfilter Live Trace)",
+        level: "Kernel",
+        status: "todo",
+        desc: "Equivalent of strace for nftables: logs every chain, rule handle, and verdict traversed by traced packets.",
+        cmd: `nft add rule inet filter prerouting meta nftrace set 1
+nft monitor trace
+# Cleanup when done:
+nft delete rule inet filter prerouting handle <N>`
+      },
+      {
+        id: "tc-qdisc",
+        name: "tc -s (Qdisc Drops & Bufferbloat)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Inspects qdisc, HTB class, and filter packet/byte/drop counters plus fq_codel queue statistics.",
+        cmd: `tc -s qdisc show dev eth0
+tc -s class show dev eth0
+tc -s filter show dev eth0
+tc -s qdisc show dev eth0 | grep -A5 codel`
+      },
+      {
+        id: "conntrack-nstat",
+        name: "conntrack & nstat (NAT State & Kernel Counters)",
+        level: "Core",
+        status: "todo",
+        desc: "Inspects live NAT conntrack entries, watches state transitions, and samples kernel SNMP retransmit/drop deltas.",
+        cmd: `conntrack -L -p tcp --dport 443
 conntrack -E
-
-# Summary statistics (entries, max, insert failures)
 conntrack -S
-
-# Find a specific connection
-conntrack -L | grep 203.0.113.10`
-    },
-    {
-      level:'Kernel',title:'bpftrace — Kernel Network Stack Probes & Histograms',
-      desc:'Attributes TCP retransmits and NIC TX/RX bandwidth to processes, catches socket buffer overflows, and histograms TCP connection lifetimes.',
-      cmd:`# Count TCP retransmissions per process
+nstat -az | grep -E 'Retrans|Drop|Error|Timeout'`
+      },
+      {
+        id: "ebpf-bcc-net",
+        name: "bpftrace & BCC Network Suite",
+        level: "Kernel",
+        status: "todo",
+        desc: "Per-process retransmit attribution, NIC TX/RX bandwidth, socket buffer overflow alerts, and BCC tools (tcptop, tcplife, tcpconnect, netqtop).",
+        cmd: `# Retransmits and per-process TX/RX bytes
 bpftrace -e 'tracepoint:tcp:tcp_retransmit_skb { @[comm] = count(); }'
-
-# Per-process bandwidth (bytes sent/received every 5s)
 bpftrace -e '
 tracepoint:net:net_dev_xmit { @sent[comm] = sum(args->len); }
 tracepoint:net:napi_gro_receive_entry { @recv[comm] = sum(args->len); }
 interval:s:5 { print(@sent); print(@recv); clear(@sent); clear(@recv); }'
 
-# Socket buffer overflow detection
-bpftrace -e 'tracepoint:sock:sock_exceed_buf_limit { printf("%s sndbuf=%d\\n", comm, sk->sk_sndbuf); }'
-
-# TCP connection lifetime histogram
-bpftrace -e '
-kprobe:tcp_v4_connect { @start[tid] = nsecs; }
-kprobe:tcp_close /@start[tid]/ { @lifetime = hist(nsecs - @start[tid]); delete(@start[tid]); }'`
-    },
-    {
-      level:'Advanced',title:'BCC Network Tools — Ready-Made eBPF One-Liners',
-      desc:'Pre-built BPF Compiler Collection tools for per-process TCP throughput, connection lifespans, outbound connects, accepts, and multi-queue NIC stats.',
-      cmd:`# Real-time TCP throughput by process and connection
+# BCC one-liners
 sudo tcptop-bpfcc
-
-# Per-connection lifetime, bytes, duration
 sudo tcplife-bpfcc
-
-# Log every outbound TCP connection with PID
 sudo tcpconnect-bpfcc
-
-# Log every inbound accepted connection
 sudo tcpaccept-bpfcc
-
-# Per-queue NIC statistics (multi-queue NICs)
 sudo netqtop-bpfcc`
-    },
-    {
-      level:'Core',title:'nstat & netstat -s — Kernel Protocol Counter Deltas',
-      desc:'Reads SNMP/netstat kernel counters for retransmits, drops, timeouts, and resets over a sampling window.',
-      cmd:`# Modern equivalent with clean zero-suppression and regex filter
-nstat -az | grep -E 'Retrans|Drop|Error|Timeout'
-
-# Classic netstat -s 30-second delta sampling
-netstat -s > /tmp/net1; sleep 30; netstat -s > /tmp/net2; diff /tmp/net1 /tmp/net2`
-    }
-  ]
-},
-{
-  g:'3. Container Networking',id:'container-net',label:'Namespaces, veth, CNI & eBPF',
-  d:'Debugging isolated container network namespaces (nsenter, ip netns), host-side veth qdiscs, kube-proxy iptables TRACE, conntrack ClusterIPs, cgroup eBPF, and Cilium Hubble.',
-  principle:'Container network bugs usually span 2–3 interacting layers (e.g. CNI veth drops + conntrack table full + stale kube-proxy NAT rule). Run nsenter, conntrack, and tc -s on the veth pair in parallel.',
-  items:[
-    {
-      level:'Core',title:'nsenter — Run Host Diagnostic Tools Inside a Container Netns',
-      desc:'Enters a container network namespace by PID so you can run host tcpdump, ss, ip route, and ip neigh even on distroless/scratch containers.',
-      cmd:`# Find the container's PID
-PID=$(docker inspect <container> --format '{{.State.Pid}}')
-
-# Run tcpdump inside the container's netns (even if container lacks tcpdump)
+      }
+    ]
+  },
+  {
+    group: "3. Container Networking",
+    id: "container-net",
+    label: "nsenter, veth, Hubble & ip netns",
+    desc: "Debugging container network namespaces without in-container tools, veth qdiscs, kube-proxy TRACE, cgroup eBPF, and Cilium Hubble.",
+    principle: "Pod-to-Service triage order: (1) nsenter ss -tnp -> (2) conntrack -L -d <ClusterIP> -> (3) iptables TRACE -> (4) tc -s on host veth -> (5) bpftrace per-cgroup.",
+    items: [
+      {
+        id: "nsenter-netns",
+        name: "nsenter & ip netns (Namespace Introspection)",
+        level: "Core",
+        status: "todo",
+        desc: "Runs host tcpdump, ss, ip route, and ip neigh inside a container's network namespace by PID (works on distroless images).",
+        cmd: `PID=$(docker inspect <container> --format '{{.State.Pid}}')
 sudo nsenter -t $PID -n tcpdump -i eth0 -n -c 20
-
-# Inspect routing table, ARP neighbors, and listening sockets from inside
 sudo nsenter -t $PID -n ip route show
 sudo nsenter -t $PID -n ip neigh show
 sudo nsenter -t $PID -n ss -tlnp
 
-# Check iptables rules visible inside container
-sudo nsenter -t $PID -n iptables -L -n
-
-# In Kubernetes, attach an ephemeral netshoot debug container instead:
-kubectl debug -it <pod> --image=nicolaka/netshoot --target=<container>`
-    },
-    {
-      level:'Advanced',title:'tc on Host veth Pairs & netem Fault Injection',
-      desc:'Inspects qdisc drops on the host-side veth interface where CNI bridges attach, or injects synthetic packet delay/loss for chaos testing.',
-      cmd:`# Find the veth pair for a container
-VETH=$(docker inspect <container> --format '{{.NetworkSettings.SandboxKey}}')
-# or: ip link show | grep veth
-
-# Show qdisc + drop counters on the host-side veth
+# Named network namespaces
+ip netns exec <nsname> ip monitor link`
+      },
+      {
+        id: "veth-netem",
+        name: "veth Qdiscs & tc netem Fault Injection",
+        level: "Advanced",
+        status: "todo",
+        desc: "Checks host-side veth drop counters and injects synthetic delay/packet loss into container interfaces for resilience testing.",
+        cmd: `ip link show | grep veth
 tc -s qdisc show dev vethXXXX
 
-# Simulate 50ms latency and 5% packet loss inside a container (requires NET_ADMIN)
-tc qdisc add dev eth0 root netem delay 50ms loss 5%
-tc qdisc show`
-    },
-    {
-      level:'Deep',title:'iptables -j TRACE — Kubernetes Service & CNI Rule Tracing',
-      desc:'Traces packets through every Netfilter table and chain on a Kubernetes node into dmesg to pinpoint kube-proxy or CNI drops.',
-      cmd:`# On the node (or via netshoot privileged pod)
-iptables -t raw -A PREROUTING -p tcp --dport 8080 -j TRACE
-iptables -t raw -A OUTPUT -p tcp --dport 8080 -j TRACE
-
-# Watch the trace in dmesg
-dmesg -w | grep TRACE
-
-# Cleanup (mandatory — TRACE incurs heavy CPU overhead)
-iptables -t raw -D PREROUTING -p tcp --dport 8080 -j TRACE
-iptables -t raw -D OUTPUT -p tcp --dport 8080 -j TRACE`
-    },
-    {
-      level:'Advanced',title:'conntrack — Kubernetes ClusterIP Service NAT Debugging',
-      desc:'Verifies whether kube-proxy iptables/IPVS rules are creating DNAT entries for a ClusterIP and checks for table exhaustion.',
-      cmd:`# Find the NAT entry for a specific Service ClusterIP
-conntrack -L -d <ClusterIP> --dport <port>
-
-# Watch live conntrack events (NEW, UPDATE, DESTROY)
-conntrack -E
-
-# Summary: entries, max, insert failures (insert failures = conntrack table full)
-conntrack -S`
-    },
-    {
-      level:'Kernel',title:'bpftrace with cgroup_path — Multi-Container Host Telemetry',
-      desc:'Uses cgroup v2 path filtering on the host to attribute syscalls and outbound TCP connect destinations across every running container from a single probe.',
-      cmd:`# Per-container syscall count (all containers, one host probe)
-bpftrace -e '
-tracepoint:raw_syscalls:sys_enter {
-  @syscalls[cgroup_path(cgroup)] = count();
-}
-interval:s:5 { print(@syscalls, top=10); clear(@syscalls); }'
-
-# Per-container TCP connect events with IPv4 destination IP & port
-bpftrace -e '
-tracepoint:syscalls:sys_enter_connect {
-  $sa = (struct sockaddr_in *)args->uservaddr;
-  if ($sa->sin_family == AF_INET) {
-    printf("cgroup=%s pid=%d dst=%s:%d\\n",
-      cgroup_path(cgroup), pid,
-      ntop($sa->sin_addr.s_addr), (uint16)bswap($sa->sin_port));
-  }
-}'`
-    },
-    {
-      level:'Advanced',title:'Cilium Hubble — eBPF-Native Kubernetes Flow Observability',
-      desc:'Streams real-time L3/L4/L7 flow verdicts, DNS errors, and HTTP 500s across pods and namespaces when running Cilium CNI.',
-      cmd:`# Watch all flows in real-time
+# Simulate 50ms latency and 5% packet loss
+tc qdisc add dev eth0 root netem delay 50ms loss 5%`
+      },
+      {
+        id: "hubble-cgroup-bpf",
+        name: "Cilium Hubble & Per-Cgroup bpftrace",
+        level: "Kernel",
+        status: "todo",
+        desc: "Streams Cilium L3/L4/L7 flow verdicts and aggregates syscalls/connects per container cgroup from a single host probe.",
+        cmd: `# Cilium Hubble flow observability
 hubble observe --follow
-
-# Filter by verdict (find dropped packets)
 hubble observe --verdict DROPPED
-
-# Filter by namespace, pod, protocol, or HTTP status
-hubble observe --namespace production
-hubble observe --pod default/nginx-pod
 hubble observe --protocol dns --verdict DROPPED
 hubble observe --http-status 500
 
-# Trace a specific flow end-to-end
-hubble observe --from-pod <pod> --to-pod <pod>`
-    },
-    {
-      level:'Core',title:'ip netns — Manual Named Network Namespace Diagnostics',
-      desc:'Executes tcpdump, ss, ip route, and ip monitor link inside standalone named network namespaces.',
-      cmd:`# Run any tool inside a named namespace
-ip netns exec <nsname> tcpdump -i eth0 -n
-ip netns exec <nsname> ss -tlnp
-ip netns exec <nsname> ip route show
-
-# Monitor link state changes (veth pair up/down)
-ip netns exec <nsname> ip monitor link`
-    }
-  ]
-},
-{
-  g:'4. Distributed & Clustering',id:'dist-cluster',label:'etcd, Ceph, Pacemaker & Tracing',
-  d:'Raft consensus & mTLS (etcdctl), CRUSH storage placement & PG health (ceph), Corosync/Pacemaker HA quorum & STONITH (pcs/crm_mon), multi-node eBPF, Pixie, Jaeger, and GlusterFS.',
-  principle:'No single node tells the full story in a cluster. Run etcdctl, ceph pg dump, corosync-quorumtool, per-node bpftrace, and distributed traces in parallel across nodes rather than assuming a fault is local.',
-  items:[
-    {
-      level:'Deep',title:'etcdctl — Raft Leader, Revision Lag, Leases, Compaction & mTLS',
-      desc:'Inspects cluster quorum health, Raft revision drift, distributed TTL locks, compaction/defrag maintenance, and mTLS prefix queries.',
-      cmd:`# Cluster health across all members
-etcdctl endpoint health --cluster
-
-# Raft leader and revision (high revision gap = slow followers / stale reads)
+# Host-wide per-container syscall attribution
+bpftrace -e '
+tracepoint:raw_syscalls:sys_enter { @syscalls[cgroup_path(cgroup)] = count(); }
+interval:s:5 { print(@syscalls, top=10); clear(@syscalls); }'`
+      }
+    ]
+  },
+  {
+    group: "4. Distributed & Clustering",
+    id: "dist-cluster",
+    label: "etcd, Ceph, Pacemaker & Tracing",
+    desc: "Raft consensus & mTLS (etcdctl), CRUSH placement & PGs (ceph), Corosync/Pacemaker HA quorum & STONITH (pcs), Pixie, Jaeger, and GlusterFS.",
+    principle: "Never diagnose a distributed slowdown from one node alone—correlate Raft revision lag, Ceph PG recovery, quorum membership, and cross-node trace spans simultaneously.",
+    items: [
+      {
+        id: "etcdctl",
+        name: "etcdctl (Raft Consensus, Compaction & mTLS)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Checks member health, Raft revision lag, distributed TTL leases, compaction/defrag maintenance, and mTLS prefix queries.",
+        cmd: `etcdctl endpoint health --cluster
 etcdctl endpoint status --cluster -w table
-
-# Watch a key in real-time (distributed event fan-out)
-etcdctl watch /config/api/
-
-# Lease-based distributed lock (TTL + keep-alive)
-lease_id=$(etcdctl lease grant 10)
-etcdctl put /lock/myapp "node-3" --lease=$lease_id
-etcdctl lease keep-alive $lease_id &
-
-# Compact old revisions and defragment (prevents unbounded etcd growth)
 etcdctl compact $(etcdctl endpoint status -w json | jq -r '.[0].Status.header.revision')
 etcdctl defrag --cluster
 
-# Production multi-endpoint mTLS query
 etcdctl --endpoints="https://10.0.1.1:2379,https://10.0.1.2:2379,https://10.0.1.3:2379" \\
   --cacert=/etc/etcd/pki/ca.crt --cert=/etc/etcd/pki/server.crt \\
   --key=/etc/etcd/pki/server.key get / --prefix --keys-only`
-    },
-    {
-      level:'Deep',title:'ceph — CRUSH Topology, Placement Groups, OSD Reweight & Quorum',
-      desc:'Diagnoses degraded Placement Groups, inspects CRUSH placement rules, tunes OSD weights, and checks monitor quorum.',
-      cmd:`# One-line cluster health (consolidates mon, osd, pg, mds status)
-ceph -s
-
-# CRUSH map topology and placement rules
+      },
+      {
+        id: "ceph",
+        name: "ceph (CRUSH Map, PGs, OSD Reweight & Quorum)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Identifies degraded Placement Groups, inspects CRUSH placement trees, reweights slow OSDs, and verifies monitor quorum.",
+        cmd: `ceph -s
 ceph osd crush tree
-ceph osd crush rule dump
-
-# Placement group deep-dive (find PGs not in active+clean)
 ceph pg stat
 ceph pg dump | grep -v '^#' | awk '$4 != "active+clean"'
-
-# OSD reweighting after a slow disk is detected
 ceph osd reweight osd.5 0.7
-
-# Pool replication durability vs availability (size=3, min_size=2)
-ceph osd pool set nvme-replicated size 3
-ceph osd pool set nvme-replicated min_size 2
-
-# Mon quorum (if quorum drops, cluster becomes read-only) & deep scrubs
-ceph quorum_status
-ceph mon stat
-ceph osd deep-scrub`
-    },
-    {
-      level:'Advanced',title:'pcs & corosync — HA Quorum, STONITH Fencing & Resource Constraints',
-      desc:'Manages Corosync + Pacemaker high-availability clusters, Kronosnet dual-ring links, fencing, ordering, and colocation constraints.',
-      cmd:`# Full cluster state and live auto-refreshing monitor
-pcs status --full
+ceph quorum_status`
+      },
+      {
+        id: "pcs-corosync",
+        name: "pcs & corosync (HA Quorum, STONITH & Constraints)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Manages Pacemaker/Corosync cluster state, Kronosnet rings, STONITH fencing, and ordering/colocation constraints.",
+        cmd: `pcs status --full
 crm_mon -A1
-
-# Quorum, membership, and Kronosnet dual-ring link status
 corosync-quorumtool -s
-corosync-cfgtool -s
 corosync-knetctl -l
-
-# Fencing (STONITH) — mandatory safety mechanism against split-brain
 pcs stonith show
-pcs stonith fence node3
-pcs property set stonith-enabled=true
-
-# Ordering, colocation, and anti-affinity location constraints
 pcs constraint order cluster_vip then web_server
-pcs constraint colocation add web_server with cluster_vip INFINITY
-pcs constraint location web_server score -INFINITY node2
-
-# Resource group and health monitor interval
-pcs resource group add web-group web_server db_server
-pcs resource update web_server op monitor interval=30s`
-    },
-    {
-      level:'Kernel',title:'bpftrace — Multi-Node Connect Latency, Retransmits & Context Switches',
-      desc:'Run identically across cluster nodes to correlate outbound connect latency histograms, partition retransmits, and scheduler contention.',
-      cmd:`# Per-node: outbound TCP connect latency histogram (microseconds)
-bpftrace -e '
-tracepoint:syscalls:sys_enter_connect { @start[tid] = nsecs; }
-tracepoint:syscalls:sys_exit_connect /@start[tid]/ {
-  $lat = (nsecs - @start[tid]) / 1000;
-  @connect_us = hist($lat);
-  delete(@start[tid]);
-}'
-
-# Per-node: detect TCP retransmits (network partition indicator)
-bpftrace -e 'tracepoint:tcp:tcp_retransmit_skb { @retransmits[comm] = count(); }'
-
-# Per-node: context switch rate every 10s (CPU scheduler contention)
-bpftrace -e '
-kprobe:sched_switch { @switches[comm] = count(); }
-interval:s:10 { print(@switches); clear(@switches); }'`
-    },
-    {
-      level:'Advanced',title:'Pixie (px) & Jaeger / OpenTelemetry — Cross-Service Tracing',
-      desc:'Auto-instruments Kubernetes inter-service call graphs via eBPF (Pixie) or collects W3C traceparent spans via OTLP (Jaeger).',
-      cmd:`# Pixie eBPF distributed service call & DNS queries
-px deploy
-px query "SELECT service_name, method, sum(latency) FROM calls GROUP BY 1,2"
+pcs constraint colocation add web_server with cluster_vip INFINITY`
+      },
+      {
+        id: "pixie-jaeger-gluster",
+        name: "Pixie (px), Jaeger OTLP & GlusterFS",
+        level: "Core",
+        status: "todo",
+        desc: "eBPF zero-code Kubernetes service call graphs, OpenTelemetry trace collection, and GlusterFS volume self-heal/rebalance.",
+        cmd: `# Pixie eBPF queries
 px query "SELECT service_name, method, avg(latency_ms) FROM calls WHERE latency_ms > 1000 GROUP BY 1,2 ORDER BY 3 DESC"
 px query "SELECT service_name, count(*) FROM dns WHERE error GROUP BY 1"
 
-# Jaeger all-in-one collector & UI (OTLP gRPC 4317 / HTTP 4318 / UI 16686)
-docker run --rm --name jaeger \\
-  -p 16686:16686 -p 4317:4317 -p 4318:4318 \\
-  jaegertracing/jaeger:latest`
-    },
-    {
-      level:'Core',title:'gluster — Distributed Storage Peer, Heal & Rebalance',
-      desc:'Inspects GlusterFS bricks, triggers self-heal after brick recovery, and rebalances data after cluster expansion.',
-      cmd:`gluster peer status
-gluster volume status detail
-gluster volume heal <volname>
-gluster volume heal <volname> status detail
-gluster volume rebalance <volname> start
-gluster volume rebalance <volname> status`
-    }
-  ]
-},
-{
-  g:'5. BGP, WireGuard & DNS',id:'bgp-wg-dns',label:'BGP / AS, WireGuard & DNSSEC',
-  d:'FRR (vtysh) and Bird BGP decision inspection, RIPEstat global AS hijack checks, WireGuard dynamic kernel debugging & fwmark routing, and DNSSEC / zone serial audits.',
-  principle:'A missing BGP route can be a silent peer, inbound policy filter, RIB-failure (unreachable next-hop), or a more-specific static route. Pair show bgp all -> show bgp rib-failure -> ip route get.',
-  items:[
-    {
-      level:'Deep',title:'FRR (vtysh) & Bird — BGP RIB, Path-Selection & RIB-Failure',
-      desc:'Exposes the full BGP best-path decision process, advertised/received routes, live update debugging, and kernel FIB sync failures.',
-      cmd:`# FRR (vtysh) full BGP decision chain
-vtysh
-show bgp summary
-show bgp 10.0.0.0/8 all
-show bgp 10.0.0.0/8 path-selection
-show bgp rib-failure
-show bgp neighbor 10.0.1.1 received-routes
-show bgp neighbor 10.0.1.1 advertised-routes
-debug bgp updates
-debug bgp keepalives
-debug bgp events
-show route-map
-show route-policy
+# Jaeger all-in-one
+docker run --rm --name jaeger -p 16686:16686 -p 4317:4317 -p 4318:4318 jaegertracing/jaeger:latest
 
-# Bird routing daemon equivalents
+# GlusterFS
+gluster peer status
+gluster volume heal <volname> status detail`
+      }
+    ]
+  },
+  {
+    group: "5. BGP, WireGuard & DNS",
+    id: "bgp-wg-dns",
+    label: "FRR / Bird BGP, WireGuard & DNSSEC",
+    desc: "BGP path selection & RIB failures, RIPEstat AS hijack checks, WireGuard dynamic kernel debug & fwmark routing, and DNSSEC delegation traces.",
+    principle: "When a BGP route is missing, walk: show bgp <prefix> all -> show bgp rib-failure -> ip route get <ip> to distinguish peer filtering from next-hop unreachability.",
+    items: [
+      {
+        id: "bgp-frr-bird",
+        name: "vtysh (FRR) & birdc (BGP RIB & Path Selection)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Inspects BGP neighbor sessions, full RIB paths, best-path selection attributes, RIB-to-FIB failures, and RIPEstat global AS visibility.",
+        cmd: `# FRR vtysh
+vtysh -c "show bgp summary"
+vtysh -c "show bgp 10.0.0.0/8 all"
+vtysh -c "show bgp 10.0.0.0/8 path-selection"
+vtysh -c "show bgp rib-failure"
+
+# Bird
 birdc show protocol bgp
 birdc show route from any where bgp.path = { 65001 }
-birdc show state`
-    },
-    {
-      level:'Advanced',title:'Global AS Graph & Prefix Hijack Detection (RIPEstat + BGPsec)',
-      desc:'Queries RIPEstat public looking-glass APIs to verify global AS path propagation and detect unauthorized prefix announcements.',
-      cmd:`# Which ASes can reach this prefix?
-curl -s "https://stat.ripe.net/data/network-map/data.json?resource=10.0.0.0/8"
 
-# Who is announcing this prefix? (prefix hijack detection)
-curl -s "https://stat.ripe.net/data/announcements/data.json?resource=10.0.0.0/8"
-
-# AS path from a specific origin AS
-curl -s "https://stat.ripe.net/data/as-path/data.json?resource=10.0.0.0/8&prefix=AS65001"
-
-# BGPsec validation state in FRR
-vtysh -c "show bgp sec-path 10.0.0.0/8"`
-    },
-    {
-      level:'Advanced',title:'WireGuard — Kernel Dynamic Debug, Interface Stats & FwMark Routing',
-      desc:'Enables kernel dynamic debug logs for silent handshake failures, verifies TX/RX counters, and configures fwmark policy routing.',
-      cmd:`# Full runtime state (peers, handshakes, transfer, endpoints)
-wg show all dump
-
-# Enable kernel-level dynamic debug to see handshake failures in dmesg
+# RIPEstat prefix hijack & AS-path check
+curl -s "https://stat.ripe.net/data/announcements/data.json?resource=10.0.0.0/8"`
+      },
+      {
+        id: "wireguard",
+        name: "wg & Dynamic Kernel Debug (WireGuard Overlays)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Dumps peer handshake/transfer state, enables kernel dynamic debug for handshake failures, and binds fwmark policy routes.",
+        cmd: `wg show all dump
 echo 'module wireguard +p' | sudo tee /sys/kernel/debug/dynamic_debug/control
 dmesg -w | grep wireguard
-
-# Verify packet counters and routing tables
 ip -s link show wg0
-ip route show table all | grep wg0
 tcpdump -i eth0 udp port 51820 -n -c 20
-
-# FwMark policy routing for WireGuard tunnel
-ip rule add fwmark 51820 table 100
-ip route add default via 10.8.0.1 dev wg0 table 100`
-    },
-    {
-      level:'Deep',title:'DNS, DNSSEC & Zone Serial Consistency Audits (dig, drill, delv)',
-      desc:'Traces root-to-authoritative delegations, validates DNSSEC signature chains, checks SOA serial sync across NS servers, and tests DoT/EDNS0.',
-      cmd:`# Full delegation chain trace (root -> TLD -> authoritative)
-dig +trace example.com
-
-# DNSSEC chain-of-trust validation
+ip rule add fwmark 51820 table 100`
+      },
+      {
+        id: "dns-dnssec",
+        name: "dig, drill & delv (DNSSEC & Zone Serial Audits)",
+        level: "Core",
+        status: "todo",
+        desc: "Traces root-to-authoritative delegations, validates DNSSEC signatures, tests DoT, and checks SOA serial consistency across NS servers.",
+        cmd: `dig +trace example.com
 drill -S example.com
-drill -T example.com
 delv example.com
-
-# EDNS0 buffer size, HTTPS record, and DNS-over-TLS (DoT)
-dig @1.1.1.1 example.com +edns=0 +bufsize=4096
-drill -t HTTPS example.com
 dig @1.1.1.1 example.com +tls
 
-# Zone integrity: verify SOA serial consistency across all authoritative NS
 for ns in $(dig +short example.com NS); do
-  echo "=== $ns ==="
-  dig @$ns example.com SOA +short
-done
-
-# Cross-resolver split-horizon / poisoning check
-dig @8.8.8.8 example.com A +short
-dig @1.1.1.1 example.com A +short
-dig @9.9.9.9 example.com A +short`
-    }
-  ]
-},
-{
-  g:'6. Proxy, WAF & eBPF LB',id:'proxy-waf-ebpf',label:'Nginx, Envoy, ModSecurity & Katran',
-  d:'L7 reverse proxy hop isolation (Nginx/Envoy/Istio), ModSecurity OWASP CRS anomaly scoring & exclusions, Cilium eBPF Maglev/DSR/XDP L4 load balancing, and Meta Katran.',
-  principle:'An eBPF L4 load balancer replaces iptables DNAT and conntrack in the kernel. Use cilium-dbg bpf lb list and bpftrace kprobes instead of conntrack -L when debugging eBPF/XDP service routing.',
-  items:[
-    {
-      level:'Core',title:'Nginx & curl --resolve — SNI & Upstream Isolation Testing',
-      desc:'Tests specific backend IPs directly with SNI and Host header overrides, validates stream configs, and captures upstream TCP traffic.',
-      cmd:`# Test a specific backend IP directly with proper TLS SNI
-curl -v --resolve example.com:443:10.0.1.5 https://example.com/
-
-# Test SNI vs Host header routing mismatch
-curl -v --resolve example.com:443:10.0.1.5 https://example.com/ -H "Host: other.com"
-
-# Validate Nginx config and capture L4 stream upstream packets
-nginx -t
-tcpdump -i eth0 host 10.0.1.5 and tcp port 6379 -n`
-    },
-    {
-      level:'Deep',title:'Envoy Admin API & istioctl proxy-config (xDS Inspection)',
-      desc:'Queries Envoy live clusters, xDS config_dump routes, upstream error stats, and dynamically toggles debug logging without restarting.',
-      cmd:`# Envoy Admin API (localhost:15000)
+  echo "=== $ns ==="; dig @$ns example.com SOA +short
+done`
+      }
+    ]
+  },
+  {
+    group: "6. Proxy, WAF & eBPF LB",
+    id: "proxy-waf-ebpf",
+    label: "Nginx, Envoy, ModSecurity & Katran",
+    desc: "L7 SNI/upstream isolation, Envoy xDS admin introspection, ModSecurity OWASP CRS exclusions, and Cilium / Meta Katran XDP/eBPF L4 load balancers.",
+    principle: "eBPF L4 load balancers bypass iptables DNAT and conntrack. Inspect cilium-dbg bpf lb list and bpftrace kprobes instead of conntrack -L.",
+    items: [
+      {
+        id: "nginx-envoy",
+        name: "curl --resolve, Envoy Admin (:15000) & istioctl pc",
+        level: "Advanced",
+        status: "todo",
+        desc: "Tests backend IPs directly with TLS SNI overrides and queries Envoy xDS clusters, routes, stats, and dynamic debug logging.",
+        cmd: `curl -v --resolve example.com:443:10.0.1.5 https://example.com/
 curl -s localhost:15000/clusters | jq '.[] | select(.name | contains("my_service"))'
-curl -s localhost:15000/config_dump | jq '.configs[] | select(."@type" | contains("RouteConfiguration"))'
 curl -s localhost:15000/stats | grep -E "upstream_rq_(total|error|timeout)"
-curl -s localhost:15000/listeners
-curl -s localhost:15000/ready
-
-# Live log level change without restart
 curl -X POST "localhost:15000/logging?level=debug"
-curl -X POST "localhost:15000/logging?connection=debug"
-
-# Istio sidecar wrappers
-istioctl pc endpoint <pod> -n <ns>
-istioctl pc route <pod> -n <ns>
-istioctl pc cluster <pod> -n <ns>
-istioctl pc listener <pod> -n <ns>
-istioctl pc all <pod> -o json
-istioctl pc stat <pod> --name "upstream_rq" --filter "my_service"`
-    },
-    {
-      level:'Advanced',title:'ModSecurity + OWASP CRS — Anomaly Scoring & Rule Exclusions',
-      desc:'Tunes WAF false positives in DetectionOnly mode using targeted parameter/URI exclusions and inspects audit logs.',
-      cmd:`# ModSecurity / OWASP CRS rule exclusions (add to crs-exclusion.conf)
-# 1. Exclude specific SQLi rule 942100 for a trusted parameter:
+istioctl pc endpoint <pod> -n <ns>`
+      },
+      {
+        id: "modsecurity-waf",
+        name: "ModSecurity + OWASP CRS (Anomaly Scoring & Exclusions)",
+        level: "Advanced",
+        status: "todo",
+        desc: "Tunes WAF false positives with targeted rule/parameter exclusions and inspects anomaly scores in modsec_audit.log.",
+        cmd: `# Exclude specific rule for a parameter or URI
 SecRuleUpdateTargetById 942100 "!ARGS:sql_filter"
+SecRule REQUEST_URI "@beginsWith /api/admin/import" "id:9000100, phase:1, pass, nolog, ctl:ruleRemoveById=949110"
 
-# 2. Exclude blocking rule 949110 for an admin import endpoint:
-SecRule REQUEST_URI "@beginsWith /api/admin/import" \\
-  "id:9000100, phase:1, pass, nolog, ctl:ruleRemoveById=949110"
-
-# 3. Disable a noisy rule globally:
-SecRuleRemoveById 941100
-
-# Tail WAF audit log for anomaly_score and rule_id matches
-tail -f /var/log/modsec_audit.log | grep -A20 "msg"
-
-# Kubernetes ingress-nginx ModSecurity logs
-kubectl logs -n ingress-nginx <pod> | grep -i "modsecurity\\|blocked"`
-    },
-    {
-      level:'Kernel',title:'Cilium eBPF L4 Load Balancer — Maglev, DSR & XDP Inspection',
-      desc:'Inspects kernel eBPF service/backend maps, Maglev consistent hash tables, Direct Server Return (DSR), and native XDP driver attachment.',
-      cmd:`# Inspect eBPF load-balancer maps replacing iptables DNAT
+# Inspect WAF audit logs
+tail -f /var/log/modsec_audit.log | grep -A20 "msg"`
+      },
+      {
+        id: "cilium-katran-ebpf-lb",
+        name: "Cilium eBPF LB & Meta Katran (XDP Maglev L4 LB)",
+        level: "Kernel",
+        status: "todo",
+        desc: "Inspects kernel eBPF Maglev service maps, DSR dispatch, XDP NIC attachment, and Meta Katran standalone XDP load balancing.",
+        cmd: `# Cilium eBPF L4 LB maps & XDP attachment
 cilium-dbg service list
-cilium-dbg bpf lb list
 cilium-dbg bpf lb list --verbose
-cilium-dbg bpf lb list | grep <service-ip>
-
-# Check native XDP acceleration attachment on NIC
 cilium-dbg bpf xdp list
-ip link show dev eth0 | grep -i xdp`
-    },
-    {
-      level:'Kernel',title:'Meta Katran (XDP L4 LB) & bpftrace LB Map Probes',
-      desc:'Runs Meta Katran standalone XDP Maglev load balancer and traces Cilium/TC eBPF lookup kprobes in real time.',
-      cmd:`# Start Katran standalone XDP L4 load balancer
-katran --interface eth0 \\
-  --backend 10.0.1.10:80 \\
-  --backend 10.0.1.11:80 \\
-  --lb-ip 10.0.0.1 \\
-  --lb-port 80
+ip link show dev eth0 | grep -i xdp
 
-# Query Katran Maglev status and per-backend counters
-curl -s localhost:8080/status | jq .
-curl -s localhost:8080/stats | jq '.backends'
-
-# Trace eBPF TC programs and Cilium LB lookup/select kprobes
-bpftrace -e 'kprobe:tc_bpf_call { printf("prog=%s\\n", str(arg1)); }'
-bpftrace -e '
-kprobe:cilium_lb4_service_lookup { @lookups = count(); }
-kprobe:cilium_lb4_backend_select { @selected = count(); }
-interval:s:5 { print(@lookups); print(@selected); clear(@lookups); clear(@selected); }'`
-    }
-  ]
-},
-{
-  g:'7. Diagnostic Playbooks',id:'playbooks',label:'L3/L4/L7 Matrix & Triage Chains',
-  special:'playbooks',
-  d:'End-to-end multi-layer troubleshooting sequences and the L3 / L4 / L7 protocol diagnostic matrix for isolating cross-layer outages.',
-  principle:'Most production outages are interactions across 2–3 layers (e.g., eBPF LB routing to a backend that the WAF rate-limits, producing an L7 502 that looks like a crashed pod). Always walk the stack systematically.'
-}
+# Meta Katran standalone XDP L4 LB
+katran --interface eth0 --backend 10.0.1.10:80 --backend 10.0.1.11:80 --lb-ip 10.0.0.1 --lb-port 80
+curl -s localhost:8080/stats | jq '.backends'`
+      }
+    ]
+  },
+  {
+    group: "7. Reference Matrix",
+    id: "osi-matrix",
+    label: "L3 / L4 / L7 Diagnostic Matrix",
+    special: "matrix",
+    desc: "Quick-reference protocol layer matrix and end-to-end multi-layer triage sequences.",
+    principle: "When an L7 proxy returns 502 or stalls, verify L3 reachability, L4 TCP/conntrack/eBPF LB state, and L7 upstream health in sequence."
+  }
 ];
 
-const state={tab:DATA[0].id,level:'ALL',localQ:'',globalQ:''};
-const $=i=>document.getElementById(i);
-const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const STORAGE_STATUS_KEY = "sretoolkit_master_status_v1";
+const STORAGE_CUSTOM_KEY = "sretoolkit_master_custom_v1";
 
-function setTheme(t){
-  if(t==='auto')delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme=t;
-  localStorage.setItem('kubectl_builder_theme',t);
-  document.querySelectorAll('.theme-sw button').forEach(b=>b.classList.toggle('active',b.dataset.th===t));
-}
-document.querySelectorAll('.theme-sw button').forEach(b=>b.onclick=()=>setTheme(b.dataset.th));
-setTheme(localStorage.getItem('kubectl_builder_theme')||'auto');
+const STATUS_META = {
+  done: { label: "Completed", cls: "st-done", cardCls: "is-done", next: "docs" },
+  docs: { label: "Needs Docs", cls: "st-docs", cardCls: "is-docs", next: "todo" },
+  todo: { label: "In Progress", cls: "st-todo", cardCls: "is-todo", next: "done" }
+};
 
-const hc=$('hover-card');
-function showHover(btn,sec){
-  if(sec.special){
-    hc.innerHTML=`<div class="hc-title">${e(sec.label)}</div><div style="color:var(--mut)">${e(sec.d)}</div>`;
-  }else{
-    const first=sec.items[0];
-    const preview=first.cmd.split('\n').slice(0,4).join('\n');
-    hc.innerHTML=`<div class="hc-title">${e(sec.label)} (${sec.items.length} blocks)</div><div style="color:var(--mut)">${e(sec.d)}</div><code>${e(preview)}</code>`;
-  }
-  hc.style.display='block';
-  const r=btn.getBoundingClientRect();
-  const top=Math.min(window.innerHeight-hc.offsetHeight-12,Math.max(8,r.top));
-  hc.style.top=top+'px';
-  hc.style.left=(r.right+10)+'px';
-}
-function hideHover(){hc.style.display='none'}
+let savedStatuses = {};
+let customItems = {};
+try { savedStatuses = JSON.parse(localStorage.getItem(STORAGE_STATUS_KEY) || "{}"); } catch (_) {}
+try { customItems = JSON.parse(localStorage.getItem(STORAGE_CUSTOM_KEY) || "{}"); } catch (_) {}
 
-function drawNav(){
-  let h='',g='';
-  DATA.forEach(s=>{
-    if(s.g!==g){if(g)h+='</div>';g=s.g;h+=`<h2>${e(s.g)}</h2><div class="l">`}
-    const cnt=s.special?'ref':s.items.length;
-    h+=`<button type="button" data-id="${s.id}" class="cmd-btn ${s.id===state.tab&&!state.globalQ?'on':''}"><span>${e(s.label)}</span><span class="cnt">${cnt}</span></button>`;
+function getMergedSections() {
+  return SECTIONS.map(sec => {
+    if (!sec.items) return sec;
+    const extra = customItems[sec.id] || [];
+    const items = [...sec.items, ...extra].map(it => ({
+      ...it,
+      status: savedStatuses[it.id] || it.status || "todo"
+    }));
+    return { ...sec, items };
   });
-  $('nav').innerHTML=h+'</div>';
-  document.querySelectorAll('nav button.cmd-btn').forEach(b=>{
-    const sObj=DATA.find(s=>s.id===b.dataset.id);
-    b.onclick=()=>{
-      state.tab=sObj.id;
-      state.globalQ='';
-      $('global-search').value='';
-      state.level='ALL';
-      hideHover();
-      drawNav();
-      drawMain();
+}
+
+const state = { tab: SECTIONS[0].id, statusFilter: "ALL", localQ: "", globalQ: "" };
+const $ = i => document.getElementById(i);
+const e = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function setTheme(t) {
+  if (t === "auto") delete document.documentElement.dataset.theme;
+  else document.documentElement.dataset.theme = t;
+  localStorage.setItem("kubectl_builder_theme", t);
+  document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+}
+document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+setTheme(localStorage.getItem("kubectl_builder_theme") || "auto");
+
+function cycleStatus(itemId, currentStatus) {
+  const next = STATUS_META[currentStatus]?.next || "done";
+  savedStatuses[itemId] = next;
+  try { localStorage.setItem(STORAGE_STATUS_KEY, JSON.stringify(savedStatuses)); } catch (_) {}
+  renderAll();
+}
+
+function renderProgress() {
+  const secs = getMergedSections();
+  let total = 0, done = 0, docs = 0;
+  secs.forEach(s => {
+    if (!s.items) return;
+    s.items.forEach(it => {
+      total++;
+      if (it.status === "done") done++;
+      else if (it.status === "docs") docs++;
+    });
+  });
+  const donePct = total ? Math.round((done / total) * 100) : 0;
+  const docsPct = total ? Math.round((docs / total) * 100) : 0;
+  $("prog-box").innerHTML = `
+    <div class="prog-top">
+      <span>Master Progress</span>
+      <span>${done}/${total} done (${donePct}%)</span>
+    </div>
+    <div class="prog-bar">
+      <div class="prog-done" style="width:${donePct}%"></div>
+      <div class="prog-docs" style="width:${docsPct}%"></div>
+    </div>
+    <div style="margin-top:5px;color:var(--mut);font-size:11px">
+      ${done} Completed &bull; ${docs} Needs Docs &bull; ${total - done - docs} In Progress
+    </div>
+  `;
+}
+
+function drawNav() {
+  const secs = getMergedSections();
+  let h = "", g = "";
+  secs.forEach(s => {
+    if (s.group !== g) { if (g) h += "</div>"; g = s.group; h += `<h2>${e(s.group)}</h2><div class="l">`; }
+    let badge = "ref";
+    if (s.items) {
+      const doneCnt = s.items.filter(x => x.status === "done").length;
+      badge = `${doneCnt}/${s.items.length}`;
+    }
+    h += `<button type="button" data-id="${s.id}" class="cmd-btn ${s.id === state.tab && !state.globalQ ? "on" : ""}"><span>${e(s.label)}</span><span class="cnt">${badge}</span></button>`;
+  });
+  $("nav").innerHTML = h + "</div>";
+  document.querySelectorAll("nav button.cmd-btn").forEach(b => {
+    b.onclick = () => {
+      state.tab = b.dataset.id;
+      state.globalQ = "";
+      $("global-search").value = "";
+      state.statusFilter = "ALL";
+      renderAll();
     };
-    b.onmouseenter=()=>showHover(b,sObj);
-    b.onmouseleave=hideHover;
   });
 }
 
-function renderItemCard(item,domainLabel){
-  return`
-    <div class="sec-card">
+function renderCard(item, sectionLabel) {
+  const st = STATUS_META[item.status] || STATUS_META.todo;
+  return `
+    <div class="sec-card ${st.cardCls}">
       <div class="sec-hdr">
         <div class="sec-title">
           <span class="badge b-${item.level}">${e(item.level)}</span>
-          <h3>${e(item.title)}</h3>
-          ${domainLabel?`<span style="font-size:12px;color:var(--mut)">(${e(domainLabel)})</span>`:''}
+          <h3>${e(item.name)}</h3>
+          ${sectionLabel ? `<span style="font-size:12px;color:var(--mut)">(${e(sectionLabel)})</span>` : ""}
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          ${item.builder ? `<a class="builder-link" href="${encodeURIComponent(item.builder)}">Open Builder &rarr;</a>` : ""}
+          <button type="button" class="st-btn ${st.cls}" data-stid="${e(item.id)}" data-stcur="${e(item.status)}" title="Click to cycle status (Completed -> Needs Docs -> In Progress)">
+            ${st.label}
+          </button>
         </div>
       </div>
       <p class="sec-desc">${e(item.desc)}</p>
@@ -859,151 +783,160 @@ function renderItemCard(item,domainLabel){
   `;
 }
 
-function bindCopyButtons(container){
-  container.querySelectorAll('.cp-btn').forEach(btn=>{
-    btn.onclick=async()=>{
-      const txt=btn.nextElementSibling.textContent;
-      try{await navigator.clipboard.writeText(txt)}catch(_){
-        const a=document.createElement('textarea');a.value=txt;document.body.appendChild(a);a.select();
-        try{document.execCommand('copy')}catch(_){}a.remove();
+function bindCardActions(container) {
+  container.querySelectorAll(".cp-btn").forEach(btn => {
+    btn.onclick = async () => {
+      const txt = btn.nextElementSibling.textContent;
+      try { await navigator.clipboard.writeText(txt); } catch (_) {
+        const a = document.createElement("textarea"); a.value = txt; document.body.appendChild(a); a.select();
+        try { document.execCommand("copy"); } catch (_) {} a.remove();
       }
-      btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1400);
+      btn.textContent = "Copied!"; setTimeout(() => btn.textContent = "Copy", 1400);
     };
+  });
+  container.querySelectorAll(".st-btn").forEach(btn => {
+    btn.onclick = () => cycleStatus(btn.dataset.stid, btn.dataset.stcur);
   });
 }
 
-function renderPlaybooks(){
-  $('filter-bar').hidden=true;
-  $('content').innerHTML=`
-    <div class="sec-card">
-      <h3 style="margin:0 0 10px">L3 / L4 / L7 Protocol Stack — What You Are Debugging</h3>
-      <div style="overflow-x:auto">
-        <table class="layer-tbl">
-          <thead><tr><th>Layer</th><th>What You Are Debugging</th><th>Key Diagnostic Commands</th></tr></thead>
-          <tbody>
-            <tr><td>L3</td><td>Routing, Autonomous Systems, BGP path selection, IP &amp; ARP reachability</td><td><code>ip route</code>, <code>ip neigh</code>, <code>vtysh show bgp</code>, <code>birdc</code>, <code>traceroute -n</code></td></tr>
-            <tr><td>L4</td><td>TCP/UDP sockets, retransmits, connection tracking, qdiscs, eBPF L4 LB</td><td><code>ss -tin</code>, <code>conntrack -L</code>, <code>tc -s</code>, <code>cilium-dbg bpf lb list</code></td></tr>
-            <tr><td>L7</td><td>HTTP semantics, TLS SNI/ALPN, upstream timing, WAF anomaly rules</td><td><code>curl -v --resolve</code>, <code>envoy :15000/admin</code>, <code>istioctl pc</code>, <code>ModSecurity</code></td></tr>
-          </tbody>
-        </table>
-      </div>
+function renderMatrixView() {
+  $("filter-bar").hidden = true;
+  $("content").innerHTML = `
+    <div style="overflow-x:auto">
+      <table class="layer-tbl">
+        <thead><tr><th>Layer</th><th>What You Are Debugging</th><th>Key Diagnostic Commands</th></tr></thead>
+        <tbody>
+          <tr><td>L3</td><td>Routing, Autonomous Systems, BGP path selection, IP &amp; ARP reachability</td><td><code>ip route</code>, <code>ip neigh</code>, <code>vtysh show bgp</code>, <code>birdc</code>, <code>traceroute -n</code></td></tr>
+          <tr><td>L4</td><td>TCP/UDP sockets, retransmits, connection tracking, qdiscs, eBPF L4 LB</td><td><code>ss -tin</code>, <code>conntrack -L</code>, <code>tc -s</code>, <code>cilium-dbg bpf lb list</code></td></tr>
+          <tr><td>L7</td><td>HTTP semantics, TLS SNI/ALPN, upstream timing, WAF anomaly rules</td><td><code>curl -v --resolve</code>, <code>envoy :15000/admin</code>, <code>istioctl pc</code>, <code>ModSecurity</code></td></tr>
+        </tbody>
+      </table>
     </div>
-
-    <div class="chain-grid">
-      <div class="chain-card">
-        <h3>Playbook A: Container "Pod Can't Reach Service"</h3>
-        <ol>
-          <li><code>nsenter -t $PID -n ss -tnp</code> &rarr; Is the pod actually sending packets?</li>
-          <li><code>conntrack -L -d &lt;ClusterIP&gt; --dport &lt;port&gt;</code> &rarr; Is kube-proxy NATting it?</li>
-          <li><code>iptables -t raw -A PREROUTING ... -j TRACE</code> + <code>dmesg -w</code> &rarr; Which rule drops or DNATs it?</li>
-          <li><code>tc -s qdisc show dev vethXXX</code> &rarr; Is the host-side veth dropping packets?</li>
-          <li><code>bpftrace</code> per-cgroup &rarr; Which process inside the container is generating the traffic?</li>
-        </ol>
-      </div>
-
-      <div class="chain-card">
-        <h3>Playbook B: Distributed System "Slow Request"</h3>
-        <ol>
-          <li><code>etcdctl endpoint status --cluster -w table</code> &rarr; Is a Raft follower 10k revisions behind (stale reads)?</li>
-          <li><code>ceph pg dump | awk '$4 != "active+clean"'</code> &rarr; Is a PG stuck in degraded+recovering on a slow OSD?</li>
-          <li><code>corosync-quorumtool -s</code> &rarr; Did a cluster node drop out of quorum (split-brain risk)?</li>
-          <li><code>bpftrace</code> per-node retransmits &rarr; Is a single node experiencing network partition packet loss?</li>
-          <li>Jaeger waterfall &rarr; Is the slow span actually a DNS lookup rather than the service RPC?</li>
-        </ol>
-      </div>
-
-      <div class="chain-card">
-        <h3>Playbook C: Full-Stack "L7 Request Is Slow / 502"</h3>
-        <ol>
-          <li><code>dig +trace example.com</code> &rarr; Measure DNS delegation &amp; resolution time (L4).</li>
-          <li><code>ss -tin</code> &rarr; Inspect TCP RTT, RTO, and retransmits (L4).</li>
-          <li><code>cilium-dbg bpf lb list</code> &rarr; Verify which backend the eBPF LB map selected (L4 eBPF).</li>
-          <li><code>curl -v --resolve example.com:443:10.0.1.5</code> &rarr; Bypass proxy and test backend directly (L7).</li>
-          <li><code>curl localhost:15000/stats</code> or <code>istioctl pc stat</code> &rarr; Check Envoy upstream response time (L7).</li>
-          <li><code>tail -f /var/log/modsec_audit.log</code> &rarr; Check if WAF anomaly scoring delayed or blocked the request (L7).</li>
-          <li><code>bpftrace</code> per-cgroup &rarr; Identify which container/process is CPU or I/O bound across all layers.</li>
-        </ol>
-      </div>
-
-      <div class="chain-card">
-        <h3>Playbook D: Host Network &amp; Performance Correlation</h3>
-        <ol>
-          <li><code>nstat -az | grep -E 'Retrans|Drop|Error'</code> &rarr; Confirm system-wide retransmit or drop deltas.</li>
-          <li><code>tc -s qdisc show dev eth0</code> &rarr; Check whether egress qdisc shaping is dropping packets.</li>
-          <li><code>bpftrace</code> <code>tcp_retransmit_skb</code> by <code>comm</code> &rarr; Pinpoint the exact process triggering retransmits.</li>
-          <li><code>nft monitor trace</code> &rarr; Verify whether Netfilter rules are silently dropping or misrouting packets.</li>
-        </ol>
-      </div>
+    <div class="sec-card is-done">
+      <h3 style="margin:0 0 8px">End-to-End 7-Layer "Slow L7 Request / 502" Triage Sequence</h3>
+      <ol style="margin:4px 0;padding-left:20px;font-size:14px">
+        <li><code>dig +trace example.com</code> &rarr; DNS delegation &amp; resolution latency (L4)</li>
+        <li><code>ss -tin</code> &rarr; TCP RTT, RTO, and packet retransmits (L4)</li>
+        <li><code>cilium-dbg bpf lb list</code> &rarr; Verify which backend the eBPF LB map selected (L4 eBPF)</li>
+        <li><code>curl -v --resolve example.com:443:10.0.1.5</code> &rarr; Bypass proxy and test backend directly (L7)</li>
+        <li><code>curl localhost:15000/stats</code> or <code>istioctl pc stat</code> &rarr; Inspect Envoy upstream latency/errors (L7)</li>
+        <li><code>tail -f /var/log/modsec_audit.log</code> &rarr; Check WAF anomaly scoring blocks/delays (L7)</li>
+        <li><code>bpftrace</code> per-cgroup &rarr; Identify which container/process is CPU or I/O bound across all layers</li>
+      </ol>
     </div>
   `;
 }
 
-function drawMain(){
-  if(state.globalQ.trim()){
-    const q=state.globalQ.trim().toLowerCase();
-    $('head').innerHTML=`<h2 class="t">Global Search Results</h2><p class="d">Matching commands across all 6 technical domains for "<strong>${e(state.globalQ)}</strong>".</p>`;
-    $('principle-box').innerHTML='';
-    $('filter-bar').hidden=true;
-    const matches=[];
-    DATA.forEach(s=>{
-      if(s.items){
-        s.items.forEach(it=>{
-          if(it.title.toLowerCase().includes(q)||it.desc.toLowerCase().includes(q)||it.cmd.toLowerCase().includes(q)||s.label.toLowerCase().includes(q)){
-            matches.push({it,domain:s.label});
+function drawMain() {
+  const secs = getMergedSections();
+
+  if (state.globalQ.trim()) {
+    const q = state.globalQ.trim().toLowerCase();
+    $("head").innerHTML = `<h2 class="t">Global Search Results</h2><p class="d">Matching commands across all sections for "<strong>${e(state.globalQ)}</strong>".</p>`;
+    $("principle-box").innerHTML = "";
+    $("filter-bar").hidden = true;
+    const matches = [];
+    secs.forEach(s => {
+      if (s.items) {
+        s.items.forEach(it => {
+          if (it.name.toLowerCase().includes(q) || it.desc.toLowerCase().includes(q) || it.cmd.toLowerCase().includes(q) || s.label.toLowerCase().includes(q)) {
+            matches.push({ it, secLabel: s.label });
           }
         });
       }
     });
-    $('content').innerHTML=matches.length
-      ?matches.map(m=>renderItemCard(m.it,m.domain)).join('')
-      :`<div class="sec-card">No commands matched "${e(state.globalQ)}".</div>`;
-    bindCopyButtons($('content'));
+    $("content").innerHTML = matches.length
+      ? matches.map(m => renderCard(m.it, m.secLabel)).join("")
+      : `<div class="sec-card">No commands matched "${e(state.globalQ)}".</div>`;
+    bindCardActions($("content"));
     return;
   }
 
-  const sec=DATA.find(s=>s.id===state.tab)||DATA[0];
-  $('head').innerHTML=`<h2 class="t">${e(sec.label)}</h2><p class="d">${e(sec.d)}</p>`;
-  $('principle-box').innerHTML=sec.principle?`<div class="principle"><strong>Diagnostic Principle</strong>${e(sec.principle)}</div>`:'';
+  const sec = secs.find(s => s.id === state.tab) || secs[0];
+  $("head").innerHTML = `<h2 class="t">${e(sec.label)}</h2><p class="d">${e(sec.d)}</p>`;
+  $("principle-box").innerHTML = sec.principle ? `<div class="principle"><strong>Key Engineering Principle</strong>${e(sec.principle)}</div>` : "";
 
-  if(sec.special==='playbooks'){
-    renderPlaybooks();
+  if (sec.special === "matrix") {
+    renderMatrixView();
     return;
   }
 
-  $('filter-bar').hidden=false;
-  const levels=['ALL','Core','Advanced','Deep','Kernel'];
-  const avail=levels.filter(l=>l==='ALL'||sec.items.some(it=>it.level===l));
-  $('level-tabs').innerHTML=avail.map(l=>{
-    const cnt=l==='ALL'?sec.items.length:sec.items.filter(it=>it.level===l).length;
-    return`<button type="button" data-lv="${l}" class="${state.level===l?'on':''}">${l} (${cnt})</button>`;
-  }).join('');
-  document.querySelectorAll('#level-tabs button').forEach(b=>b.onclick=()=>{
-    state.level=b.dataset.lv;
+  $("filter-bar").hidden = false;
+  const statuses = [
+    { id: "ALL", label: `All (${sec.items.length})` },
+    { id: "done", label: `Completed (${sec.items.filter(x => x.status === "done").length})` },
+    { id: "docs", label: `Needs Docs (${sec.items.filter(x => x.status === "docs").length})` },
+    { id: "todo", label: `In Progress (${sec.items.filter(x => x.status === "todo").length})` }
+  ];
+  $("status-tabs").innerHTML = statuses.map(st =>
+    `<button type="button" data-sf="${st.id}" class="${state.statusFilter === st.id ? "on" : ""}">${st.label}</button>`
+  ).join("");
+  document.querySelectorAll("#status-tabs button").forEach(b => b.onclick = () => {
+    state.statusFilter = b.dataset.sf;
     drawMain();
   });
 
-  const lq=state.localQ.trim().toLowerCase();
-  const filtered=sec.items.filter(it=>{
-    if(state.level!=='ALL'&&it.level!==state.level)return false;
-    if(!lq)return true;
-    return it.title.toLowerCase().includes(lq)||it.desc.toLowerCase().includes(lq)||it.cmd.toLowerCase().includes(lq);
+  const lq = state.localQ.trim().toLowerCase();
+  const filtered = sec.items.filter(it => {
+    if (state.statusFilter !== "ALL" && it.status !== state.statusFilter) return false;
+    if (!lq) return true;
+    return it.name.toLowerCase().includes(lq) || it.desc.toLowerCase().includes(lq) || it.cmd.toLowerCase().includes(lq);
   });
 
-  $('content').innerHTML=filtered.length
-    ?filtered.map(it=>renderItemCard(it)).join('')
-    :`<div class="sec-card">No commands match "${e(state.localQ)}".</div>`;
-  bindCopyButtons($('content'));
+  $("content").innerHTML = filtered.length
+    ? filtered.map(it => renderCard(it)).join("")
+    : `<div class="sec-card">No commands match the current filter.</div>`;
+  bindCardActions($("content"));
 }
 
-$('local-search').addEventListener('input',ev=>{state.localQ=ev.target.value;drawMain()});
-$('global-search').addEventListener('input',ev=>{
-  state.globalQ=ev.target.value;
+function renderAll() {
+  renderProgress();
   drawNav();
   drawMain();
-});
+}
 
-drawNav();
-drawMain();
+/* Populate section selector inside Add Command drawer */
+$("new-sec").innerHTML = SECTIONS.filter(s => !s.special).map(s => `<option value="${s.id}">${e(s.group)} — ${e(s.label)}</option>`).join("");
+
+$("toggle-add").onclick = () => {
+  $("add-drawer").hidden = !$("add-drawer").hidden;
+  $("new-sec").value = state.tab;
+};
+$("close-add").onclick = () => { $("add-drawer").hidden = true; };
+
+$("save-new-cmd").onclick = () => {
+  const secId = $("new-sec").value;
+  const name = $("new-name").value.trim();
+  const level = $("new-level").value;
+  const status = $("new-status").value;
+  const desc = $("new-desc").value.trim() || "Custom command reference entry.";
+  const cmd = $("new-cmd").value.trim();
+  if (!name || !cmd) return alert("Please enter at least a Command Name and Command Examples.");
+
+  const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Date.now().toString(36);
+  const newObj = { id, name, level, status, desc, cmd };
+  if (!customItems[secId]) customItems[secId] = [];
+  customItems[secId].push(newObj);
+  try { localStorage.setItem(STORAGE_CUSTOM_KEY, JSON.stringify(customItems)); } catch (_) {}
+
+  $("snippet-code").textContent = JSON.stringify(newObj, null, 2) + ",";
+  $("snippet-out").hidden = false;
+  bindCardActions($("snippet-out"));
+  state.tab = secId;
+  renderAll();
+};
+
+$("reset-status").onclick = () => {
+  if (!confirm("Reset all status badges back to default (iptables=Completed, kubectl/openssl=Needs Docs, rest=In Progress)?")) return;
+  savedStatuses = {};
+  try { localStorage.removeItem(STORAGE_STATUS_KEY); } catch (_) {}
+  renderAll();
+};
+
+$("local-search").addEventListener("input", ev => { state.localQ = ev.target.value; drawMain(); });
+$("global-search").addEventListener("input", ev => { state.globalQ = ev.target.value; drawNav(); drawMain(); });
+
+renderAll();
 </script>
 </body>
 </html>
