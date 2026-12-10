@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TCP Header, Flags &amp; State Machine Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;
+  --ok:#0f766e;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+    --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+  --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:100vh;
+  position:sticky;
+  top:0;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1080px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+
+.section{display:none}
+.section.active{display:block}
+
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:15px}
+.card h3{margin:0 0 8px;font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card p{margin:0 0 10px;font-size:14px}
+.card ul{margin:6px 0 2px;padding-left:20px}
+.card li{margin:5px 0;font-size:14px}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--pan);margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font:700 11.5px/1.3 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+
+/* Preset buttons for packet comparison */
+.preset-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.preset-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:5px 10px;font:700 12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;
+}
+.preset-btn:hover{border-color:var(--acc)}
+.preset-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+/* 32-bit TCP Header Grid */
+.bit-ruler{
+  display:grid;grid-template-columns:repeat(32,1fr);
+  font:600 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);
+  text-align:center;margin-bottom:4px;min-width:680px;
+}
+.hdr-scroll{overflow-x:auto;padding-bottom:4px}
+.tcp-grid{
+  display:grid;grid-template-columns:repeat(32,1fr);gap:3px;min-width:680px;
+}
+.hf{
+  border:1px solid var(--line);background:var(--bg);border-radius:6px;
+  padding:7px 5px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;
+  display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:52px;
+}
+.hf:hover,.hf.sel{border-color:var(--acc);background:var(--accs)}
+.hf .fn{font:700 11.5px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.hf .fv{font:600 10.5px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.hf .fb{font:500 9.5px/1.1 system-ui;color:var(--mut)}
+.hf.flag-on{background:rgba(37,99,235,.16);border-color:var(--acc)}
+.hf.flag-on .fn,.hf.flag-on .fv{color:var(--acc)}
+.hf.flag-danger{background:rgba(185,28,28,.16);border-color:var(--danger)}
+.hf.flag-danger .fn,.hf.flag-danger .fv{color:var(--danger)}
+
+.c16{grid-column:span 16}
+.c32{grid-column:span 32}
+.c4{grid-column:span 4}
+.c1{grid-column:span 1}
+
+.sim-summary{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;
+  margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+}
+.sim-kv{font-size:12.5px}
+.sim-kv span{display:block;font:700 10.5px system-ui;text-transform:uppercase;color:var(--mut)}
+.sim-kv strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+
+.field-detail{
+  margin-top:10px;padding:11px 13px;border-radius:8px;
+  background:var(--accs);border:1px solid var(--acc);font-size:13.5px;
+}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font:700 11px ui-monospace,Menlo,Consolas,monospace;background:var(--accs);color:var(--acc)}
+.badge.ok{background:rgba(15,118,110,.14);color:var(--ok)}
+.badge.warn{background:rgba(180,83,9,.14);color:var(--warn)}
+.badge.danger{background:rgba(185,28,28,.14);color:var(--danger)}
+
+.cmd-card{
+  background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:10px;
+}
+.cmd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cmd-title{font:700 13.5px system-ui}
+.cp-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--acc);
+  border-radius:5px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.cp-btn:hover{background:var(--accs)}
+pre.cli{
+  margin:0;background:var(--out);color:var(--outt);padding:9px 11px;border-radius:7px;
+  font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;
+}
+.cmd-note{margin-top:6px;font-size:12.5px;color:var(--mut)}
+
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  main{padding:16px 14px 64px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="TCP header reference sections">
+    <div class="hdr">
+      <h1>tcp header</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2 id="sec-title">Interactive TCP Header &amp; Packet Inspector</h2>
+      <p id="sec-sub">Bit-by-bit RFC 9293 layout, how fields change across SYN, SYN-ACK, ACK, FIN, and FIN-ACK, and all wire &amp; kernel states.</p>
+    </div>
+
+    <!-- SECTION 1: INTERACTIVE TCP HEADER & PACKET SIMULATOR -->
+    <div class="section active" id="sec-header">
+      <div class="card">
+        <h3>1. Interactive TCP Header Inspector (Select a Packet Type)</h3>
+        <p>Switch between packet types below to see how flags, sequence numbers, acknowledgment validity, header length (Data Offset), window scaling, and TCP options change on the wire. Click any field box to inspect its exact role.</p>
+
+        <div class="preset-bar" id="preset-bar"></div>
+
+        <div class="hdr-scroll">
+          <div class="bit-ruler" id="bit-ruler"></div>
+          <div class="tcp-grid" id="tcp-grid"></div>
+        </div>
+
+        <div class="sim-summary" id="sim-summary"></div>
+        <div class="field-detail" id="field-detail"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Key Structural Rules of the TCP Header (20 – 60 Bytes)</h3>
+        <ul>
+          <li><strong>Fixed 20-byte base + variable Options (0–40 bytes):</strong> The 4-bit <code>Data Offset</code> field counts 32-bit (4-byte) words. Minimum is <code>5</code> (<code>5 × 4 = 20</code> bytes); maximum is <code>15</code> (<code>15 × 4 = 60</code> bytes).</li>
+          <li><strong>Two phantom sequence numbers (<code>SYN</code> and <code>FIN</code>):</strong> Even when carrying <code>0</code> bytes of payload, <code>SYN</code> consumes <code>1</code> sequence number and <code>FIN</code> consumes <code>1</code> sequence number so both sides can reliably acknowledge connection open and close.</li>
+          <li><strong><code>ACK</code> number validity gate:</strong> The 32-bit Acknowledgment Number field is meaningful <em>only</em> when the <code>ACK</code> flag bit is set to <code>1</code>. On a pure initial <code>SYN</code> (<code>ACK=0</code>), the ACK number is <code>0</code> and ignored.</li>
+          <li><strong>Negotiation-only options:</strong> <code>MSS</code>, <code>Window Scale</code>, and <code>SACK Permitted</code> appear <em>only</em> in <code>SYN</code> and <code>SYN-ACK</code> headers—never in regular <code>ACK</code> or <code>FIN</code> segments.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SECTION 2: SYN vs SYN-ACK vs ACK vs FIN vs FIN-ACK -->
+    <div class="section" id="sec-diff">
+      <div class="card">
+        <h3>Exact Header Differences: SYN, SYN-ACK, ACK, FIN, and FIN-ACK</h3>
+        <p>While the 20-byte header skeleton stays fixed, five fields shift dramatically across handshake, data transfer, and teardown packets:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Packet Type</th>
+                <th>Flags &amp; Byte 13 Hex</th>
+                <th>Sequence Number (<code>SEQ</code>)</th>
+                <th>Ack Number (<code>ACK</code>)</th>
+                <th>Data Offset &amp; Options</th>
+                <th>Window &amp; Seq Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>SYN</code></strong><br><span class="badge">Step 1: Active Open</span></td>
+                <td><code>SYN=1, ACK=0, FIN=0</code><br>Hex: <code>0x02</code><br>(<code>0xc2</code> if ECN)</td>
+                <td>Client's random 32-bit <strong>ISN</strong> (<code>x</code>).</td>
+                <td><code>0</code> (ignored because <code>ACK=0</code>).</td>
+                <td>Usually <code>8–10</code> (32–40B): carries <code>MSS</code>, <code>WScale</code>, <code>SACK_PERM</code>, <code>Timestamps</code>.</td>
+                <td>Unscaled raw window.<br>Consumes <strong>+1 SEQ</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong><code>SYN-ACK</code></strong><br><span class="badge">Step 2: Passive Open</span></td>
+                <td><code>SYN=1, ACK=1, FIN=0</code><br>Hex: <code>0x12</code><br>(<code>0x52</code> if ECN)</td>
+                <td>Server's random 32-bit <strong>ISN</strong> (<code>y</code>).</td>
+                <td><code>x + 1</code> (acknowledges client's <code>SYN</code>).</td>
+                <td>Usually <code>8–10</code> (32–40B): echoes negotiated <code>MSS</code>, <code>WScale</code>, <code>SACK_PERM</code>, <code>Timestamps</code>.</td>
+                <td>Unscaled raw window.<br>Consumes <strong>+1 SEQ</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong><code>ACK</code></strong><br><span class="badge ok">Step 3 &amp; Steady State</span></td>
+                <td><code>SYN=0, ACK=1, FIN=0</code><br>Hex: <code>0x10</code><br>(<code>0x18</code> with <code>PSH</code>)</td>
+                <td><code>x + 1</code> (on handshake step 3) or current stream byte offset.</td>
+                <td>Next expected byte from peer (e.g., <code>y + 1</code>).</td>
+                <td><code>5</code> (20B) or <code>8</code> (32B with <code>Timestamps</code>); may include <code>SACK</code> blocks during loss.</td>
+                <td><strong>Scaled</strong> window (<code>raw &lt;&lt; WScale</code>).<br>Consumes <strong>+0 SEQ</strong> (if 0B payload).</td>
+              </tr>
+              <tr>
+                <td><strong><code>FIN</code> (Pure)</strong><br><span class="badge warn">Rare Unacked Close</span></td>
+                <td><code>SYN=0, ACK=0, FIN=1</code><br>Hex: <code>0x01</code></td>
+                <td>Sender's next byte offset (<code>u</code>).</td>
+                <td><code>0</code> (no acknowledgment piggybacked; rare in modern stacks).</td>
+                <td><code>5</code> (20B) or <code>8</code> (32B with <code>Timestamps</code>). No handshake options.</td>
+                <td>Scaled window.<br>Consumes <strong>+1 SEQ</strong>.</td>
+              </tr>
+              <tr>
+                <td><strong><code>FIN-ACK</code></strong><br><span class="badge warn">Standard Half-Close</span></td>
+                <td><code>SYN=0, ACK=1, FIN=1</code><br>Hex: <code>0x11</code><br>(<code>0x19</code> with <code>PSH</code>)</td>
+                <td>Sender's next byte offset (<code>u</code>); advances by <code>payload_len + 1</code>.</td>
+                <td>Acknowledges all peer bytes (and peer's <code>FIN</code> via <code>v + 1</code> if replying to a close).</td>
+                <td><code>5</code> (20B) or <code>8</code> (32B with <code>Timestamps</code>).</td>
+                <td>Scaled window.<br>Consumes <strong>+1 SEQ</strong> (plus any tail payload).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Why Modern OSes Send <code>FIN-ACK</code> Instead of Bare <code>FIN</code></h3>
+        <p>Per RFC 9293, once a connection is established, <strong>every valid segment sent by an endpoint sets <code>ACK=1</code></strong> so the peer always has the latest cumulative acknowledgment and receive window update. Therefore, when an application calls <code>close()</code> or <code>shutdown(SHUT_WR)</code>, the kernel transmits <code>FIN-ACK</code> (<code>0x11</code>) — or <code>FIN-PSH-ACK</code> (<code>0x19</code>) if flushing final buffered bytes alongside the close.</p>
+      </div>
+    </div>
+
+    <!-- SECTION 3: ALL WIRE FLAGS & SCAN COMBINATIONS -->
+    <div class="section" id="sec-flags">
+      <div class="card">
+        <h3>1. All TCP Control Flag Bits (RFC 9293 &amp; ECN)</h3>
+        <p>Byte 13 of the TCP header holds 8 control flag bits, and bit 103 (the last bit of Byte 12) is historically used for ECN nonce / Accurate ECN:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Flag</th>
+                <th>Bit / Hex Mask</th>
+                <th>Header Field Activated</th>
+                <th>Purpose &amp; Operational Behavior</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>CWR</code></strong></td>
+                <td>Bit 104<br><code>0x80</code> (128)</td>
+                <td>ECN Congestion Control</td>
+                <td><em>Congestion Window Reduced:</em> Sender confirms it received an <code>ECE</code> signal and reduced its congestion window (<code>cwnd</code>).</td>
+              </tr>
+              <tr>
+                <td><strong><code>ECE</code></strong></td>
+                <td>Bit 105<br><code>0x40</code> (64)</td>
+                <td>ECN Congestion Control</td>
+                <td><em>ECN-Echo:</em> In <code>SYN</code>/<code>SYN-ACK</code>, negotiates ECN support; in established flows, signals that IP packets arrived with the ECN <code>CE</code> (Congestion Experienced) mark.</td>
+              </tr>
+              <tr>
+                <td><strong><code>URG</code></strong></td>
+                <td>Bit 106<br><code>0x20</code> (32)</td>
+                <td>Urgent Pointer (Bytes 18–19)</td>
+                <td>Marks data up to <code>SEQ + Urgent Pointer</code> as urgent out-of-band data (used by legacy Telnet/FTP; rarely used in modern protocols).</td>
+              </tr>
+              <tr>
+                <td><strong><code>ACK</code></strong></td>
+                <td>Bit 107<br><code>0x10</code> (16)</td>
+                <td>Acknowledgment Number (Bytes 8–11)</td>
+                <td>Validates the Acknowledgment Number field. Set on every packet after the initial <code>SYN</code>.</td>
+              </tr>
+              <tr>
+                <td><strong><code>PSH</code></strong></td>
+                <td>Bit 108<br><code>0x08</code> (8)</td>
+                <td>Receiver Buffering Hint</td>
+                <td><em>Push:</em> Instructs sender/receiver TCP stacks to flush buffered bytes immediately to the application socket rather than waiting for full MSS buffers.</td>
+              </tr>
+              <tr>
+                <td><strong><code>RST</code></strong></td>
+                <td>Bit 109<br><code>0x04</code> (4)</td>
+                <td>Immediate Connection Abort</td>
+                <td><em>Reset:</em> Tears down the connection immediately without a 4-way handshake (sent when hitting a closed port, receiving packets for an unknown socket, or aborting via <code>SO_LINGER=0</code>).</td>
+              </tr>
+              <tr>
+                <td><strong><code>SYN</code></strong></td>
+                <td>Bit 110<br><code>0x02</code> (2)</td>
+                <td>Sequence Number (ISN) &amp; Options</td>
+                <td><em>Synchronize:</em> Starts a connection and synchronizes Initial Sequence Numbers. Consumes 1 sequence number.</td>
+              </tr>
+              <tr>
+                <td><strong><code>FIN</code></strong></td>
+                <td>Bit 111<br><code>0x01</code> (1)</td>
+                <td>Graceful Stream Termination</td>
+                <td><em>Finish:</em> Indicates the sender has finished transmitting data (half-close). Consumes 1 sequence number.</td>
+              </tr>
+              <tr>
+                <td><strong><code>AE / NS</code></strong></td>
+                <td>Bit 103 (Byte 12)<br><code>0x01</code> in Byte 12</td>
+                <td>Accurate ECN / Historic Nonce</td>
+                <td>Bit 7 of Byte 12 (Reserved in RFC 9293; historic ECN Nonce Sum per RFC 3540, reused as Accurate ECN <code>AE</code> bit in modern Linux kernels).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. Other Common &amp; Anomalous Wire Flag Combinations</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Combination</th>
+                <th>Byte 13 Hex</th>
+                <th>Classification</th>
+                <th>When You See It on the Wire</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PSH-ACK</code></td>
+                <td><code>0x18</code></td>
+                <td><span class="badge ok">Normal Data</span></td>
+                <td>Standard application payload delivery (HTTP requests/responses, TLS records, SSH frames, database queries).</td>
+              </tr>
+              <tr>
+                <td><code>FIN-PSH-ACK</code></td>
+                <td><code>0x19</code></td>
+                <td><span class="badge ok">Normal Flush + Close</span></td>
+                <td>Application writes final bytes and immediately closes the socket in a single segment.</td>
+              </tr>
+              <tr>
+                <td><code>RST</code> / <code>RST-ACK</code></td>
+                <td><code>0x04</code> / <code>0x14</code></td>
+                <td><span class="badge warn">Abrupt Abort</span></td>
+                <td><code>RST-ACK</code> replies to a <code>SYN</code> on a closed port; bare <code>RST</code> aborts an established session when receiving an unexpected packet or firewall <code>REJECT</code>.</td>
+              </tr>
+              <tr>
+                <td><code>SYN-ECE-CWR</code></td>
+                <td><code>0xc2</code></td>
+                <td><span class="badge ok">ECN Handshake</span></td>
+                <td>Default Linux/macOS initial <code>SYN</code> when <code>net.ipv4.tcp_ecn</code> is enabled.</td>
+              </tr>
+              <tr>
+                <td><code>NULL</code> (No flags)</td>
+                <td><code>0x00</code></td>
+                <td><span class="badge danger">Invalid / Scan</span></td>
+                <td>Nmap NULL scan (<code>-sN</code>) or malformed packet; dropped by stateful firewalls (<code>ctstate INVALID</code>).</td>
+              </tr>
+              <tr>
+                <td><code>FIN-PSH-URG</code></td>
+                <td><code>0x29</code></td>
+                <td><span class="badge danger">XMAS Scan</span></td>
+                <td>Nmap Xmas scan (<code>-sX</code>); illegal in normal TCP lifecycle and blocked by firewall state checks.</td>
+              </tr>
+              <tr>
+                <td><code>SYN-FIN</code> / <code>SYN-RST</code></td>
+                <td><code>0x03</code> / <code>0x06</code></td>
+                <td><span class="badge danger">Illegal / Spoofed</span></td>
+                <td>Contradictory open + close flags in the same packet; always invalid per RFC 9293.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: KERNEL TCP FSM STATES (11 STATES) -->
+    <div class="section" id="sec-fsm">
+      <div class="card">
+        <h3>1. Wire Flags vs. Endpoint TCP State Machine (11 Kernel States)</h3>
+        <p>TCP header flags (<code>SYN</code>, <code>ACK</code>, <code>FIN</code>, <code>RST</code>) are <strong>stateless signals inside each packet</strong>, whereas states like <code>ESTABLISHED</code> or <code>TIME-WAIT</code> live inside the <strong>kernel socket table</strong> (visible via <code>ss -tan</code>) and move based on which flags are sent or received:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kernel State (<code>ss -tan</code>)</th>
+                <th>Side</th>
+                <th>Triggering TCP Header Event</th>
+                <th>What the Endpoint Is Waiting For</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>LISTEN</code></td>
+                <td>Server</td>
+                <td>Application calls <code>listen()</code></td>
+                <td>Incoming <code>SYN</code> (<code>0x02</code>) from a client.</td>
+              </tr>
+              <tr>
+                <td><code>SYN-SENT</code></td>
+                <td>Client</td>
+                <td>Sent <code>SYN</code> (<code>0x02</code>)</td>
+                <td>Server's <code>SYN-ACK</code> (<code>0x12</code>). High counts indicate firewall drops or unreachable target.</td>
+              </tr>
+              <tr>
+                <td><code>SYN-RECV</code></td>
+                <td>Server</td>
+                <td>Received <code>SYN</code>, sent <code>SYN-ACK</code> (<code>0x12</code>)</td>
+                <td>Client's final <code>ACK</code> (<code>0x10</code>). High counts indicate SYN flood or lost return ACKs.</td>
+              </tr>
+              <tr>
+                <td><code>ESTABLISHED</code></td>
+                <td>Both</td>
+                <td>3-way handshake complete (<code>ACK</code> sent/received)</td>
+                <td>Bidirectional data (<code>PSH-ACK</code>, <code>ACK</code>) or close (<code>FIN-ACK</code> / <code>RST</code>).</td>
+              </tr>
+              <tr>
+                <td><code>FIN-WAIT-1</code></td>
+                <td>Active Closer</td>
+                <td>Application called <code>close()</code>; sent <code>FIN-ACK</code> (<code>0x11</code>)</td>
+                <td>Peer's <code>ACK</code> of the <code>FIN</code> (or simultaneous <code>FIN-ACK</code>).</td>
+              </tr>
+              <tr>
+                <td><code>FIN-WAIT-2</code></td>
+                <td>Active Closer</td>
+                <td>Received <code>ACK</code> for its <code>FIN</code></td>
+                <td>Peer's own <code>FIN-ACK</code> once peer finishes sending remaining data.</td>
+              </tr>
+              <tr>
+                <td><code>CLOSE-WAIT</code></td>
+                <td>Passive Closer</td>
+                <td>Received peer's <code>FIN-ACK</code>, sent <code>ACK</code></td>
+                <td>Local application to call <code>close()</code>. Stuck <code>CLOSE-WAIT</code> = application socket leak!</td>
+              </tr>
+              <tr>
+                <td><code>CLOSING</code></td>
+                <td>Both</td>
+                <td>Both sides sent <code>FIN-ACK</code> simultaneously before receiving each other's <code>ACK</code></td>
+                <td><code>ACK</code> acknowledging the local <code>FIN</code>.</td>
+              </tr>
+              <tr>
+                <td><code>LAST-ACK</code></td>
+                <td>Passive Closer</td>
+                <td>Local app closed; sent final <code>FIN-ACK</code> (<code>0x11</code>)</td>
+                <td>Final <code>ACK</code> from active closer before freeing socket.</td>
+              </tr>
+              <tr>
+                <td><code>TIME-WAIT</code></td>
+                <td>Active Closer</td>
+                <td>Received peer's <code>FIN-ACK</code> and sent final <code>ACK</code></td>
+                <td>Waits <code>2 × MSL</code> (~60s on Linux) to absorb delayed duplicate packets and ensure final <code>ACK</code> arrived.</td>
+              </tr>
+              <tr>
+                <td><code>CLOSED</code></td>
+                <td>Both</td>
+                <td><code>TIME-WAIT</code> expired, <code>LAST-ACK</code> received, or <code>RST</code></td>
+                <td>Socket destroyed and 5-tuple freed.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: TCPDUMP & SS COMMANDS -->
+    <div class="section" id="sec-cli">
+      <div class="card">
+        <h3>SRE Packet Capture (<code>tcpdump</code> Bitmasks) &amp; Socket Inspection</h3>
+        <p>Byte 13 (<code>tcp[13]</code>) holds the 8 TCP flags. Use bitwise masks in <code>tcpdump</code> to isolate exact flag combinations on the wire:</p>
+        <div id="cli-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [
+  // Add Markdown docs here if needed
+];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const NAV_GROUPS = [
+    {
+      name: "TCP Header Anatomy",
+      items: [
+        { id: "sec-header", title: "Interactive Header", badge: "20-60B", sub: "Bit-by-bit RFC 9293 layout with live SYN, SYN-ACK, ACK, FIN, FIN-ACK, and RST presets." },
+        { id: "sec-diff", title: "SYN / ACK / FIN Diff", badge: "Matrix", sub: "Side-by-side comparison of flags, sequence numbers, ACK validity, Data Offset, and options." },
+        { id: "sec-flags", title: "All 9 Flags & Scans", badge: "0x00-0xFF", sub: "Complete breakdown of CWR, ECE, URG, ACK, PSH, RST, SYN, FIN, AE/NS, and scan signatures." }
+      ]
+    },
+    {
+      name: "State Machine & CLI",
+      items: [
+        { id: "sec-fsm", title: "11 Kernel TCP States", badge: "FSM", sub: "How wire header flags drive LISTEN, SYN-SENT, ESTABLISHED, CLOSE-WAIT, and TIME-WAIT." },
+        { id: "sec-cli", title: "tcpdump & ss Filters", badge: "7 cmds", sub: "Byte-13 bitmask filters and live socket state diagnostics." }
+      ]
+    }
+  ];
+
+  const PRESETS = [
+    {
+      id: "syn",
+      label: "SYN (0x02)",
+      hex: "0x02 (0000 0010)",
+      seq: "1000 (ISN_c)",
+      ack: "0 (Invalid)",
+      doff: "10 (40 bytes)",
+      win: "65535 (unscaled)",
+      opts: "MSS=1460, WScale=7, SACK_PERM, TSval",
+      cost: "+1 SEQ (virtual SYN byte)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 0, psh: 0, rst: 0, syn: 1, fin: 0 },
+      note: "Initial handshake packet. ACK=0 so the Acknowledgment Number field is 0 and ignored. Carries negotiation-only options (MSS, Window Scale, SACK Permitted) and consumes 1 sequence number."
+    },
+    {
+      id: "synack",
+      label: "SYN-ACK (0x12)",
+      hex: "0x12 (0001 0010)",
+      seq: "5000 (ISN_s)",
+      ack: "1001 (ISN_c + 1)",
+      doff: "10 (40 bytes)",
+      win: "65160 (unscaled)",
+      opts: "MSS=1460, WScale=7, SACK_PERM, TSval/TSecr",
+      cost: "+1 SEQ (virtual SYN byte)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 1, psh: 0, rst: 0, syn: 1, fin: 0 },
+      note: "Server response acknowledging client ISN (1000 + 1 = 1001) while advertising its own ISN (5000) and negotiated MSS/WScale options. Window field itself is still unscaled."
+    },
+    {
+      id: "ack",
+      label: "ACK (0x10)",
+      hex: "0x10 (0001 0000)",
+      seq: "1001",
+      ack: "5001 (ISN_s + 1)",
+      doff: "8 (32 bytes)",
+      win: "502 (x 2^7 = 64256B)",
+      opts: "NOP, NOP, Timestamps (12B)",
+      cost: "+0 SEQ (0-byte payload)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 1, psh: 0, rst: 0, syn: 0, fin: 0 },
+      note: "Completes the 3-way handshake or acknowledges received bytes. Negotiation options (MSS/WScale) are gone; Data Offset drops to 8 (with Timestamps) or 5 (20B without). Window Scale multiplier now applies."
+    },
+    {
+      id: "pshack",
+      label: "PSH-ACK (0x18)",
+      hex: "0x18 (0001 1000)",
+      seq: "1001 (512B data)",
+      ack: "5001",
+      doff: "8 (32 bytes)",
+      win: "502 (scaled)",
+      opts: "NOP, NOP, Timestamps (12B)",
+      cost: "+512 SEQ (payload length)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 1, psh: 1, rst: 0, syn: 0, fin: 0 },
+      note: "Carries application payload (e.g., 512 bytes) and sets PSH=1 so the receiving kernel pushes data immediately to the user socket without waiting for buffer fill."
+    },
+    {
+      id: "fin",
+      label: "FIN (0x01)",
+      hex: "0x01 (0000 0001)",
+      seq: "1513",
+      ack: "0 (ACK=0)",
+      doff: "5 (20 bytes)",
+      win: "502 (scaled)",
+      opts: "None (20B base header)",
+      cost: "+1 SEQ (virtual FIN byte)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 0, psh: 0, rst: 0, syn: 0, fin: 1 },
+      note: "Bare FIN without ACK=1. Valid in RFC 9293 syntax, but rare in practice because established sockets always keep ACK=1 set (sending FIN-ACK instead)."
+    },
+    {
+      id: "finack",
+      label: "FIN-ACK (0x11)",
+      hex: "0x11 (0001 0001)",
+      seq: "1513",
+      ack: "5001",
+      doff: "8 (32 bytes)",
+      win: "502 (scaled)",
+      opts: "NOP, NOP, Timestamps (12B)",
+      cost: "+1 SEQ (virtual FIN byte)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 1, psh: 0, rst: 0, syn: 0, fin: 1 },
+      note: "Standard graceful half-close. Acknowledges peer stream up to 5001 while closing sender's transmit direction. Consumes 1 sequence number so peer's reply ACK will be 1514."
+    },
+    {
+      id: "rstack",
+      label: "RST-ACK (0x14)",
+      hex: "0x14 (0001 0100)",
+      seq: "0",
+      ack: "1001",
+      doff: "5 (20 bytes)",
+      win: "0",
+      opts: "None (20B base header)",
+      cost: "+0 SEQ (aborts socket)",
+      flags: { cwr: 0, ece: 0, urg: 0, ack: 1, psh: 0, rst: 1, syn: 0, fin: 0 },
+      note: "Sent immediately when a SYN arrives at a closed port (Connection Refused) or a firewall executes REJECT --reject-with tcp-reset. Window is 0 and no options are attached."
+    },
+    {
+      id: "xmas",
+      label: "XMAS Scan (0x29)",
+      hex: "0x29 (0010 1001)",
+      seq: "429104",
+      ack: "0",
+      doff: "5 (20 bytes)",
+      win: "1024",
+      opts: "None",
+      cost: "INVALID (dropped)",
+      flags: { cwr: 0, ece: 0, urg: 1, ack: 0, psh: 1, rst: 0, syn: 0, fin: 1 },
+      danger: true,
+      note: "Anomalous reconnaissance packet (FIN + PSH + URG lit like a Christmas tree). Never produced by normal TCP sockets; dropped immediately by stateful firewalls (ctstate INVALID)."
+    }
+  ];
+
+  const FIELD_INFO = {
+    sport: "<strong>Source Port (16 bits, Bytes 0–1):</strong> Ephemeral client port (e.g., <code>32768–60999</code> on Linux) or well-known server port (<code>443</code>, <code>22</code>).",
+    dport: "<strong>Destination Port (16 bits, Bytes 2–3):</strong> Target listening service port on the receiving host.",
+    seq: "<strong>Sequence Number (32 bits, Bytes 4–7):</strong> If <code>SYN=1</code>, carries the randomized Initial Sequence Number (ISN). Otherwise, carries the byte offset of the first payload byte. Both <code>SYN</code> and <code>FIN</code> consume 1 sequence number.",
+    acknum: "<strong>Acknowledgment Number (32 bits, Bytes 8–11):</strong> Valid <em>only</em> when <code>ACK=1</code>. Specifies the next sequence number the sender expects to receive (cumulative acknowledgment).",
+    doff: "<strong>Data Offset (4 bits, Bits 96–99):</strong> TCP header length in 32-bit (4-byte) words. <code>5</code> = 20 bytes (no options); <code>8</code> = 32 bytes (with Timestamps); <code>15</code> = 60 bytes max.",
+    res: "<strong>Reserved / AE (4 bits, Bits 100–103):</strong> Must be <code>0000</code> in standard RFC 9293 segments; bit 103 was historically ECN Nonce (<code>NS</code>) and is reused by Accurate ECN (<code>AE</code>).",
+    cwr: "<strong>CWR (1 bit, Bit 104 / 0x80):</strong> Congestion Window Reduced — confirms sender slowed transmission after receiving an <code>ECE</code> congestion signal.",
+    ece: "<strong>ECE (1 bit, Bit 105 / 0x40):</strong> ECN-Echo — negotiates ECN in <code>SYN</code>/<code>SYN-ACK</code> or notifies peer of router congestion (<code>CE</code> mark).",
+    urg: "<strong>URG (1 bit, Bit 106 / 0x20):</strong> Indicates the Urgent Pointer field (Bytes 18–19) is active.",
+    ack: "<strong>ACK (1 bit, Bit 107 / 0x10):</strong> Indicates the Acknowledgment Number field is valid. Set on every packet after the initial <code>SYN</code>.",
+    psh: "<strong>PSH (1 bit, Bit 108 / 0x08):</strong> Push — tells TCP stacks to deliver buffered data immediately to the application rather than waiting for more bytes.",
+    rst: "<strong>RST (1 bit, Bit 109 / 0x04):</strong> Reset — aborts the connection immediately without a 4-way close.",
+    syn: "<strong>SYN (1 bit, Bit 110 / 0x02):</strong> Synchronize — initiates a TCP session and establishes the Initial Sequence Number.",
+    fin: "<strong>FIN (1 bit, Bit 111 / 0x01):</strong> Finish — gracefully closes the sender's half of the TCP byte stream.",
+    win: "<strong>Window Size (16 bits, Bytes 14–15):</strong> Receive buffer space advertised to peer. Unscaled in <code>SYN</code>/<code>SYN-ACK</code>; multiplied by <code>2^WScale</code> in all subsequent packets.",
+    csum: "<strong>Checksum (16 bits, Bytes 16–17):</strong> Mandatory integrity check over IP pseudo-header + TCP header + payload.",
+    urgp: "<strong>Urgent Pointer (16 bits, Bytes 18–19):</strong> Offset from current <code>SEQ</code> marking the end of urgent data when <code>URG=1</code> (otherwise <code>0</code>).",
+    opts: "<strong>TCP Options (0–320 bits / 0–40 bytes, Bytes 20–59):</strong> Variable-length TLV options padded to a 4-byte boundary. <code>MSS</code>, <code>WScale</code>, and <code>SACK_PERM</code> appear only in <code>SYN</code>/<code>SYN-ACK</code>; <code>Timestamps</code> and <code>SACK</code> blocks appear in established flows."
+  };
+
+  const CLI_COMMANDS = [
+    {
+      title: "Capture only SYN and SYN-ACK handshake packets",
+      cmd: "tcpdump -ni any 'tcp[13] & 0x02 != 0'",
+      note: "Bitmask 0x02 matches any packet with SYN=1 (both initial SYN 0x02 and SYN-ACK 0x12)."
+    },
+    {
+      title: "Capture ONLY initial SYN packets (SYN=1 and ACK=0)",
+      cmd: "tcpdump -ni any 'tcp[13] = 0x02'",
+      note: "Exact match 0x02 filters out SYN-ACK replies so you see only new connection attempts."
+    },
+    {
+      title: "Capture all FIN and FIN-ACK graceful close packets",
+      cmd: "tcpdump -ni any 'tcp[13] & 0x01 != 0'",
+      note: "Bitmask 0x01 matches FIN (0x01), FIN-ACK (0x11), and FIN-PSH-ACK (0x19)."
+    },
+    {
+      title: "Capture all RST / RST-ACK connection resets",
+      cmd: "tcpdump -ni any 'tcp[13] & 0x04 != 0'",
+      note: "Pinpoints abrupt resets caused by closed ports, app crashes, or middlebox/firewall drops."
+    },
+    {
+      title: "Detect invalid NULL and XMAS scan packets",
+      cmd: "tcpdump -ni any 'tcp[13] = 0 or tcp[13] = 0x29'",
+      note: "Catches zero-flag NULL probes (0x00) and FIN+PSH+URG Xmas probes (0x29)."
+    },
+    {
+      title: "Count local kernel TCP FSM socket states (ESTABLISHED, TIME-WAIT, CLOSE-WAIT)",
+      cmd: "ss -tan | awk 'NR>1 {print $1}' | sort | uniq -c | sort -nr",
+      note: "Reveals socket leaks (high CLOSE-WAIT), SYN floods (high SYN-RECV), or ephemeral port pressure (high TIME-WAIT)."
+    },
+    {
+      title: "Inspect negotiated MSS, Window Scale, rtt, and cwnd on live sockets",
+      cmd: "ss -tin state established",
+      note: "Shows internal kernel TCP metrics (wscale, rto, rtt, mss, cwnd, bytes_acked) per socket."
+    }
+  ];
+
+  // Theme switcher
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("tcp_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("tcp_ref_theme") || "auto");
+
+  // Sidebar navigation
+  const navEl = document.getElementById("nav-groups");
+  navEl.innerHTML = NAV_GROUPS.map(g => `
+    <h2>${g.name}</h2>
+    <div class="l">
+      ${g.items.map(item => `
+        <button type="button" class="cmd-btn" data-sec="${item.id}">
+          <span>${item.title}</span>
+          <span class="cnt">${item.badge}</span>
+        </button>
+      `).join("")}
+    </div>
+  `).join("");
+
+  const allItems = NAV_GROUPS.flatMap(g => g.items);
+  function activateSection(id) {
+    const meta = allItems.find(x => x.id === id) || allItems[0];
+    document.querySelectorAll("#nav-groups .cmd-btn").forEach(b => b.classList.toggle("on", b.dataset.sec === meta.id));
+    document.querySelectorAll("main .section").forEach(s => s.classList.toggle("active", s.id === meta.id));
+    document.getElementById("sec-title").textContent = meta.title;
+    document.getElementById("sec-sub").textContent = meta.sub;
+  }
+  navEl.querySelectorAll(".cmd-btn").forEach(btn => btn.onclick = () => activateSection(btn.dataset.sec));
+
+  // Bit ruler 0..31
+  document.getElementById("bit-ruler").innerHTML = Array.from({ length: 32 }, (_, i) => `<div>${i}</div>`).join("");
+
+  let activePreset = PRESETS[0];
+  let selectedField = "syn";
+
+  const presetBar = document.getElementById("preset-bar");
+  presetBar.innerHTML = PRESETS.map(p => `<button type="button" class="preset-btn" data-p="${p.id}">${p.label}</button>`).join("");
+
+  function renderHeader() {
+    presetBar.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.p === activePreset.id));
+    const f = activePreset.flags;
+    const flagCls = k => !f[k] ? "" : (activePreset.danger ? "flag-danger" : "flag-on");
+
+    document.getElementById("tcp-grid").innerHTML = `
+      <div class="hf c16" data-f="sport"><span class="fn">Source Port</span><span class="fv">54210</span><span class="fb">16 bits (0–15)</span></div>
+      <div class="hf c16" data-f="dport"><span class="fn">Destination Port</span><span class="fv">443</span><span class="fb">16 bits (16–31)</span></div>
+
+      <div class="hf c32" data-f="seq"><span class="fn">Sequence Number (SEQ)</span><span class="fv">${activePreset.seq}</span><span class="fb">32 bits (Bytes 4–7)</span></div>
+
+      <div class="hf c32" data-f="acknum"><span class="fn">Acknowledgment Number (ACK)</span><span class="fv">${activePreset.ack}</span><span class="fb">32 bits (Bytes 8–11) — Valid only if ACK=1</span></div>
+
+      <div class="hf c4" data-f="doff"><span class="fn">Data Offset</span><span class="fv">${activePreset.doff}</span><span class="fb">4 bits</span></div>
+      <div class="hf c4" data-f="res"><span class="fn">Reserved</span><span class="fv">0000</span><span class="fb">4 bits</span></div>
+      <div class="hf c1 ${flagCls("cwr")}" data-f="cwr"><span class="fn">CWR</span><span class="fv">${f.cwr}</span></div>
+      <div class="hf c1 ${flagCls("ece")}" data-f="ece"><span class="fn">ECE</span><span class="fv">${f.ece}</span></div>
+      <div class="hf c1 ${flagCls("urg")}" data-f="urg"><span class="fn">URG</span><span class="fv">${f.urg}</span></div>
+      <div class="hf c1 ${flagCls("ack")}" data-f="ack"><span class="fn">ACK</span><span class="fv">${f.ack}</span></div>
+      <div class="hf c1 ${flagCls("psh")}" data-f="psh"><span class="fn">PSH</span><span class="fv">${f.psh}</span></div>
+      <div class="hf c1 ${flagCls("rst")}" data-f="rst"><span class="fn">RST</span><span class="fv">${f.rst}</span></div>
+      <div class="hf c1 ${flagCls("syn")}" data-f="syn"><span class="fn">SYN</span><span class="fv">${f.syn}</span></div>
+      <div class="hf c1 ${flagCls("fin")}" data-f="fin"><span class="fn">FIN</span><span class="fv">${f.fin}</span></div>
+      <div class="hf c16" data-f="win"><span class="fn">Window Size</span><span class="fv">${activePreset.win}</span><span class="fb">16 bits (Bytes 14–15)</span></div>
+
+      <div class="hf c16" data-f="csum"><span class="fn">Checksum</span><span class="fv">0x9a4f</span><span class="fb">16 bits (Bytes 16–17)</span></div>
+      <div class="hf c16" data-f="urgp"><span class="fn">Urgent Pointer</span><span class="fv">${f.urg ? "0x0001 (Active)" : "0 (Inactive)"}</span><span class="fb">16 bits (Bytes 18–19)</span></div>
+
+      <div class="hf c32" data-f="opts"><span class="fn">TCP Options + Padding (0–40 Bytes)</span><span class="fv">${activePreset.opts}</span><span class="fb">Bytes 20–59 (Present when Data Offset &gt; 5)</span></div>
+    `;
+
+    document.getElementById("sim-summary").innerHTML = `
+      <div class="sim-kv"><span>Flags Byte 13</span><strong>${activePreset.hex}</strong></div>
+      <div class="sim-kv"><span>Header Length</span><strong>${activePreset.doff}</strong></div>
+      <div class="sim-kv"><span>Sequence Consumption</span><strong>${activePreset.cost}</strong></div>
+      <div class="sim-kv"><span>Window Scaling</span><strong>${activePreset.win}</strong></div>
+    `;
+
+    const gridEl = document.getElementById("tcp-grid");
+    gridEl.querySelectorAll(".hf").forEach(box => {
+      box.classList.toggle("sel", box.dataset.f === selectedField);
+      box.onclick = () => {
+        selectedField = box.dataset.f;
+        gridEl.querySelectorAll(".hf").forEach(b => b.classList.toggle("sel", b.dataset.f === selectedField));
+        updateDetail();
+      };
+    });
+
+    updateDetail();
+  }
+
+  function updateDetail() {
+    document.getElementById("field-detail").innerHTML = `
+      <div style="margin-bottom:6px"><strong>Packet Behavior (${activePreset.label}):</strong> ${activePreset.note}</div>
+      <div>${FIELD_INFO[selectedField] || ""}</div>
+    `;
+  }
+
+  presetBar.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.onclick = () => {
+      activePreset = PRESETS.find(p => p.id === btn.dataset.p) || PRESETS[0];
+      renderHeader();
+    };
+  });
+
+  // Render CLI cards
+  const cliList = document.getElementById("cli-list");
+  cliList.innerHTML = CLI_COMMANDS.map((item, idx) => `
+    <div class="cmd-card">
+      <div class="cmd-top">
+        <span class="cmd-title">${item.title}</span>
+        <button type="button" class="cp-btn" data-copy="${idx}">Copy</button>
+      </div>
+      <pre class="cli">${item.cmd}</pre>
+      <div class="cmd-note">${item.note}</div>
+    </div>
+  `).join("");
+
+  cliList.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.onclick = async () => {
+      const text = CLI_COMMANDS[Number(btn.dataset.copy)].cmd;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = prev, 1200);
+    };
+  });
+
+  renderHeader();
+  activateSection("sec-header");
+})();
+</script>
+</body>
+</html>
