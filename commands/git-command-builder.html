@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Git Command Builder &amp; SRE Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;
+  --ok:#0f766e;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+    --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+  --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:100vh;
+  position:sticky;
+  top:0;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1040px;width:100%;min-width:0}
+.desc{color:var(--mut);margin:0 0 12px;font-size:14.5px}
+.notes{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:10px 14px;margin:0 0 18px}
+.notes summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--acc);user-select:none}
+.notes ul{margin:8px 0 2px;padding-left:20px}
+.notes li{margin:4px 0;font-size:13.5px}
+.notes code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:22px 0 10px;border-bottom:1px solid var(--line);padding-bottom:6px;flex-wrap:wrap}
+.sec-h h2{margin:0;font:700 18px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.sec-h .sub{font-size:12.5px;color:var(--mut);font-family:ui-monospace,Menlo,Consolas,monospace}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 14px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font:600 12px/1.25 system-ui;color:var(--ink)}
+.field .hint{font:400 11.5px/1.3 system-ui;color:var(--mut)}
+.field input[type="text"],.field select{
+  width:100%;padding:7px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--pan);color:var(--ink);font:13.5px/1.35 ui-monospace,Menlo,Consolas,monospace;
+}
+.field input[type="text"]:focus,.field select:focus{outline:none;border-color:var(--acc)}
+.chk-row{display:flex;align-items:center;gap:7px;padding:6px 8px;border-radius:7px;border:1px solid var(--line);background:var(--pan);cursor:pointer;user-select:none}
+.chk-row input{margin:0;accent-color:var(--acc);cursor:pointer}
+.chk-row span{font:500 12.5px/1.3 system-ui}
+.chk-row code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);margin-left:auto}
+.chk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;margin-top:6px}
+
+.out-box{
+  position:sticky;bottom:12px;z-index:20;margin-top:20px;
+  background:var(--out);border:1px solid #24324d;border-radius:10px;
+  padding:12px 14px;box-shadow:0 10px 28px rgba(0,0,0,.25);
+}
+.out-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.out-top span{font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:.06em;color:#93c5fd}
+.out-btns{display:flex;gap:6px}
+.out-btns button{border:0;border-radius:6px;padding:5px 11px;font:600 12px system-ui;cursor:pointer}
+.cp-btn{background:var(--acc);color:#fff}
+.rst-btn{background:#1e293b;color:#e2e8f0;border:1px solid #334155 !important}
+.out-cmd{
+  margin:0;white-space:pre-wrap;word-break:break-all;
+  color:var(--outt);font:13.5px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+
+.ex-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.ex-card{
+  background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  display:flex;flex-direction:column;gap:5px;
+}
+.ex-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.ex-title{font:700 13px system-ui;color:var(--ink)}
+.ex-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--acc);
+  border-radius:5px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.ex-btn:hover{background:var(--accs)}
+.ex-code{
+  font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);
+  background:var(--bg);padding:6px 8px;border-radius:6px;white-space:pre-wrap;word-break:break-all;
+}
+.ex-note{font:400 12px/1.35 system-ui;color:var(--mut)}
+
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  main{padding:16px 14px 72px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="Git command sections">
+    <div class="hdr">
+      <h1>git builder</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <h2 id="sec-title" style="margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace"></h2>
+    <p class="desc" id="sec-desc"></p>
+    <details class="notes" open>
+      <summary>Operational &amp; SRE Notes</summary>
+      <ul id="sec-notes"></ul>
+    </details>
+
+    <div class="sec-h">
+      <h2>Parameters &amp; Flags</h2>
+      <span class="sub" id="cmd-prefix"></span>
+    </div>
+    <div class="grid" id="param-grid"></div>
+    <div class="chk-grid" id="chk-grid"></div>
+
+    <div class="sec-h">
+      <h2>Production Examples</h2>
+      <span class="sub">Click "Load" to populate builder</span>
+    </div>
+    <div class="ex-list" id="ex-list"></div>
+
+    <div class="out-box">
+      <div class="out-top">
+        <span>Generated Command</span>
+        <div class="out-btns">
+          <button type="button" class="rst-btn" id="rst-btn">Reset</button>
+          <button type="button" class="cp-btn" id="cp-btn">Copy Command</button>
+        </div>
+      </div>
+      <pre class="out-cmd" id="out-cmd"></pre>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const SECTIONS = [
+    {
+      group: "Staging & Commits",
+      id: "commit",
+      title: "git add & commit",
+      sub: "Stage changes selectively and record commits",
+      prefix: "git commit",
+      desc: "Creates a new commit snapshot from the index (staging area) with messages, sign-offs, or amendment flags.",
+      notes: [
+        "Use <code>git add -p</code> (patch mode) before committing to review hunks line-by-line and avoid slipping debug prints or secrets into commits.",
+        "Never <code>git commit --amend</code> commits that have already been pushed to a shared/protected branch unless coordinating a force-with-lease push."
+      ],
+      fields: [
+        { id: "msg", label: "Commit Message (-m)", placeholder: "fix(nav): avoid hiding reference markdown pane", flag: "-m" },
+        { id: "author", label: "Author Override (--author)", placeholder: "Amit Mund <amit@example.com>", flag: "--author" },
+        { id: "paths", label: "Pathspec(s)", placeholder: "commands/md-docs.js", positional: true, multi: true }
+      ],
+      flags: [
+        { id: "a", label: "Stage tracked edits (-a)", code: "-a" },
+        { id: "amend", label: "Amend last commit (--amend)", code: "--amend" },
+        { id: "s", label: "Signed-off-by trailer (-s)", code: "-s" },
+        { id: "n", label: "Skip pre-commit hook (--no-verify)", code: "--no-verify" }
+      ],
+      examples: [
+        {
+          title: "Commit staged changes with a scoped conventional message",
+          cmd: 'git commit -m "feat(commands): add docker command builder"',
+          note: "Clear commit messages make release notes and bisect history much easier to scan."
+        },
+        {
+          title: "Amend previous local commit message without touching code",
+          cmd: 'git commit --amend -m "fix(builder-nav): exclude master reference from dropdown"',
+          note: "Useful right after a typo in the latest unpushed commit message."
+        }
+      ]
+    },
+    {
+      group: "Branching & History",
+      id: "switch-rebase",
+      title: "git switch & rebase",
+      sub: "Switch branches, create feature branches, and rebase cleanly",
+      prefix: "git rebase",
+      desc: "Switches working branches or replays commits onto a new base branch to keep linear history.",
+      notes: [
+        "Prefer <code>git switch</code> / <code>git switch -c &lt;branch&gt;</code> over overloaded <code>git checkout</code> for branch switching.",
+        "Use <code>git rebase -i HEAD~5</code> to squash noisy WIP commits before opening a pull request."
+      ],
+      fields: [
+        { id: "onto", label: "Onto Branch (--onto)", placeholder: "main", flag: "--onto" },
+        { id: "upstream", label: "Upstream / Base Branch", placeholder: "origin/main", positional: true },
+        { id: "branch", label: "Branch Name (optional)", placeholder: "feat/tcp-reference", positional: true }
+      ],
+      flags: [
+        { id: "i", label: "Interactive rebase (-i)", code: "-i" },
+        { id: "autostash", label: "Auto-stash dirty tree (--autostash)", code: "--autostash" },
+        { id: "cont", label: "Continue after conflict (--continue)", code: "--continue" }
+      ],
+      examples: [
+        {
+          title: "Rebase current branch onto latest origin/main with autostash",
+          cmd: "git fetch origin && git rebase --autostash origin/main",
+          note: "Automatically stashes uncommitted changes, rebases, and reapplies them."
+        },
+        {
+          title: "Create and switch to a new feature branch",
+          cmd: "git switch -c feat/firewall-state-ref",
+          note: "Creates the branch from current HEAD and checks it out immediately."
+        }
+      ]
+    },
+    {
+      group: "Remotes & Sync",
+      id: "fetch-push",
+      title: "git fetch, pull & push",
+      sub: "Synchronize local branches with remote repositories",
+      prefix: "git push",
+      desc: "Updates remote branch refs from local commits, with safe force-push and upstream tracking options.",
+      notes: [
+        "Always use <code>--force-with-lease</code> instead of raw <code>--force</code> so you don't overwrite someone else's remote commits if the branch moved.",
+        "Run <code>git fetch --prune origin</code> periodically to clean up stale local tracking refs for deleted remote branches."
+      ],
+      fields: [
+        { id: "remote", label: "Remote Name", placeholder: "origin", positional: true },
+        { id: "refspec", label: "Branch / Refspec", placeholder: "HEAD:main", positional: true }
+      ],
+      flags: [
+        { id: "u", label: "Set upstream (-u)", code: "-u" },
+        { id: "fwl", label: "Safe force push (--force-with-lease)", code: "--force-with-lease" },
+        { id: "tags", label: "Push tags (--tags)", code: "--tags" }
+      ],
+      examples: [
+        {
+          title: "Push new branch and set upstream tracking",
+          cmd: "git push -u origin feat/docker-builder",
+          note: "Allows subsequent bare git push and git pull commands on the branch."
+        },
+        {
+          title: "Safely update a rebased feature branch",
+          cmd: "git push --force-with-lease origin feat/docker-builder",
+          note: "Fails if the remote branch has unexpected new commits since your last fetch."
+        }
+      ]
+    },
+    {
+      group: "Inspection & Forensics",
+      id: "log-diff-bisect",
+      title: "git log, diff & bisect",
+      sub: "Audit commit history, inspect diffs, and binary-search regressions",
+      prefix: "git log",
+      desc: "Inspects commit history with graph formatting, author/path filters, and date/grep queries.",
+      notes: [
+        "Use <code>git bisect start</code> -> <code>git bisect bad</code> -> <code>git bisect good &lt;sha&gt;</code> to isolate the exact commit that introduced a bug in O(log N) steps.",
+        "Pass <code>--follow</code> to <code>git log --follow -- &lt;file&gt;</code> to trace history across file renames."
+      ],
+      fields: [
+        { id: "n", label: "Limit Commits (-n)", placeholder: "15", flag: "-n" },
+        { id: "grep", label: "Search Commit Message (--grep)", placeholder: "conntrack", flag: "--grep" },
+        { id: "path", label: "Restrict to Path", placeholder: "commands/", positional: true }
+      ],
+      flags: [
+        { id: "oneline", label: "One-line format (--oneline)", code: "--oneline" },
+        { id: "graph", label: "ASCII branch graph (--graph)", code: "--graph" },
+        { id: "stat", label: "Show diffstat (--stat)", code: "--stat" }
+      ],
+      examples: [
+        {
+          title: "Compact visual branch graph of recent commits",
+          cmd: "git log --graph --oneline -n 20",
+          note: "Fast overview of branch merges, rebases, and recent commit SHAs."
+        },
+        {
+          title: "Inspect exact line-by-line changes in working tree vs HEAD",
+          cmd: "git diff HEAD --stat && git diff",
+          note: "Shows both summary statistics and unified hunks before staging."
+        }
+      ]
+    },
+    {
+      group: "Recovery & Stash",
+      id: "restore-reset-stash",
+      title: "git restore, reset & stash",
+      sub: "Unstage files, discard edits, or shelve work-in-progress",
+      prefix: "git stash push",
+      desc: "Saves uncommitted tracked/untracked changes onto the stash stack or restores working/staged files.",
+      notes: [
+        "Use <code>git restore --staged &lt;file&gt;</code> to unstage a file without losing working-tree changes; use <code>git restore &lt;file&gt;</code> to discard local edits.",
+        "Prefer <code>git revert &lt;sha&gt;</code> over <code>git reset --hard</code> on shared branches to create a clean rollback commit."
+      ],
+      fields: [
+        { id: "msg", label: "Stash Message (-m)", placeholder: "wip: testing wireguard rules", flag: "-m" },
+        { id: "paths", label: "Pathspec(s)", placeholder: "", positional: true, multi: true }
+      ],
+      flags: [
+        { id: "u", label: "Include untracked (-u)", code: "-u" },
+        { id: "k", label: "Keep staged changes (-k)", code: "-k" }
+      ],
+      examples: [
+        {
+          title: "Stash tracked and untracked files with a note",
+          cmd: 'git stash push -u -m "wip: nginx upstream tuning"',
+          note: "Keeps working tree clean so you can switch branches or pull hotfixes."
+        },
+        {
+          title: "List stashes and apply top entry without dropping",
+          cmd: "git stash list && git stash apply stash@{0}",
+          note: "Lets you verify the restored state before running git stash drop."
+        }
+      ]
+    },
+    {
+      group: "Tags & Worktrees",
+      id: "tag-worktree",
+      title: "git tag & worktree",
+      sub: "Mark release versions and check out multiple branches simultaneously",
+      prefix: "git worktree add",
+      desc: "Creates an additional linked working directory checked out to another branch or commit without cloning again.",
+      notes: [
+        "Use annotated tags (<code>git tag -a v1.2.0 -m \"Release v1.2.0\"</code>) for releases so tagger metadata and release notes are stored in the object database.",
+        "Worktrees share the same <code>.git</code> object store—great for hotfixing a release branch while keeping an active feature branch untouched."
+      ],
+      fields: [
+        { id: "path", label: "Worktree Directory Path", placeholder: "../hotfix-branch", positional: true },
+        { id: "branch", label: "Branch or Commit-ish", placeholder: "main", positional: true }
+      ],
+      flags: [
+        { id: "b", label: "Create new branch (-b)", code: "-b" },
+        { id: "detach", label: "Detached HEAD (--detach)", code: "--detach" }
+      ],
+      examples: [
+        {
+          title: "Create a linked worktree for an urgent hotfix",
+          cmd: "git worktree add -b hotfix/tls-timeout ../repo-hotfix main",
+          note: "Opens a separate directory on branch hotfix/tls-timeout without stashing current work."
+        },
+        {
+          title: "Create an annotated release tag and push it",
+          cmd: 'git tag -a v1.4.0 -m "Release v1.4.0" && git push origin v1.4.0',
+          note: "Pushes the specific release tag to origin."
+        }
+      ]
+    }
+  ];
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("git_builder_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("git_builder_theme") || "auto");
+
+  const navGroupsEl = document.getElementById("nav-groups");
+  const groups = [];
+  SECTIONS.forEach(s => {
+    let g = groups.find(x => x.name === s.group);
+    if (!g) { g = { name: s.group, items: [] }; groups.push(g); }
+    g.items.push(s);
+  });
+
+  navGroupsEl.innerHTML = groups.map(g => `
+    <h2>${g.name}</h2>
+    <div class="l">
+      ${g.items.map(s => `
+        <button type="button" class="cmd-btn" data-sec="${s.id}">
+          <span>${s.title}</span>
+          <span class="cnt">${s.examples.length}</span>
+        </button>
+      `).join("")}
+    </div>
+  `).join("");
+
+  let activeSec = SECTIONS[0];
+  let values = {};
+  let checked = {};
+
+  function quoteArg(val) {
+    return /\s/.test(val) && !/^["'].*["']$/.test(val) ? `"${val}"` : val;
+  }
+
+  function buildCommand() {
+    const parts = [activeSec.prefix];
+    (activeSec.flags || []).forEach(fl => {
+      if (checked[fl.id]) parts.push(fl.code);
+    });
+    (activeSec.fields || []).forEach(f => {
+      const val = (values[f.id] || "").trim();
+      if (!val) return;
+      if (f.positional) {
+        if (f.multi) {
+          val.split(/\s+/).filter(Boolean).forEach(item => parts.push(quoteArg(item)));
+        } else {
+          parts.push(quoteArg(val));
+        }
+      } else if (f.flag === "-m") {
+        parts.push(`-m "${val.replace(/^"|"$/g, "")}"`);
+      } else {
+        parts.push(`${f.flag} ${quoteArg(val)}`);
+      }
+    });
+    return parts.join(" ");
+  }
+
+  function renderOutput() {
+    document.getElementById("out-cmd").textContent = buildCommand();
+  }
+
+  function loadSection(sec, presetCmd) {
+    activeSec = sec;
+    values = {};
+    checked = {};
+
+    document.querySelectorAll("#nav-groups .cmd-btn").forEach(b => {
+      b.classList.toggle("on", b.dataset.sec === sec.id);
+    });
+
+    document.getElementById("sec-title").textContent = sec.title;
+    document.getElementById("sec-desc").textContent = sec.desc;
+    document.getElementById("cmd-prefix").textContent = sec.prefix;
+    document.getElementById("sec-notes").innerHTML = sec.notes.map(n => `<li>${n}</li>`).join("");
+
+    const paramGrid = document.getElementById("param-grid");
+    paramGrid.innerHTML = (sec.fields || []).map(f => `
+      <div class="field">
+        <label for="fld-${f.id}">${f.label}</label>
+        <input type="text" id="fld-${f.id}" data-fld="${f.id}" placeholder="${f.placeholder || ""}">
+        ${f.multi ? `<span class="hint">Space-separated values supported</span>` : ""}
+      </div>
+    `).join("");
+
+    paramGrid.querySelectorAll("[data-fld]").forEach(el => {
+      el.addEventListener("input", () => { values[el.dataset.fld] = el.value; renderOutput(); });
+    });
+
+    const chkGrid = document.getElementById("chk-grid");
+    chkGrid.innerHTML = (sec.flags || []).map(fl => `
+      <label class="chk-row">
+        <input type="checkbox" data-chk="${fl.id}">
+        <span>${fl.label}</span>
+        <code>${fl.code}</code>
+      </label>
+    `).join("");
+
+    chkGrid.querySelectorAll("[data-chk]").forEach(el => {
+      el.addEventListener("change", () => { checked[el.dataset.chk] = el.checked; renderOutput(); });
+    });
+
+    const exList = document.getElementById("ex-list");
+    exList.innerHTML = (sec.examples || []).map((ex, idx) => `
+      <div class="ex-card">
+        <div class="ex-head">
+          <span class="ex-title">${ex.title}</span>
+          <button type="button" class="ex-btn" data-ex="${idx}">Load</button>
+        </div>
+        <div class="ex-code">${ex.cmd}</div>
+        ${ex.note ? `<div class="ex-note">${ex.note}</div>` : ""}
+      </div>
+    `).join("");
+
+    exList.querySelectorAll("[data-ex]").forEach(btn => {
+      btn.onclick = () => {
+        const ex = sec.examples[Number(btn.dataset.ex)];
+        document.getElementById("out-cmd").textContent = ex.cmd;
+      };
+    });
+
+    if (presetCmd) document.getElementById("out-cmd").textContent = presetCmd;
+    else renderOutput();
+  }
+
+  navGroupsEl.querySelectorAll(".cmd-btn").forEach(btn => {
+    btn.onclick = () => {
+      const sec = SECTIONS.find(s => s.id === btn.dataset.sec);
+      if (sec) loadSection(sec);
+    };
+  });
+
+  document.getElementById("rst-btn").onclick = () => loadSection(activeSec);
+  document.getElementById("cp-btn").onclick = async () => {
+    const text = document.getElementById("out-cmd").textContent;
+    try { await navigator.clipboard.writeText(text); } catch (_) {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      ta.remove();
+    }
+    const btn = document.getElementById("cp-btn");
+    const prev = btn.textContent;
+    btn.textContent = "Copied!";
+    setTimeout(() => btn.textContent = prev, 1300);
+  };
+
+  loadSection(SECTIONS[0]);
+})();
+</script>
+</body>
+</html>
