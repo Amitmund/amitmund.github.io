@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ethernet Frame &amp; ARP Header Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--ok:#0f766e;--warn:#b45309;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;--warn:#fbbf24;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;--warn:#fbbf24;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{border-right:1px solid var(--line);padding:14px 10px 28px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1060px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+.section{display:none}.section.active{display:block}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:15px}
+.card h3{margin:0 0 8px;font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card p{margin:0 0 10px;font-size:14px}
+.card ul{margin:6px 0 2px;padding-left:20px}
+.card li{margin:5px 0;font-size:14px}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--pan);margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font:700 11.5px/1.3 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+
+.preset-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.preset-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 10px;font:700 12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.preset-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hdr-scroll{overflow-x:auto;padding-bottom:4px}
+.eth-grid{display:grid;grid-template-columns:repeat(16,1fr);gap:4px;min-width:640px}
+.hf{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.hf:hover,.hf.sel{border-color:var(--acc);background:var(--accs)}
+.hf .fn{font:700 11px ui-monospace,Menlo,Consolas,monospace}
+.hf .fv{font:600 10.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.hf .fb{font:500 9.5px system-ui;color:var(--mut)}
+.s6{grid-column:span 6}.s4{grid-column:span 4}.s2{grid-column:span 2}.s16{grid-column:span 16}
+.detail-box{margin-top:12px;padding:11px 13px;border-radius:8px;background:var(--accs);border:1px solid var(--acc);font-size:13.5px}
+@media (max-width:780px){.app{grid-template-columns:1fr}main{padding:16px 14px 64px}}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="Ethernet & ARP sections">
+    <div class="hdr">
+      <h1>l2 eth &amp; arp</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2 id="sec-title">Ethernet II Frame &amp; ARP Reference</h2>
+      <p id="sec-sub">MAC addressing, 2-byte EtherType values, 802.1Q VLAN tagging, and ARP resolution across L2 segments.</p>
+    </div>
+
+    <div class="section active" id="sec-eth">
+      <div class="card">
+        <h3>1. Interactive Ethernet II Frame Inspector</h3>
+        <p>Ethernet frames carry Layer-2 MAC addresses for the <strong>current link</strong> only (updated at each L3 hop) and a 2-byte <code>EtherType</code> identifying the encapsulated protocol. Click any field or preset:</p>
+        <div class="preset-bar" id="preset-bar"></div>
+        <div class="hdr-scroll"><div class="eth-grid" id="eth-grid"></div></div>
+        <div class="detail-box" id="detail-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Key EtherType Values (2 Bytes) &amp; L2 Notes</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>EtherType Hex</th><th>Protocol</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td><code>0x0800</code></td><td>IPv4</td><td>Standard IPv4 packet</td></tr>
+              <tr><td><code>0x0806</code></td><td>ARP</td><td>Address Resolution Protocol (IPv4-to-MAC mapping)</td></tr>
+              <tr><td><code>0x8100</code></td><td>802.1Q VLAN</td><td>Inserts a 4-byte VLAN tag (12-bit VID + 3-bit PCP + DEI) before inner EtherType</td></tr>
+              <tr><td><code>0x86DD</code></td><td>IPv6</td><td>Standard IPv6 packet</td></tr>
+              <tr><td><code>0x88CC</code></td><td>LLDP</td><td>Link Layer Discovery Protocol for switch/port neighbor visibility</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <ul>
+          <li><strong>MAC addresses change per hop:</strong> When a packet crosses a router, the L2 frame header is rewritten with the next-hop MAC while the L3 IP header stays intact (unless NAT is used).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section" id="sec-arp">
+      <div class="card">
+        <h3>ARP Header &amp; Neighbor Resolution</h3>
+        <p>IPv4 ARP maps a target IPv4 address on the local broadcast domain to a 48-bit MAC address using <strong>Opcode 1</strong> (Request, broadcast <code>ff:ff:ff:ff:ff:ff</code>) and <strong>Opcode 2</strong> (Reply, unicast).</p>
+        <ul>
+          <li><strong>Inspect Linux neighbor table:</strong> <code>ip neigh show</code> (states: <code>REACHABLE</code>, <code>STALE</code>, <code>DELAY</code>, <code>PROBE</code>, <code>FAILED</code>).</li>
+          <li><strong>Flush a stale/wrong neighbor entry:</strong> <code>sudo ip neigh del &lt;IP&gt; dev &lt;IFACE&gt;</code>.</li>
+          <li><strong>Live ARP capture:</strong> <code>sudo tcpdump -ni &lt;IFACE&gt; -e arp</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>window.REF_DOCS = [];</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const NAV_GROUPS = [
+    {
+      name: "Data Link (L2)",
+      items: [
+        { id: "sec-eth", title: "Ethernet II Frame", badge: "14B + FCS", sub: "Destination/Source MACs, 2-byte EtherType, payload (46-1500B), and 4-byte FCS." },
+        { id: "sec-arp", title: "ARP & Neighbor Table", badge: "0x0806", sub: "IPv4-to-MAC resolution, ARP opcodes, and Linux ip neigh troubleshooting." }
+      ]
+    }
+  ];
+  const PRESETS = [
+    { id: "ipv4", label: "IPv4 Frame (0x0800)", dst: "aa:bb:cc:dd:ee:01", src: "02:42:ac:11:00:02", eth: "0x0800 (IPv4)", pay: "IPv4 Packet (46–1500 bytes)", fcs: "32-bit CRC", note: "Unicast Ethernet II frame carrying an IPv4 packet to next-hop MAC aa:bb:cc:dd:ee:01." },
+    { id: "arp", label: "ARP Request (0x0806)", dst: "ff:ff:ff:ff:ff:ff", src: "02:42:ac:11:00:02", eth: "0x0806 (ARP)", pay: "28-byte ARP Request (Who has 10.24.1.1?)", fcs: "32-bit CRC", note: "Broadcast Ethernet frame (ff:ff:ff:ff:ff:ff) asking which local host owns the target IPv4 address." },
+    { id: "vlan", label: "802.1Q VLAN (0x8100)", dst: "aa:bb:cc:dd:ee:01", src: "02:42:ac:11:00:02", eth: "0x8100 (VID=100)", pay: "4B VLAN Tag + Inner EtherType + Payload", fcs: "32-bit CRC", note: "802.1Q tagged frame carrying VLAN ID 100 across a trunk link." }
+  ];
+  const FIELD_INFO = {
+    dst: "<strong>Destination MAC (6 bytes / 48 bits):</strong> Recipient interface or broadcast/multicast MAC on the current L2 segment.",
+    src: "<strong>Source MAC (6 bytes / 48 bits):</strong> Transmitting interface MAC on the current L2 segment.",
+    eth: "<strong>EtherType (2 bytes / 16 bits):</strong> Identifies the protocol encapsulated in the frame payload (e.g., <code>0x0800</code> IPv4, <code>0x0806</code> ARP, <code>0x8100</code> 802.1Q, <code>0x86DD</code> IPv6).",
+    pay: "<strong>Payload (46–1500 bytes standard MTU):</strong> Encapsulated L3 packet or ARP message; padded if under 46 bytes.",
+    fcs: "<strong>FCS — Frame Check Sequence (4 bytes / 32 bits):</strong> Ethernet CRC-32 trailer appended by NIC hardware to detect link corruption."
+  };
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("eth_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("eth_ref_theme") || "auto");
+
+  const navEl = document.getElementById("nav-groups");
+  navEl.innerHTML = NAV_GROUPS.map(g => `<h2>${g.name}</h2><div class="l">${g.items.map((it, idx) => `<button type="button" class="cmd-btn ${idx===0?"on":""}" data-sec="${it.id}"><span>${it.title}</span><span class="cnt">${it.badge}</span></button>`).join("")}</div>`).join("");
+  const allItems = NAV_GROUPS.flatMap(g => g.items);
+  navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+    btn.onclick = () => {
+      const meta = allItems.find(x => x.id === btn.dataset.sec) || allItems[0];
+      navEl.querySelectorAll(".cmd-btn").forEach(b => b.classList.toggle("on", b.dataset.sec === meta.id));
+      document.querySelectorAll("main .section").forEach(s => s.classList.toggle("active", s.id === meta.id));
+      document.getElementById("sec-title").textContent = meta.title;
+      document.getElementById("sec-sub").textContent = meta.sub;
+    };
+  });
+
+  let active = PRESETS[0];
+  let selField = "eth";
+  const bar = document.getElementById("preset-bar");
+  bar.innerHTML = PRESETS.map(p => `<button type="button" class="preset-btn" data-p="${p.id}">${p.label}</button>`).join("");
+
+  function render() {
+    bar.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.p === active.id));
+    document.getElementById("eth-grid").innerHTML = `
+      <div class="hf s6" data-f="dst"><span class="fn">Dst MAC</span><span class="fv">${active.dst}</span><span class="fb">6 bytes</span></div>
+      <div class="hf s6" data-f="src"><span class="fn">Src MAC</span><span class="fv">${active.src}</span><span class="fb">6 bytes</span></div>
+      <div class="hf s4" data-f="eth"><span class="fn">EtherType</span><span class="fv">${active.eth}</span><span class="fb">2 bytes</span></div>
+      <div class="hf s16" data-f="pay"><span class="fn">Frame Payload</span><span class="fv">${active.pay}</span><span class="fb">MTU 1500B</span></div>
+      <div class="hf s16" data-f="fcs"><span class="fn">FCS (CRC-32)</span><span class="fv">${active.fcs}</span><span class="fb">4 bytes</span></div>
+    `;
+    const g = document.getElementById("eth-grid");
+    g.querySelectorAll(".hf").forEach(box => {
+      box.classList.toggle("sel", box.dataset.f === selField);
+      box.onclick = () => { selField = box.dataset.f; render(); };
+    });
+    document.getElementById("detail-box").innerHTML = `<div><strong>${active.label}:</strong> ${active.note}</div><div style="margin-top:6px">${FIELD_INFO[selField] || ""}</div>`;
+  }
+  bar.querySelectorAll(".preset-btn").forEach(b => b.onclick = () => { active = PRESETS.find(x => x.id === b.dataset.p) || PRESETS[0]; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
