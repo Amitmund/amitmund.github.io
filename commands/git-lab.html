@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Git Lab — Learning Path &amp; Hands-On Terminal</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:255px minmax(330px, 445px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 5px;font:700 12.5px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:230px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="Git interactive lab lessons">
+    <div class="hdr">
+      <h1>git lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 10</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Git repository state">
+      <div class="stat-pill"><span>Current Branch</span><strong id="st-branch">main</strong></div>
+      <div class="stat-pill"><span>Commits</span><strong id="st-commits">2</strong></div>
+      <div class="stat-pill"><span>Staged Files</span><strong id="st-staged">0</strong></div>
+      <div class="stat-pill"><span>Stash Entries</span><strong id="st-stash">0</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">sre@ubuntu-lab:~/repo (simulated git)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">sre@repo:~$</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type a git command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    {
+      group: "1. Status, Staging & Commits",
+      id: "g1",
+      title: "1. Status & Branch State",
+      badge: "Step 1",
+      heading: "Start Here: Check Working Tree, Branch & Remotes",
+      body: "Before staging or committing, inspect repository status, active branch, and configured remotes.",
+      whatToSee: "Current branch (<code>main</code>), staged/modified/untracked file lists in <code>git status</code>, and <code>origin</code> URLs in <code>git remote -v</code>.",
+      nextSteps: "<code>git add &lt;file&gt;</code> / <code>git add -A</code>, <code>git diff</code>, <code>git diff --staged</code>",
+      task: "Run <code>git status</code> to inspect the repository state.",
+      sampleCmd: "git status",
+      hint: "Run <code>git status</code>.",
+      concepts: [
+        "Git tracks three main areas: <strong>Working Directory</strong>, <strong>Staging Area (Index)</strong>, and <strong>Repository (Commits)</strong>.",
+        "<code>git status -s</code> gives a compact two-column status summary."
+      ],
+      check: (state, lastCmd) => /^git\s+status\b/.test(lastCmd)
+    },
+    {
+      group: "1. Status, Staging & Commits",
+      id: "g2",
+      title: "2. Stage & Commit",
+      badge: "Step 2",
+      heading: "Stage Changes & Record a Commit",
+      body: "Move modified/new files into the staging area with <code>git add</code>, then record a snapshot with <code>git commit -m \"...\"</code>.",
+      whatToSee: "Staged Files counter updates after <code>git add</code>, and Commits counter increments with a new short SHA after <code>git commit</code>.",
+      nextSteps: "<code>git add -p</code>, <code>git commit --amend</code>, <code>git restore --staged &lt;file&gt;</code>",
+      task: "Stage changes with <code>git add .</code> and commit with <code>git commit -m \"feat: add tcp reference\"</code>.",
+      sampleCmd: 'git add . && git commit -m "feat: add tcp reference"',
+      hint: "Run <code>git add . && git commit -m \"feat: add tcp reference\"</code>.",
+      concepts: [
+        "Only staged changes in the index go into the next commit—unstaged edits remain in your working tree.",
+        "Use clear, imperative commit messages so history stays readable during code review and incident audits."
+      ],
+      check: (state) => state.commits.length >= 3 && state.staged.length === 0
+    },
+    {
+      group: "2. Branching & History",
+      id: "g3",
+      title: "3. Create & Switch Branch",
+      badge: "Step 3",
+      heading: "Create a Feature Branch with git switch -c",
+      body: "Isolate new work on a dedicated branch instead of committing directly to <code>main</code>.",
+      whatToSee: "Current Branch indicator switches from <code>main</code> to your new branch name (e.g., <code>feat/git-lab</code>).",
+      nextSteps: "<code>git switch &lt;branch&gt;</code>, <code>git branch -a</code>, <code>git merge &lt;branch&gt;</code>, <code>git rebase</code>",
+      task: "Create and switch to branch <code>feat/git-lab</code> using <code>git switch -c feat/git-lab</code>.",
+      sampleCmd: "git switch -c feat/git-lab",
+      hint: "Run <code>git switch -c feat/git-lab</code>.",
+      concepts: [
+        "A Git branch is simply a movable pointer to a commit.",
+        "<code>git switch</code> is dedicated to switching branches, while <code>git restore</code> handles file contents."
+      ],
+      check: (state) => state.branch === "feat/git-lab"
+    },
+    {
+      group: "2. Branching & History",
+      id: "g4",
+      title: "4. Log & Diff Inspection",
+      badge: "Step 4",
+      heading: "Inspect Commit Graph, History & Diffs",
+      body: "Use <code>git log --oneline --graph</code> to trace commit topology and <code>git diff</code> to inspect line changes.",
+      whatToSee: "Compact commit SHAs, branch/HEAD decorations, and commit messages.",
+      nextSteps: "<code>git log -n 10</code>, <code>git show &lt;sha&gt;</code>, <code>git blame &lt;file&gt;</code>, <code>git bisect</code>",
+      task: "Run <code>git log --oneline --graph</code> to view commit history.",
+      sampleCmd: "git log --oneline --graph",
+      hint: "Run <code>git log --oneline --graph</code>.",
+      concepts: [
+        "<code>git bisect</code> binary-searches commit history to pinpoint which commit introduced a regression.",
+        "<code>git show &lt;sha&gt;</code> displays both the commit metadata and its patch."
+      ],
+      check: (state, lastCmd) => /^git\s+log\b/.test(lastCmd)
+    },
+    {
+      group: "3. Stash, Restore & Reset",
+      id: "g5",
+      title: "5. Stash & Pop/Apply",
+      badge: "Step 5",
+      heading: "Shelve Work-in-Progress with git stash",
+      body: "Use <code>git stash push</code> to save uncommitted local changes when switching branches or pulling hotfixes, and <code>git stash list</code> / <code>pop</code> / <code>apply</code> to restore them.",
+      whatToSee: "Stash Entries counter increments on <code>git stash push</code> and shows entries in <code>git stash list</code>.",
+      nextSteps: "<code>git stash pop</code>, <code>git stash apply stash@{0}</code>, <code>git stash drop</code>, <code>git restore</code>",
+      task: "Save changes to the stash stack using <code>git stash push -m \"wip notes\"</code>.",
+      sampleCmd: 'git stash push -m "wip notes"',
+      hint: "Run <code>git stash push -m \"wip notes\"</code>.",
+      concepts: [
+        "Pass <code>-u</code> (<code>--include-untracked</code>) to <code>git stash push</code> if you also want untracked files stashed.",
+        "<code>git stash apply</code> keeps the entry on the stack; <code>git stash pop</code> applies and removes it."
+      ],
+      check: (state) => state.stash.length > 0
+    },
+    {
+      group: "3. Stash, Restore & Reset",
+      id: "g6",
+      title: "6. Restore & Revert",
+      badge: "Step 6",
+      heading: "Discard Edits, Unstage & Revert Safely",
+      body: "Practice <code>git restore</code> to discard working-tree changes or unstage files, and <code>git revert &lt;sha&gt;</code> to undo a commit via a new inverse commit.",
+      whatToSee: "Clean working/staged status or a new revert commit added to history without rewriting shared history.",
+      nextSteps: "<code>git restore --staged &lt;file&gt;</code>, <code>git revert &lt;sha&gt;</code>, <code>git reset --soft|--mixed|--hard</code>",
+      task: "Run <code>git restore README.md</code> (or <code>git revert HEAD</code>).",
+      sampleCmd: "git restore README.md",
+      hint: "Run <code>git restore README.md</code>.",
+      concepts: [
+        "Prefer <code>git revert</code> on shared/published branches because it adds a new commit instead of rewriting history.",
+        "Be careful with <code>git reset --hard</code>—it discards uncommitted changes in the working tree."
+      ],
+      check: (state, lastCmd) => /^git\s+(restore|revert|reset)\b/.test(lastCmd)
+    },
+    {
+      group: "4. Merge & Rebase",
+      id: "g7",
+      title: "7. Merge & Rebase",
+      badge: "Step 7",
+      heading: "Integrate Changes with git merge or git rebase",
+      body: "Switch back to <code>main</code> and integrate your branch using <code>git merge</code> or replay commits with <code>git rebase</code>.",
+      whatToSee: "Merged or replayed commits reflected on <code>main</code>.",
+      nextSteps: "<code>git merge --no-ff</code>, <code>git rebase --autostash</code>, <code>git cherry-pick &lt;sha&gt;</code>",
+      task: "Switch to <code>main</code> (<code>git switch main</code>) and run <code>git merge feat/git-lab</code>.",
+      sampleCmd: "git switch main && git merge feat/git-lab",
+      hint: "Run <code>git switch main && git merge feat/git-lab</code>.",
+      concepts: [
+        "<code>git rebase</code> rewrites commit bases for a linear log; never rebase public/shared branches that teammates have already based work on.",
+        "<code>git cherry-pick &lt;sha&gt;</code> copies a specific commit onto your current branch."
+      ],
+      check: (state) => state.branch === "main" && state.mergedBranches.includes("feat/git-lab")
+    },
+    {
+      group: "5. Remotes & Sync",
+      id: "g8",
+      title: "8. Fetch, Pull & Push",
+      badge: "Step 8",
+      heading: "Sync with Remotes Using fetch, pull & push",
+      body: "Fetch remote updates, pull changes, and push branches—using <code>--force-with-lease</code> instead of raw <code>--force</code> if overwriting a rebased branch.",
+      whatToSee: "Remote sync confirmation and pushed branch/ref tracking output.",
+      nextSteps: "<code>git fetch --prune origin</code>, <code>git pull --rebase</code>, <code>git push -u origin &lt;branch&gt;</code>, <code>git push --force-with-lease</code>",
+      task: "Run <code>git fetch origin && git push -u origin main</code>.",
+      sampleCmd: "git fetch origin && git push -u origin main",
+      hint: "Run <code>git fetch origin && git push -u origin main</code>.",
+      concepts: [
+        "<code>git fetch</code> downloads remote refs and objects without modifying your local working branch.",
+        "<code>--force-with-lease</code> protects against clobbering new commits pushed by others."
+      ],
+      check: (state, lastCmd) => /^git\s+(fetch|pull|push)\b/.test(lastCmd) && /push/.test(lastCmd)
+    },
+    {
+      group: "6. Tags & Worktrees",
+      id: "g9",
+      title: "9. Tags & Worktrees",
+      badge: "Step 9",
+      heading: "Create Release Tags & Linked Worktrees",
+      body: "Use <code>git tag -a</code> for release versions and <code>git worktree add</code> to check out another branch in a separate directory.",
+      whatToSee: "Tag listed in <code>git tag</code> and worktree entry listed in <code>git worktree list</code>.",
+      nextSteps: "<code>git tag -l</code>, <code>git push origin &lt;tag&gt;</code>, <code>git worktree list</code>, <code>git worktree remove</code>",
+      task: 'Create annotated tag <code>v1.0.0</code> with <code>git tag -a v1.0.0 -m "Release v1.0.0"</code>.',
+      sampleCmd: 'git tag -a v1.0.0 -m "Release v1.0.0"',
+      hint: 'Run <code>git tag -a v1.0.0 -m "Release v1.0.0"</code>.',
+      concepts: [
+        "Annotated tags store tagger name, email, date, and message as a full Git object.",
+        "Linked worktrees share the same <code>.git</code> object store—great for hotfixes without stashing active work."
+      ],
+      check: (state) => state.tags.includes("v1.0.0")
+    },
+    {
+      group: "6. Tags & Worktrees",
+      id: "g10",
+      title: "10. Reflog & Repo Hygiene",
+      badge: "Step 10",
+      heading: "Recover with git reflog & Audit Repository State",
+      body: "Use <code>git reflog</code> to inspect recent <code>HEAD</code> movements (your safety net for recovery) and check <code>git branch -a</code>.",
+      whatToSee: "Timestamped <code>HEAD@{n}</code> reflog entries showing recent checkouts, commits, and merges.",
+      nextSteps: "<code>git reflog show</code>, <code>git clean -fd</code> (careful: deletes untracked files), <code>git gc</code>",
+      task: "Run <code>git reflog</code> to inspect <code>HEAD</code> movement history.",
+      sampleCmd: "git reflog",
+      hint: "Run <code>git reflog</code>.",
+      concepts: [
+        "<code>git reflog</code> records local <code>HEAD</code> updates even after resets or branch rewinds.",
+        "Always check <code>git clean -n</code> (dry run) before <code>git clean -fd</code> so you don't delete untracked build/config files."
+      ],
+      check: (state, lastCmd) => /^git\s+reflog\b/.test(lastCmd)
+    }
+  ];
+
+  function initialState() {
+    return {
+      branch: "main",
+      branches: ["main"],
+      mergedBranches: [],
+      commits: [
+        { sha: "a1b2c3d", msg: "chore: init sre toolkit repo" },
+        { sha: "e4f5g6h", msg: "feat: add command builder nav" }
+      ],
+      workingFiles: ["README.md", "commands/tcp-header-reference.html"],
+      staged: ["commands/tcp-header-reference.html"],
+      stash: [],
+      tags: [],
+      worktrees: ["/home/sre/repo (main)"],
+      reflog: [
+        "e4f5g6h HEAD@{0}: commit: feat: add command builder nav",
+        "a1b2c3d HEAD@{1}: commit (initial): chore: init sre toolkit repo"
+      ]
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  let history = [];
+  let histIdx = -1;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("git_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("git_lab_theme") || "auto");
+
+  const termOut = document.getElementById("term-out");
+  const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
+
+  function printLine(html, cls = "") {
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function shortSha() {
+    const chars = "0123456789abcdef";
+    let out = "";
+    for (let i = 0; i < 7; i++) out += chars[Math.floor(Math.random() * 16)];
+    return out;
+  }
+
+  function updateStats() {
+    document.getElementById("st-branch").textContent = state.branch;
+    document.getElementById("st-commits").textContent = state.commits.length;
+    document.getElementById("st-staged").textContent = state.staged.length;
+    document.getElementById("st-stash").textContent = state.stash.length;
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeLine(l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function tokenize(cmd) {
+    const out = [];
+    const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+    let m;
+    while ((m = re.exec(cmd)) !== null) {
+      out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
+    }
+    return out;
+  }
+
+  function recordReflog(entry) {
+    const sha = state.commits[state.commits.length - 1]?.sha || "a1b2c3d";
+    state.reflog.unshift(`${sha} HEAD@{0}: ${entry}`);
+  }
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+    if (trimmed === "help") {
+      printLine(
+        `<span class="t-info">Supported simulated git commands:</span>\n` +
+        `  git status | git add &lt;path|.|-A&gt; | git commit -m "..." [--amend]\n` +
+        `  git switch [-c] &lt;branch&gt; | git branch [-a|-d &lt;b&gt;] | git checkout [-b] &lt;branch&gt;\n` +
+        `  git log [--oneline] [--graph] [-n N] | git diff [--staged] | git show &lt;ref&gt;\n` +
+        `  git stash [push [-u] [-m "..."] | list | apply | pop | drop]\n` +
+        `  git restore [--staged] &lt;file&gt; | git revert &lt;ref&gt; | git reset [--soft|--mixed|--hard] &lt;ref&gt;\n` +
+        `  git merge &lt;branch&gt; | git rebase &lt;upstream&gt; | git cherry-pick &lt;sha&gt;\n` +
+        `  git remote [-v] | git fetch [remote] | git pull [remote] [branch] | git push [-u] [--force-with-lease] [remote] [branch]\n` +
+        `  git tag [-a &lt;name&gt; -m "..." | -l] | git worktree [add|list|remove] | git reflog`
+      );
+      return;
+    }
+
+    const args = tokenize(trimmed);
+    if (args[0] !== "git") {
+      printLine(`<span class="t-err">bash: ${esc(args[0])}: command not found (try 'git ...' or 'help')</span>`);
+      return;
+    }
+
+    const sub = args[1] || "";
+
+    if (sub === "status") {
+      const stagedLines = state.staged.map(f => `  <span class="t-ok">modified:   ${esc(f)}</span>`);
+      const unstagedLines = state.workingFiles.filter(f => !state.staged.includes(f)).map(f => `  <span class="t-warn">modified:   ${esc(f)}</span>`);
+      printLine(
+        `On branch <span class="t-info">${esc(state.branch)}</span>\n` +
+        (stagedLines.length ? `Changes to be committed:\n${stagedLines.join("\n")}\n` : "") +
+        (unstagedLines.length ? `Changes not staged for commit:\n${unstagedLines.join("\n")}\n` : "") +
+        (!stagedLines.length && !unstagedLines.length ? `nothing to commit, working tree clean` : "")
+      );
+      return;
+    }
+
+    if (sub === "add") {
+      const target = args[2] || ".";
+      if (target === "." || target === "-A" || target === "--all") {
+        state.staged = [...state.workingFiles];
+      } else if (!state.staged.includes(target)) {
+        state.staged.push(target);
+      }
+      printLine(`<span class="t-ok">Staged (${esc(target)}) -> ${state.staged.length} file(s) in index.</span>`);
+      return;
+    }
+
+    if (sub === "commit") {
+      if (!state.staged.length && !args.includes("--amend")) {
+        printLine(`<span class="t-err">nothing added to commit but untracked/unstaged files present (use "git add" to track)</span>`);
+        return;
+      }
+      let msg = "chore: update files";
+      const mIdx = args.findIndex(a => a === "-m" || a === "--message");
+      if (mIdx !== -1 && args[mIdx + 1]) msg = args[mIdx + 1];
+      const sha = shortSha();
+      if (args.includes("--amend") && state.commits.length) {
+        state.commits[state.commits.length - 1] = { sha, msg };
+      } else {
+        state.commits.push({ sha, msg });
+      }
+      const count = state.staged.length;
+      state.staged = [];
+      recordReflog(`commit: ${msg}`);
+      printLine(`[${esc(state.branch)} ${sha}] ${esc(msg)}\n ${count} file(s) committed`);
+      return;
+    }
+
+    if (sub === "switch" || sub === "checkout") {
+      const createFlag = args.includes("-c") || args.includes("-b");
+      const pos = args.slice(2).filter(a => !a.startsWith("-"));
+      const bName = pos[0];
+      if (!bName) { printLine(`<span class="t-err">error: missing branch name</span>`); return; }
+      if (createFlag && !state.branches.includes(bName)) state.branches.push(bName);
+      if (!state.branches.includes(bName)) {
+        printLine(`<span class="t-err">error: pathspec '${esc(bName)}' did not match any branch(es) known to git</span>`);
+        return;
+      }
+      state.branch = bName;
+      recordReflog(`checkout: moving to ${bName}`);
+      printLine(`Switched to ${createFlag ? "a new " : ""}branch '${esc(bName)}'`);
+      return;
+    }
+
+    if (sub === "branch") {
+      const pos = args.slice(2).filter(a => !a.startsWith("-"));
+      if (pos[0] && !state.branches.includes(pos[0])) {
+        state.branches.push(pos[0]);
+        printLine(`<span class="t-ok">Created branch ${esc(pos[0])}</span>`);
+        return;
+      }
+      printLine(state.branches.map(b => `${b === state.branch ? "* " : "  "}<span class="${b === state.branch ? "t-ok" : ""}">${esc(b)}</span>`).join("\n"));
+      return;
+    }
+
+    if (sub === "log") {
+      const oneline = args.includes("--oneline");
+      const graph = args.includes("--graph");
+      const lines = [...state.commits].reverse().map((c, idx) => {
+        const prefix = graph ? (idx === 0 ? "* " : "| ") : "";
+        const headTag = idx === 0 ? ` <span class="t-ok">(HEAD -> ${esc(state.branch)})</span>` : "";
+        return oneline
+          ? `${prefix}<span class="t-warn">${c.sha}</span>${headTag} ${esc(c.msg)}`
+          : `${prefix}commit ${c.sha}${headTag}\n${prefix}    ${esc(c.msg)}`;
+      });
+      printLine(lines.join("\n"));
+      return;
+    }
+
+    if (sub === "diff") {
+      const staged = args.includes("--staged") || args.includes("--cached");
+      const list = staged ? state.staged : state.workingFiles;
+      printLine(list.length ? `<span class="t-dim">diff --git a/${esc(list[0])} b/${esc(list[0])}\n@@ -1,3 +1,4 @@\n+ // simulated SRE change</span>` : `<span class="t-dim">(no diff)</span>`);
+      return;
+    }
+
+    if (sub === "show") {
+      const top = state.commits[state.commits.length - 1];
+      printLine(`commit ${top.sha}\nAuthor: Amit Mund <amit@example.com>\n\n    ${esc(top.msg)}\n\n<span class="t-dim">+ simulated commit patch</span>`);
+      return;
+    }
+
+    if (sub === "stash") {
+      const op = args[2] || "push";
+      if (op === "list") {
+        printLine(state.stash.length ? state.stash.map((s, i) => `stash@{${i}}: On ${esc(s.branch)}: ${esc(s.msg)}`).join("\n") : `<span class="t-dim">(no stashes)</span>`);
+        return;
+      }
+      if (op === "pop" || op === "apply") {
+        if (!state.stash.length) { printLine(`<span class="t-err">error: No stash entries found.</span>`); return; }
+        const entry = op === "pop" ? state.stash.shift() : state.stash[0];
+        printLine(`<span class="t-ok">Applied stash (${esc(entry.msg)})</span>`);
+        return;
+      }
+      if (op === "drop") {
+        state.stash.shift();
+        printLine(`<span class="t-ok">Dropped stash@{0}</span>`);
+        return;
+      }
+      let msg = "WIP on " + state.branch;
+      const mIdx = args.findIndex(a => a === "-m" || a === "--message");
+      if (mIdx !== -1 && args[mIdx + 1]) msg = args[mIdx + 1];
+      state.stash.unshift({ branch: state.branch, msg });
+      state.staged = [];
+      recordReflog(`WIP on ${state.branch}: ${msg}`);
+      printLine(`Saved working directory and index state ${esc(msg)}`);
+      return;
+    }
+
+    if (sub === "restore") {
+      const staged = args.includes("--staged");
+      const pos = args.slice(2).filter(a => !a.startsWith("-"));
+      const file = pos[0] || "README.md";
+      if (staged) state.staged = state.staged.filter(f => f !== file);
+      printLine(`<span class="t-ok">Restored ${staged ? "staged " : ""}${esc(file)}</span>`);
+      return;
+    }
+
+    if (sub === "revert" || sub === "reset") {
+      const sha = shortSha();
+      state.commits.push({ sha, msg: `${sub}: ${args.slice(2).join(" ") || "HEAD"}` });
+      recordReflog(`${sub} executed`);
+      printLine(`<span class="t-ok">Completed git ${esc(sub)} (${sha})</span>`);
+      return;
+    }
+
+    if (sub === "merge") {
+      const srcBranch = args.slice(2).filter(a => !a.startsWith("-"))[0];
+      if (!srcBranch) { printLine(`<span class="t-err">fatal: specify a branch to merge</span>`); return; }
+      if (!state.mergedBranches.includes(srcBranch)) state.mergedBranches.push(srcBranch);
+      const sha = shortSha();
+      state.commits.push({ sha, msg: `Merge branch '${srcBranch}' into ${state.branch}` });
+      recordReflog(`merge ${srcBranch}: Fast-forward / merge commit ${sha}`);
+      printLine(`<span class="t-ok">Merged '${esc(srcBranch)}' into '${esc(state.branch)}' (${sha})</span>`);
+      return;
+    }
+
+    if (sub === "rebase") {
+      const up = args.slice(2).filter(a => !a.startsWith("-"))[0] || "origin/main";
+      recordReflog(`rebase onto ${up}`);
+      printLine(`<span class="t-ok">Successfully rebased and updated refs/heads/${esc(state.branch)} onto ${esc(up)}.</span>`);
+      return;
+    }
+
+    if (sub === "cherry-pick") {
+      const targetSha = args.slice(2).filter(a => !a.startsWith("-"))[0] || "e4f5g6h";
+      const sha = shortSha();
+      state.commits.push({ sha, msg: `cherry-pick ${targetSha}` });
+      recordReflog(`cherry-pick ${targetSha}`);
+      printLine(`[${esc(state.branch)} ${sha}] cherry-picked ${esc(targetSha)}`);
+      return;
+    }
+
+    if (sub === "remote") {
+      printLine(`origin\thttps://github.com/Amitmund/amitmund.github.io.git (fetch)\norigin\thttps://github.com/Amitmund/amitmund.github.io.git (push)`);
+      return;
+    }
+
+    if (sub === "fetch") {
+      printLine(`From https://github.com/Amitmund/amitmund.github.io\n   e4f5g6h..${state.commits[state.commits.length - 1].sha}  main       -> origin/main`);
+      return;
+    }
+
+    if (sub === "pull") {
+      printLine(`<span class="t-ok">Already up to date.</span>`);
+      return;
+    }
+
+    if (sub === "push") {
+      const lease = args.includes("--force-with-lease");
+      const pos = args.slice(2).filter(a => !a.startsWith("-"));
+      const br = pos[1] || state.branch;
+      printLine(`<span class="t-ok">To https://github.com/Amitmund/amitmund.github.io.git${lease ? " (forced with lease)" : ""}\n   ${esc(br)} -> ${esc(br)}</span>`);
+      return;
+    }
+
+    if (sub === "tag") {
+      const aIdx = args.findIndex(a => a === "-a");
+      if (aIdx !== -1 && args[aIdx + 1]) {
+        const tagName = args[aIdx + 1];
+        if (!state.tags.includes(tagName)) state.tags.push(tagName);
+        printLine(`<span class="t-ok">Created annotated tag ${esc(tagName)}</span>`);
+        return;
+      }
+      const pos = args.slice(2).filter(a => !a.startsWith("-"));
+      if (pos[0] && !state.tags.includes(pos[0])) state.tags.push(pos[0]);
+      printLine(state.tags.join("\n") || "(no tags)");
+      return;
+    }
+
+    if (sub === "worktree") {
+      const op = args[2] || "list";
+      if (op === "add") {
+        const wtPath = args[3] || "../repo-worktree";
+        state.worktrees.push(`${wtPath} (${args[4] || "detached"})`);
+        printLine(`<span class="t-ok">Preparing worktree (checking out '${esc(wtPath)}')</span>`);
+        return;
+      }
+      printLine(state.worktrees.map(w => esc(w)).join("\n"));
+      return;
+    }
+
+    if (sub === "reflog") {
+      printLine(state.reflog.map(r => esc(r)).join("\n"));
+      return;
+    }
+
+    printLine(`<span class="t-warn">Simulated git: '${esc(trimmed)}' executed (type 'help' for full command list).</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">sre@repo:~$</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    const parts = line.split(/\s*&&\s*/);
+    parts.forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      submitCurrentInput();
+    } else if (ev.key === "ArrowUp") {
+      if (histIdx + 1 < history.length) {
+        histIdx++;
+        termInput.value = history[histIdx];
+        ev.preventDefault();
+      }
+    } else if (ev.key === "ArrowDown") {
+      if (histIdx > 0) {
+        histIdx--;
+        termInput.value = history[histIdx];
+      } else {
+        histIdx = -1;
+        termInput.value = "";
+      }
+      ev.preventDefault();
+    } else if (ev.key === "Tab") {
+      ev.preventDefault();
+      const v = termInput.value;
+      const sample = LESSONS[activeLessonIdx].sampleCmd;
+      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => {
+    if (!ev.target.closest("button")) termInput.focus();
+  });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">Git interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Interactive Git SRE Lab!</span>`);
+  printLine(`<span class="t-dim">Follow the 10-step learning path on the left: see what to start with, what output to look for, and which commands or flags to try next.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
