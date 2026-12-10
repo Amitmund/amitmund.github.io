@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive WireGuard Lab — Server + Client Split Terminal</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:245px minmax(330px, 430px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+/* Lesson Pane */
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Right Workspace: Status + Split View Controls + Dual Terminals */
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.split-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.mode-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.mode-sw button{
+  border:0;background:none;color:var(--mut);padding:5px 10px;
+  font:600 11.5px system-ui;cursor:pointer;
+}
+.mode-sw button.active{background:var(--acc);color:#fff}
+.util-btns{display:flex;gap:6px;flex-wrap:wrap}
+.util-btns button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.util-btns button:hover{border-color:var(--acc);color:var(--acc)}
+
+.terminals-area{
+  flex:1;display:grid;gap:10px;padding:10px 12px 12px;
+  min-height:0;overflow:auto;
+}
+.terminals-area.mode-both-v{grid-template-columns:1fr 1fr}
+.terminals-area.mode-both-h{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.terminals-area.mode-server{grid-template-columns:1fr}
+.terminals-area.mode-client{grid-template-columns:1fr}
+
+.term-box{
+  display:flex;flex-direction:column;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;min-height:220px;box-shadow:0 8px 22px rgba(0,0,0,.2);
+}
+.term-box.hidden-host{display:none}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 11px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 11.5px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-out{
+  flex:1;padding:10px 12px;overflow-y:auto;
+  font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 10px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 12.5px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+.term-submit{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:5px 10px;font:600 12px system-ui;cursor:pointer;flex-shrink:0;
+}
+.term-submit:hover{filter:brightness(1.1)}
+
+@media (max-width:1120px){
+  .app{grid-template-columns:225px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+  .terminals-area.mode-both-v{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="WireGuard lab steps">
+    <div class="hdr">
+      <h1>wg lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 9</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="WireGuard lesson steps"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated WireGuard state">
+      <div class="stat-pill"><span>Server wg0</span><strong id="st-srv-wg">DOWN</strong></div>
+      <div class="stat-pill"><span>Client wg0</span><strong id="st-cli-wg">DOWN</strong></div>
+      <div class="stat-pill"><span>IP Forward</span><strong id="st-fwd">0</strong></div>
+      <div class="stat-pill"><span>Handshake</span><strong id="st-hs">none</strong></div>
+    </div>
+
+    <div class="split-toolbar">
+      <div class="mode-sw" role="group" aria-label="Terminal split layout">
+        <button type="button" class="active" data-mode="both-v">Split Side-by-Side</button>
+        <button type="button" data-mode="both-h">Split Horizontal</button>
+        <button type="button" data-mode="server">Server Only</button>
+        <button type="button" data-mode="client">Client Only</button>
+      </div>
+      <div class="util-btns">
+        <button type="button" id="btn-help">help</button>
+        <button type="button" id="btn-clear">clear both</button>
+        <button type="button" id="btn-reset-lab">reset lab</button>
+      </div>
+    </div>
+
+    <div class="terminals-area mode-both-v" id="terminals-area">
+      <!-- SERVER TERMINAL -->
+      <div class="term-box" id="box-server">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:6px">SERVER · wg-hub (10.200.0.1/24 · :51820)</span>
+          </div>
+          <span style="font-size:11px;color:#93c5fd">HUB</span>
+        </div>
+        <div class="term-out" id="out-server"></div>
+        <div class="term-in-row">
+          <label for="in-server">sre@wg-hub:~$</label>
+          <input type="text" id="in-server" autocomplete="off" spellcheck="false" placeholder="Server cmd (e.g. wg genkey, sysctl, wg-quick up wg0)...">
+          <button type="button" class="term-submit" id="sub-server">Submit</button>
+        </div>
+      </div>
+
+      <!-- CLIENT TERMINAL -->
+      <div class="term-box" id="box-client">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:6px">CLIENT · wg-peer (10.200.0.2/24)</span>
+          </div>
+          <span style="font-size:11px;color:#2dd4bf">PEER</span>
+        </div>
+        <div class="term-out" id="out-client"></div>
+        <div class="term-in-row">
+          <label for="in-client">sre@wg-peer:~$</label>
+          <input type="text" id="in-client" autocomplete="off" spellcheck="false" placeholder="Client cmd (e.g. wg genkey, wg-quick up wg0, ping)...">
+          <button type="button" class="term-submit" id="sub-client">Submit</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    {
+      group: "1. Keys & Kernel Prep",
+      id: "w1",
+      title: "1. Generate Keys & PSK",
+      badge: "Step 1",
+      heading: "Start Here: Generate Keypairs & Preshared Key (PSK)",
+      body: "WireGuard uses Curve25519 keypairs (<code>wg genkey</code> + <code>wg pubkey</code>) for peer authentication and an optional 256-bit Preshared Key (<code>wg genpsk</code>) for symmetric post-quantum defense-in-depth.",
+      whatToSee: "Base64-encoded 44-character private key, public key, and preshared key generated on server and client.",
+      nextSteps: "Enable IP forwarding (<code>sysctl -w net.ipv4.ip_forward=1</code>) on the hub/gateway if routing subnets.",
+      task: "Generate a keypair and PSK on the <strong>Server</strong> (<code>wg genkey && wg genpsk</code>).",
+      targetHost: "server",
+      sampleCmd: "wg genkey && wg genpsk",
+      hint: "Run <code>wg genkey && wg genpsk</code> on the Server terminal.",
+      concepts: [
+        "Never share a <code>PrivateKey</code>; only exchange <code>PublicKey</code> values between peers.",
+        "A <code>PresharedKey</code> adds an extra symmetric layer on top of Curve25519 Diffie-Hellman."
+      ],
+      check: (state) => state.keysGenerated
+    },
+    {
+      group: "1. Keys & Kernel Prep",
+      id: "w2",
+      title: "2. Enable IP Forwarding",
+      badge: "Step 2",
+      heading: "Enable IP Forwarding on the Server / Gateway",
+      body: "When the server acts as a hub, VPN gateway, or subnet router (forwarding traffic between peers or into a LAN/VPC), the Linux kernel must have IP forwarding enabled.",
+      whatToSee: "<code>net.ipv4.ip_forward = 1</code> reported by <code>sysctl</code> (IP Forward counter switches from <code>0</code> to <code>1</code>).",
+      nextSteps: "Inspect and bring up <code>wg0</code> on the server with <code>wg-quick up wg0</code>.",
+      task: "Enable IPv4 forwarding on <strong>Server</strong> using <code>sysctl -w net.ipv4.ip_forward=1</code>.",
+      targetHost: "server",
+      sampleCmd: "sysctl -w net.ipv4.ip_forward=1",
+      hint: "Run <code>sysctl -w net.ipv4.ip_forward=1</code> on Server.",
+      concepts: [
+        "Persist forwarding in <code>/etc/sysctl.d/99-wireguard.conf</code> and apply with <code>sysctl --system</code>.",
+        "Pair forwarding with firewall <code>FORWARD</code> and <code>MASQUERADE</code>/SNAT rules when routing to external/LAN subnets."
+      ],
+      check: (state) => state.ipForward === 1
+    },
+    {
+      group: "2. Interface Bring-Up",
+      id: "w3",
+      title: "3. Server wg-quick up",
+      badge: "Step 3",
+      heading: "Bring Up Server Interface wg0 (:51820)",
+      body: "<code>wg-quick up wg0</code> reads <code>/etc/wireguard/wg0.conf</code>, creates the <code>wg0</code> interface, assigns its tunnel IP (<code>10.200.0.1/24</code>), sets <code>MTU = 1420</code>, and binds UDP port <code>51820</code>.",
+      whatToSee: "Server <code>wg0</code> status becomes <code>UP</code>; <code>wg show</code> displays interface public key, listening port <code>51820</code>, and peer <code>AllowedIPs</code>.",
+      nextSteps: "Bring up <code>wg0</code> on the <strong>Client</strong> and configure <code>Endpoint</code> + <code>PersistentKeepalive</code>.",
+      task: "Bring up <code>wg0</code> on <strong>Server</strong> using <code>wg-quick up wg0</code>.",
+      targetHost: "server",
+      sampleCmd: "wg-quick up wg0 && wg show",
+      hint: "Run <code>wg-quick up wg0 && wg show</code> on Server.",
+      concepts: [
+        "Default WireGuard <code>MTU</code> is <code>1420</code> over a <code>1500</code>-byte Ethernet MTU (leaving 80 bytes for IPv4/UDP/WireGuard encapsulation overhead).",
+        "<code>wg-quick strip wg0</code> prints the raw <code>wg(8)</code> configuration without <code>wg-quick</code> helper options."
+      ],
+      check: (state) => state.serverUp
+    },
+    {
+      group: "2. Interface Bring-Up",
+      id: "w4",
+      title: "4. Client wg-quick up",
+      badge: "Step 4",
+      heading: "Bring Up Client Interface wg0 & Endpoint",
+      body: "On the client, <code>[Interface]</code> sets the client tunnel IP (<code>10.200.0.2/24</code>) and <code>[Peer]</code> specifies the server's <code>PublicKey</code>, <code>Endpoint</code> (public IP/hostname:51820), and <code>AllowedIPs</code>.",
+      whatToSee: "Client <code>wg0</code> becomes <code>UP</code> with endpoint <code>203.0.113.10:51820</code> and <code>AllowedIPs: 10.200.0.1/32</code>.",
+      nextSteps: "Test tunnel reachability with <code>ping</code> to trigger a live cryptographic handshake.",
+      task: "Bring up <code>wg0</code> on <strong>Client</strong> using <code>wg-quick up wg0</code>.",
+      targetHost: "client",
+      sampleCmd: "wg-quick up wg0 && wg show",
+      hint: "Run <code>wg-quick up wg0 && wg show</code> on Client.",
+      concepts: [
+        "Clients behind NAT set <code>PersistentKeepalive = 25</code> (seconds) so NAT mappings stay open when traffic is idle.",
+        "A server behind a static public IP usually does not need <code>Endpoint</code> for roaming clients—WireGuard updates the peer's roaming IP/port automatically upon authenticated packets."
+      ],
+      check: (state) => state.clientUp
+    },
+    {
+      group: "3. Handshake & Routing",
+      id: "w5",
+      title: "5. Handshake & Ping",
+      badge: "Step 5",
+      heading: "Trigger Handshake & Verify Tunnel Reachability",
+      body: "WireGuard is silent until packets match a peer's <code>AllowedIPs</code>. Sending a packet (like <code>ping 10.200.0.1</code>) triggers the Noise_IK handshake and updates RX/TX byte counters.",
+      whatToSee: "Successful ICMP replies from <code>10.200.0.1</code> and <code>latest handshake</code> + transfer counters in <code>wg show</code>.",
+      nextSteps: "Inspect <code>AllowedIPs</code> cryptokey routing and subnet/full-tunnel (`0.0.0.0/0`) behavior.",
+      task: "Ping <code>10.200.0.1</code> from <strong>Client</strong> using <code>ping -c 3 10.200.0.1</code>.",
+      targetHost: "client",
+      sampleCmd: "ping -c 3 10.200.0.1",
+      hint: "Run <code>ping -c 3 10.200.0.1</code> on Client.",
+      concepts: [
+        "WireGuard keys expire/rotate roughly every ~2 minutes of active traffic (rekeying seamlessly without dropping packets).",
+        "No handshake + TX bytes > 0 with RX = 0 usually points to UDP/51820 being blocked or wrong <code>PublicKey</code>/<code>Endpoint</code>."
+      ],
+      check: (state) => state.handshakeDone
+    },
+    {
+      group: "3. Handshake & Routing",
+      id: "w6",
+      title: "6. AllowedIPs Routing",
+      badge: "Step 6",
+      heading: "Understand AllowedIPs (Cryptokey Routing Table)",
+      body: "In WireGuard, <code>AllowedIPs</code> serves two critical jobs simultaneously: (1) <strong>Outbound routing</strong>—which destination IPs/CIDRs route into this peer; and (2) <strong>Inbound source validation</strong>—which source IPs are accepted from this peer.",
+      whatToSee: "Peer <code>AllowedIPs</code> entries and route entries (e.g., adding <code>10.50.0.0/24</code> or <code>0.0.0.0/0</code>).",
+      nextSteps: "Inspect configuration files (<code>wg showconf wg0</code>) and test interface teardown (<code>wg-quick down wg0</code>).",
+      task: "Run <code>wg show</code> on <strong>Server</strong> or <strong>Client</strong> to inspect <code>allowed ips</code> and <code>endpoint</code>.",
+      targetHost: "server",
+      sampleCmd: "wg show",
+      hint: "Run <code>wg show</code>.",
+      concepts: [
+        "Never assign overlapping <code>AllowedIPs</code> to two different peers on the same interface—the second entry overwrites the first in the cryptokey routing table.",
+        "Setting <code>AllowedIPs = 0.0.0.0/0, ::/0</code> routes all IPv4/IPv6 traffic through the peer (full tunnel)."
+      ],
+      check: (state, lastCmd) => /^wg\s+show\b/.test(lastCmd)
+    },
+    {
+      group: "4. Config, Down & Diagnostics",
+      id: "w7",
+      title: "7. Showconf & Strip",
+      badge: "Step 7",
+      heading: "Inspect Active Config with wg showconf & wg-quick strip",
+      body: "<code>wg showconf wg0</code> dumps the live kernel WireGuard configuration, while <code>wg-quick strip wg0</code> shows the pure WireGuard config stripped of <code>Address</code>, <code>MTU</code>, and <code>PostUp/PostDown</code> hooks.",
+      whatToSee: "Rendered <code>[Interface]</code> and <code>[Peer]</code> configuration blocks.",
+      nextSteps: "Test <code>wg-quick down wg0</code> and bringing it back up cleanly.",
+      task: "Run <code>wg showconf wg0</code> on <strong>Server</strong>.",
+      targetHost: "server",
+      sampleCmd: "wg showconf wg0",
+      hint: "Run <code>wg showconf wg0</code> on Server.",
+      concepts: [
+        "Use <code>PostUp</code> / <code>PostDown</code> in <code>wg-quick</code> configs to add/remove firewall MASQUERADE or policy routing rules automatically.",
+        "<code>wg syncconf wg0 &lt;(wg-quick strip wg0)</code> reloads peer/key changes with zero packet loss."
+      ],
+      check: (state, lastCmd) => /^wg\s+showconf\b/.test(lastCmd)
+    },
+    {
+      group: "4. Config, Down & Diagnostics",
+      id: "w8",
+      title: "8. Teardown (wg-quick down)",
+      badge: "Step 8",
+      heading: "Bring Down wg0 Cleanly with wg-quick down",
+      body: "<code>wg-quick down wg0</code> removes routes, executes <code>PostDown</code> hooks, and deletes the <code>wg0</code> interface.",
+      whatToSee: "Client <code>wg0</code> status transitions to <code>DOWN</code>.",
+      nextSteps: "Bring it back up with <code>wg-quick up wg0</code> and re-verify connectivity.",
+      task: "Bring down <code>wg0</code> on <strong>Client</strong> using <code>wg-quick down wg0</code>.",
+      targetHost: "client",
+      sampleCmd: "wg-quick down wg0",
+      hint: "Run <code>wg-quick down wg0</code> on Client.",
+      concepts: [
+        "Always check <code>ip route show</code> after tearing down a tunnel to verify custom routes cleaned up cleanly.",
+        "If a container or namespace was holding <code>wg0</code>, recreate cleanly with <code>wg-quick up wg0</code>."
+      ],
+      check: (state) => state.clientDownTested
+    },
+    {
+      group: "4. Config, Down & Diagnostics",
+      id: "w9",
+      title: "9. Full End-to-End Check",
+      badge: "Step 9",
+      heading: "Restore Tunnel & Verify End-to-End Handshake",
+      body: "Ensure both <code>wg-hub</code> and <code>wg-peer</code> have <code>wg0</code> UP and confirm end-to-end reachability via <code>ping</code>.",
+      whatToSee: "Both Server wg0 and Client wg0 show <code>UP</code>, and <code>ping 10.200.0.1</code> succeeds.",
+      nextSteps: "Practice hub-and-spoke multi-peer topologies, MTU tuning (`1380`/`1420`), and `tcpdump -ni any udp port 51820`.",
+      task: "Ensure client <code>wg0</code> is UP and ping <code>10.200.0.1</code> from <strong>Client</strong>.",
+      targetHost: "client",
+      sampleCmd: "wg-quick up wg0 && ping -c 3 10.200.0.1",
+      hint: "Run <code>wg-quick up wg0 && ping -c 3 10.200.0.1</code> on Client.",
+      concepts: [
+        "Over double encapsulation (such as WireGuard inside another tunnel or overlay), lower <code>MTU</code> further (e.g., <code>1360–1380</code>) to prevent fragmentation.",
+        "Use <code>tcpdump -ni any -nn udp port 51820</code> to see encrypted WireGuard packets on the underlay."
+      ],
+      check: (state) => state.serverUp && state.clientUp && state.handshakeDone
+    }
+  ];
+
+  function initialState() {
+    return {
+      keysGenerated: false,
+      ipForward: 0,
+      serverUp: false,
+      clientUp: false,
+      clientDownTested: false,
+      handshakeDone: false,
+      serverPriv: "sSrvPrivKeyBase64Example1234567890abcdef=",
+      serverPub: "sSrvPubKeyBase64Example0987654321fedcba=",
+      clientPriv: "cCliPrivKeyBase64Example1234567890abcdef=",
+      clientPub: "cCliPubKeyBase64Example0987654321fedcba=",
+      psk: "pSharedKey256BitBase64Example7890abcdef12=",
+      listenPort: 51820,
+      mtu: 1420,
+      serverAllowedIps: "10.200.0.2/32",
+      clientAllowedIps: "10.200.0.1/32",
+      endpoint: "203.0.113.10:51820",
+      keepalive: 25,
+      rxBytes: 0,
+      txBytes: 0
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  const hostHistory = { server: [], client: [] };
+  const hostHistIdx = { server: -1, client: -1 };
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("wg_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("wg_lab_theme") || "auto");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function printHost(host, html, cls = "") {
+    const outEl = document.getElementById(host === "server" ? "out-server" : "out-client");
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    outEl.appendChild(div);
+    outEl.scrollTop = outEl.scrollHeight;
+  }
+
+  function updateStats() {
+    document.getElementById("st-srv-wg").textContent = state.serverUp ? "UP (:51820)" : "DOWN";
+    document.getElementById("st-cli-wg").textContent = state.clientUp ? "UP" : "DOWN";
+    document.getElementById("st-fwd").textContent = String(state.ipForward);
+    document.getElementById("st-hs").textContent = state.handshakeDone ? "active" : "none";
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeOnHost(l.targetHost, l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function handleSingleOnHost(host, raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+
+    if (trimmed === "clear") {
+      document.getElementById(host === "server" ? "out-server" : "out-client").innerHTML = "";
+      return;
+    }
+
+    if (trimmed === "help") {
+      printHost(host,
+        `<span class="t-info">Supported WireGuard lab commands:</span>\n` +
+        `  wg genkey | wg pubkey | wg genpsk | wg show | wg showconf wg0\n` +
+        `  wg-quick up wg0 | wg-quick down wg0 | wg-quick strip wg0\n` +
+        `  sysctl -w net.ipv4.ip_forward=1 | sysctl net.ipv4.ip_forward\n` +
+        `  ping [-c N] &lt;10.200.0.1|10.200.0.2&gt; | ip -br addr\n` +
+        `  clear | help`
+      );
+      return;
+    }
+
+    const parts = trimmed.split(/\s+/);
+
+    if (parts[0] === "wg") {
+      const sub = parts[1] || "";
+      if (sub === "genkey") {
+        state.keysGenerated = true;
+        printHost(host, `<span class="t-ok">${host === "server" ? state.serverPriv : state.clientPriv}</span>`);
+        return;
+      }
+      if (sub === "pubkey") {
+        state.keysGenerated = true;
+        printHost(host, `<span class="t-ok">${host === "server" ? state.serverPub : state.clientPub}</span>`);
+        return;
+      }
+      if (sub === "genpsk") {
+        state.keysGenerated = true;
+        printHost(host, `<span class="t-ok">${state.psk}</span>`);
+        return;
+      }
+      if (sub === "show") {
+        const up = host === "server" ? state.serverUp : state.clientUp;
+        if (!up) {
+          printHost(host, `<span class="t-dim">(no active WireGuard interfaces — run 'wg-quick up wg0')</span>`);
+          return;
+        }
+        const peerPub = host === "server" ? state.clientPub : state.serverPub;
+        const allowed = host === "server" ? state.serverAllowedIps : state.clientAllowedIps;
+        const epLine = host === "client" ? `\n  endpoint: ${state.endpoint}` : "";
+        const hsLine = state.handshakeDone ? `\n  latest handshake: 4 seconds ago\n  transfer: ${state.rxBytes} B received, ${state.txBytes} B sent` : "";
+        printHost(host,
+          `<span class="t-ok">interface: wg0</span>\n` +
+          `  public key: ${host === "server" ? state.serverPub : state.clientPub}\n` +
+          `  private key: (hidden)\n` +
+          `  listening port: ${host === "server" ? state.listenPort : 48219}\n\n` +
+          `peer: ${peerPub}${epLine}\n` +
+          `  allowed ips: ${allowed}${hsLine}`
+        );
+        return;
+      }
+      if (sub === "showconf") {
+        const addr = host === "server" ? "10.200.0.1/24" : "10.200.0.2/24";
+        const peerPub = host === "server" ? state.clientPub : state.serverPub;
+        const allowed = host === "server" ? state.serverAllowedIps : state.clientAllowedIps;
+        const ep = host === "client" ? `\nEndpoint = ${state.endpoint}\nPersistentKeepalive = ${state.keepalive}` : "";
+        printHost(host,
+          `[Interface]\nAddress = ${addr}\nMTU = ${state.mtu}\nPrivateKey = (hidden)\n\n[Peer]\nPublicKey = ${peerPub}\nPresharedKey = (hidden)\nAllowedIPs = ${allowed}${ep}`
+        );
+        return;
+      }
+    }
+
+    if (parts[0] === "wg-quick") {
+      const op = parts[1] || "";
+      if (op === "up") {
+        if (host === "server") state.serverUp = true;
+        else state.clientUp = true;
+        printHost(host, `<span class="t-ok">[#] ip link add wg0 type wireguard\n[#] wg setconf wg0 /dev/fd/63\n[#] ip address add ${host === "server" ? "10.200.0.1/24" : "10.200.0.2/24"} dev wg0\n[#] ip link set mtu ${state.mtu} up dev wg0</span>`);
+        return;
+      }
+      if (op === "down") {
+        if (host === "server") state.serverUp = false;
+        else { state.clientUp = false; state.clientDownTested = true; }
+        printHost(host, `<span class="t-warn">[#] ip link delete dev wg0</span>`);
+        return;
+      }
+      if (op === "strip") {
+        const peerPub = host === "server" ? state.clientPub : state.serverPub;
+        const allowed = host === "server" ? state.serverAllowedIps : state.clientAllowedIps;
+        printHost(host, `[Interface]\nListenPort = ${host === "server" ? state.listenPort : 48219}\nPrivateKey = (hidden)\n\n[Peer]\nPublicKey = ${peerPub}\nAllowedIPs = ${allowed}`);
+        return;
+      }
+    }
+
+    if (parts[0] === "sysctl") {
+      if (trimmed.includes("net.ipv4.ip_forward=1") || trimmed.includes("net.ipv4.ip_forward = 1")) {
+        state.ipForward = 1;
+        printHost(host, `<span class="t-ok">net.ipv4.ip_forward = 1</span>`);
+        return;
+      }
+      printHost(host, `net.ipv4.ip_forward = ${state.ipForward}`);
+      return;
+    }
+
+    if (parts[0] === "ping") {
+      const target = parts[parts.length - 1] || "10.200.0.1";
+      if (!state.serverUp || !state.clientUp) {
+        printHost(host, `<span class="t-err">ping: connect: Network is unreachable (ensure wg0 is UP on both server and client)</span>`);
+        return;
+      }
+      state.handshakeDone = true;
+      state.txBytes += 252;
+      state.rxBytes += 252;
+      printHost(host,
+        `PING ${esc(target)} (${esc(target)}) 56(84) bytes of data.\n` +
+        `<span class="t-ok">64 bytes from ${esc(target)}: icmp_seq=1 ttl=64 time=14.2 ms\n` +
+        `64 bytes from ${esc(target)}: icmp_seq=2 ttl=64 time=13.8 ms\n` +
+        `64 bytes from ${esc(target)}: icmp_seq=3 ttl=64 time=14.0 ms</span>\n` +
+        `--- ${esc(target)} ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss`
+      );
+      return;
+    }
+
+    if (parts[0] === "ip") {
+      const wgState = (host === "server" ? state.serverUp : state.clientUp) ? "UP" : "DOWN";
+      const ipStr = host === "server" ? "10.200.0.1/24" : "10.200.0.2/24";
+      printHost(host, `lo               UNKNOWN        127.0.0.1/8\neth0             UP             ${host === "server" ? "203.0.113.10/24" : "192.168.1.45/24"}\nwg0              ${wgState}           ${ipStr}`);
+      return;
+    }
+
+    printHost(host, `<span class="t-warn">Simulated ${esc(host)}: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
+  }
+
+  function executeOnHost(host, raw) {
+    const line = raw.trim();
+    if (!line) return;
+    hostHistory[host].unshift(line);
+    hostHistIdx[host] = -1;
+
+    const promptLabel = host === "server" ? "sre@wg-hub:~$" : "sre@wg-peer:~$";
+    printHost(host, `<span class="t-prompt">${promptLabel}</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleOnHost(host, part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printHost(host, `<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function wireTerminal(host, inputId, submitId) {
+    const inp = document.getElementById(inputId);
+    const sub = document.getElementById(submitId);
+    const go = () => {
+      const v = inp.value;
+      inp.value = "";
+      executeOnHost(host, v);
+      inp.focus();
+    };
+    sub.onclick = go;
+    inp.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") { ev.preventDefault(); go(); }
+      else if (ev.key === "ArrowUp") {
+        if (hostHistIdx[host] + 1 < hostHistory[host].length) {
+          hostHistIdx[host]++; inp.value = hostHistory[host][hostHistIdx[host]]; ev.preventDefault();
+        }
+      } else if (ev.key === "ArrowDown") {
+        if (hostHistIdx[host] > 0) {
+          hostHistIdx[host]--; inp.value = hostHistory[host][hostHistIdx[host]];
+        } else { hostHistIdx[host] = -1; inp.value = ""; }
+        ev.preventDefault();
+      } else if (ev.key === "Tab") {
+        ev.preventDefault();
+        const l = LESSONS[activeLessonIdx];
+        if (l.targetHost === host && l.sampleCmd.startsWith(inp.value) && inp.value.length > 0) {
+          inp.value = l.sampleCmd;
+        }
+      }
+    });
+  }
+
+  wireTerminal("server", "in-server", "sub-server");
+  wireTerminal("client", "in-client", "sub-client");
+
+  // Split mode switcher
+  const termArea = document.getElementById("terminals-area");
+  const boxSrv = document.getElementById("box-server");
+  const boxCli = document.getElementById("box-client");
+
+  document.querySelectorAll(".mode-sw button").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".mode-sw button").forEach(b => b.classList.toggle("active", b === btn));
+      const mode = btn.dataset.mode;
+      termArea.className = `terminals-area mode-${mode}`;
+      boxSrv.classList.toggle("hidden-host", mode === "client");
+      boxCli.classList.toggle("hidden-host", mode === "server");
+    };
+  });
+
+  document.getElementById("btn-help").onclick = () => executeOnHost("server", "help");
+  document.getElementById("btn-clear").onclick = () => {
+    document.getElementById("out-server").innerHTML = "";
+    document.getElementById("out-client").innerHTML = "";
+  };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    document.getElementById("out-server").innerHTML = "";
+    document.getElementById("out-client").innerHTML = "";
+    printHost("server", `<span class="t-info">Server (wg-hub) reset.</span>`);
+    printHost("client", `<span class="t-info">Client (wg-peer) reset.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printHost("server", `<span class="t-info">SERVER (wg-hub · 10.200.0.1/24 · UDP :51820) ready.</span>\n<span class="t-dim">Run commands here or click Run ▶ on any step.</span>\n`);
+  printHost("client", `<span class="t-info">CLIENT (wg-peer · 10.200.0.2/24) ready.</span>\n<span class="t-dim">Run commands here or click Run ▶ on any step.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
