@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IPv4 Header, Fragmentation &amp; Routing Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;
+  --ok:#0f766e;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+    --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+  --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{
+  border-right:1px solid var(--line);padding:14px 10px 28px;background:var(--pan);
+  overflow:auto;max-height:100vh;position:sticky;top:0;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1080px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+.section{display:none}.section.active{display:block}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:15px}
+.card h3{margin:0 0 8px;font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card p{margin:0 0 10px;font-size:14px}
+.card ul{margin:6px 0 2px;padding-left:20px}
+.card li{margin:5px 0;font-size:14px}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--pan);margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font:700 11.5px/1.3 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+
+.preset-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.preset-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:5px 10px;font:700 12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer;
+}
+.preset-btn:hover{border-color:var(--acc)}
+.preset-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.hdr-scroll{overflow-x:auto;padding-bottom:4px}
+.bit-ruler{display:grid;grid-template-columns:repeat(32,1fr);font:600 10px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);text-align:center;margin-bottom:4px;min-width:680px}
+.ip-grid{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;min-width:680px}
+.hf{
+  border:1px solid var(--line);background:var(--bg);border-radius:6px;
+  padding:7px 5px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:52px;
+}
+.hf:hover,.hf.sel{border-color:var(--acc);background:var(--accs)}
+.hf .fn{font:700 11px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--ink)}
+.hf .fv{font:600 10.5px/1.2 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.hf .fb{font:500 9.5px/1.1 system-ui;color:var(--mut)}
+.hf.hi{background:rgba(37,99,235,.15);border-color:var(--acc)}
+.hf.warn{background:rgba(180,83,9,.16);border-color:var(--warn)}
+
+.c32{grid-column:span 32}.c16{grid-column:span 16}.c13{grid-column:span 13}
+.c8{grid-column:span 8}.c6{grid-column:span 6}.c4{grid-column:span 4}.c3{grid-column:span 3}.c2{grid-column:span 2}.c1{grid-column:span 1}
+
+.sim-summary{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;
+  margin-top:12px;padding:10px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line);
+}
+.sim-kv span{display:block;font:700 10.5px system-ui;text-transform:uppercase;color:var(--mut)}
+.sim-kv strong{font:700 13px ui-monospace,Menlo,Consolas,monospace}
+.field-detail{margin-top:10px;padding:11px 13px;border-radius:8px;background:var(--accs);border:1px solid var(--acc);font-size:13.5px}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font:700 11px ui-monospace,Menlo,Consolas,monospace;background:var(--accs);color:var(--acc)}
+.badge.ok{background:rgba(15,118,110,.14);color:var(--ok)}
+.badge.warn{background:rgba(180,83,9,.14);color:var(--warn)}
+
+.cmd-card{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:10px}
+.cmd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cmd-title{font:700 13.5px system-ui}
+.cp-btn{border:1px solid var(--line);background:var(--bg);color:var(--acc);border-radius:5px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer}
+.cp-btn:hover{background:var(--accs)}
+pre.cli{margin:0;background:var(--out);color:var(--outt);padding:9px 11px;border-radius:7px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.cmd-note{margin-top:6px;font-size:12.5px;color:var(--mut)}
+@media (max-width:780px){.app{grid-template-columns:1fr}main{padding:16px 14px 64px}}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="IPv4 header sections">
+    <div class="hdr">
+      <h1>ipv4 header</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2 id="sec-title">Interactive IPv4 Header &amp; Packet Inspector</h2>
+      <p id="sec-sub">32-bit word layout (RFC 791), DSCP/ECN, Don't Fragment (DF) &amp; Fragment Offset math, TTL, and L4 protocol numbers.</p>
+    </div>
+
+    <div class="section active" id="sec-hdr">
+      <div class="card">
+        <h3>1. Interactive IPv4 Header Inspector</h3>
+        <p>Select a scenario preset to see how <code>Total Length</code>, <code>Flags (DF/MF)</code>, <code>Fragment Offset</code>, <code>TTL</code>, and <code>Protocol</code> change across packet types. Click any field to inspect its role.</p>
+        <div class="preset-bar" id="preset-bar"></div>
+        <div class="hdr-scroll">
+          <div class="bit-ruler" id="bit-ruler"></div>
+          <div class="ip-grid" id="ip-grid"></div>
+        </div>
+        <div class="sim-summary" id="sim-summary"></div>
+        <div class="field-detail" id="field-detail"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Fragmentation &amp; Offset Math (8-Byte Units)</h3>
+        <ul>
+          <li><strong>Fragment Offset is in 8-byte blocks:</strong> A <code>Fragment Offset</code> value of <code>185</code> means byte offset <code>185 × 8 = 1480</code> inside the reassembled IP payload.</li>
+          <li><strong><code>DF</code> (Don't Fragment) bit:</strong> Modern TCP stacks set <code>DF=1</code> so Path MTU Discovery (PMTUD) can detect smaller links via ICMP <em>Fragmentation Needed</em> rather than silently fragmenting packets.</li>
+          <li><strong><code>MF</code> (More Fragments) bit:</strong> Set to <code>1</code> on every fragment except the final fragment, which has <code>MF=0</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section" id="sec-protos">
+      <div class="card">
+        <h3>Common IP Protocol Numbers (IPv4 <code>Protocol</code> / IPv6 <code>Next Header</code>)</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Decimal</th><th>Hex</th><th>Protocol</th><th>Typical Use</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>1</code></td><td><code>0x01</code></td><td><code>ICMP</code></td><td>Ping (Echo), PMTUD, Destination/Time Exceeded diagnostics</td></tr>
+              <tr><td><code>4</code></td><td><code>0x04</code></td><td><code>IPIP</code></td><td>IP-in-IP encapsulation / tunnels</td></tr>
+              <tr><td><code>6</code></td><td><code>0x06</code></td><td><code>TCP</code></td><td>Reliable byte-stream transport (SSH, HTTP/HTTPS, DBs, BGP)</td></tr>
+              <tr><td><code>17</code></td><td><code>0x11</code></td><td><code>UDP</code></td><td>Low-overhead datagrams (DNS, WireGuard, QUIC, NTP, VoIP)</td></tr>
+              <tr><td><code>41</code></td><td><code>0x29</code></td><td><code>IPv6</code></td><td>6in4 / IPv6-in-IPv4 tunneling</td></tr>
+              <tr><td><code>47</code></td><td><code>0x2F</code></td><td><code>GRE</code></td><td>Generic Routing Encapsulation tunnels</td></tr>
+              <tr><td><code>50</code></td><td><code>0x32</code></td><td><code>ESP</code></td><td>IPsec Encapsulating Security Payload</td></tr>
+              <tr><td><code>89</code></td><td><code>0x59</code></td><td><code>OSPF</code></td><td>Interior Gateway Protocol (link-state routing)</td></tr>
+              <tr><td><code>132</code></td><td><code>0x84</code></td><td><code>SCTP</code></td><td>Message-oriented multi-homing transport (telecom / WebRTC)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="sec-cli">
+      <div class="card">
+        <h3>Packet Inspection &amp; TTL / Fragmentation Commands</h3>
+        <div id="cli-list"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const NAV_GROUPS = [
+    {
+      name: "IPv4 Header",
+      items: [
+        { id: "sec-hdr", title: "Header Inspector", badge: "20-60B", sub: "Interactive 32-bit IPv4 header layout with DF/MF fragmentation, TTL, and DSCP/ECN presets." },
+        { id: "sec-protos", title: "Protocol Numbers", badge: "IANA", sub: "Key IP protocol numbers (ICMP=1, TCP=6, UDP=17, GRE=47, ESP=50, OSPF=89)." }
+      ]
+    },
+    {
+      name: "Diagnostics",
+      items: [
+        { id: "sec-cli", title: "tcpdump IP Filters", badge: "5 cmds", sub: "Inspecting TTL, fragmented packets, DF bit, and protocol headers." }
+      ]
+    }
+  ];
+
+  const PRESETS = [
+    {
+      id: "tcp_df",
+      label: "TCP + DF (1500B)",
+      ihl: "5 (20B)", dscp: "0 (CS0)", ecn: "00", totlen: "1500", idval: "0x4a12",
+      df: "1", mf: "0", offset: "0", ttl: "64", proto: "6 (TCP)", csum: "0x7c31",
+      src: "10.24.1.15", dst: "93.184.216.34",
+      note: "Standard Ethernet MTU packet with Don't Fragment (DF=1) enabled and TTL=64."
+    },
+    {
+      id: "udp_frag1",
+      label: "UDP Frag 1 (MF=1)",
+      ihl: "5 (20B)", dscp: "0 (CS0)", ecn: "00", totlen: "1500", idval: "0x910c",
+      df: "0", mf: "1", offset: "0 (byte 0)", ttl: "64", proto: "17 (UDP)", csum: "0x3e19",
+      src: "10.24.1.15", dst: "198.51.100.20",
+      note: "First fragment of a large UDP datagram: offset=0, MF=1 (more fragments follow), carrying 1480 bytes of UDP payload."
+    },
+    {
+      id: "udp_frag2",
+      label: "UDP Frag 2 (Offset 185)",
+      ihl: "5 (20B)", dscp: "0 (CS0)", ecn: "00", totlen: "520", idval: "0x910c",
+      df: "0", mf: "0", offset: "185 (byte 1480)", ttl: "64", proto: "17 (UDP)", csum: "0x420a",
+      src: "10.24.1.15", dst: "198.51.100.20",
+      note: "Final fragment of ID 0x910c: MF=0, Fragment Offset=185 (185 × 8 = byte 1480), carrying the remaining 500 bytes."
+    },
+    {
+      id: "ttl_exp",
+      label: "Low TTL (TTL=1)",
+      ihl: "5 (20B)", dscp: "46 (EF)", ecn: "10 (ECT1)", totlen: "84", idval: "0x1104",
+      df: "1", mf: "0", offset: "0", ttl: "1", proto: "1 (ICMP)", csum: "0xb802",
+      src: "10.24.1.15", dst: "1.1.1.1",
+      note: "TTL=1 decrements to 0 at the first router hop, causing the router to drop the packet and return ICMP Time Exceeded (Type 11)."
+    }
+  ];
+
+  const FIELD_INFO = {
+    ver: "<strong>Version (4 bits):</strong> Always <code>4</code> (<code>0100</code>) for IPv4.",
+    ihl: "<strong>IHL — Internet Header Length (4 bits):</strong> Header length in 32-bit words. <code>5</code> = 20 bytes (no IP options); max <code>15</code> = 60 bytes.",
+    dscp: "<strong>DSCP (6 bits):</strong> Differentiated Services Code Point used for QoS traffic classification (e.g., <code>0</code> Best Effort, <code>46</code> Expedited Forwarding).",
+    ecn: "<strong>ECN (2 bits):</strong> Explicit Congestion Notification (<code>00</code> non-ECT, <code>10</code>/<code>01</code> ECT capable, <code>11</code> Congestion Experienced).",
+    totlen: "<strong>Total Length (16 bits):</strong> Total IP packet size in bytes (IP header + upper-layer payload), up to 65,535 bytes.",
+    idval: "<strong>Identification (16 bits):</strong> Groups fragments belonging to the same original datagram during reassembly.",
+    res: "<strong>Reserved Flag (1 bit):</strong> Always <code>0</code>.",
+    df: "<strong>DF — Don't Fragment (1 bit):</strong> When <code>1</code>, routers must not fragment the packet; if too large for egress MTU, they drop it and send ICMP Fragmentation Needed.",
+    mf: "<strong>MF — More Fragments (1 bit):</strong> When <code>1</code>, additional fragments follow this packet; <code>0</code> indicates the final or unfragmented packet.",
+    offset: "<strong>Fragment Offset (13 bits):</strong> Byte offset of this fragment's payload relative to the start of the original payload, divided by <code>8</code>.",
+    ttl: "<strong>TTL — Time to Live (8 bits):</strong> Decremented by at least 1 at each routing hop; packet is discarded if it reaches <code>0</code>.",
+    proto: "<strong>Protocol (8 bits):</strong> Identifies the next-level protocol in the IP payload (<code>1</code>=ICMP, <code>6</code>=TCP, <code>17</code>=UDP).",
+    csum: "<strong>Header Checksum (16 bits):</strong> Covers the IPv4 header only (recomputed at every hop because <code>TTL</code> changes).",
+    src: "<strong>Source IPv4 Address (32 bits):</strong> Originating sender IP (may be rewritten by SNAT/MASQUERADE).",
+    dst: "<strong>Destination IPv4 Address (32 bits):</strong> Target recipient IP (may be rewritten by DNAT/port-forwarding)."
+  };
+
+  const CLI_COMMANDS = [
+    {
+      title: "Capture fragmented IPv4 packets (non-zero offset or MF bit set)",
+      cmd: "tcpdump -ni any '(ip[6:2] & 0x3fff) != 0'",
+      note: "Checks the lower 13 offset bits + MF bit across the 16-bit flags/offset field at ip[6:2]."
+    },
+    {
+      title: "Capture packets with Don't Fragment (DF) flag set",
+      cmd: "tcpdump -ni any '(ip[6] & 0x40) != 0'",
+      note: "Bit 0x40 of byte 6 in the IPv4 header corresponds to the DF flag."
+    },
+    {
+      title: "Filter packets by TTL value",
+      cmd: "tcpdump -ni any 'ip[8] <= 2'",
+      note: "Useful for tracing traceroute probes or detecting routing loops."
+    },
+    {
+      title: "Capture ICMP Fragmentation Needed (Type 3 Code 4) PMTUD messages",
+      cmd: "tcpdump -ni any 'icmp[0] == 3 and icmp[1] == 4'",
+      note: "Essential when diagnosing MTU blackholes over VPN/WireGuard/overlay links."
+    },
+    {
+      title: "Inspect IPv4 routing table and MTU per route",
+      cmd: "ip route show table all",
+      note: "Shows gateways, source selection, and per-route MTU overrides."
+    }
+  ];
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("ipv4_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("ipv4_ref_theme") || "auto");
+
+  const navEl = document.getElementById("nav-groups");
+  navEl.innerHTML = NAV_GROUPS.map(g => `
+    <h2>${g.name}</h2>
+    <div class="l">
+      ${g.items.map(it => `<button type="button" class="cmd-btn" data-sec="${it.id}"><span>${it.title}</span><span class="cnt">${it.badge}</span></button>`).join("")}
+    </div>
+  `).join("");
+
+  const allItems = NAV_GROUPS.flatMap(g => g.items);
+  function activateSection(id) {
+    const meta = allItems.find(x => x.id === id) || allItems[0];
+    document.querySelectorAll("#nav-groups .cmd-btn").forEach(b => b.classList.toggle("on", b.dataset.sec === meta.id));
+    document.querySelectorAll("main .section").forEach(s => s.classList.toggle("active", s.id === meta.id));
+    document.getElementById("sec-title").textContent = meta.title;
+    document.getElementById("sec-sub").textContent = meta.sub;
+  }
+  navEl.querySelectorAll(".cmd-btn").forEach(btn => btn.onclick = () => activateSection(btn.dataset.sec));
+
+  document.getElementById("bit-ruler").innerHTML = Array.from({ length: 32 }, (_, i) => `<div>${i}</div>`).join("");
+
+  let activePreset = PRESETS[0];
+  let selectedField = "df";
+  const presetBar = document.getElementById("preset-bar");
+  presetBar.innerHTML = PRESETS.map(p => `<button type="button" class="preset-btn" data-p="${p.id}">${p.label}</button>`).join("");
+
+  function renderHeader() {
+    presetBar.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.p === activePreset.id));
+    const p = activePreset;
+    const isFrag = p.mf === "1" || !p.offset.startsWith("0");
+
+    document.getElementById("ip-grid").innerHTML = `
+      <div class="hf c4" data-f="ver"><span class="fn">Ver</span><span class="fv">4</span><span class="fb">4b</span></div>
+      <div class="hf c4" data-f="ihl"><span class="fn">IHL</span><span class="fv">${p.ihl}</span><span class="fb">4b</span></div>
+      <div class="hf c6" data-f="dscp"><span class="fn">DSCP</span><span class="fv">${p.dscp}</span><span class="fb">6b</span></div>
+      <div class="hf c2" data-f="ecn"><span class="fn">ECN</span><span class="fv">${p.ecn}</span><span class="fb">2b</span></div>
+      <div class="hf c16" data-f="totlen"><span class="fn">Total Length</span><span class="fv">${p.totlen} bytes</span><span class="fb">16 bits</span></div>
+
+      <div class="hf c16" data-f="idval"><span class="fn">Identification</span><span class="fv">${p.idval}</span><span class="fb">16 bits</span></div>
+      <div class="hf c1" data-f="res"><span class="fn">R</span><span class="fv">0</span></div>
+      <div class="hf c1 ${p.df === "1" ? "hi" : ""}" data-f="df"><span class="fn">DF</span><span class="fv">${p.df}</span></div>
+      <div class="hf c1 ${p.mf === "1" ? "warn" : ""}" data-f="mf"><span class="fn">MF</span><span class="fv">${p.mf}</span></div>
+      <div class="hf c13 ${isFrag ? "warn" : ""}" data-f="offset"><span class="fn">Fragment Offset</span><span class="fv">${p.offset}</span><span class="fb">13 bits (x8B)</span></div>
+
+      <div class="hf c8 ${p.ttl === "1" ? "warn" : ""}" data-f="ttl"><span class="fn">TTL</span><span class="fv">${p.ttl}</span><span class="fb">8 bits</span></div>
+      <div class="hf c8" data-f="proto"><span class="fn">Protocol</span><span class="fv">${p.proto}</span><span class="fb">8 bits</span></div>
+      <div class="hf c16" data-f="csum"><span class="fn">Header Checksum</span><span class="fv">${p.csum}</span><span class="fb">16 bits</span></div>
+
+      <div class="hf c32" data-f="src"><span class="fn">Source IPv4 Address</span><span class="fv">${p.src}</span><span class="fb">32 bits</span></div>
+      <div class="hf c32" data-f="dst"><span class="fn">Destination IPv4 Address</span><span class="fv">${p.dst}</span><span class="fb">32 bits</span></div>
+    `;
+
+    document.getElementById("sim-summary").innerHTML = `
+      <div><span>Total Length</span><strong>${p.totlen} bytes</strong></div>
+      <div><span>Flags (DF / MF)</span><strong>DF=${p.df}, MF=${p.mf}</strong></div>
+      <div><span>Fragment Offset</span><strong>${p.offset}</strong></div>
+      <div><span>TTL / Protocol</span><strong>TTL=${p.ttl} · ${p.proto}</strong></div>
+    `;
+
+    const gridEl = document.getElementById("ip-grid");
+    gridEl.querySelectorAll(".hf").forEach(box => {
+      box.classList.toggle("sel", box.dataset.f === selectedField);
+      box.onclick = () => {
+        selectedField = box.dataset.f;
+        gridEl.querySelectorAll(".hf").forEach(b => b.classList.toggle("sel", b.dataset.f === selectedField));
+        updateDetail();
+      };
+    });
+    updateDetail();
+  }
+
+  function updateDetail() {
+    document.getElementById("field-detail").innerHTML = `
+      <div style="margin-bottom:6px"><strong>Preset (${activePreset.label}):</strong> ${activePreset.note}</div>
+      <div>${FIELD_INFO[selectedField] || ""}</div>
+    `;
+  }
+
+  presetBar.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.onclick = () => {
+      activePreset = PRESETS.find(x => x.id === btn.dataset.p) || PRESETS[0];
+      renderHeader();
+    };
+  });
+
+  const cliList = document.getElementById("cli-list");
+  cliList.innerHTML = CLI_COMMANDS.map((item, idx) => `
+    <div class="cmd-card">
+      <div class="cmd-top"><span class="cmd-title">${item.title}</span><button type="button" class="cp-btn" data-copy="${idx}">Copy</button></div>
+      <pre class="cli">${item.cmd}</pre>
+      <div class="cmd-note">${item.note}</div>
+    </div>
+  `).join("");
+  cliList.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.onclick = async () => {
+      try { await navigator.clipboard.writeText(CLI_COMMANDS[Number(btn.dataset.copy)].cmd); } catch (_) {}
+      const prev = btn.textContent; btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = prev, 1200);
+    };
+  });
+
+  renderHeader();
+  activateSection("sec-hdr");
+})();
+</script>
+</body>
+</html>
