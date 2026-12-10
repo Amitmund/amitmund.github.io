@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DNS Wire Header, Flags &amp; RCODE Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--ok:#0f766e;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{border-right:1px solid var(--line);padding:14px 10px 28px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1060px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:15px}
+.card h3{margin:0 0 8px;font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card p{margin:0 0 10px;font-size:14px}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--pan);margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font:700 11.5px/1.3 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+
+.preset-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.preset-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 10px;font:700 12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.preset-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hdr-scroll{overflow-x:auto;padding-bottom:4px}
+.dns-grid{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;min-width:680px}
+.hf{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:7px 5px;text-align:center;display:flex;flex-direction:column;gap:2px}
+.hf.hi{background:rgba(37,99,235,.15);border-color:var(--acc)}
+.hf.warn{background:rgba(180,83,9,.16);border-color:var(--warn)}
+.hf .fn{font:700 11px ui-monospace,Menlo,Consolas,monospace}
+.hf .fv{font:600 10.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.hf .fb{font:500 9.5px system-ui;color:var(--mut)}
+.c16{grid-column:span 16}.c4{grid-column:span 4}.c1{grid-column:span 1}
+.detail-box{margin-top:12px;padding:11px 13px;border-radius:8px;background:var(--accs);border:1px solid var(--acc);font-size:13.5px}
+@media (max-width:780px){.app{grid-template-columns:1fr}main{padding:16px 14px 64px}}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="DNS header sections">
+    <div class="hdr">
+      <h1>dns header</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2>DNS Wire Header, Flags &amp; Response Codes (RFC 1035)</h2>
+      <p>Fixed 12-byte DNS header (Transaction ID, 16-bit Flags word, and 4 section counts) plus truncation and RCODEs.</p>
+    </div>
+
+    <div class="card">
+      <h3>1. Interactive 12-Byte DNS Header Inspector</h3>
+      <div class="preset-bar" id="preset-bar"></div>
+      <div class="hdr-scroll"><div class="dns-grid" id="dns-grid"></div></div>
+      <div class="detail-box" id="detail-box"></div>
+    </div>
+
+    <div class="card">
+      <h3>2. Key DNS Header Flags &amp; RCODEs</h3>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Field / Code</th><th>Meaning</th><th>Operational Note</th></tr></thead>
+          <tbody>
+            <tr><td><code>QR</code> (0 / 1)</td><td>Query (<code>0</code>) vs. Response (<code>1</code>)</td><td>Distinguishes client requests from resolver/authoritative answers.</td></tr>
+            <tr><td><code>TC</code> (Truncation)</td><td>Message truncated at transport limit (e.g., 512B UDP)</td><td>Signals client to retry query over <strong>TCP</strong> (or EDNS0 larger buffer).</td></tr>
+            <tr><td><code>RD</code> / <code>RA</code></td><td>Recursion Desired / Recursion Available</td><td>Client requests recursive lookup (<code>RD=1</code>); server confirms support (<code>RA=1</code>).</td></tr>
+            <tr><td><code>RCODE = 0</code> (<code>NOERROR</code>)</td><td>Query succeeded (may still have 0 answers for NODATA)</td><td>Check answer/authority counts rather than assuming records exist.</td></tr>
+            <tr><td><code>RCODE = 3</code> (<code>NXDOMAIN</code>)</td><td>Domain name does not exist</td><td>Cached negatively according to SOA minimum TTL.</td></tr>
+            <tr><td><code>RCODE = 2</code> (<code>SERVFAIL</code>)</td><td>Upstream/authoritative failure or DNSSEC validation error</td><td>High <code>SERVFAIL</code> spikes often point to upstream timeouts or broken DNSSEC.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>window.REF_DOCS = [];</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  document.getElementById("nav-groups").innerHTML = `<h2>DNS Reference</h2><div class="l"><button type="button" class="cmd-btn on"><span>12-Byte Wire Header</span><span class="cnt">RFC 1035</span></button></div>`;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("dns_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("dns_ref_theme") || "auto");
+
+  const PRESETS = [
+    { id: "q", label: "Standard Query (RD=1)", txid: "0x1a2b", qr: "0", op: "0", aa: "0", tc: "0", rd: "1", ra: "0", z: "0", rcode: "0", qd: "1", an: "0", ns: "0", ar: "1", note: "Typical stub-to-resolver query with RD=1 and AR=1 (EDNS0 OPT record)." },
+    { id: "resp", label: "Answer (QR=1, NOERROR)", txid: "0x1a2b", qr: "1", op: "0", aa: "0", tc: "0", rd: "1", ra: "1", z: "0", rcode: "0", qd: "1", an: "1", ns: "0", ar: "0", note: "Recursive resolver reply with ANCOUNT=1 and RCODE=0 (NOERROR)." },
+    { id: "tc", label: "Truncated (TC=1)", txid: "0x7e41", qr: "1", op: "0", aa: "1", tc: "1", rd: "1", ra: "1", z: "0", rcode: "0", qd: "1", an: "6", ns: "2", ar: "0", note: "Response exceeded UDP packet limit (TC=1); resolver/client switches to TCP for full answer set." },
+    { id: "nx", label: "NXDOMAIN (RCODE=3)", txid: "0x3c90", qr: "1", op: "0", aa: "0", tc: "0", rd: "1", ra: "1", z: "0", rcode: "3", qd: "1", an: "0", ns: "1", ar: "0", note: "Non-existent name (RCODE=3), typically accompanied by an SOA record in the Authority section (NSCOUNT=1)." }
+  ];
+
+  let active = PRESETS[0];
+  const bar = document.getElementById("preset-bar");
+  bar.innerHTML = PRESETS.map(p => `<button type="button" class="preset-btn" data-p="${p.id}">${p.label}</button>`).join("");
+
+  function render() {
+    bar.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.p === active.id));
+    const p = active;
+    document.getElementById("dns-grid").innerHTML = `
+      <div class="hf c16"><span class="fn">Transaction ID</span><span class="fv">${p.txid}</span><span class="fb">16 bits</span></div>
+      <div class="hf c1 ${p.qr === "1" ? "hi" : ""}"><span class="fn">QR</span><span class="fv">${p.qr}</span></div>
+      <div class="hf c4"><span class="fn">Opcode</span><span class="fv">${p.op}</span><span class="fb">4b</span></div>
+      <div class="hf c1"><span class="fn">AA</span><span class="fv">${p.aa}</span></div>
+      <div class="hf c1 ${p.tc === "1" ? "warn" : ""}"><span class="fn">TC</span><span class="fv">${p.tc}</span></div>
+      <div class="hf c1 ${p.rd === "1" ? "hi" : ""}"><span class="fn">RD</span><span class="fv">${p.rd}</span></div>
+      <div class="hf c1 ${p.ra === "1" ? "hi" : ""}"><span class="fn">RA</span><span class="fv">${p.ra}</span></div>
+      <div class="hf c3"><span class="fn">Z</span><span class="fv">${p.z}</span><span class="fb">3b</span></div>
+      <div class="hf c4 ${p.rcode !== "0" ? "warn" : ""}"><span class="fn">RCODE</span><span class="fv">${p.rcode}</span><span class="fb">4b</span></div>
+
+      <div class="hf c16"><span class="fn">QDCOUNT (Questions)</span><span class="fv">${p.qd}</span><span class="fb">16 bits</span></div>
+      <div class="hf c16"><span class="fn">ANCOUNT (Answers)</span><span class="fv">${p.an}</span><span class="fb">16 bits</span></div>
+      <div class="hf c16"><span class="fn">NSCOUNT (Authority)</span><span class="fv">${p.ns}</span><span class="fb">16 bits</span></div>
+      <div class="hf c16"><span class="fn">ARCOUNT (Additional)</span><span class="fv">${p.ar}</span><span class="fb">16 bits</span></div>
+    `;
+    document.getElementById("detail-box").innerHTML = `<strong>${p.label}:</strong> ${p.note}`;
+  }
+  bar.querySelectorAll(".preset-btn").forEach(b => b.onclick = () => { active = PRESETS.find(x => x.id === b.dataset.p) || PRESETS[0]; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
