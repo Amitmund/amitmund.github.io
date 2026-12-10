@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ICMP Header, Types &amp; PMTUD Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--ok:#0f766e;--warn:#b45309;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;--warn:#fbbf24;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;--warn:#fbbf24;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{border-right:1px solid var(--line);padding:14px 10px 28px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1060px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+.section{display:none}.section.active{display:block}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 17px;margin-bottom:15px}
+.card h3{margin:0 0 8px;font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card p{margin:0 0 10px;font-size:14px}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--pan);margin:10px 0 14px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font:700 11.5px/1.3 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+
+.preset-bar{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.preset-btn{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:5px 10px;font:700 12px ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.preset-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.hdr-scroll{overflow-x:auto;padding-bottom:4px}
+.icmp-grid{display:grid;grid-template-columns:repeat(32,1fr);gap:3px;min-width:640px}
+.hf{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:8px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.hf:hover,.hf.sel{border-color:var(--acc);background:var(--accs)}
+.hf .fn{font:700 11.5px ui-monospace,Menlo,Consolas,monospace}
+.hf .fv{font:600 11px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.hf .fb{font:500 10px system-ui;color:var(--mut)}
+.c8{grid-column:span 8}.c16{grid-column:span 16}.c32{grid-column:span 32}
+.field-detail{margin-top:12px;padding:11px 13px;border-radius:8px;background:var(--accs);border:1px solid var(--acc);font-size:13.5px}
+@media (max-width:780px){.app{grid-template-columns:1fr}main{padding:16px 14px 64px}}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="ICMP header sections">
+    <div class="hdr">
+      <h1>icmp header</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2 id="sec-title">ICMP Header, Types &amp; Path MTU Discovery</h2>
+      <p id="sec-sub">8-byte common ICMP header (Type, Code, Checksum, Rest of Header) and essential Type/Code meanings.</p>
+    </div>
+
+    <div class="section active" id="sec-hdr">
+      <div class="card">
+        <h3>1. Interactive 8-Byte ICMP Header Inspector</h3>
+        <p>ICMP sits above IP (protocol <code>1</code> in IPv4) for control and error reporting. Notice how the 32-bit "Rest of Header" changes meaning by message type:</p>
+        <div class="preset-bar" id="preset-bar"></div>
+        <div class="hdr-scroll"><div class="icmp-grid" id="icmp-grid"></div></div>
+        <div class="field-detail" id="field-detail"></div>
+      </div>
+
+      <div class="card">
+        <h3>2. Key ICMP Types &amp; Codes</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Code</th><th>Meaning</th><th>SRE Relevance</th></tr></thead>
+            <tbody>
+              <tr><td><code>8</code></td><td><code>0</code></td><td>Echo Request</td><td>Outbound <code>ping</code> probe</td></tr>
+              <tr><td><code>0</code></td><td><code>0</code></td><td>Echo Reply</td><td>Response to <code>ping</code></td></tr>
+              <tr><td><code>3</code></td><td><code>4</code></td><td>Destination Unreachable — Fragmentation Needed (DF set)</td><td>Crucial for PMTUD; blocking it breaks large TCP transfers over tunnels</td></tr>
+              <tr><td><code>3</code></td><td><code>3</code></td><td>Destination Unreachable — Port Unreachable</td><td>UDP port closed on target host</td></tr>
+              <tr><td><code>11</code></td><td><code>0</code></td><td>Time Exceeded — TTL Expired in Transit</td><td><code>traceroute</code> hop marker or routing loop</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>window.REF_DOCS = [];</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const NAV_GROUPS = [
+    { name: "ICMP Reference", items: [{ id: "sec-hdr", title: "Header & Types", badge: "8 bytes", sub: "ICMP Type, Code, Checksum, and Rest-of-Header across Echo, PMTUD, and TTL Exceeded." }] }
+  ];
+  const PRESETS = [
+    { id: "echo_req", label: "Echo Request (8/0)", type: "8", code: "0", csum: "0x4d5b", rest: "Identifier (16b) + Sequence (16b)", detail: "Ping request: Identifier and Sequence correlate replies back to the sender process." },
+    { id: "pmtud", label: "Frag Needed (3/4)", type: "3", code: "4", csum: "0x2a10", rest: "Unused (16b) + Next-Hop MTU (16b)", detail: "Router reports next-hop MTU (e.g., 1420) when a DF=1 packet exceeds egress link MTU." },
+    { id: "time_exc", label: "TTL Exceeded (11/0)", type: "11", code: "0", csum: "0x7c04", rest: "Unused (32 bits)", detail: "Returned when an in-flight packet's TTL reaches 0; payload includes original IP header + first 8 bytes of L4 header." }
+  ];
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("icmp_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("icmp_ref_theme") || "auto");
+
+  const navEl = document.getElementById("nav-groups");
+  navEl.innerHTML = NAV_GROUPS.map(g => `<h2>${g.name}</h2><div class="l">${g.items.map(it => `<button type="button" class="cmd-btn on" data-sec="${it.id}"><span>${it.title}</span><span class="cnt">${it.badge}</span></button>`).join("")}</div>`).join("");
+
+  let active = PRESETS[0];
+  const bar = document.getElementById("preset-bar");
+  bar.innerHTML = PRESETS.map(p => `<button type="button" class="preset-btn" data-p="${p.id}">${p.label}</button>`).join("");
+
+  function render() {
+    bar.querySelectorAll(".preset-btn").forEach(b => b.classList.toggle("active", b.dataset.p === active.id));
+    document.getElementById("icmp-grid").innerHTML = `
+      <div class="hf c8"><span class="fn">Type</span><span class="fv">${active.type}</span><span class="fb">8 bits</span></div>
+      <div class="hf c8"><span class="fn">Code</span><span class="fv">${active.code}</span><span class="fb">8 bits</span></div>
+      <div class="hf c16"><span class="fn">Checksum</span><span class="fv">${active.csum}</span><span class="fb">16 bits</span></div>
+      <div class="hf c32"><span class="fn">Rest of Header</span><span class="fv">${active.rest}</span><span class="fb">32 bits (Bytes 4–7)</span></div>
+    `;
+    document.getElementById("field-detail").innerHTML = `<strong>${active.label}:</strong> ${active.detail}`;
+  }
+  bar.querySelectorAll(".preset-btn").forEach(b => b.onclick = () => { active = PRESETS.find(x => x.id === b.dataset.p) || PRESETS[0]; render(); });
+  render();
+})();
+</script>
+</body>
+</html>
