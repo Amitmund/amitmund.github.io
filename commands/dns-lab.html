@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive DNS Lab — Records, Authoritative vs Recursive &amp; CLI</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:255px minmax(340px, 460px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.rec-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+.rec-tbl th,.rec-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.rec-tbl th{background:var(--pan);font-size:11px;text-transform:uppercase;color:var(--mut)}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:230px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="DNS interactive lab lessons">
+    <div class="hdr">
+      <h1>dns lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 10</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated DNS state">
+      <div class="stat-pill"><span>Zone Records</span><strong id="st-records">10</strong></div>
+      <div class="stat-pill"><span>Resolver Cache</span><strong id="st-cache">0</strong></div>
+      <div class="stat-pill"><span>Auth NS</span><strong id="st-auth">ns1.sretoolkit.com</strong></div>
+      <div class="stat-pill"><span>Recursive NS</span><strong id="st-rec">1.1.1.1</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">sre@ubuntu-lab:~/dns-lab (auth + recursive sim)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">sre@dns:~$</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type dig / drill / host / nslookup command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const RECORD_MATRIX = [
+    { type: "A", diff: "Maps hostname -> 32-bit IPv4", use: "Web/API/SSH endpoints, ingress/LB IPs" },
+    { type: "AAAA", diff: "Maps hostname -> 128-bit IPv6", use: "Dual-stack or IPv6-only endpoints" },
+    { type: "CNAME", diff: "Canonical alias -> another domain name (no other types at same label)", use: "Subdomain aliases (www -> cdn/ingress target); cannot sit at zone apex" },
+    { type: "NS", diff: "Delegates zone/subdomain -> authoritative name servers", use: "Registrar delegation & sub-zone authority" },
+    { type: "SOA", diff: "Start of Authority (primary NS, admin RNAME, serial, refresh/retry/expire, min TTL)", use: "Zone metadata, transfer/cache floor, negative caching" },
+    { type: "MX", diff: "Mail exchangers + numeric priority (lower = preferred)", use: "Inbound SMTP routing for domain mail" },
+    { type: "TXT", diff: "Arbitrary text strings (up to 255-byte chunks)", use: "SPF, DKIM, DMARC, domain ownership & ACME DNS-01" },
+    { type: "PTR", diff: "Reverse mapping IP -> hostname (in-addr.arpa / ip6.arpa)", use: "Reverse DNS, mail PTR checks, log enrichment" },
+    { type: "SRV", diff: "Service + protocol + target host + port + priority/weight", use: "SIP, LDAP/Kerberos, XMPP, service discovery" },
+    { type: "CAA", diff: "Restricts which CAs may issue TLS certificates for domain", use: "Certificate issuance policy (letsencrypt.org, digicert.com, etc.)" }
+  ];
+
+  const LESSONS = [
+    {
+      group: "1. Auth vs Recursive",
+      id: "d1",
+      title: "1. Authoritative vs Recursive",
+      badge: "Step 1",
+      heading: "Start Here: Authoritative DNS vs Recursive Resolver",
+      body: "<strong>Authoritative DNS</strong> holds the source-of-truth zone records and answers with the <code>aa</code> (Authoritative Answer) flag. A <strong>Recursive Resolver</strong> (like <code>1.1.1.1</code> or <code>8.8.8.8</code>) walks Root -> TLD -> Authoritative on the client's behalf, caches answers by TTL, and sets <code>ra</code> (Recursion Available).",
+      whatToSee: "On <code>@ns1.sretoolkit.com</code> (Auth): <code>flags: qr aa</code> and full configured TTL (e.g. <code>300</code>). On <code>@1.1.1.1</code> (Recursive): <code>flags: qr rd ra</code> and a counting-down cached TTL.",
+      nextSteps: "Query <code>A</code>, <code>AAAA</code>, and <code>CNAME</code> records and compare how aliases chain.",
+      task: "Query authoritative NS (<code>dig @ns1.sretoolkit.com sretoolkit.com A</code>) and recursive resolver (<code>dig @1.1.1.1 sretoolkit.com A</code>).",
+      sampleCmd: "dig @ns1.sretoolkit.com sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A",
+      hint: "Run <code>dig @ns1.sretoolkit.com sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A</code>.",
+      concepts: [
+        "Authoritative servers do not recurse for arbitrary internet domains; they answer for zones they host.",
+        "Recursive resolvers cache negative responses (<code>NXDOMAIN</code> / <code>NODATA</code>) using the zone's <code>SOA</code> minimum/negative TTL."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedAuth && state.queriedRecursive
+    },
+    {
+      group: "2. Address & Alias Records",
+      id: "d2",
+      title: "2. A, AAAA & CNAME",
+      badge: "Step 2",
+      heading: "Compare A, AAAA, and CNAME Records",
+      body: "<code>A</code> points to IPv4, <code>AAAA</code> points to IPv6, and <code>CNAME</code> points a name to another domain name (which then resolves to <code>A</code>/<code>AAAA</code>). Remember: RFC forbids a <code>CNAME</code> from coexisting with other record types at the exact same name—so you cannot put a standard <code>CNAME</code> at the apex (<code>example.com</code>) if <code>NS</code> or <code>MX</code> exists there.",
+      whatToSee: "<code>A</code> returns IPv4, <code>AAAA</code> returns IPv6, and <code>CNAME</code> on <code>www.sretoolkit.com</code> chains to <code>edge.sretoolkit.com</code> before resolving to an IP.",
+      nextSteps: "Inspect zone delegation (<code>NS</code>) and zone metadata (<code>SOA</code>).",
+      task: "Query <code>A</code>, <code>AAAA</code>, and <code>CNAME</code> for <code>www.sretoolkit.com</code>.",
+      sampleCmd: "dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 api.sretoolkit.com AAAA",
+      hint: "Run <code>dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 api.sretoolkit.com AAAA</code>.",
+      concepts: [
+        "Each hop in a <code>CNAME</code> chain adds lookup latency and is bounded by its own TTL.",
+        "Cloud DNS providers offer proprietary ALIAS/ANAME flattening at the apex to simulate CNAME behavior without violating RFC rules."
+      ],
+      showMatrix: true,
+      check: (state) => state.queriedTypes.has("CNAME") && state.queriedTypes.has("AAAA")
+    },
+    {
+      group: "2. Address & Alias Records",
+      id: "d3",
+      title: "3. NS & SOA Records",
+      badge: "Step 3",
+      heading: "Zone Delegation (NS) & Start of Authority (SOA)",
+      body: "<code>NS</code> records define which name servers are authoritative for a domain or delegated subdomain. Every zone has one <code>SOA</code> record containing primary NS, admin email (<code>.</code> replaces <code>@</code>), serial number, and refresh/retry/expire/negative-cache timers.",
+      whatToSee: "<code>NS</code> lists <code>ns1.sretoolkit.com</code> and <code>ns2.sretoolkit.com</code>; <code>SOA</code> shows serial <code>2026121001</code> and negative cache TTL.",
+      nextSteps: "Inspect mail routing (<code>MX</code>) and policy/verification records (<code>TXT</code>).",
+      task: "Query <code>NS</code> and <code>SOA</code> records for <code>sretoolkit.com</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com NS && dig @ns1.sretoolkit.com sretoolkit.com SOA",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com NS && dig @ns1.sretoolkit.com sretoolkit.com SOA</code>.",
+      concepts: [
+        "Increment the <code>SOA</code> serial whenever editing a zone so secondary name servers or zone syncs detect updates.",
+        "Parent TLD servers hold glue/delegation <code>NS</code> records; mismatch between registrar <code>NS</code> and zone <code>NS</code> causes delegation issues."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("NS") && state.queriedTypes.has("SOA")
+    },
+    {
+      group: "3. Mail, Policy & Reverse",
+      id: "d4",
+      title: "4. MX & TXT Records",
+      badge: "Step 4",
+      heading: "Mail Routing (MX) & Policy/Verification (TXT)",
+      body: "<code>MX</code> directs incoming email to mail servers using numeric priority (lower number = higher priority). <code>TXT</code> holds text policies and verification tokens—most notably <strong>SPF</strong>, <strong>DKIM</strong>, <strong>DMARC</strong> (<code>_dmarc.&lt;domain&gt;</code>), and ACME DNS-01 challenges (<code>_acme-challenge.&lt;domain&gt;</code>).",
+      whatToSee: "<code>MX</code> priority + mail host; <code>TXT</code> strings such as <code>v=spf1 ...</code> and <code>v=DMARC1 ...</code>.",
+      nextSteps: "Inspect reverse lookups (<code>PTR</code>), service discovery (<code>SRV</code>), and certificate authority policy (<code>CAA</code>).",
+      task: "Query <code>MX</code> and <code>TXT</code> records for <code>sretoolkit.com</code> and <code>_dmarc.sretoolkit.com</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com MX && dig @1.1.1.1 _dmarc.sretoolkit.com TXT",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com MX && dig @1.1.1.1 _dmarc.sretoolkit.com TXT</code>.",
+      concepts: [
+        "<code>MX</code> targets must resolve to <code>A</code>/<code>AAAA</code> records—never point an <code>MX</code> directly to a <code>CNAME</code>.",
+        "Multiple <code>TXT</code> records can exist on one name (for example, SPF plus site verification tokens)."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("MX") && state.queriedTypes.has("TXT")
+    },
+    {
+      group: "3. Mail, Policy & Reverse",
+      id: "d5",
+      title: "5. PTR, SRV & CAA Records",
+      badge: "Step 5",
+      heading: "Reverse DNS (PTR), Service Records (SRV) & CAA",
+      body: "<code>PTR</code> maps an IP address back to a domain name (under <code>in-addr.arpa</code> for IPv4 or <code>ip6.arpa</code> for IPv6). <code>SRV</code> encodes service/protocol/port/weight/priority. <code>CAA</code> declares which Certificate Authorities are allowed to issue certs for the domain.",
+      whatToSee: "<code>PTR</code> hostname for <code>93.184.216.34</code> (queried as <code>34.216.184.93.in-addr.arpa</code>), <code>SRV</code> priority/weight/port/target, and <code>CAA</code> issuer tag.",
+      nextSteps: "Inspect <code>NXDOMAIN</code> vs <code>NODATA</code> and cache TTL behavior across authoritative vs recursive.",
+      task: "Query <code>PTR</code> for <code>34.216.184.93.in-addr.arpa</code> and <code>CAA</code> for <code>sretoolkit.com</code>.",
+      sampleCmd: "dig @1.1.1.1 34.216.184.93.in-addr.arpa PTR && dig @1.1.1.1 sretoolkit.com CAA",
+      hint: "Run <code>dig @1.1.1.1 34.216.184.93.in-addr.arpa PTR && dig @1.1.1.1 sretoolkit.com CAA</code>.",
+      concepts: [
+        "IPv4 reverse names reverse the four octets before <code>.in-addr.arpa</code> (<code>dig -x 93.184.216.34</code> builds this automatically).",
+        "If no <code>CAA</code> record exists, any public CA may issue; if <code>CAA</code> exists, only listed CAs (plus account/validation constraints) are permitted."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("PTR") && state.queriedTypes.has("CAA")
+    },
+    {
+      group: "4. Response Codes & Caching",
+      id: "d6",
+      title: "6. NXDOMAIN vs NODATA & TTL",
+      badge: "Step 6",
+      heading: "NXDOMAIN vs NODATA, SERVFAIL & Cache TTL",
+      body: "<code>NXDOMAIN</code> means the queried domain name does not exist at all. <code>NOERROR</code> with 0 answers (<code>NODATA</code>) means the name <em>exists</em>, but has no records of the requested <code>TYPE</code>. Recursive caches count down TTL on repeated queries until expiry.",
+      whatToSee: "Query a nonexistent name to see <code>status: NXDOMAIN</code>, and query an existing name for an absent record type to see <code>status: NOERROR</code> with <code>ANSWER: 0</code>.",
+      nextSteps: "Practice <code>+short</code>, <code>+noall +answer</code>, <code>host</code>, and <code>nslookup</code> for fast SRE scripting.",
+      task: "Query a nonexistent subdomain (<code>missing.sretoolkit.com A</code>) and an absent record type (<code>sretoolkit.com SRV</code>).",
+      sampleCmd: "dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV",
+      hint: "Run <code>dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV</code>.",
+      concepts: [
+        "Confusing <code>NXDOMAIN</code> with <code>NODATA</code> is a classic debugging trap: if <code>A</code> is <code>NXDOMAIN</code>, the name doesn't exist; if <code>AAAA</code> is <code>NOERROR</code> with 0 answers, it simply has no IPv6 record.",
+        "Lower TTL before a planned migration or failover, then raise TTL back afterward to reduce resolver load."
+      ],
+      showMatrix: false,
+      check: (state) => state.sawNxdomain && state.sawNodata
+    }
+  ];
+
+  function initialState() {
+    return {
+      records: [
+        { name: "sretoolkit.com", type: "A", ttl: 300, value: "93.184.216.34" },
+        { name: "sretoolkit.com", type: "AAAA", ttl: 300, value: "2606:2800:220:1:248:1893:25c8:1946" },
+        { name: "sretoolkit.com", type: "NS", ttl: 86400, value: "ns1.sretoolkit.com." },
+        { name: "sretoolkit.com", type: "NS", ttl: 86400, value: "ns2.sretoolkit.com." },
+        { name: "sretoolkit.com", type: "SOA", ttl: 3600, value: "ns1.sretoolkit.com. hostmaster.sretoolkit.com. 2026121001 7200 900 1209600 300" },
+        { name: "sretoolkit.com", type: "MX", ttl: 3600, value: "10 mail1.sretoolkit.com." },
+        { name: "sretoolkit.com", type: "TXT", ttl: 600, value: '"v=spf1 ip4:93.184.216.0/24 -all"' },
+        { name: "_dmarc.sretoolkit.com", type: "TXT", ttl: 600, value: '"v=DMARC1; p=quarantine; rua=mailto:dmarc@sretoolkit.com"' },
+        { name: "www.sretoolkit.com", type: "CNAME", ttl: 300, value: "edge.sretoolkit.com." },
+        { name: "edge.sretoolkit.com", type: "A", ttl: 120, value: "198.51.100.10" },
+        { name: "api.sretoolkit.com", type: "AAAA", ttl: 300, value: "2001:db8:443::10" },
+        { name: "34.216.184.93.in-addr.arpa", type: "PTR", ttl: 3600, value: "edge-93-184-216-34.sretoolkit.com." },
+        { name: "sretoolkit.com", type: "CAA", ttl: 3600, value: '0 issue "letsencrypt.org"' }
+      ],
+      cache: new Map(), // key: `${name}|${type}` -> { remainingTtl, hits }
+      queriedAuth: false,
+      queriedRecursive: false,
+      queriedTypes: new Set(),
+      sawNxdomain: false,
+      sawNodata: false
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  let history = [];
+  let histIdx = -1;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("dns_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("dns_lab_theme") || "auto");
+
+  const termOut = document.getElementById("term-out");
+  const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
+
+  function printLine(html, cls = "") {
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateStats() {
+    document.getElementById("st-records").textContent = state.records.length;
+    document.getElementById("st-cache").textContent = state.cache.size;
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const matrixHtml = l.showMatrix ? `
+      <div class="concept-card">
+        <h4>DNS Record Types Comparison</h4>
+        <table class="rec-tbl">
+          <thead><tr><th>Type</th><th>Key Difference</th><th>Primary Use</th></tr></thead>
+          <tbody>
+            ${RECORD_MATRIX.map(r => `<tr><td><code>${r.type}</code></td><td>${r.diff}</td><td>${r.use}</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    ` : "";
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      ${matrixHtml}
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeLine(l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function runDigQuery(rawArgs) {
+    let server = "1.1.1.1";
+    let qname = "";
+    let qtype = "A";
+    let shortOut = false;
+
+    for (const tok of rawArgs) {
+      if (tok.startsWith("@")) server = tok.slice(1);
+      else if (tok === "+short") shortOut = true;
+      else if (tok.startsWith("+")) {}
+      else if (!qname) qname = tok.replace(/\.$/, "");
+      else qtype = tok.toUpperCase();
+    }
+
+    if (!qname) {
+      printLine(`<span class="t-err">usage: dig [@server] name [type] [+short]</span>`);
+      return;
+    }
+
+    const isAuth = server.startsWith("ns1") || server.startsWith("ns2");
+    if (isAuth) state.queriedAuth = true;
+    else state.queriedRecursive = true;
+    state.queriedTypes.add(qtype);
+
+    const nameExists = state.records.some(r => r.name === qname);
+    const matches = state.records.filter(r => r.name === qname && r.type === qtype);
+
+    if (!nameExists) {
+      state.sawNxdomain = true;
+      printLine(
+        `<span class="t-warn">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"})\n` +
+        `;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 40912\n` +
+        `;; flags: qr ${isAuth ? "aa" : "rd ra"}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n` +
+        `;; AUTHORITY SECTION:\nsretoolkit.com.         300     IN      SOA     ns1.sretoolkit.com. hostmaster.sretoolkit.com. 2026121001 7200 900 1209600 300</span>`
+      );
+      return;
+    }
+
+    if (!matches.length) {
+      state.sawNodata = true;
+      printLine(
+        `<span class="t-info">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"}) — NODATA\n` +
+        `;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40913\n` +
+        `;; flags: qr ${isAuth ? "aa" : "rd ra"}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0</span>`
+      );
+      return;
+    }
+
+    const cacheKey = `${qname}|${qtype}`;
+    let ttl = matches[0].ttl;
+    if (!isAuth) {
+      const prev = state.cache.get(cacheKey);
+      if (prev) {
+        prev.hits += 1;
+        prev.remainingTtl = Math.max(15, prev.remainingTtl - 25);
+        ttl = prev.remainingTtl;
+      } else {
+        state.cache.set(cacheKey, { remainingTtl: ttl, hits: 1 });
+      }
+    }
+
+    if (shortOut) {
+      printLine(matches.map(m => esc(m.value)).join("\n"));
+      return;
+    }
+
+    const ansLines = matches.map(m =>
+      `${esc(m.name)}.`.padEnd(28) + `${String(ttl).padEnd(8)}IN      ${m.type.padEnd(8)}${esc(m.value)}`
+    );
+
+    printLine(
+      `<span class="t-dim">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"})</span>\n` +
+      `;; ->>HEADER<<- opcode: QUERY, status: <span class="t-ok">NOERROR</span>, id: 51204\n` +
+      `;; flags: qr ${isAuth ? "<span class='t-ok'>aa</span>" : "rd <span class='t-info'>ra</span>"}; QUERY: 1, ANSWER: ${matches.length}, AUTHORITY: 0, ADDITIONAL: 0\n` +
+      `;; ANSWER SECTION:\n<span class="t-ok">${ansLines.join("\n")}</span>`
+    );
+  }
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+    if (trimmed === "help") {
+      printLine(
+        `<span class="t-info">Supported DNS lab commands:</span>\n` +
+        `  dig [@server] &lt;name&gt; [A|AAAA|CNAME|NS|SOA|MX|TXT|PTR|CAA|SRV] [+short]\n` +
+        `  records / zone          (list simulated zone records)\n` +
+        `  cache                   (show recursive cache entries)\n` +
+        `  clear | help`
+      );
+      return;
+    }
+
+    const parts = trimmed.split(/\s+/);
+    const cmd = parts[0];
+
+    if (cmd === "dig" || cmd === "drill") {
+      runDigQuery(parts.slice(1));
+      return;
+    }
+    if (cmd === "host" || cmd === "nslookup") {
+      const target = parts.find(p => !p.startsWith("-")) ? parts.slice(1).filter(p => !p.startsWith("-")) : [];
+      if (target.length) runDigQuery([target[target.length - 1], target[1] || "A"]);
+      return;
+    }
+    if (cmd === "records" || cmd === "zone") {
+      printLine(state.records.map(r => `${r.name.padEnd(30)} ${String(r.ttl).padEnd(6)} ${r.type.padEnd(7)} ${r.value}`).join("\n"));
+      return;
+    }
+    if (cmd === "cache") {
+      if (!state.cache.size) { printLine(`<span class="t-dim">(recursive cache empty)</span>`); return; }
+      const entries = [];
+      state.cache.forEach((v, k) => entries.push(`${k.padEnd(32)} remainingTTL=${v.remainingTtl}s  hits=${v.hits}`));
+      printLine(entries.join("\n"));
+      return;
+    }
+
+    printLine(`<span class="t-warn">Simulated DNS shell: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">sre@dns:~$</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      submitCurrentInput();
+    } else if (ev.key === "ArrowUp") {
+      if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); }
+    } else if (ev.key === "ArrowDown") {
+      if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; }
+      else { histIdx = -1; termInput.value = ""; }
+      ev.preventDefault();
+    } else if (ev.key === "Tab") {
+      ev.preventDefault();
+      const v = termInput.value;
+      const sample = LESSONS[activeLessonIdx].sampleCmd;
+      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => {
+    if (!ev.target.closest("button")) termInput.focus();
+  });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">DNS interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Interactive DNS SRE Lab!</span>`);
+  printLine(`<span class="t-dim">Explore A, AAAA, CNAME, NS, SOA, MX, TXT, PTR, and CAA records, compare Authoritative (@ns1) vs Recursive (@1.1.1.1) responses, and inspect NXDOMAIN vs NODATA.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
