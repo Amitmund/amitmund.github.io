@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OSI Layer-by-Layer Commands Reference (L1–L8)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;--ok:#0f766e;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;--ok:#2dd4bf;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{border-right:1px solid var(--line);padding:14px 10px 28px;background:var(--pan);overflow:auto;max-height:100vh;position:sticky;top:0}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;text-align:left;background:none;border:0;border-radius:7px;padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1060px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+.cmd-card{background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:10px}
+.cmd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cmd-title{font:700 13.5px system-ui}
+.cp-btn{border:1px solid var(--line);background:var(--bg);color:var(--acc);border-radius:5px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer}
+.cp-btn:hover{background:var(--accs)}
+pre.cli{margin:0;background:var(--out);color:var(--outt);padding:9px 11px;border-radius:7px;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.cmd-note{margin-top:6px;font-size:12.5px;color:var(--mut)}
+@media (max-width:780px){.app{grid-template-columns:1fr}main{padding:16px 14px 64px}}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="OSI layers L1 to L8">
+    <div class="hdr">
+      <h1>osi l1–l8 cmds</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2 id="sec-title">Layer 1 — Physical &amp; NIC Hardware</h2>
+      <p id="sec-sub">Link state, speed/duplex, transceiver/driver info, ring buffers, and offload settings.</p>
+    </div>
+    <div id="layer-cmds"></div>
+  </main>
+</div>
+
+<script>window.REF_DOCS = [];</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LAYERS = [
+    {
+      id: "l1", badge: "L1", title: "Layer 1 — Physical & NIC Hardware",
+      sub: "Link state, speed/duplex, transceiver/driver info, ring buffers, and offload settings.",
+      cmds: [
+        { title: "Check NIC link status, speed, duplex, and driver", cmd: "ethtool eth0\nethtool -i eth0", note: "Verifies physical link negotiation and kernel driver/firmware versions." },
+        { title: "Inspect RX/TX ring buffers and NIC offloads", cmd: "ethtool -g eth0\nethtool -k eth0", note: "Helps diagnose ring buffer drops under bursty traffic or GRO/TSO offload issues." },
+        { title: "Check PCI bus / physical NIC devices and kernel link logs", cmd: "lspci -nnk | grep -iA3 -E 'ethernet|network'\ndmesg -T | grep -iE 'link|nic|eth0|sfp'", note: "Confirms hardware detection and link flap events." }
+      ]
+    },
+    {
+      id: "l2", badge: "L2", title: "Layer 2 — Data Link (MAC, ARP, VLAN, Bridge)",
+      sub: "Interfaces, MAC addresses, ARP/neighbor cache, bridges, bonds, and raw L2 captures.",
+      cmds: [
+        { title: "List interfaces, MAC addresses, MTU, and operational state", cmd: "ip -br link show\nip link show dev eth0", note: "Shows link state (UP/DOWN), MAC address, and MTU." },
+        { title: "Inspect and manage ARP / NDISC neighbor table", cmd: "ip neigh show\nsudo ip neigh flush dev eth0", note: "Checks IP-to-MAC bindings and clears stale/incorrect neighbor entries." },
+        { title: "Inspect bridges, bonds, and VLANs", cmd: "bridge link show 2>/dev/null || ip link show type bridge\ncat /proc/net/bonding/bond0 2>/dev/null || true", note: "Useful on hypervisors, container hosts, and multi-NIC servers." },
+        { title: "Capture ARP and Ethernet link-layer frames", cmd: "sudo tcpdump -ni eth0 -e arp", note: "Shows source/destination MACs and EtherTypes on the wire." }
+      ]
+    },
+    {
+      id: "l3", badge: "L3", title: "Layer 3 — Network (IP, Routing, ICMP, Tunnels)",
+      sub: "IPv4/IPv6 addresses, routing tables, policy rules, PMTUD/ICMP, and tunnels/WireGuard.",
+      cmds: [
+        { title: "Inspect IP addresses and main/policy routing tables", cmd: "ip -br addr show\nip route show\nip rule show", note: "Verifies local IPs, default gateway, and policy routing rules." },
+        { title: "Trace path hops and test reachability / MTU", cmd: "ping -c 4 -M do -s 1392 1.1.1.1\ntraceroute -n 1.1.1.1 2>/dev/null || mtr -rwc 5 1.1.1.1", note: "Tests Don't Fragment (DF) packet size and per-hop latency/packet loss." },
+        { title: "Inspect WireGuard interfaces and tunnel peers", cmd: "wg show 2>/dev/null || ip -br addr show type wireguard", note: "Checks peer endpoints, allowed IPs, latest handshakes, and transfer counters." }
+      ]
+    },
+    {
+      id: "l4", badge: "L4", title: "Layer 4 — Transport (TCP, UDP, Sockets, Conntrack)",
+      sub: "Listening/active sockets, TCP states, conntrack state table, and firewall filter/NAT rules.",
+      cmds: [
+        { title: "List listening and connected TCP/UDP sockets with PIDs", cmd: "ss -tulnp\nss -tan state established", note: "Replaces legacy netstat; shows local/remote sockets and process owners." },
+        { title: "Check conntrack state table usage and sample entries", cmd: "sysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max\nsudo conntrack -L | head -n 15", note: "Detects state table exhaustion and shows active flow tuples/timeouts." },
+        { title: "Inspect iptables / nftables rules and counters", cmd: "sudo iptables -L -v -n --line-numbers\nsudo nft list ruleset 2>/dev/null || true", note: "Checks packet/byte hit counts across INPUT, FORWARD, and OUTPUT chains." }
+      ]
+    },
+    {
+      id: "l5", badge: "L5", title: "Layer 5 — Session (TLS Sessions, Keepalives, Auth Sessions)",
+      sub: "TLS session/handshake negotiation, session resumption, SSH/connection multiplexing, and keepalives.",
+      cmds: [
+        { title: "Inspect TLS handshake, certificate chain, ALPN, and session reuse", cmd: "openssl s_client -connect example.com:443 -servername example.com -alpn h2,http/1.1 </dev/null 2>/dev/null | openssl x509 -noout -subject -issuer -dates", note: "Checks TLS version, negotiated ALPN protocol, SNI, and cert validity." },
+        { title: "Check TCP keepalive and session timeout sysctls", cmd: "sysctl net.ipv4.tcp_keepalive_time net.ipv4.tcp_keepalive_intvl net.ipv4.tcp_keepalive_probes", note: "Controls dead-peer detection on long-lived idle sessions." }
+      ]
+    },
+    {
+      id: "l6", badge: "L6", title: "Layer 6 — Presentation (Encoding, Serialization, Certs, Compression)",
+      sub: "Base64/JSON/YAML/Protobuf/XML inspection, character encodings, compression, and X.509/PEM decoding.",
+      cmds: [
+        { title: "Decode/inspect X.509 certificates, CSRs, or Base64/JSON payloads", cmd: "openssl x509 -in cert.pem -text -noout 2>/dev/null || echo 'Pass a PEM cert path'\necho '{\"status\":\"ok\"}' | jq .", note: "Validates SANs, key usage, encodings, and structured payload formats." },
+        { title: "Check file encoding and compression headers", cmd: "file -i /etc/hosts 2>/dev/null || true\ncurl -sI https://example.com | grep -iE 'content-type|content-encoding'", note: "Verifies charset/MIME and compression (gzip/br/zstd) negotiated between endpoints." }
+      ]
+    },
+    {
+      id: "l7", badge: "L7", title: "Layer 7 — Application (HTTP, DNS, gRPC, Databases, Queues)",
+      sub: "HTTP request/response debugging, DNS resolution, and application/service health checks.",
+      cmds: [
+        { title: "Detailed HTTP timing, headers, status, and response check", cmd: "curl -i -sS -w '\\nHTTP=%{http_code} DNS=%{time_namelookup}s Connect=%{time_connect}s TLS=%{time_appconnect}s TTFB=%{time_starttransfer}s Total=%{time_total}s\\n' https://example.com/ -o /dev/null", note: "Breaks down latency across DNS, TCP connect, TLS handshake, and TTFB." },
+        { title: "Query DNS records and trace resolution", cmd: "dig +noall +answer +stats example.com A AAAA MX TXT\nnslookup example.com", note: "Checks answer records, TTLs, and resolver response times." },
+        { title: "Check systemd service / container application logs", cmd: "journalctl -u nginx -n 50 --no-pager 2>/dev/null || true", note: "Inspects application-level errors and startup/reload messages." }
+      ]
+    },
+    {
+      id: "l8", badge: "L8", title: "Layer 8 — Policy, Identity, Access & Governance",
+      sub: "Authentication/authorization (RBAC/IAM/mTLS/WAF), user/group & sudo audit, and operational change/policy checks.",
+      cmds: [
+        { title: "Audit local user identity, groups, and sudo privileges", cmd: "id\nsudo -l 2>/dev/null || true", note: "Verifies effective UID/GID, group memberships, and allowed privileged commands." },
+        { title: "Check SSH authorized keys, firewall policy, and audit logs", cmd: "ls -la ~/.ssh/\nsudo grep -iE 'sshd|sudo|pam' /var/log/auth.log 2>/dev/null || sudo journalctl -u ssh -n 30 --no-pager 2>/dev/null || true", note: "Reviews identity/access events and SSH authentication trails." },
+        { title: "Verify Nginx / WAF / RBAC configuration syntax before reload", cmd: "sudo nginx -t 2>/dev/null || true\nkubectl auth can-i list pods --all-namespaces 2>/dev/null || true", note: "Ensures policy and access configurations pass validation before applying." }
+      ]
+    }
+  ];
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("osi_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("osi_ref_theme") || "auto");
+
+  const navEl = document.getElementById("nav-groups");
+  navEl.innerHTML = `<h2>OSI Layers (L1–L8)</h2><div class="l">${LAYERS.map((l, idx) => `<button type="button" class="cmd-btn ${idx===0?"on":""}" data-l="${l.id}"><span>${l.title.replace(/^Layer \d+ — /,"")}</span><span class="cnt">${l.badge}</span></button>`).join("")}</div>`;
+
+  let activeLayer = LAYERS[0];
+  function renderLayer() {
+    navEl.querySelectorAll(".cmd-btn").forEach(b => b.classList.toggle("on", b.dataset.l === activeLayer.id));
+    document.getElementById("sec-title").textContent = activeLayer.title;
+    document.getElementById("sec-sub").textContent = activeLayer.sub;
+    const container = document.getElementById("layer-cmds");
+    container.innerHTML = activeLayer.cmds.map((c, idx) => `
+      <div class="cmd-card">
+        <div class="cmd-top"><span class="cmd-title">${c.title}</span><button type="button" class="cp-btn" data-idx="${idx}">Copy</button></div>
+        <pre class="cli">${c.cmd}</pre>
+        <div class="cmd-note">${c.note}</div>
+      </div>
+    `).join("");
+    container.querySelectorAll("[data-idx]").forEach(btn => {
+      btn.onclick = async () => {
+        try { await navigator.clipboard.writeText(activeLayer.cmds[Number(btn.dataset.idx)].cmd); } catch (_) {}
+        const prev = btn.textContent; btn.textContent = "Copied!";
+        setTimeout(() => btn.textContent = prev, 1200);
+      };
+    });
+  }
+
+  navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+    btn.onclick = () => {
+      activeLayer = LAYERS.find(l => l.id === btn.dataset.l) || LAYERS[0];
+      renderLayer();
+    };
+  });
+  renderLayer();
+})();
+</script>
+</body>
+</html>
