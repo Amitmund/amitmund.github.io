@@ -172,7 +172,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 
 .term-in-row{
   display:flex;align-items:center;gap:8px;
-  padding:9px 12px;background:#0b1324;border-top:1px solid #1e293b;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
 }
 .term-in-row label{
   color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
@@ -181,6 +181,11 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
   font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
 }
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
 
 @media (max-width:1060px){
   .app{grid-template-columns:230px 1fr}
@@ -241,7 +246,8 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-out" id="term-out"></div>
       <div class="term-in-row">
         <label for="term-input">sre@lab:~$</label>
-        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type a docker command (or 'help') and press Enter...">
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type a docker command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
   </main>
@@ -264,7 +270,7 @@ window.REF_DOCS = [];
       body: "Before launching containers, an SRE checks the daemon runtime configuration (storage driver, cgroup version) and verifies which OCI images are cached locally.",
       task: "Run <code>docker images</code> (or <code>docker image ls</code>) to inspect locally cached images.",
       sampleCmd: "docker images",
-      hint: "Type <code>docker images</code> in the terminal on the right and press Enter.",
+      hint: "Type <code>docker images</code> in the terminal and tap Submit or press Enter.",
       concepts: [
         "Images are immutable, content-addressable read-only layers identified by repository, tag, and SHA-256 digest.",
         "<code>docker info</code> reveals daemon-wide cgroup driver (<code>systemd</code> vs <code>cgroupfs</code>) and overlay2 storage status."
@@ -439,7 +445,6 @@ window.REF_DOCS = [];
   let history = [];
   let histIdx = -1;
 
-  // Theme switcher
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
@@ -451,6 +456,7 @@ window.REF_DOCS = [];
 
   const termOut = document.getElementById("term-out");
   const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
 
   function printLine(html, cls = "") {
     const div = document.createElement("div");
@@ -858,4 +864,98 @@ window.REF_DOCS = [];
         return;
       }
       if (action === "prune") {
-        const before
+        const before = state.containers.length;
+        state.containers = state.containers.filter(c => c.status === "Up");
+        printLine(`<span class="t-ok">Deleted ${before - state.containers.length} stopped container(s) and reclaimed 28.0MB build cache.</span>`);
+        return;
+      }
+    }
+
+    printLine(`<span class="t-warn">Simulated docker: '${esc(trimmed)}' executed (type 'help' for full simulated command set).</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">sre@lab:~$</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    const parts = line.split(/\s*&&\s*/);
+    parts.forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      submitCurrentInput();
+    } else if (ev.key === "ArrowUp") {
+      if (histIdx + 1 < history.length) {
+        histIdx++;
+        termInput.value = history[histIdx];
+        ev.preventDefault();
+      }
+    } else if (ev.key === "ArrowDown") {
+      if (histIdx > 0) {
+        histIdx--;
+        termInput.value = history[histIdx];
+      } else {
+        histIdx = -1;
+        termInput.value = "";
+      }
+      ev.preventDefault();
+    } else if (ev.key === "Tab") {
+      ev.preventDefault();
+      const v = termInput.value;
+      const sample = LESSONS[activeLessonIdx].sampleCmd;
+      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => {
+    if (!ev.target.closest("button")) termInput.focus();
+  });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">Docker interactive lab reset. Type 'help' or follow Step 1 on the left.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Interactive Docker SRE Lab!</span>`);
+  printLine(`<span class="t-dim">Complete the 10 guided tasks on the left by running commands here (or click "Run ▶" on any step). Tap Submit or press Enter.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
