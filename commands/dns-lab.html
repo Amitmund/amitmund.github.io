@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive DNS Lab — Records, Authoritative vs Recursive &amp; CLI</title>
+<title>Interactive DNS Lab — Records, Auth/Recursive, DNSSEC &amp; DoT/DoH</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -223,7 +223,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 10</span>
+        <span id="prog-text">0 / 11</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
@@ -234,7 +234,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 
   <main class="work-pane" id="main">
     <div class="state-strip" aria-label="Simulated DNS state">
-      <div class="stat-pill"><span>Zone Records</span><strong id="st-records">10</strong></div>
+      <div class="stat-pill"><span>Zone Records</span><strong id="st-records">15</strong></div>
       <div class="stat-pill"><span>Resolver Cache</span><strong id="st-cache">0</strong></div>
       <div class="stat-pill"><span>Auth NS</span><strong id="st-auth">ns1.sretoolkit.com</strong></div>
       <div class="stat-pill"><span>Recursive NS</span><strong id="st-rec">1.1.1.1</strong></div>
@@ -244,7 +244,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">sre@ubuntu-lab:~/dns-lab (auth + recursive sim)</span>
+          <span style="margin-left:6px">sre@ubuntu-lab:~/dns-lab (auth + recursive + dnssec sim)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -279,7 +279,8 @@ window.REF_DOCS = [];
     { type: "TXT", diff: "Arbitrary text strings (up to 255-byte chunks)", use: "SPF, DKIM, DMARC, domain ownership & ACME DNS-01" },
     { type: "PTR", diff: "Reverse mapping IP -> hostname (in-addr.arpa / ip6.arpa)", use: "Reverse DNS, mail PTR checks, log enrichment" },
     { type: "SRV", diff: "Service + protocol + target host + port + priority/weight", use: "SIP, LDAP/Kerberos, XMPP, service discovery" },
-    { type: "CAA", diff: "Restricts which CAs may issue TLS certificates for domain", use: "Certificate issuance policy (letsencrypt.org, digicert.com, etc.)" }
+    { type: "CAA", diff: "Restricts which CAs may issue TLS certificates for domain", use: "Certificate issuance policy (letsencrypt.org, digicert.com, etc.)" },
+    { type: "DNSKEY / DS / RRSIG", diff: "Public signing keys, parent delegation hash, and cryptographic signatures", use: "DNSSEC chain of trust and tamper/forgery detection" }
   ];
 
   const LESSONS = [
@@ -386,7 +387,7 @@ window.REF_DOCS = [];
       heading: "NXDOMAIN vs NODATA, SERVFAIL & Cache TTL",
       body: "<code>NXDOMAIN</code> means the queried domain name does not exist at all. <code>NOERROR</code> with 0 answers (<code>NODATA</code>) means the name <em>exists</em>, but has no records of the requested <code>TYPE</code>. Recursive caches count down TTL on repeated queries until expiry.",
       whatToSee: "Query a nonexistent name to see <code>status: NXDOMAIN</code>, and query an existing name for an absent record type to see <code>status: NOERROR</code> with <code>ANSWER: 0</code>.",
-      nextSteps: "Practice <code>+short</code>, <code>+noall +answer</code>, <code>host</code>, and <code>nslookup</code> for fast SRE scripting.",
+      nextSteps: "Practice <code>DNSSEC</code> (<code>DNSKEY</code>, <code>DS</code>, <code>RRSIG</code>, <code>+dnssec</code>) and encrypted transports (<code>DoT</code> / <code>DoH</code>).",
       task: "Query a nonexistent subdomain (<code>missing.sretoolkit.com A</code>) and an absent record type (<code>sretoolkit.com SRV</code>).",
       sampleCmd: "dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV",
       hint: "Run <code>dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV</code>.",
@@ -396,6 +397,25 @@ window.REF_DOCS = [];
       ],
       showMatrix: false,
       check: (state) => state.sawNxdomain && state.sawNodata
+    },
+    {
+      group: "5. DNSSEC & Encrypted DNS",
+      id: "d7",
+      title: "7. DNSSEC & DoT / DoH",
+      badge: "Step 7",
+      heading: "DNSSEC Chain of Trust & DoT / DoH Transports",
+      body: "<strong>DNSSEC</strong> signs DNS records with cryptographic keys (<code>DNSKEY</code> + <code>RRSIG</code>) linked to the parent via a Delegation Signer (<code>DS</code>) hash so resolvers can detect forged or altered answers (<code>ad</code> = Authenticated Data flag). <strong>DoT</strong> (DNS-over-TLS, TCP <code>853</code>) and <strong>DoH</strong> (DNS-over-HTTPS, TCP <code>443</code>) encrypt the wire channel between client and resolver—protecting privacy/integrity on the transit hop, though they do not replace DNSSEC record signing.",
+      whatToSee: "<code>dig @1.1.1.1 sretoolkit.com +dnssec</code> shows <code>RRSIG</code> signatures and <code>ad</code> flag; <code>DNSKEY</code> and <code>DS</code> show zone signing keys and parent delegation digests.",
+      nextSteps: "Check real resolver validation with <code>dig @1.1.1.1 +dnssec +adflag example.com</code> and test DoT/DoH clients (<code>kdig</code>, <code>doh</code>/<code>curl</code>, <code>systemd-resolved</code>).",
+      task: "Query DNSSEC records using <code>dig @1.1.1.1 sretoolkit.com +dnssec</code> and inspect <code>DNSKEY</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com +dnssec && dig @ns1.sretoolkit.com sretoolkit.com DNSKEY",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com +dnssec && dig @ns1.sretoolkit.com sretoolkit.com DNSKEY</code>.",
+      concepts: [
+        "<strong>DoT / DoH</strong> encrypts client-to-resolver traffic (TCP 853 / TCP 443); <strong>DNSSEC</strong> cryptographically authenticates the DNS data itself.",
+        "If a signed zone's <code>RRSIG</code> expires or <code>DS</code> at the registrar mismatches <code>DNSKEY</code>, validating resolvers return <code>SERVFAIL</code>."
+      ],
+      showMatrix: false,
+      check: (state) => state.usedDnssec || state.queriedTypes.has("DNSKEY") || state.queriedTypes.has("DS")
     }
   ];
 
@@ -414,14 +434,17 @@ window.REF_DOCS = [];
         { name: "edge.sretoolkit.com", type: "A", ttl: 120, value: "198.51.100.10" },
         { name: "api.sretoolkit.com", type: "AAAA", ttl: 300, value: "2001:db8:443::10" },
         { name: "34.216.184.93.in-addr.arpa", type: "PTR", ttl: 3600, value: "edge-93-184-216-34.sretoolkit.com." },
-        { name: "sretoolkit.com", type: "CAA", ttl: 3600, value: '0 issue "letsencrypt.org"' }
+        { name: "sretoolkit.com", type: "CAA", ttl: 3600, value: '0 issue "letsencrypt.org"' },
+        { name: "sretoolkit.com", type: "DNSKEY", ttl: 3600, value: "257 3 13 mdsswU/3drWrarc1htE cowTM6uRrN5m..." },
+        { name: "sretoolkit.com", type: "DS", ttl: 86400, value: "49123 13 2 9F84A2C1E70B55D1094827651A8C3E02" }
       ],
-      cache: new Map(), // key: `${name}|${type}` -> { remainingTtl, hits }
+      cache: new Map(),
       queriedAuth: false,
       queriedRecursive: false,
       queriedTypes: new Set(),
       sawNxdomain: false,
-      sawNodata: false
+      sawNodata: false,
+      usedDnssec: false
     };
   }
 
@@ -572,17 +595,19 @@ window.REF_DOCS = [];
     let qname = "";
     let qtype = "A";
     let shortOut = false;
+    let dnssec = false;
 
     for (const tok of rawArgs) {
       if (tok.startsWith("@")) server = tok.slice(1);
       else if (tok === "+short") shortOut = true;
+      else if (tok === "+dnssec") { dnssec = true; state.usedDnssec = true; }
       else if (tok.startsWith("+")) {}
       else if (!qname) qname = tok.replace(/\.$/, "");
       else qtype = tok.toUpperCase();
     }
 
     if (!qname) {
-      printLine(`<span class="t-err">usage: dig [@server] name [type] [+short]</span>`);
+      printLine(`<span class="t-err">usage: dig [@server] name [type] [+short] [+dnssec]</span>`);
       return;
     }
 
@@ -599,7 +624,7 @@ window.REF_DOCS = [];
       printLine(
         `<span class="t-warn">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"})\n` +
         `;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 40912\n` +
-        `;; flags: qr ${isAuth ? "aa" : "rd ra"}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n` +
+        `;; flags: qr ${isAuth ? "aa" : "rd ra"}${!isAuth && dnssec ? " ad" : ""}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n` +
         `;; AUTHORITY SECTION:\nsretoolkit.com.         300     IN      SOA     ns1.sretoolkit.com. hostmaster.sretoolkit.com. 2026121001 7200 900 1209600 300</span>`
       );
       return;
@@ -610,7 +635,7 @@ window.REF_DOCS = [];
       printLine(
         `<span class="t-info">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"}) — NODATA\n` +
         `;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 40913\n` +
-        `;; flags: qr ${isAuth ? "aa" : "rd ra"}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0</span>`
+        `;; flags: qr ${isAuth ? "aa" : "rd ra"}${!isAuth && dnssec ? " ad" : ""}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0</span>`
       );
       return;
     }
@@ -633,14 +658,20 @@ window.REF_DOCS = [];
       return;
     }
 
-    const ansLines = matches.map(m =>
-      `${esc(m.name)}.`.padEnd(28) + `${String(ttl).padEnd(8)}IN      ${m.type.padEnd(8)}${esc(m.value)}`
-    );
+    const ansLines = matches.map(m => {
+      const base = `${esc(m.name)}.`.padEnd(28) + `${String(ttl).padEnd(8)}IN      ${m.type.padEnd(8)}${esc(m.value)}`;
+      if (dnssec && m.type !== "RRSIG") {
+        const sig = `${esc(m.name)}.`.padEnd(28) + `${String(ttl).padEnd(8)}IN      RRSIG   ${m.type} 13 2 ${m.ttl} 20270110000000 20261210000000 49123 sretoolkit.com. sig==`;
+        return `${base}\n${sig}`;
+      }
+      return base;
+    });
 
+    const adFlag = !isAuth && dnssec ? ` <span class="t-ok">ad</span>` : "";
     printLine(
       `<span class="t-dim">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"})</span>\n` +
       `;; ->>HEADER<<- opcode: QUERY, status: <span class="t-ok">NOERROR</span>, id: 51204\n` +
-      `;; flags: qr ${isAuth ? "<span class='t-ok'>aa</span>" : "rd <span class='t-info'>ra</span>"}; QUERY: 1, ANSWER: ${matches.length}, AUTHORITY: 0, ADDITIONAL: 0\n` +
+      `;; flags: qr ${isAuth ? "<span class='t-ok'>aa</span>" : "rd <span class='t-info'>ra</span>"}${adFlag}; QUERY: 1, ANSWER: ${matches.length}, AUTHORITY: 0, ADDITIONAL: ${dnssec ? 1 : 0}\n` +
       `;; ANSWER SECTION:\n<span class="t-ok">${ansLines.join("\n")}</span>`
     );
   }
@@ -652,7 +683,7 @@ window.REF_DOCS = [];
     if (trimmed === "help") {
       printLine(
         `<span class="t-info">Supported DNS lab commands:</span>\n` +
-        `  dig [@server] &lt;name&gt; [A|AAAA|CNAME|NS|SOA|MX|TXT|PTR|CAA|SRV] [+short]\n` +
+        `  dig [@server] &lt;name&gt; [A|AAAA|CNAME|NS|SOA|MX|TXT|PTR|CAA|SRV|DNSKEY|DS] [+short] [+dnssec]\n` +
         `  records / zone          (list simulated zone records)\n` +
         `  cache                   (show recursive cache entries)\n` +
         `  clear | help`
@@ -668,7 +699,7 @@ window.REF_DOCS = [];
       return;
     }
     if (cmd === "host" || cmd === "nslookup") {
-      const target = parts.find(p => !p.startsWith("-")) ? parts.slice(1).filter(p => !p.startsWith("-")) : [];
+      const target = parts.slice(1).filter(p => !p.startsWith("-"));
       if (target.length) runDigQuery([target[target.length - 1], target[1] || "A"]);
       return;
     }
@@ -754,7 +785,7 @@ window.REF_DOCS = [];
   };
 
   printLine(`<span class="t-info">Welcome to the Interactive DNS SRE Lab!</span>`);
-  printLine(`<span class="t-dim">Explore A, AAAA, CNAME, NS, SOA, MX, TXT, PTR, and CAA records, compare Authoritative (@ns1) vs Recursive (@1.1.1.1) responses, and inspect NXDOMAIN vs NODATA.</span>\n`);
+  printLine(`<span class="t-dim">Explore A, AAAA, CNAME, NS, SOA, MX, TXT, PTR, CAA, DNSKEY, and DS records, compare Authoritative (@ns1) vs Recursive (@1.1.1.1), and inspect DNSSEC (+dnssec / ad) and DoT/DoH concepts.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
