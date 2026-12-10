@@ -25,6 +25,13 @@
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"
   }[c]));
 
+  const isSafeUrl = u => {
+    const t = String(u || "").trim();
+    if (!t) return false;
+    if (/^(#|\/|\.\.?\/|[a-zA-Z0-9_-]+\/)/.test(t)) return true;
+    return /^https?:\/\//i.test(t);
+  };
+
   /* Resolves GitHub blob URLs, raw URLs, Gist URLs, and shorthand filenames to fetchable raw URLs */
   function resolveUrls(input) {
     const rawInput = String(input || "").trim();
@@ -86,8 +93,12 @@
         return `@@IC_${i}@@`;
       });
       out = out
-        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%;border-radius:8px">')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) =>
+          isSafeUrl(url) ? `<img src="${url}" alt="${alt}" style="max-width:100%;border-radius:8px">` : alt
+        )
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) =>
+          isSafeUrl(url) ? `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>` : label
+        )
         .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
         .replace(/\*([^*]+)\*/g, "<em>$1</em>");
       return out.replace(/@@IC_(\d+)@@/g, (_, i) => inlineCodes[Number(i)]);
@@ -106,7 +117,7 @@
         html.push(
           `<div class="md-code-wrap">` +
             `<button type="button" class="md-cp-btn">Copy</button>` +
-            `<pre><code>${esc(blk.code)}</code></pre>` +
+            `<pre><code>${blk.code}</code></pre>` +
           `</div>`
         );
         i++;
@@ -191,6 +202,8 @@
 
   const style = document.createElement("style");
   style.textContent = `
+    #ref-md-nav{display:block !important}
+    #ref-md-nav .l{display:flex !important;flex-direction:column;gap:2px}
     #ref-md-pane{
       background:var(--pan, #fff);
       border:1px solid var(--line, #d5dcea);
@@ -314,7 +327,9 @@
   const primaryNav = document.getElementById("nav");
   if (primaryNav) {
     primaryNav.addEventListener("click", ev => {
-      if (ev.target.closest("button.cmd-btn")) showBuilderView();
+      if (ev.target.closest("button.cmd-btn") && !ev.target.closest(".ref-md-btn")) {
+        showBuilderView();
+      }
     });
   }
 
