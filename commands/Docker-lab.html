@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive Docker Lab — Guided Hands-On Terminal</title>
+<title>Interactive Docker Lab — Learning Path &amp; Full CLI</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:255px minmax(320px, 430px) 1fr;
+  grid-template-columns:255px minmax(330px, 445px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
@@ -62,7 +62,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
-/* Lesson Pane */
 .lesson-pane{
   border-right:1px solid var(--line);
   padding:18px 20px 40px;
@@ -77,13 +76,20 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
   margin-bottom:8px;
 }
-.lesson-pane h2{margin:0 0 8px;font:700 20px/1.25 system-ui}
-.lesson-pane p{margin:0 0 12px;font-size:14px;color:var(--ink)}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
 .lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
 
 .task-box{
   background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
-  border-radius:8px;padding:12px 14px;margin:14px 0;
+  border-radius:8px;padding:12px 14px;margin:12px 0;
 }
 .task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
 .task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
@@ -120,7 +126,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .nav-footer button:disabled{opacity:.45;cursor:not-allowed}
 
-/* Terminal & Live State Pane */
 .work-pane{
   display:flex;flex-direction:column;
   background:var(--bg);
@@ -214,7 +219,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 10</span>
+        <span id="prog-text">0 / 13</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
@@ -246,7 +251,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-out" id="term-out"></div>
       <div class="term-in-row">
         <label for="term-input">sre@lab:~$</label>
-        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type a docker command and tap Submit or Enter...">
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type any docker command / subcommand and tap Submit or Enter...">
         <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
@@ -262,45 +267,51 @@ window.REF_DOCS = [];
 (function () {
   const LESSONS = [
     {
-      group: "1. Containers & Images",
+      group: "1. Daemon & Images",
       id: "l1",
       title: "1. Daemon & Local Images",
       badge: "Step 1",
-      heading: "Inspect the Docker Daemon & Local Image Cache",
-      body: "Before launching containers, an SRE checks the daemon runtime configuration (storage driver, cgroup version) and verifies which OCI images are cached locally.",
-      task: "Run <code>docker images</code> (or <code>docker image ls</code>) to inspect locally cached images.",
+      heading: "Start Here: Daemon Info, Contexts & Local Images",
+      body: "Always begin by confirming the daemon is reachable, checking storage/cgroup setup, and listing locally cached images before launching workloads.",
+      whatToSee: "<code>REPOSITORY</code>, <code>TAG</code>, <code>IMAGE ID</code>, and <code>SIZE</code> in <code>docker images</code>; plus <code>overlay2</code> and <code>systemd</code> cgroups in <code>docker info</code>.",
+      nextSteps: "<code>docker pull &lt;img:tag&gt;</code>, <code>docker tag</code>, <code>docker image inspect</code>, <code>docker image history</code>, <code>docker context ls</code>",
+      task: "Run <code>docker images</code> (or <code>docker image ls</code>) to inspect local images.",
       sampleCmd: "docker images",
-      hint: "Type <code>docker images</code> in the terminal and tap Submit or press Enter.",
+      hint: "Run <code>docker images</code>.",
       concepts: [
-        "Images are immutable, content-addressable read-only layers identified by repository, tag, and SHA-256 digest.",
-        "<code>docker info</code> reveals daemon-wide cgroup driver (<code>systemd</code> vs <code>cgroupfs</code>) and overlay2 storage status."
+        "<code>docker context ls</code> lets you switch between local and remote Docker daemons without changing scripts.",
+        "<code>docker image history &lt;img&gt;</code> shows the layer stack and build commands of an image."
       ],
       check: (state, lastCmd) => /^docker\s+(images|image\s+ls)\b/.test(lastCmd)
     },
     {
-      group: "1. Containers & Images",
+      group: "1. Daemon & Images",
       id: "l2",
-      title: "2. Pull an Image",
+      title: "2. Pull, Tag & Push Images",
       badge: "Step 2",
-      heading: "Pull a Pinned Image Tag from Registry",
-      body: "In production, pin explicit image versions (such as <code>redis:7.2-alpine</code>) rather than floating <code>:latest</code> tags so deployments remain reproducible.",
-      task: "Pull the <code>redis:7.2-alpine</code> image into the local cache.",
-      sampleCmd: "docker pull redis:7.2-alpine",
-      hint: "Run <code>docker pull redis:7.2-alpine</code>.",
+      heading: "Pull, Tag, Inspect & Push OCI Images",
+      body: "Practice pulling pinned image tags, creating additional tags for registries, inspecting layers, and pushing/removing images.",
+      whatToSee: "Download/tag confirmation and a new entry in <code>docker images</code> sharing the same <code>IMAGE ID</code>.",
+      nextSteps: "<code>docker push</code>, <code>docker image inspect</code>, <code>docker rmi</code> / <code>docker image rm</code>, <code>docker save</code> / <code>docker load</code>",
+      task: "Pull <code>redis:7.2-alpine</code> and tag it as <code>ghcr.io/sre/redis:7.2-alpine</code>.",
+      sampleCmd: "docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine",
+      hint: "Run <code>docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine</code>.",
       concepts: [
-        "Docker pulls only missing image layers—shared base layers across images are deduplicated on disk.",
-        "Alpine variants minimize image footprint and attack surface."
+        "<code>docker tag</code> creates an additional tag pointing to the same image ID—it does not duplicate layers on disk.",
+        "<code>docker save -o bundle.tar &lt;img&gt;</code> and <code>docker load -i bundle.tar</code> move images across air-gapped hosts."
       ],
-      check: (state) => state.images.some(img => img.repo === "redis" && img.tag === "7.2-alpine")
+      check: (state) => state.images.some(img => img.repo === "ghcr.io/sre/redis" && img.tag === "7.2-alpine")
     },
     {
-      group: "1. Containers & Images",
+      group: "2. Containers & Lifecycle",
       id: "l3",
-      title: "3. Run Detached Service",
+      title: "3. Run Detached & Port Map",
       badge: "Step 3",
-      heading: "Launch a Named Detached Container with Port Mapping",
-      body: "Use <code>-d</code> to run in the background, <code>--name</code> for deterministic DNS/CLI addressing, and <code>-p host:container</code> to publish a port.",
-      task: "Start a detached Nginx container named <code>web-edge</code> mapping host port <code>8080</code> to container port <code>80</code> using <code>nginx:1.27-alpine</code>.",
+      heading: "Run Detached Container with Port Mapping",
+      body: "Launch a background container with a deterministic name and published host port so you can verify reachability and status.",
+      whatToSee: "A 64-character container ID on <code>docker run -d</code>, <code>Up</code> status in <code>docker ps</code>, and <code>8080->80/tcp</code> port mapping.",
+      nextSteps: "<code>docker ps -a</code>, <code>docker port &lt;name&gt;</code>, <code>docker logs</code>, <code>docker inspect</code>, <code>docker exec</code>",
+      task: "Start <code>web-edge</code> using <code>nginx:1.27-alpine</code> with <code>-d</code> and <code>-p 8080:80</code>.",
       sampleCmd: "docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine",
       hint: "Run <code>docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine</code>.",
       concepts: [
@@ -310,93 +321,105 @@ window.REF_DOCS = [];
       check: (state) => state.containers.some(c => c.name === "web-edge" && c.status === "Up" && c.ports.includes("8080->80"))
     },
     {
-      group: "2. Live Debugging",
+      group: "2. Containers & Lifecycle",
       id: "l4",
-      title: "4. Inspect & Logs",
+      title: "4. Logs, Inspect & Diff",
       badge: "Step 4",
-      heading: "Read Container Logs & Runtime Metadata",
-      body: "When an incident occurs, inspect stdout/stderr logs and extract runtime IP/health/PID fields with <code>docker inspect</code> without restarting the container.",
-      task: "View logs for <code>web-edge</code> using <code>docker logs web-edge</code>.",
+      heading: "Inspect Logs, Metadata, Stats, Top & Filesystem Diff",
+      body: "Read stdout/stderr logs and inspect container runtime state without restarting the workload.",
+      whatToSee: "Timestamped startup/runtime log lines, plus container network IP, PID, and mounts in <code>docker inspect</code>.",
+      nextSteps: "<code>docker inspect &lt;name&gt;</code>, <code>docker stats --no-stream</code>, <code>docker top &lt;name&gt;</code>, <code>docker diff &lt;name&gt;</code>, <code>docker cp</code>",
+      task: "Inspect logs for <code>web-edge</code> with <code>docker logs web-edge</code>.",
       sampleCmd: "docker logs --tail 20 web-edge",
-      hint: "Run <code>docker logs web-edge</code> (optionally with <code>--tail 20</code>).",
+      hint: "Run <code>docker logs web-edge</code>.",
       concepts: [
-        "Always pass <code>--tail N</code> before <code>-f</code> on busy production containers so you don't flood your terminal.",
-        "<code>docker inspect</code> returns full JSON state including network IPs, mounts, restart count, and host PID."
+        "<code>docker diff &lt;container&gt;</code> lists added (<code>A</code>), modified (<code>C</code>), and deleted (<code>D</code>) paths in the container's writable layer.",
+        "<code>docker stats --no-stream</code> prints a single CPU/memory/I/O snapshot."
       ],
-      check: (state, lastCmd) => /^docker\s+logs\b.*\bweb-edge\b/.test(lastCmd)
+      check: (state, lastCmd) => /^docker\s+(container\s+)?logs\b.*\bweb-edge\b/.test(lastCmd)
     },
     {
-      group: "2. Live Debugging",
+      group: "2. Containers & Lifecycle",
       id: "l5",
-      title: "5. Exec Inside Container",
+      title: "5. Exec, Pause & Lifecycle",
       badge: "Step 5",
-      heading: "Execute a Diagnostic Command in a Running Container",
-      body: "<code>docker exec</code> spawns a new process inside the target container's existing Linux namespaces (PID, mount, network).",
-      task: "Run a command inside <code>web-edge</code> (for example, <code>docker exec web-edge nginx -v</code> or <code>docker exec -it web-edge sh</code>).",
+      heading: "Exec Commands & Control Container Lifecycle",
+      body: "Execute commands inside a running container's namespaces and practice lifecycle transitions.",
+      whatToSee: "Command output executed inside the target container (`nginx/1.27.3` or shell/process output).",
+      nextSteps: "<code>docker pause</code> / <code>unpause</code>, <code>docker stop</code> / <code>start</code> / <code>restart</code>, <code>docker kill</code>, <code>docker update</code>, <code>docker commit</code>",
+      task: "Execute a command inside <code>web-edge</code> using <code>docker exec web-edge nginx -v</code>.",
       sampleCmd: "docker exec web-edge nginx -v",
       hint: "Run <code>docker exec web-edge nginx -v</code>.",
       concepts: [
-        "Minimal distroless images lack a shell—in production you can use <code>nsenter -t &lt;PID&gt; -n</code> from the host instead.",
-        "Changes made inside a container's writable layer disappear when the container is removed."
+        "<code>docker stop</code> sends <code>SIGTERM</code> and waits (default 10s) before <code>SIGKILL</code>; <code>docker kill</code> sends <code>SIGKILL</code> (or custom signal via <code>-s</code>) immediately.",
+        "<code>docker container prune</code> removes stopped containers in bulk."
       ],
-      check: (state, lastCmd) => /^docker\s+exec\b.*\bweb-edge\b/.test(lastCmd)
+      check: (state, lastCmd) => /^docker\s+(container\s+)?exec\b.*\bweb-edge\b/.test(lastCmd)
     },
     {
-      group: "3. Networking & Storage",
+      group: "3. Networks & Volumes",
       id: "l6",
-      title: "6. Bridge Network & DNS",
+      title: "6. Network Subcommands",
       badge: "Step 6",
-      heading: "Create a User-Defined Bridge Network",
-      body: "Unlike the legacy default <code>bridge</code> network, user-defined bridge networks provide built-in embedded DNS resolution by container name.",
-      task: "Create a custom bridge network named <code>app-net</code>.",
+      heading: "Create, Inspect, Connect, Disconnect & Prune Networks",
+      body: "Create an isolated user-defined bridge network so containers get embedded DNS resolution by container name.",
+      whatToSee: "New network ID and <code>app-net</code> listed under <code>docker network ls</code> (Networks counter increments).",
+      nextSteps: "<code>docker network inspect app-net</code>, <code>docker network connect</code>, <code>docker network disconnect</code>, <code>docker network rm</code>, <code>prune</code>",
+      task: "Create network <code>app-net</code> with <code>docker network create app-net</code>.",
       sampleCmd: "docker network create app-net",
       hint: "Run <code>docker network create app-net</code>.",
       concepts: [
-        "Containers attached to <code>app-net</code> resolve each other automatically (e.g., <code>redis-cache</code> resolves to its internal bridge IP).",
-        "Docker programs Netfilter <code>iptables</code>/<code>nftables</code> NAT and isolation rules per bridge network."
+        "<code>docker network connect &lt;net&gt; &lt;container&gt;</code> attaches a running container to an additional network without recreating it.",
+        "<code>docker network disconnect &lt;net&gt; &lt;container&gt;</code> detaches it cleanly."
       ],
       check: (state) => state.networks.some(n => n.name === "app-net")
     },
     {
-      group: "3. Networking & Storage",
+      group: "3. Networks & Volumes",
       id: "l7",
-      title: "7. Persistent Volumes",
+      title: "7. Volume Subcommands",
       badge: "Step 7",
-      heading: "Create a Named Volume & Attach a Stateful Container",
-      body: "Databases and stateful services must store data in named volumes or external storage so data survives container upgrades and removals.",
-      task: "Create a volume named <code>redis-data</code> and start a detached Redis container named <code>redis-cache</code> on <code>app-net</code> mounting <code>redis-data:/data</code>.",
+      heading: "Create, Inspect, List, Prune & Remove Volumes",
+      body: "Provision a named volume and attach it to a container on your custom network so data outlives container recreation.",
+      whatToSee: "<code>redis-data</code> in <code>docker volume ls</code> (Named Volumes counter = 1) and <code>redis-cache</code> running on <code>app-net</code>.",
+      nextSteps: "<code>docker volume inspect redis-data</code>, <code>docker volume rm</code>, <code>docker volume prune</code>, <code>--mount</code> syntax",
+      task: "Create volume <code>redis-data</code> and start <code>redis-cache</code> on <code>app-net</code> with <code>-v redis-data:/data</code>.",
       sampleCmd: "docker volume create redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine",
-      hint: "Run <code>docker volume create redis-data</code>, then <code>docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine</code>.",
+      hint: "Create <code>redis-data</code> and run <code>redis-cache</code> with <code>-v redis-data:/data</code>.",
       concepts: [
-        "Named volumes live under <code>/var/lib/docker/volumes/</code> and are not deleted by <code>docker rm</code> unless <code>-v</code> is passed.",
-        "Bind mounts (<code>/host/path:/container/path</code>) map specific host directories directly."
+        "<code>docker volume inspect &lt;vol&gt;</code> shows the host mountpoint and driver metadata.",
+        "<code>docker volume prune</code> cleans up unmounted volumes."
       ],
       check: (state) => state.volumes.includes("redis-data") && state.containers.some(c => c.name === "redis-cache" && c.network === "app-net" && c.mounts.includes("redis-data:/data"))
     },
     {
-      group: "4. Build & Hardening",
+      group: "4. Build & Compose",
       id: "l8",
-      title: "8. Build Custom Image",
+      title: "8. Build & Buildx",
       badge: "Step 8",
-      heading: "Build an OCI Image with BuildKit",
-      body: "<code>docker build</code> (backed by BuildKit) executes instructions in a <code>Dockerfile</code> layer-by-layer and tags the resulting image.",
-      task: "Build and tag an image named <code>sre-api:1.0</code> from the current directory (<code>.</code>).",
+      heading: "Build Images with docker build, buildx & builder",
+      body: "Build a tagged image from a build context and verify it appears in the local image list.",
+      whatToSee: "Build confirmation and <code>sre-api:1.0</code> appearing in <code>docker images</code>.",
+      nextSteps: "<code>docker buildx build --platform ...</code>, <code>docker buildx bake</code>, <code>docker buildx ls</code>, <code>docker builder prune</code>",
+      task: "Build <code>sre-api:1.0</code> using <code>docker build -t sre-api:1.0 .</code>.",
       sampleCmd: "docker build -t sre-api:1.0 .",
       hint: "Run <code>docker build -t sre-api:1.0 .</code>.",
       concepts: [
-        "Order <code>Dockerfile</code> instructions from least-frequently changed (OS packages, dependencies) to most-frequently changed (app source) to maximize layer cache hits.",
-        "Use multi-stage builds to exclude compilers and build tools from the final runtime image."
+        "<code>docker builder prune</code> reclaims BuildKit cache layers independently of image/container pruning.",
+        "<code>docker buildx ls</code> lists available BuildKit builders and supported platforms."
       ],
       check: (state) => state.images.some(img => img.repo === "sre-api" && img.tag === "1.0")
     },
     {
-      group: "4. Build & Hardening",
+      group: "4. Build & Compose",
       id: "l9",
-      title: "9. Hardened Container",
+      title: "9. Hardened Run & Stats",
       badge: "Step 9",
-      heading: "Run with Resource Caps, Read-Only Rootfs & Restart Policy",
-      body: "Production SRE deployments cap memory/CPU via cgroups, mount the root filesystem read-only, and define a restart policy.",
-      task: "Start <code>sre-api</code> (from <code>sre-api:1.0</code>) on <code>app-net</code> with <code>--read-only</code>, <code>-m 256m</code>, and <code>--restart unless-stopped</code>.",
+      heading: "Run Hardened Container & Inspect Resource Usage",
+      body: "Apply runtime guardrails—read-only root filesystem, memory limit, and restart policy—then inspect with <code>docker inspect</code> or <code>docker stats</code>.",
+      whatToSee: "Running <code>sre-api</code> container with <code>ReadonlyRootfs: true</code>, <code>Memory: \"256m\"</code>, and <code>RestartPolicy: unless-stopped</code>.",
+      nextSteps: "<code>docker stats</code>, <code>docker update --memory</code>, <code>--tmpfs</code>, <code>--cap-drop ALL</code>, <code>--user</code>",
+      task: "Run <code>sre-api</code> from <code>sre-api:1.0</code> on <code>app-net</code> with <code>--read-only</code>, <code>-m 256m</code>, and <code>--restart unless-stopped</code>.",
       sampleCmd: "docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0",
       hint: "Run <code>docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0</code>.",
       concepts: [
@@ -406,18 +429,74 @@ window.REF_DOCS = [];
       check: (state) => state.containers.some(c => c.name === "sre-api" && c.readOnly && c.memory === "256m" && c.restart === "unless-stopped")
     },
     {
-      group: "4. Build & Hardening",
+      group: "4. Build & Compose",
       id: "l10",
-      title: "10. Cleanup & Prune",
+      title: "10. Docker Compose CLI",
       badge: "Step 10",
-      heading: "Audit Disk Footprint & Clean Up Stopped Containers",
-      body: "Over time, stopped containers, dangling images, and build caches fill <code>/var/lib/docker</code>. Always check usage with <code>docker system df</code> before pruning.",
-      task: "Stop and remove <code>web-edge</code> (<code>docker rm -f web-edge</code>) and run <code>docker system df</code> to inspect disk usage.",
-      sampleCmd: "docker rm -f web-edge && docker system df",
-      hint: "Run <code>docker rm -f web-edge</code> and then <code>docker system df</code>.",
+      heading: "Practice docker compose Subcommands",
+      body: "Bring up and inspect multi-service stacks using <code>docker compose</code> subcommands.",
+      whatToSee: "Started Compose services on <code>docker compose up -d</code> and active service rows in <code>docker compose ps</code>.",
+      nextSteps: "<code>docker compose logs</code>, <code>docker compose config</code>, <code>docker compose exec</code>, <code>docker compose down</code>",
+      task: "Run <code>docker compose up -d</code> and then <code>docker compose ps</code>.",
+      sampleCmd: "docker compose up -d && docker compose ps",
+      hint: "Run <code>docker compose up -d && docker compose ps</code>.",
       concepts: [
-        "<code>docker system df</code> breaks down disk consumption across Images, Containers, Local Volumes, and Build Cache.",
-        "Use <code>docker system prune -f --filter \"until=168h\"</code> in scheduled maintenance so recent rollback images stay cached."
+        "<code>docker compose config</code> validates and renders the merged Compose specification.",
+        "<code>docker compose down</code> stops and removes Compose networks/containers (add <code>-v</code> to also remove volumes)."
+      ],
+      check: (state) => state.composeStacks.length > 0
+    },
+    {
+      group: "5. Swarm & Cluster Ops",
+      id: "l11",
+      title: "11. Swarm, Service & Node",
+      badge: "Step 11",
+      heading: "Practice Swarm Mode Subcommands",
+      body: "Initialize a Swarm manager and deploy a replicated service.",
+      whatToSee: "Swarm initialized message and <code>edge-svc</code> service created with <code>2/2</code> replicas.",
+      nextSteps: "<code>docker service ls</code>, <code>docker service scale edge-svc=4</code>, <code>docker service rollback</code>, <code>docker node ls</code>",
+      task: "Initialize Swarm (<code>docker swarm init</code>) and create a service (<code>docker service create --name edge-svc --replicas 2 nginx:1.27-alpine</code>).",
+      sampleCmd: "docker swarm init && docker service create --name edge-svc --replicas 2 nginx:1.27-alpine",
+      hint: "Run <code>docker swarm init && docker service create --name edge-svc --replicas 2 nginx:1.27-alpine</code>.",
+      concepts: [
+        "<code>docker service scale edge-svc=4</code> adjusts desired replicas across Swarm nodes.",
+        "<code>docker service rollback edge-svc</code> reverts to the previous service spec."
+      ],
+      check: (state) => state.swarmActive && state.services.some(s => s.name === "edge-svc")
+    },
+    {
+      group: "5. Swarm & Cluster Ops",
+      id: "l12",
+      title: "12. Configs & Secrets",
+      badge: "Step 12",
+      heading: "Practice docker config & docker secret Subcommands",
+      body: "Create and list Swarm configs and secrets for configuration and credential separation.",
+      whatToSee: "Generated IDs for <code>app_cfg</code> and <code>db_pass</code> (visible in <code>ls</code>, never plaintext secret values).",
+      nextSteps: "<code>docker config ls</code> / <code>inspect</code> / <code>rm</code>, <code>docker secret ls</code> / <code>inspect</code> / <code>rm</code>",
+      task: "Create a config (<code>docker config create app_cfg -</code>) and a secret (<code>docker secret create db_pass -</code>).",
+      sampleCmd: "docker config create app_cfg - && docker secret create db_pass -",
+      hint: "Run <code>docker config create app_cfg - && docker secret create db_pass -</code>.",
+      concepts: [
+        "Secrets are encrypted at rest in Raft logs and mounted into tmpfs (<code>/run/secrets/&lt;name&gt;</code>) inside Swarm containers.",
+        "<code>docker secret inspect</code> never reveals the plaintext secret value."
+      ],
+      check: (state) => state.configs.includes("app_cfg") && state.secrets.includes("db_pass")
+    },
+    {
+      group: "5. Swarm & Cluster Ops",
+      id: "l13",
+      title: "13. System DF & Prune",
+      badge: "Step 13",
+      heading: "Audit System Usage & Prune Unused Resources",
+      body: "Remove unneeded containers and inspect disk breakdown across Images, Containers, Local Volumes, and Build Cache.",
+      whatToSee: "<code>web-edge</code> removed and total/reclaimable sizes displayed by <code>docker system df</code>.",
+      nextSteps: "<code>docker system prune -f --filter \"until=168h\"</code>, <code>docker system events</code>, <code>docker container prune</code>",
+      task: "Remove <code>web-edge</code> (<code>docker rm -f web-edge</code>) and run <code>docker system df</code>.",
+      sampleCmd: "docker rm -f web-edge && docker system df",
+      hint: "Run <code>docker rm -f web-edge && docker system df</code>.",
+      concepts: [
+        "<code>docker system prune -a</code> removes all unused images (not just dangling ones) and build cache.",
+        "Always verify running workloads before pruning."
       ],
       check: (state, lastCmd) => !state.containers.some(c => c.name === "web-edge") && /docker\s+system\s+df/.test(lastCmd)
     }
@@ -435,7 +514,15 @@ window.REF_DOCS = [];
         { id: "3c9a40d12b22", name: "host", driver: "host", scope: "local" },
         { id: "9f1d82e34c33", name: "none", driver: "null", scope: "local" }
       ],
-      volumes: []
+      volumes: [],
+      composeStacks: [],
+      swarmActive: false,
+      services: [],
+      nodes: [{ id: "nd1001a", hostname: "ubuntu-lab", status: "Ready", availability: "Active", manager: "Leader" }],
+      configs: [],
+      secrets: [],
+      contexts: [{ name: "default", endpoint: "unix:///var/run/docker.sock", current: true }],
+      authUser: ""
     };
   }
 
@@ -475,6 +562,30 @@ window.REF_DOCS = [];
     let out = "";
     for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * 16)];
     return out;
+  }
+
+  function findContainer(ref) {
+    if (!ref) return null;
+    return state.containers.find(c => c.name === ref || c.id.startsWith(ref)) || null;
+  }
+
+  function findImage(ref) {
+    if (!ref) return null;
+    if (state.images.some(i => i.id.startsWith(ref))) {
+      return state.images.find(i => i.id.startsWith(ref));
+    }
+    const [repo, tag = "latest"] = ref.split(":");
+    return state.images.find(i => i.repo === repo && i.tag === tag) || null;
+  }
+
+  function ensureImage(ref) {
+    let img = findImage(ref);
+    if (!img) {
+      const [repo, tag = "latest"] = ref.split(":");
+      img = { repo, tag, id: randHex(12), size: "52.0MB" };
+      state.images.push(img);
+    }
+    return img;
   }
 
   function updateStats() {
@@ -532,6 +643,11 @@ window.REF_DOCS = [];
       <h2>${l.heading}</h2>
       <p>${l.body}</p>
 
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
       <div class="task-box ${isDone ? "completed" : ""}">
         <div class="task-hdr">
           <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
@@ -581,26 +697,514 @@ window.REF_DOCS = [];
     return out;
   }
 
-  function handleSingleCommand(raw) {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
+  function handleContainerOp(op, restArgs) {
+    const pos = restArgs.filter(a => !a.startsWith("-"));
+    const hasFlag = (...fs) => restArgs.some(a => fs.includes(a));
 
-    if (trimmed === "clear") {
-      termOut.innerHTML = "";
+    if (op === "ls" || op === "ps") {
+      const all = hasFlag("-a", "--all");
+      const list = all ? state.containers : state.containers.filter(c => c.status === "Up" || c.status === "Paused");
+      const header = "CONTAINER ID   IMAGE               STATUS          PORTS               NAMES";
+      const rows = list.map(c =>
+        `${c.id.padEnd(15)}${c.image.padEnd(20)}${(c.status + " (simulated)").padEnd(16)}${c.ports.padEnd(20)}${c.name}`
+      );
+      printLine([header, ...rows].join("\n"));
       return;
     }
 
+    if (op === "run" || op === "create") {
+      let detach = op === "create", readOnly = false, name = "", network = "bridge", memory = "unlimited", restart = "no";
+      const ports = [], mounts = [];
+      let imageArg = "";
+      for (let i = 0; i < restArgs.length; i++) {
+        const a = restArgs[i];
+        if (a === "-d" || a === "--detach") detach = true;
+        else if (a === "--read-only") readOnly = true;
+        else if (a === "-it" || a === "-i" || a === "-t" || a === "--rm") {}
+        else if (a === "--name" && restArgs[i + 1]) name = restArgs[++i];
+        else if ((a === "-p" || a === "--publish") && restArgs[i + 1]) ports.push(restArgs[++i].replace(":", "->") + "/tcp");
+        else if (a === "--network" && restArgs[i + 1]) network = restArgs[++i];
+        else if ((a === "-v" || a === "--volume") && restArgs[i + 1]) mounts.push(restArgs[++i]);
+        else if ((a === "-m" || a === "--memory") && restArgs[i + 1]) memory = restArgs[++i];
+        else if (a === "--restart" && restArgs[i + 1]) restart = restArgs[++i];
+        else if ((a === "-e" || a === "--env") && restArgs[i + 1]) i++;
+        else if (!a.startsWith("-") && !imageArg) imageArg = a;
+      }
+      if (!imageArg) { printLine(`<span class="t-err">Error: requires an IMAGE argument</span>`); return; }
+      if (!state.networks.some(n => n.name === network)) {
+        printLine(`<span class="t-err">Error response from daemon: network ${esc(network)} not found</span>`);
+        return;
+      }
+      const img = ensureImage(imageArg);
+      const cid = randHex(12);
+      const cname = name || `${img.repo.split("/").pop()}_${cid.slice(0, 4)}`;
+      if (state.containers.some(c => c.name === cname)) {
+        printLine(`<span class="t-err">Error response from daemon: Conflict. The container name "/${esc(cname)}" is already in use.</span>`);
+        return;
+      }
+      const octet = 2 + state.containers.length;
+      state.containers.push({
+        id: cid,
+        name: cname,
+        image: `${img.repo}:${img.tag}`,
+        status: op === "create" ? "Created" : "Up",
+        ports: ports.join(", ") || "-",
+        network,
+        ip: network === "bridge" ? `172.17.0.${octet}` : `172.28.0.${octet}`,
+        mounts,
+        readOnly,
+        memory,
+        restart,
+        pid: 4100 + state.containers.length * 37
+      });
+      printLine(detach ? `${cid}${randHex(52)}` : `<span class="t-ok">Started ${esc(cname)} (${cid})</span>`);
+      return;
+    }
+
+    if (op === "exec") {
+      const target = pos[0];
+      const execCmd = pos.slice(1).join(" ") || "sh";
+      const c = findContainer(target);
+      if (!c || c.status !== "Up") { printLine(`<span class="t-err">Error: Container ${esc(target || "")} is not running</span>`); return; }
+      if (execCmd.includes("nginx")) printLine(`nginx version: nginx/1.27.3`);
+      else printLine(`<span class="t-ok">[${esc(c.name)} (PID ${c.pid})]$ ${esc(execCmd)}\nOK (simulated exec)</span>`);
+      return;
+    }
+
+    if (op === "logs") {
+      const c = findContainer(pos[pos.length - 1]);
+      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos.join(" "))}</span>`); return; }
+      printLine(`<span class="t-dim">2026-12-10T15:00:00Z [info] ${esc(c.name)} (${esc(c.image)}) active on ${esc(c.network)} (${c.ip})</span>`);
+      return;
+    }
+
+    if (op === "inspect") {
+      const c = findContainer(pos[pos.length - 1]);
+      if (!c) { printLine(`<span class="t-err">Error: No such object: ${esc(pos.join(" "))}</span>`); return; }
+      printLine(JSON.stringify([{ Id: c.id, Name: `/${c.name}`, State: { Status: c.status, Pid: c.pid }, Network: c.network, IP: c.ip, Mounts: c.mounts, HostConfig: { Memory: c.memory, ReadonlyRootfs: c.readOnly, RestartPolicy: c.restart } }], null, 2));
+      return;
+    }
+
+    if (op === "stats") {
+      const header = "CONTAINER ID   NAME                CPU %     MEM USAGE / LIMIT     NET I/O";
+      const rows = state.containers.filter(c => c.status === "Up").map(c =>
+        `${c.id.padEnd(15)}${c.name.padEnd(20)}0.12%     14.2MiB / ${c.memory.padEnd(11)}1.8kB / 940B`
+      );
+      printLine([header, ...(rows.length ? rows : ["(no running containers)"])].join("\n"));
+      return;
+    }
+
+    if (op === "top") {
+      const c = findContainer(pos[0]);
+      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
+      printLine(`UID                 PID                 PPID                CMD\nroot                ${c.pid}                1200                ${esc(c.image)}`);
+      return;
+    }
+
+    if (op === "port") {
+      const c = findContainer(pos[0]);
+      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
+      printLine(c.ports === "-" ? "(no port mappings)" : `80/tcp -> 0.0.0.0:8080`);
+      return;
+    }
+
+    if (op === "diff") {
+      const c = findContainer(pos[0]);
+      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
+      printLine(`C /etc\nA /tmp/lab-check.txt`);
+      return;
+    }
+
+    if (op === "cp") {
+      printLine(`<span class="t-ok">Copied ${esc(pos.join(" -> "))}</span>`);
+      return;
+    }
+
+    if (op === "stop" || op === "start" || op === "restart" || op === "pause" || op === "unpause" || op === "kill") {
+      const c = findContainer(pos[pos.length - 1]);
+      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos.join(" "))}</span>`); return; }
+      if (op === "stop" || op === "kill") c.status = "Exited";
+      else if (op === "start" || op === "restart" || op === "unpause") c.status = "Up";
+      else if (op === "pause") c.status = "Paused";
+      printLine(esc(c.name));
+      return;
+    }
+
+    if (op === "rm") {
+      const force = hasFlag("-f", "--force");
+      const target = pos[0];
+      const idx = state.containers.findIndex(c => c.name === target || c.id.startsWith(target || "__"));
+      if (idx === -1) { printLine(`<span class="t-err">Error: No such container: ${esc(target || "")}</span>`); return; }
+      if (state.containers[idx].status === "Up" && !force) {
+        printLine(`<span class="t-err">Error: You cannot remove a running container. Use -f to force.</span>`);
+        return;
+      }
+      state.containers.splice(idx, 1);
+      printLine(esc(target));
+      return;
+    }
+
+    if (op === "prune") {
+      const before = state.containers.length;
+      state.containers = state.containers.filter(c => c.status === "Up");
+      printLine(`<span class="t-ok">Removed ${before - state.containers.length} stopped container(s).</span>`);
+      return;
+    }
+
+    if (op === "rename") {
+      const c = findContainer(pos[0]);
+      if (!c || !pos[1]) { printLine(`<span class="t-err">Error: rename requires CONTAINER NEW_NAME</span>`); return; }
+      c.name = pos[1];
+      printLine(`<span class="t-ok">Renamed to ${esc(pos[1])}</span>`);
+      return;
+    }
+
+    if (op === "update") {
+      const c = findContainer(pos[pos.length - 1]);
+      if (!c) { printLine(`<span class="t-err">Error: No such container</span>`); return; }
+      const mIdx = restArgs.findIndex(a => a === "-m" || a === "--memory");
+      if (mIdx !== -1 && restArgs[mIdx + 1]) c.memory = restArgs[mIdx + 1];
+      printLine(esc(c.name));
+      return;
+    }
+
+    if (op === "commit") {
+      const c = findContainer(pos[0]);
+      const tag = pos[1] || "committed:latest";
+      if (!c) { printLine(`<span class="t-err">Error: No such container</span>`); return; }
+      const [repo, tg = "latest"] = tag.split(":");
+      const id = randHex(12);
+      state.images.push({ repo, tag: tg, id, size: "61.0MB" });
+      printLine(`sha256:${id}${randHex(52)}`);
+      return;
+    }
+
+    if (op === "export") {
+      printLine(`<span class="t-ok">Exported container filesystem to ${esc(pos[pos.length - 1] || "container.tar")}</span>`);
+      return;
+    }
+
+    if (op === "attach" || op === "wait") {
+      printLine(`<span class="t-dim">(${esc(op)} completed on ${esc(pos[0] || "container")})</span>`);
+      return;
+    }
+
+    printLine(`<span class="t-warn">Simulated docker container ${esc(op)} executed.</span>`);
+  }
+
+  function handleImageOp(op, restArgs) {
+    const pos = restArgs.filter(a => !a.startsWith("-"));
+    const hasFlag = (...fs) => restArgs.some(a => fs.includes(a));
+
+    if (op === "ls" || op === "images") {
+      const header = "REPOSITORY               TAG                 IMAGE ID       SIZE";
+      const rows = state.images.map(i => `${i.repo.padEnd(25)}${i.tag.padEnd(20)}${i.id.padEnd(15)}${i.size}`);
+      printLine([header, ...rows].join("\n"));
+      return;
+    }
+
+    if (op === "pull") {
+      const target = pos[0];
+      if (!target) { printLine(`<span class="t-err">Error: pull requires IMAGE[:TAG]</span>`); return; }
+      const img = ensureImage(target);
+      printLine(`<span class="t-ok">Pulled ${esc(img.repo)}:${esc(img.tag)} (${img.id})</span>`);
+      return;
+    }
+
+    if (op === "push") {
+      const target = pos[0] || "nginx:1.27-alpine";
+      printLine(`<span class="t-ok">Pushed ${esc(target)} to registry (${state.authUser || "anonymous"} session)</span>`);
+      return;
+    }
+
+    if (op === "tag") {
+      if (pos.length < 2) { printLine(`<span class="t-err">Error: tag requires SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]</span>`); return; }
+      const src = findImage(pos[0]);
+      if (!src) { printLine(`<span class="t-err">Error: No such image: ${esc(pos[0])}</span>`); return; }
+      const [dstRepo, dstTag = "latest"] = pos[1].split(":");
+      const existing = state.images.find(i => i.repo === dstRepo && i.tag === dstTag);
+      if (existing) existing.id = src.id;
+      else state.images.push({ repo: dstRepo, tag: dstTag, id: src.id, size: src.size });
+      printLine(`<span class="t-ok">Tagged ${esc(pos[0])} -> ${esc(dstRepo)}:${esc(dstTag)}</span>`);
+      return;
+    }
+
+    if (op === "rm" || op === "rmi") {
+      const force = hasFlag("-f", "--force");
+      const target = pos[0];
+      const idx = state.images.findIndex(i => `${i.repo}:${i.tag}` === target || i.repo === target || i.id.startsWith(target || "__"));
+      if (idx === -1) { printLine(`<span class="t-err">Error: No such image: ${esc(target || "")}</span>`); return; }
+      const img = state.images[idx];
+      const inUse = state.containers.some(c => c.image === `${img.repo}:${img.tag}`);
+      if (inUse && !force) {
+        printLine(`<span class="t-err">Error: image is being used by a container; use -f to force</span>`);
+        return;
+      }
+      state.images.splice(idx, 1);
+      printLine(`Untagged: ${esc(img.repo)}:${esc(img.tag)}`);
+      return;
+    }
+
+    if (op === "inspect") {
+      const img = findImage(pos[0]);
+      if (!img) { printLine(`<span class="t-err">Error: No such image: ${esc(pos[0] || "")}</span>`); return; }
+      printLine(JSON.stringify([{ Id: `sha256:${img.id}`, RepoTags: [`${img.repo}:${img.tag}`], Size: img.size, Architecture: "amd64", Os: "linux" }], null, 2));
+      return;
+    }
+
+    if (op === "history") {
+      const img = findImage(pos[0]) || state.images[0];
+      printLine(`IMAGE          CREATED BY                                      SIZE\n${img.id}   /bin/sh -c #(nop) CMD ["nginx" "-g" "daemon off;"]   0B\n${randHex(12)}   /bin/sh -c apk add --no-cache nginx              ${img.size}`);
+      return;
+    }
+
+    if (op === "save" || op === "load" || op === "import") {
+      if (op === "import") {
+        const tag = pos[1] || "imported:latest";
+        const [repo, tg = "latest"] = tag.split(":");
+        state.images.push({ repo, tag: tg, id: randHex(12), size: "48.0MB" });
+        printLine(`sha256:${randHex(64)}`);
+        return;
+      }
+      printLine(`<span class="t-ok">Completed ${esc(op)} operation (${esc(pos.join(" "))})</span>`);
+      return;
+    }
+
+    if (op === "prune") {
+      printLine(`<span class="t-ok">Pruned unused images (simulated).</span>`);
+      return;
+    }
+
+    printLine(`<span class="t-warn">Simulated docker image ${esc(op)} executed.</span>`);
+  }
+
+  function handleNetworkOp(op, restArgs) {
+    const pos = restArgs.filter(a => !a.startsWith("-"));
+    if (op === "ls") {
+      const header = "NETWORK ID     NAME                DRIVER    SCOPE";
+      const rows = state.networks.map(n => `${n.id.padEnd(15)}${n.name.padEnd(20)}${n.driver.padEnd(10)}${n.scope}`);
+      printLine([header, ...rows].join("\n"));
+      return;
+    }
+    if (op === "create") {
+      const netName = pos[0];
+      if (!netName) { printLine(`<span class="t-err">Error: network create requires NAME</span>`); return; }
+      if (state.networks.some(n => n.name === netName)) { printLine(`<span class="t-err">Error: network ${esc(netName)} already exists</span>`); return; }
+      const nid = randHex(12);
+      state.networks.push({ id: nid, name: netName, driver: "bridge", scope: "local" });
+      printLine(`${nid}${randHex(52)}`);
+      return;
+    }
+    if (op === "inspect") {
+      const n = state.networks.find(x => x.name === pos[0] || x.id.startsWith(pos[0] || "__"));
+      if (!n) { printLine(`<span class="t-err">Error: No such network: ${esc(pos[0] || "")}</span>`); return; }
+      const connected = state.containers.filter(c => c.network === n.name).map(c => c.name);
+      printLine(JSON.stringify([{ Name: n.name, Id: n.id, Driver: n.driver, Containers: connected }], null, 2));
+      return;
+    }
+    if (op === "connect" || op === "disconnect") {
+      const n = state.networks.find(x => x.name === pos[0]);
+      const c = findContainer(pos[1]);
+      if (!n || !c) { printLine(`<span class="t-err">Error: requires NETWORK and CONTAINER</span>`); return; }
+      c.network = op === "connect" ? n.name : "bridge";
+      printLine(`<span class="t-ok">${op === "connect" ? "Connected" : "Disconnected"} ${esc(c.name)} ${op === "connect" ? "to" : "from"} ${esc(n.name)}</span>`);
+      return;
+    }
+    if (op === "rm") {
+      const target = pos[0];
+      if (["bridge", "host", "none"].includes(target)) { printLine(`<span class="t-err">Error: cannot remove predefined network ${esc(target)}</span>`); return; }
+      const idx = state.networks.findIndex(n => n.name === target || n.id.startsWith(target || "__"));
+      if (idx === -1) { printLine(`<span class="t-err">Error: No such network: ${esc(target || "")}</span>`); return; }
+      state.networks.splice(idx, 1);
+      printLine(esc(target));
+      return;
+    }
+    if (op === "prune") {
+      printLine(`<span class="t-ok">Pruned unused networks.</span>`);
+      return;
+    }
+    printLine(`<span class="t-warn">Simulated docker network ${esc(op)} executed.</span>`);
+  }
+
+  function handleVolumeOp(op, restArgs) {
+    const pos = restArgs.filter(a => !a.startsWith("-"));
+    if (op === "ls") {
+      const header = "DRIVER    VOLUME NAME";
+      const rows = state.volumes.map(v => `local     ${v}`);
+      printLine([header, ...rows].join("\n"));
+      return;
+    }
+    if (op === "create") {
+      const vName = pos[0];
+      if (!vName) { printLine(`<span class="t-err">Error: volume create requires NAME</span>`); return; }
+      if (!state.volumes.includes(vName)) state.volumes.push(vName);
+      printLine(esc(vName));
+      return;
+    }
+    if (op === "inspect") {
+      const vName = pos[0];
+      if (!state.volumes.includes(vName)) { printLine(`<span class="t-err">Error: No such volume: ${esc(vName || "")}</span>`); return; }
+      printLine(JSON.stringify([{ Name: vName, Driver: "local", Mountpoint: `/var/lib/docker/volumes/${vName}/_data` }], null, 2));
+      return;
+    }
+    if (op === "rm") {
+      const vName = pos[0];
+      const idx = state.volumes.indexOf(vName);
+      if (idx === -1) { printLine(`<span class="t-err">Error: No such volume: ${esc(vName || "")}</span>`); return; }
+      state.volumes.splice(idx, 1);
+      printLine(esc(vName));
+      return;
+    }
+    if (op === "prune") {
+      const used = new Set(state.containers.flatMap(c => c.mounts.map(m => m.split(":")[0])));
+      const before = state.volumes.length;
+      state.volumes = state.volumes.filter(v => used.has(v));
+      printLine(`<span class="t-ok">Removed ${before - state.volumes.length} unused volume(s).</span>`);
+      return;
+    }
+    printLine(`<span class="t-warn">Simulated docker volume ${esc(op)} executed.</span>`);
+  }
+
+  function handleComposeOp(op, restArgs) {
+    if (op === "up") {
+      if (!state.composeStacks.includes("compose-app")) state.composeStacks.push("compose-app");
+      printLine(`<span class="t-ok">[+] Running 2/2\n ✔ Network docker-lab_default  Created\n ✔ Container compose-web-1      Started\n ✔ Container compose-db-1       Started</span>`);
+      return;
+    }
+    if (op === "ps") {
+      printLine(`NAME              IMAGE                SERVICE   STATUS          PORTS\ncompose-web-1     nginx:1.27-alpine    web       Up 10 seconds   0.0.0.0:8081->80/tcp\ncompose-db-1      redis:7.2-alpine     db        Up 10 seconds`);
+      return;
+    }
+    if (op === "logs") {
+      printLine(`<span class="t-dim">compose-web-1  | 2026-12-10T15:01:00Z ready\ncompose-db-1   | 2026-12-10T15:01:01Z Ready to accept connections</span>`);
+      return;
+    }
+    if (op === "down") {
+      state.composeStacks = [];
+      printLine(`<span class="t-ok">[+] Running 2/2\n ✔ Container compose-web-1      Removed\n ✔ Container compose-db-1       Removed\n ✔ Network docker-lab_default   Removed</span>`);
+      return;
+    }
+    if (op === "config") {
+      printLine(`services:\n  web:\n    image: nginx:1.27-alpine\n  db:\n    image: redis:7.2-alpine`);
+      return;
+    }
+    printLine(`<span class="t-ok">docker compose ${esc(op || "")} ${esc(restArgs.join(" "))} completed (simulated).</span>`);
+  }
+
+  function handleSwarmGroup(group, op, restArgs) {
+    const pos = restArgs.filter(a => !a.startsWith("-"));
+    if (group === "swarm") {
+      if (op === "init") {
+        state.swarmActive = true;
+        printLine(`<span class="t-ok">Swarm initialized: current node (${state.nodes[0].id}) is now a manager.</span>`);
+        return;
+      }
+      if (op === "leave") {
+        state.swarmActive = false;
+        printLine(`<span class="t-ok">Node left the swarm.</span>`);
+        return;
+      }
+      printLine(`<span class="t-ok">docker swarm ${esc(op || "")} executed.</span>`);
+      return;
+    }
+    if (group === "service") {
+      if (op === "create") {
+        let sName = "", replicas = "1", image = "nginx:1.27-alpine";
+        for (let i = 0; i < restArgs.length; i++) {
+          if (restArgs[i] === "--name" && restArgs[i + 1]) sName = restArgs[++i];
+          else if (restArgs[i] === "--replicas" && restArgs[i + 1]) replicas = restArgs[++i];
+          else if (!restArgs[i].startsWith("-")) image = restArgs[i];
+        }
+        const name = sName || `svc_${randHex(4)}`;
+        const id = randHex(10);
+        state.services.push({ id, name, image, replicas });
+        printLine(id);
+        return;
+      }
+      if (op === "ls") {
+        const header = "ID          NAME                MODE        REPLICAS    IMAGE";
+        const rows = state.services.map(s => `${s.id.padEnd(12)}${s.name.padEnd(20)}replicated  ${s.replicas}/${s.replicas}         ${s.image}`);
+        printLine([header, ...rows].join("\n"));
+        return;
+      }
+      if (op === "scale") {
+        pos.forEach(pair => {
+          const [n, r] = pair.split("=");
+          const svc = state.services.find(x => x.name === n);
+          if (svc && r) svc.replicas = r;
+        });
+        printLine(`<span class="t-ok">Scaled service(s) (${esc(pos.join(", "))})</span>`);
+        return;
+      }
+      if (op === "rm") {
+        state.services = state.services.filter(s => s.name !== pos[0] && s.id !== pos[0]);
+        printLine(esc(pos[0] || ""));
+        return;
+      }
+      printLine(`<span class="t-ok">docker service ${esc(op || "")} executed.</span>`);
+      return;
+    }
+    if (group === "node") {
+      if (op === "ls") {
+        printLine(`ID            HOSTNAME    STATUS    AVAILABILITY   MANAGER STATUS\n${state.nodes[0].id}     ${state.nodes[0].hostname}  Ready     Active         Leader`);
+        return;
+      }
+      printLine(`<span class="t-ok">docker node ${esc(op || "")} ${esc(pos.join(" "))} completed.</span>`);
+      return;
+    }
+    if (group === "config") {
+      if (op === "create" && pos[0]) {
+        if (!state.configs.includes(pos[0])) state.configs.push(pos[0]);
+        printLine(randHex(25));
+        return;
+      }
+      if (op === "ls") {
+        printLine(`ID                        NAME\n${state.configs.map(c => `${randHex(25)}   ${c}`).join("\n") || "(none)"}`);
+        return;
+      }
+      if (op === "rm") {
+        state.configs = state.configs.filter(c => c !== pos[0]);
+        printLine(esc(pos[0] || ""));
+        return;
+      }
+      printLine(JSON.stringify([{ Name: pos[0] || "config" }], null, 2));
+      return;
+    }
+    if (group === "secret") {
+      if (op === "create" && pos[0]) {
+        if (!state.secrets.includes(pos[0])) state.secrets.push(pos[0]);
+        printLine(randHex(25));
+        return;
+      }
+      if (op === "ls") {
+        printLine(`ID                        NAME\n${state.secrets.map(s => `${randHex(25)}   ${s}`).join("\n") || "(none)"}`);
+        return;
+      }
+      if (op === "rm") {
+        state.secrets = state.secrets.filter(s => s !== pos[0]);
+        printLine(esc(pos[0] || ""));
+        return;
+      }
+      printLine(JSON.stringify([{ Name: pos[0] || "secret" }], null, 2));
+    }
+  }
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
     if (trimmed === "help") {
       printLine(
-        `<span class="t-info">Supported simulated commands:</span>\n` +
-        `  docker version | docker info | docker system df | docker system prune [-f]\n` +
-        `  docker images | docker pull &lt;image:tag&gt; | docker rmi &lt;image&gt; | docker build -t &lt;name:tag&gt; .\n` +
-        `  docker run [-d] [--name X] [-p H:C] [--network N] [-v V:C] [--read-only] [-m 256m] [--restart P] &lt;image&gt;\n` +
-        `  docker ps [-a] | docker logs [--tail N] &lt;container&gt; | docker exec [-it] &lt;container&gt; &lt;cmd&gt;\n` +
-        `  docker inspect &lt;container&gt; | docker stop &lt;container&gt; | docker start &lt;container&gt; | docker rm [-f] &lt;container&gt;\n` +
-        `  docker network ls | docker network create &lt;name&gt;\n` +
-        `  docker volume ls | docker volume create &lt;name&gt;\n` +
-        `  clear | help`
+        `<span class="t-info">Supported Docker CLI families &amp; subcommands:</span>\n` +
+        `  Top-level: run, ps, exec, logs, inspect, pull, push, images, build, search, login, logout, version, info\n` +
+        `  container: attach, commit, cp, create, diff, exec, export, inspect, kill, logs, ls, pause, port, prune, rename, restart, rm, run, start, stats, stop, top, unpause, update, wait\n` +
+        `  image:     build, history, import, inspect, load, ls, prune, pull, push, rm, save, tag\n` +
+        `  network:   connect, create, disconnect, inspect, ls, prune, rm\n` +
+        `  volume:    create, inspect, ls, prune, rm\n` +
+        `  system:    df, events, info, prune\n` +
+        `  builder/buildx: build, bake, ls, prune | context: create, inspect, ls, rm, show, update, use\n` +
+        `  compose:   up, down, ps, logs, exec, build, pull, config, start, stop, restart, rm\n` +
+        `  swarm / service / node / config / secret`
       );
       return;
     }
@@ -612,247 +1216,84 @@ window.REF_DOCS = [];
     }
 
     const sub = args[1] || "";
+    const op = args[2] || "";
+    const rest = args.slice(3);
 
     if (sub === "version") {
       printLine(`Client: Docker Engine - Community\n Version:           27.3.1\n API version:       1.47\n OS/Arch:           linux/amd64\n\nServer: Docker Engine - Community\n Engine Version:    27.3.1\n containerd:        1.7.22\n runc:              1.1.14`);
       return;
     }
-
     if (sub === "info") {
-      printLine(
-        `Server Version: 27.3.1\nStorage Driver: overlay2\nBacking Filesystem: extfs\nCgroup Driver: systemd\nCgroup Version: 2\n` +
-        `Containers: ${state.containers.length} (Running: ${state.containers.filter(c => c.status === "Up").length})\nImages: ${state.images.length}`
-      );
+      printLine(`Server Version: 27.3.1\nStorage Driver: overlay2\nCgroup Driver: systemd\nSwarm: ${state.swarmActive ? "active" : "inactive"}\nContainers: ${state.containers.length}\nImages: ${state.images.length}`);
+      return;
+    }
+    if (sub === "search") {
+      printLine(`NAME                 DESCRIPTION                                     STARS\nnginx                Official build of Nginx.                        21000\nredis                Redis is an open source key-value store.          13200\nalpine               A minimal Docker image based on Alpine Linux.   11400`);
+      return;
+    }
+    if (sub === "login") {
+      const uIdx = args.findIndex(a => a === "-u" || a === "--username");
+      state.authUser = (uIdx !== -1 && args[uIdx + 1]) ? args[uIdx + 1] : "sre-user";
+      printLine(`<span class="t-ok">Login Succeeded (simulated as ${esc(state.authUser)})</span>`);
+      return;
+    }
+    if (sub === "logout") {
+      state.authUser = "";
+      printLine(`<span class="t-ok">Logged out (simulated).</span>`);
       return;
     }
 
-    if (sub === "images" || (sub === "image" && args[2] === "ls")) {
-      const header = "REPOSITORY          TAG                 IMAGE ID       SIZE";
-      const rows = state.images.map(i =>
-        `${i.repo.padEnd(20)}${i.tag.padEnd(20)}${i.id.padEnd(15)}${i.size}`
-      );
-      printLine([header, ...rows].join("\n"));
+    if (["run", "ps", "exec", "logs", "inspect", "stop", "start", "restart", "rm", "kill", "pause", "unpause", "stats", "top", "port", "diff", "cp", "commit", "export", "attach", "wait", "rename", "update", "create"].includes(sub)) {
+      handleContainerOp(sub, args.slice(2));
+      return;
+    }
+    if (sub === "container") {
+      handleContainerOp(op || "ls", rest);
       return;
     }
 
-    if (sub === "pull") {
-      const target = args[2];
-      if (!target) { printLine(`<span class="t-err">docker pull requires 1 argument: IMAGE[:TAG]</span>`); return; }
-      const [repo, tag = "latest"] = target.split(":");
-      printLine(`<span class="t-dim">${esc(tag)}: Pulling from library/${esc(repo)}</span>`);
-      if (!state.images.some(i => i.repo === repo && i.tag === tag)) {
-        state.images.push({ repo, tag, id: randHex(12), size: repo === "redis" ? "41.1MB" : "68.4MB" });
-        printLine(`<span class="t-ok">Status: Downloaded newer image for ${esc(repo)}:${esc(tag)}</span>`);
-      } else {
-        printLine(`Status: Image is up to date for ${esc(repo)}:${esc(tag)}`);
-      }
+    if (["images", "pull", "push", "tag", "rmi", "history", "save", "load", "import"].includes(sub)) {
+      handleImageOp(sub === "images" ? "ls" : (sub === "rmi" ? "rm" : sub), args.slice(2));
+      return;
+    }
+    if (sub === "image") {
+      handleImageOp(op || "ls", rest);
       return;
     }
 
-    if (sub === "build" || (sub === "buildx" && args[2] === "build")) {
+    if (sub === "build" || (sub === "buildx" && op === "build") || (sub === "builder" && op === "build")) {
+      const srcArgs = sub === "build" ? args.slice(2) : rest;
       let tag = "app:latest";
-      for (let i = 2; i < args.length; i++) {
-        if ((args[i] === "-t" || args[i] === "--tag") && args[i + 1]) tag = args[i + 1];
+      for (let i = 0; i < srcArgs.length; i++) {
+        if ((srcArgs[i] === "-t" || srcArgs[i] === "--tag") && srcArgs[i + 1]) tag = srcArgs[++i];
       }
       const [repo, tg = "latest"] = tag.split(":");
-      const existing = state.images.find(i => i.repo === repo && i.tag === tg);
       const id = randHex(12);
+      const existing = state.images.find(i => i.repo === repo && i.tag === tg);
       if (existing) existing.id = id;
       else state.images.push({ repo, tag: tg, id, size: "94.6MB" });
-      printLine(
-        `<span class="t-dim">#1 [internal] load build definition from Dockerfile\n` +
-        `#2 [1/3] FROM docker.io/library/python:3.12-slim\n` +
-        `#3 [2/3] COPY requirements.txt . && pip install --no-cache-dir -r requirements.txt\n` +
-        `#4 [3/3] COPY . /app\n` +
-        `#5 exporting to image -> naming to docker.io/library/${esc(repo)}:${esc(tg)}</span>\n` +
-        `<span class="t-ok">Successfully built ${id} (${esc(repo)}:${esc(tg)})</span>`
-      );
+      printLine(`<span class="t-ok">Built ${esc(repo)}:${esc(tg)} (${id})</span>`);
+      return;
+    }
+    if (sub === "buildx" || sub === "builder") {
+      if (op === "ls") {
+        printLine(`NAME/NODE       DRIVER/ENDPOINT             STATUS    PLATFORMS\ndefault *       docker-container\n  default       unix:///var/run/docker.sock running   linux/amd64, linux/arm64`);
+        return;
+      }
+      if (op === "prune") {
+        printLine(`<span class="t-ok">Build cache pruned (simulated).</span>`);
+        return;
+      }
+      printLine(`<span class="t-ok">docker ${esc(sub)} ${esc(op)} executed.</span>`);
       return;
     }
 
-    if (sub === "run") {
-      let detach = false, readOnly = false, name = "", network = "bridge", memory = "unlimited", restart = "no";
-      const ports = [], mounts = [];
-      let imageArg = "";
-
-      for (let i = 2; i < args.length; i++) {
-        const a = args[i];
-        if (a === "-d" || a === "--detach") detach = true;
-        else if (a === "--read-only") readOnly = true;
-        else if (a === "-it" || a === "-i" || a === "-t" || a === "--rm") {}
-        else if (a === "--name" && args[i + 1]) { name = args[++i]; }
-        else if ((a === "-p" || a === "--publish") && args[i + 1]) { ports.push(args[++i].replace(":", "->") + "/tcp"); }
-        else if (a === "--network" && args[i + 1]) { network = args[++i]; }
-        else if ((a === "-v" || a === "--volume") && args[i + 1]) { mounts.push(args[++i]); }
-        else if ((a === "-m" || a === "--memory") && args[i + 1]) { memory = args[++i]; }
-        else if (a === "--restart" && args[i + 1]) { restart = args[++i]; }
-        else if (a === "-e" && args[i + 1]) { i++; }
-        else if (!a.startsWith("-") && !imageArg) { imageArg = a; }
-      }
-
-      if (!imageArg) { printLine(`<span class="t-err">docker run requires an IMAGE argument</span>`); return; }
-      if (!state.networks.some(n => n.name === network)) {
-        printLine(`<span class="t-err">docker: Error response from daemon: network ${esc(network)} not found.</span>`);
-        return;
-      }
-
-      const [repo, tag = "latest"] = imageArg.split(":");
-      if (!state.images.some(im => im.repo === repo && im.tag === tag)) {
-        printLine(`<span class="t-dim">Unable to find image '${esc(repo)}:${esc(tag)}' locally — pulling...</span>`);
-        state.images.push({ repo, tag, id: randHex(12), size: "52.0MB" });
-      }
-
-      const cid = randHex(12);
-      const cname = name || `${repo}_${cid.slice(0, 4)}`;
-      if (state.containers.some(c => c.name === cname)) {
-        printLine(`<span class="t-err">docker: Error response from daemon: Conflict. The container name "/${esc(cname)}" is already in use.</span>`);
-        return;
-      }
-
-      const ipOctet = 2 + state.containers.length;
-      state.containers.push({
-        id: cid,
-        name: cname,
-        image: `${repo}:${tag}`,
-        status: "Up",
-        ports: ports.join(", ") || "-",
-        network,
-        ip: network === "bridge" ? `172.17.0.${ipOctet}` : `172.28.0.${ipOctet}`,
-        mounts,
-        readOnly,
-        memory,
-        restart,
-        pid: 4100 + state.containers.length * 37
-      });
-
-      if (detach) {
-        printLine(`${cid}${randHex(52)}`);
-      } else {
-        printLine(`<span class="t-ok">Started ${esc(cname)} (${cid})</span>`);
-      }
-      return;
-    }
-
-    if (sub === "ps") {
-      const showAll = args.includes("-a") || args.includes("--all");
-      const list = showAll ? state.containers : state.containers.filter(c => c.status === "Up");
-      const header = "CONTAINER ID   IMAGE               STATUS          PORTS               NAMES";
-      const rows = list.map(c =>
-        `${c.id.padEnd(15)}${c.image.padEnd(20)}${(c.status === "Up" ? "Up 2 minutes" : "Exited (0)").padEnd(16)}${c.ports.padEnd(20)}${c.name}`
-      );
-      printLine([header, ...rows].join("\n"));
-      return;
-    }
-
-    if (sub === "logs") {
-      const target = args.filter(a => !a.startsWith("-")).slice(2).pop();
-      const c = state.containers.find(x => x.name === target || x.id.startsWith(target || "__"));
-      if (!c) { printLine(`<span class="t-err">Error response from daemon: No such container: ${esc(target || "")}</span>`); return; }
-      printLine(
-        `<span class="t-dim">2026-12-10T14:50:01Z [info] Starting ${esc(c.image)} (${esc(c.name)})\n` +
-        `2026-12-10T14:50:01Z [info] Listening on container network ${esc(c.network)} (${esc(c.ip)})\n` +
-        `2026-12-10T14:50:02Z [info] Ready to accept connections</span>`
-      );
-      return;
-    }
-
-    if (sub === "exec") {
-      const positional = args.filter(a => !a.startsWith("-")).slice(2);
-      const target = positional[0];
-      const execCmd = positional.slice(1).join(" ") || "sh";
-      const c = state.containers.find(x => x.name === target || x.id.startsWith(target || "__"));
-      if (!c || c.status !== "Up") {
-        printLine(`<span class="t-err">Error response from daemon: Container ${esc(target || "")} is not running</span>`);
-        return;
-      }
-      if (execCmd.includes("nginx")) {
-        printLine(`nginx version: nginx/1.27.3`);
-      } else {
-        printLine(`<span class="t-ok">[exec inside ${esc(c.name)} (PID ${c.pid})]$ ${esc(execCmd)}\nuid=0(root) gid=0(root) · ip=${c.ip}</span>`);
-      }
-      return;
-    }
-
-    if (sub === "inspect") {
-      const target = args[args.length - 1];
-      const c = state.containers.find(x => x.name === target || x.id.startsWith(target || "__"));
-      if (!c) { printLine(`<span class="t-err">Error: No such object: ${esc(target || "")}</span>`); return; }
-      printLine(JSON.stringify([{
-        Id: c.id,
-        Name: `/${c.name}`,
-        State: { Status: c.status === "Up" ? "running" : "exited", Running: c.status === "Up", Pid: c.pid },
-        HostConfig: { Memory: c.memory, ReadonlyRootfs: c.readOnly, RestartPolicy: { Name: c.restart } },
-        Mounts: c.mounts,
-        NetworkSettings: { Networks: { [c.network]: { IPAddress: c.ip } } }
-      }], null, 2));
-      return;
-    }
-
-    if (sub === "stop" || sub === "start") {
-      const target = args[2];
-      const c = state.containers.find(x => x.name === target || x.id.startsWith(target || "__"));
-      if (!c) { printLine(`<span class="t-err">Error response from daemon: No such container: ${esc(target || "")}</span>`); return; }
-      c.status = sub === "stop" ? "Exited" : "Up";
-      printLine(esc(target));
-      return;
-    }
-
-    if (sub === "rm") {
-      const force = args.includes("-f") || args.includes("--force");
-      const target = args.filter(a => !a.startsWith("-"))[2];
-      const idx = state.containers.findIndex(x => x.name === target || x.id.startsWith(target || "__"));
-      if (idx === -1) { printLine(`<span class="t-err">Error response from daemon: No such container: ${esc(target || "")}</span>`); return; }
-      if (state.containers[idx].status === "Up" && !force) {
-        printLine(`<span class="t-err">Error response from daemon: You cannot remove a running container. Stop the container before attempting removal or force remove (-f)</span>`);
-        return;
-      }
-      state.containers.splice(idx, 1);
-      printLine(esc(target));
-      return;
-    }
-
-    if (sub === "network") {
-      const action = args[2];
-      if (action === "ls") {
-        const header = "NETWORK ID     NAME                DRIVER    SCOPE";
-        const rows = state.networks.map(n => `${n.id.padEnd(15)}${n.name.padEnd(20)}${n.driver.padEnd(10)}${n.scope}`);
-        printLine([header, ...rows].join("\n"));
-        return;
-      }
-      if (action === "create") {
-        const netName = args.filter(a => !a.startsWith("-"))[3];
-        if (!netName) { printLine(`<span class="t-err">docker network create requires 1 argument</span>`); return; }
-        if (state.networks.some(n => n.name === netName)) {
-          printLine(`<span class="t-err">Error response from daemon: network with name ${esc(netName)} already exists</span>`);
-          return;
-        }
-        const nid = randHex(12);
-        state.networks.push({ id: nid, name: netName, driver: "bridge", scope: "local" });
-        printLine(`${nid}${randHex(52)}`);
-        return;
-      }
-    }
-
-    if (sub === "volume") {
-      const action = args[2];
-      if (action === "ls") {
-        const header = "DRIVER    VOLUME NAME";
-        const rows = state.volumes.map(v => `local     ${v}`);
-        printLine([header, ...rows].join("\n"));
-        return;
-      }
-      if (action === "create") {
-        const volName = args[3];
-        if (!volName) { printLine(`<span class="t-err">docker volume create requires a volume name</span>`); return; }
-        if (!state.volumes.includes(volName)) state.volumes.push(volName);
-        printLine(esc(volName));
-        return;
-      }
-    }
+    if (sub === "network") { handleNetworkOp(op || "ls", rest); return; }
+    if (sub === "volume") { handleVolumeOp(op || "ls", rest); return; }
+    if (sub === "compose") { handleComposeOp(op || "ps", rest); return; }
 
     if (sub === "system") {
-      const action = args[2];
-      if (action === "df") {
+      if (op === "df") {
         const activeC = state.containers.filter(c => c.status === "Up").length;
         printLine(
           `TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\n` +
@@ -863,15 +1304,45 @@ window.REF_DOCS = [];
         );
         return;
       }
-      if (action === "prune") {
-        const before = state.containers.length;
-        state.containers = state.containers.filter(c => c.status === "Up");
-        printLine(`<span class="t-ok">Deleted ${before - state.containers.length} stopped container(s) and reclaimed 28.0MB build cache.</span>`);
+      if (op === "events") {
+        printLine(`<span class="t-dim">2026-12-10T15:02:00.123Z container start (simulated daemon event stream)</span>`);
         return;
       }
+      if (op === "prune") {
+        const before = state.containers.length;
+        state.containers = state.containers.filter(c => c.status === "Up");
+        printLine(`<span class="t-ok">Deleted ${before - state.containers.length} stopped container(s) and reclaimed build cache.</span>`);
+        return;
+      }
+      printLine(`<span class="t-ok">docker system ${esc(op || "")} executed.</span>`);
+      return;
     }
 
-    printLine(`<span class="t-warn">Simulated docker: '${esc(trimmed)}' executed (type 'help' for full simulated command set).</span>`);
+    if (sub === "context") {
+      if (op === "ls") {
+        printLine(`NAME        DESCRIPTION               DOCKER ENDPOINT                  CURRENT\n${state.contexts.map(c => `${c.name.padEnd(12)}Local daemon              ${c.endpoint.padEnd(33)}${c.current ? "*" : ""}`).join("\n")}`);
+        return;
+      }
+      if (op === "create" && rest[0]) {
+        state.contexts.push({ name: rest[0], endpoint: "ssh://sre@vps", current: false });
+        printLine(esc(rest[0]));
+        return;
+      }
+      if (op === "use" && rest[0]) {
+        state.contexts.forEach(c => c.current = c.name === rest[0]);
+        printLine(esc(rest[0]));
+        return;
+      }
+      printLine(`<span class="t-ok">docker context ${esc(op || "")} executed.</span>`);
+      return;
+    }
+
+    if (["swarm", "service", "node", "config", "secret"].includes(sub)) {
+      handleSwarmGroup(sub, op, rest);
+      return;
+    }
+
+    printLine(`<span class="t-warn">Simulated docker: '${esc(trimmed)}' executed (type 'help' for full command list).</span>`);
   }
 
   function executeLine(raw) {
@@ -944,14 +1415,14 @@ window.REF_DOCS = [];
     completed.clear();
     activeLessonIdx = 0;
     termOut.innerHTML = "";
-    printLine(`<span class="t-info">Docker interactive lab reset. Type 'help' or follow Step 1 on the left.</span>`);
+    printLine(`<span class="t-info">Docker interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
     updateStats();
     renderSidebar();
     renderLesson();
   };
 
   printLine(`<span class="t-info">Welcome to the Interactive Docker SRE Lab!</span>`);
-  printLine(`<span class="t-dim">Complete the 10 guided tasks on the left by running commands here (or click "Run ▶" on any step). Tap Submit or press Enter.</span>\n`);
+  printLine(`<span class="t-dim">Follow the 13-step learning path on the left: see what to start with, what output to look for, and which commands or flags to try next.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
