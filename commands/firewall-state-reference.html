@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Firewall Architecture &amp; State Table Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--out:#0d172a;--outt:#dbeafe;
+  --ok:#0f766e;--warn:#b45309;--danger:#b91c1c;--tag:#eef2ff;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+    --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;--tag:#1e293b;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--out:#060a14;--outt:#e2e8f0;
+  --ok:#2dd4bf;--warn:#fbbf24;--danger:#f87171;--tag:#1e293b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:100vh;
+  position:sticky;
+  top:0;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 16px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.on .cnt{background:var(--pan);color:var(--acc)}
+
+main{padding:20px 24px 64px;max-width:1060px;width:100%;min-width:0}
+.hero{background:var(--pan);border:1px solid var(--line);border-radius:11px;padding:16px 18px;margin-bottom:18px}
+.hero h2{margin:0 0 6px;font:700 22px/1.25 ui-monospace,Menlo,Consolas,monospace}
+.hero p{margin:0;color:var(--mut);font-size:14.5px}
+
+.section{display:none}
+.section.active{display:block}
+
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font:700 16px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.card p{margin:0 0 10px;font-size:14px}
+.card ul{margin:6px 0 2px;padding-left:20px}
+.card li{margin:5px 0;font-size:14px}
+code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:9px;background:var(--pan);margin:10px 0 16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 11px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg);font:700 12px/1.3 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+
+.flow-box{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:12px;border-radius:9px;background:var(--bg);border:1px solid var(--line);margin:10px 0;
+}
+.flow-node{
+  padding:6px 10px;border-radius:7px;background:var(--pan);border:1px solid var(--line);
+  font:600 12px/1.3 ui-monospace,Menlo,Consolas,monospace;
+}
+.flow-node.hi{border-color:var(--acc);background:var(--accs);color:var(--acc)}
+.flow-arrow{color:var(--mut);font-weight:700}
+
+.token-line{
+  background:var(--out);color:var(--outt);border-radius:9px;padding:12px 14px;
+  font:12.5px/1.65 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:10px 0;
+}
+.tok{
+  display:inline-block;padding:1px 5px;margin:1px 2px;border-radius:4px;cursor:pointer;
+  border:1px solid rgba(148,163,184,.3);transition:background .15s,border-color .15s;
+}
+.tok:hover,.tok.sel{background:#2563eb;color:#fff;border-color:#60a5fa}
+.tok-detail{
+  padding:10px 12px;border-radius:8px;background:var(--accs);border:1px solid var(--acc);
+  font-size:13.5px;margin-top:8px;
+}
+
+.cmd-card{
+  background:var(--pan);border:1px solid var(--line);border-radius:9px;padding:11px 13px;margin-bottom:10px;
+}
+.cmd-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.cmd-title{font:700 13.5px system-ui}
+.cp-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--acc);
+  border-radius:5px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.cp-btn:hover{background:var(--accs)}
+pre.cli{
+  margin:0;background:var(--out);color:var(--outt);padding:9px 11px;border-radius:7px;
+  font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;
+}
+.cmd-note{margin-top:6px;font-size:12.5px;color:var(--mut)}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:5px;font:700 11px ui-monospace,Menlo,Consolas,monospace;background:var(--accs);color:var(--acc)}
+.badge.ok{background:rgba(15,118,110,.14);color:var(--ok)}
+.badge.warn{background:rgba(180,83,9,.14);color:var(--warn)}
+.badge.danger{background:rgba(185,28,28,.14);color:var(--danger)}
+
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  main{padding:16px 14px 64px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="Firewall reference sections">
+    <div class="hdr">
+      <h1>firewall &amp; state</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <main id="main">
+    <div class="hero">
+      <h2 id="sec-title">Firewall Architecture &amp; Inspection Models</h2>
+      <p id="sec-sub">Packet filtering, stateful connection tracking, Netfilter hooks, state table formats, and SRE diagnostics.</p>
+    </div>
+
+    <!-- SECTION 1: ARCHITECTURE & MODELS -->
+    <div class="section active" id="sec-arch">
+      <div class="card">
+        <h3>1. Stateless vs. Stateful vs. Layer-7 Inspection</h3>
+        <p>Modern firewalls combine multiple inspection layers depending on performance requirements and visibility into traffic payloads:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>OSI Layers</th>
+                <th>How Decisions Are Made</th>
+                <th>Examples</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Stateless Packet Filter</strong></td>
+                <td>L3 / L4</td>
+                <td>Evaluates each packet independently against static rules (src/dst IP, protocol, port, TCP flags). Requires explicit bidirectional rules for return traffic.</td>
+                <td>Router ACLs, AWS NACLs, <code>raw</code>/<code>notrack</code> rules</td>
+              </tr>
+              <tr>
+                <td><strong>Stateful Firewall</strong></td>
+                <td>L3 / L4 (+ protocol helpers)</td>
+                <td>Tracks active sessions in an in-memory <strong>state table</strong> (5-tuple, TCP seq/window, NAT translation, timers). Return packets matching an established session bypass full rule evaluation.</td>
+                <td>Linux Netfilter (<code>conntrack</code>), OpenBSD <code>pf</code>, security groups</td>
+              </tr>
+              <tr>
+                <td><strong>Next-Gen / L7 WAF</strong></td>
+                <td>L3 – L7</td>
+                <td>Reassembles streams (and terminates TLS when configured) to inspect HTTP headers, paths, SNI, DNS queries, and application signatures.</td>
+                <td>Nginx WAF, Envoy, Palo Alto App-ID, Suricata</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. Linux Netfilter Hook Traversal Order</h3>
+        <p>In Linux, both <code>iptables</code> and <code>nftables</code> attach to five Netfilter kernel hooks. Connection tracking (<code>nf_conntrack</code>) runs right after <code>raw</code> in <code>PREROUTING</code> and <code>OUTPUT</code>:</p>
+        <div class="flow-box">
+          <span class="flow-node">NIC Ingress</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node hi">PREROUTING (raw &rarr; conntrack &rarr; mangle &rarr; nat/DNAT)</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Routing Decision</span>
+        </div>
+        <div class="flow-box">
+          <span class="flow-node">Local Host Path:</span>
+          <span class="flow-node hi">INPUT (mangle &rarr; filter)</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">Local Socket / App</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node hi">OUTPUT (raw &rarr; conntrack &rarr; mangle &rarr; nat &rarr; filter)</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node hi">POSTROUTING (mangle &rarr; nat/SNAT)</span>
+        </div>
+        <div class="flow-box">
+          <span class="flow-node">Forwarded / Routed Path:</span>
+          <span class="flow-node">Routing Decision</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node hi">FORWARD (mangle &rarr; filter)</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node hi">POSTROUTING (mangle &rarr; nat/SNAT)</span>
+          <span class="flow-arrow">&rarr;</span>
+          <span class="flow-node">NIC Egress</span>
+        </div>
+        <ul>
+          <li><strong>Why order matters:</strong> DNAT happens in <code>PREROUTING</code> <em>before</em> routing, so <code>FORWARD</code> and <code>INPUT</code> see the translated destination IP/port. SNAT/MASQUERADE happens in <code>POSTROUTING</code> <em>after</em> routing.</li>
+          <li><strong>Fast-path offload:</strong> Once a flow is <code>ESTABLISHED</code>, a single stateful allow rule near the top of <code>INPUT</code>/<code>FORWARD</code> avoids walking long rule chains for every packet.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- SECTION 2: STATE TABLE ANATOMY -->
+    <div class="section" id="sec-statetable">
+      <div class="card">
+        <h3>1. What Is a Firewall State Table?</h3>
+        <p>A <strong>firewall state table</strong> is an in-memory hash table maintained by the kernel or firewall dataplane that tracks active network flows. There is no single universal binary or file standard across vendors, but nearly every stateful engine records the same core tuple and metadata:</p>
+        <ul>
+          <li><strong>5-Tuple (Original &amp; Reply Directions):</strong> Protocol, source IP, source port, destination IP, and destination port—stored for both directions so NAT translations (DNAT/SNAT) map seamlessly.</li>
+          <li><strong>Protocol &amp; Conntrack State:</strong> Handshake phase (e.g., <code>SYN_SENT</code>, <code>SYN_RECV</code>, <code>ESTABLISHED</code>, <code>FIN_WAIT</code>, <code>TIME_WAIT</code>) plus meta-states (<code>NEW</code>, <code>ESTABLISHED</code>, <code>RELATED</code>, <code>INVALID</code>, <code>UNTRACKED</code>).</li>
+          <li><strong>TCP Sequence &amp; Window Tracking:</strong> Validates that sequence/acknowledgment numbers fall inside expected sliding windows to block off-path packet injection and blind resets.</li>
+          <li><strong>Idle Timeout &amp; Accounting Counters:</strong> Countdown timer (refreshed whenever valid packets match) along with packet and byte counters.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>2. Interactive Linux <code>conntrack</code> State Entry Breakdown</h3>
+        <p>Click any token in this live <code>conntrack -L</code> entry to inspect what each field means:</p>
+        <div class="token-line" id="tok-line">
+          <span class="tok sel" data-k="proto">tcp</span>
+          <span class="tok" data-k="protonum">6</span>
+          <span class="tok" data-k="ttl">431999</span>
+          <span class="tok" data-k="tcpstate">ESTABLISHED</span>
+          <span class="tok" data-k="orig_src">src=10.24.1.15</span>
+          <span class="tok" data-k="orig_dst">dst=93.184.216.34</span>
+          <span class="tok" data-k="orig_sport">sport=54210</span>
+          <span class="tok" data-k="orig_dport">dport=443</span>
+          <span class="tok" data-k="orig_cnt">packets=18 bytes=2490</span>
+          <span class="tok" data-k="rep_src">src=93.184.216.34</span>
+          <span class="tok" data-k="rep_dst">dst=203.0.113.10</span>
+          <span class="tok" data-k="rep_sport">sport=443</span>
+          <span class="tok" data-k="rep_dport">dport=54210</span>
+          <span class="tok" data-k="rep_cnt">packets=22 bytes=14820</span>
+          <span class="tok" data-k="assured">[ASSURED]</span>
+          <span class="tok" data-k="mark">mark=0</span>
+          <span class="tok" data-k="use">use=1</span>
+        </div>
+        <div class="tok-detail" id="tok-detail">
+          <strong>L4 Protocol Name (<code>tcp</code>):</strong> Layer-4 transport protocol tracked by <code>nf_conntrack</code> (commonly <code>tcp</code>, <code>udp</code>, <code>icmp</code>, or <code>sctp</code>).
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>3. State Table Formats Across Major Firewalls</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Platform</th>
+                <th>Inspection Command / Path</th>
+                <th>State Entry Format &amp; Key Indicators</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Linux Netfilter</strong><br>(<code>iptables</code> / <code>nftables</code>)</td>
+                <td><code>conntrack -L</code><br><code>/proc/net/nf_conntrack</code></td>
+                <td>Space-separated tokens with dual 5-tuples (original + reply), remaining timeout in seconds, TCP state (<code>ESTABLISHED</code>), and status flags (<code>[ASSURED]</code>, <code>[UNREPLIED]</code>).</td>
+              </tr>
+              <tr>
+                <td><strong>OpenBSD / FreeBSD <code>pf</code></strong></td>
+                <td><code>pfctl -ss</code><br><code>pfctl -vss</code></td>
+                <td><code>all tcp 192.168.1.50:54210 -&gt; 93.184.216.34:443 ESTABLISHED:ESTABLISHED</code> plus age, expiry timer, and packet/byte counters.</td>
+              </tr>
+              <tr>
+                <td><strong>Cisco ASA / FTD</strong></td>
+                <td><code>show conn</code><br><code>show conn detail</code></td>
+                <td>Columnar table showing protocol, outside/inside <code>IP:port</code>, idle timer, byte count, and flag codes (e.g., <code>U</code> up, <code>I</code> inbound, <code>O</code> outbound, <code>B</code> initial SYN from outside).</td>
+              </tr>
+              <tr>
+                <td><strong>Palo Alto PAN-OS</strong></td>
+                <td><code>show session all</code><br><code>show session id &lt;id&gt;</code></td>
+                <td>Session ID row with application (<code>ssl</code>), state (<code>ACTIVE</code>), type (<code>FLOW</code>), ingress/egress zones, source/NAT/destination tuples, and TTL.</td>
+              </tr>
+              <tr>
+                <td><strong>Fortinet FortiGate</strong></td>
+                <td><code>get system session list</code><br><code>diagnose sys session list</code></td>
+                <td>Multi-line key-value session dump (<code>proto=6 proto_state=01 duration=... expire=...</code>) with original/reply NAT tuples and policy ID.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: CONNTRACK STATES & TIMEOUTS -->
+    <div class="section" id="sec-states">
+      <div class="card">
+        <h3>1. Netfilter Connection Tracking Meta-States (<code>ctstate</code>)</h3>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><code>ctstate</code></th>
+                <th>Meaning in Packet Matching</th>
+                <th>Typical Rule Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge ok">ESTABLISHED</span></td>
+                <td>Packets have been seen in both directions; flow is verified and active.</td>
+                <td><code>ACCEPT</code> early in <code>INPUT</code> and <code>FORWARD</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="badge ok">RELATED</span></td>
+                <td>New flow directly associated with an existing <code>ESTABLISHED</code> session (e.g., ICMP Destination Unreachable / Fragmentation Needed, FTP data channel).</td>
+                <td><code>ACCEPT</code> alongside <code>ESTABLISHED</code> (essential for Path MTU Discovery).</td>
+              </tr>
+              <tr>
+                <td><span class="badge">NEW</span></td>
+                <td>First packet of a connection not yet seen in the state table (e.g., TCP <code>SYN</code> or first UDP datagram).</td>
+                <td>Evaluate against service allow-lists (ports 22, 80, 443, WireGuard 51820).</td>
+              </tr>
+              <tr>
+                <td><span class="badge danger">INVALID</span></td>
+                <td>Packet matches no known flow and cannot start a valid one (corrupt checksum, out-of-window TCP flags, stray <code>FIN</code>/<code>ACK</code>).</td>
+                <td><code>DROP</code> (and optionally rate-limit <code>LOG</code>) right after <code>ESTABLISHED,RELATED</code>.</td>
+              </tr>
+              <tr>
+                <td><span class="badge warn">UNTRACKED</span></td>
+                <td>Packet explicitly bypassed <code>conntrack</code> via <code>-t raw -j NOTRACK</code>.</td>
+                <td>Handled statelessly (used for high-PPS DNS, BGP, or DDoS mitigation).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>2. Default Linux Kernel State Timeouts &amp; Sysctls</h3>
+        <p>Long-lived idle flows or high connection churn often come down to kernel sysctl parameters under <code>/proc/sys/net/netfilter/</code>:</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sysctl Parameter</th>
+                <th>Typical Default</th>
+                <th>Operational Impact</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>net.netfilter.nf_conntrack_max</code></td>
+                <td><code>65536</code> – <code>262144</code></td>
+                <td>Maximum entries in state table. When exceeded, kernel logs <code>nf_conntrack: table full, dropping packet</code>.</td>
+              </tr>
+              <tr>
+                <td><code>net.netfilter.nf_conntrack_tcp_timeout_established</code></td>
+                <td><code>432000</code> (5 days)</td>
+                <td>How long an idle TCP <code>ESTABLISHED</code> entry stays in memory. On busy gateways/NAT boxes, often tuned down to <code>3600</code>–<code>86400</code>s.</td>
+              </tr>
+              <tr>
+                <td><code>net.netfilter.nf_conntrack_udp_timeout</code></td>
+                <td><code>30</code>s</td>
+                <td>Timeout for un-replied UDP flows.</td>
+              </tr>
+              <tr>
+                <td><code>net.netfilter.nf_conntrack_udp_timeout_stream</code></td>
+                <td><code>120</code>s – <code>180</code>s</td>
+                <td>Timeout for bidirectional UDP flows (such as WireGuard or QUIC); keepalive intervals should stay below this value.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: SRE COMMANDS & DIAGNOSTICS -->
+    <div class="section" id="sec-cli">
+      <div class="card">
+        <h3>Live State Table &amp; Firewall Diagnostic Commands</h3>
+        <p>Copyable commands for inspecting, filtering, and troubleshooting Linux state tables and firewall rules:</p>
+        <div id="cli-list"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: FAILURE MODES & HARDENING -->
+    <div class="section" id="sec-sre">
+      <div class="card">
+        <h3>1. Common Stateful Firewall Failure Modes</h3>
+        <ul>
+          <li><strong>State Table Exhaustion:</strong> High short-lived connection rates (port scans, SYN floods, aggressive health checks, or small <code>nf_conntrack_max</code>) fill the state table. Check <code>sysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max</code> and <code>dmesg -T | grep conntrack</code>.</li>
+          <li><strong>Asymmetric Routing Drops:</strong> In multi-homed or dual-gateway topologies (BGP ECMP / VRRP), outbound packets leave Firewall A while return packets enter Firewall B. Firewall B lacks the state entry and drops the return packet as <code>INVALID</code>.</li>
+          <li><strong>Broken Path MTU Discovery (PMTUD):</strong> Dropping all ICMP indiscriminately blocks ICMP Type 3 Code 4 (<em>Fragmentation Needed</em>), causing TCP connections over VPN/WireGuard tunnels to stall on large payloads. Allowing <code>ctstate RELATED</code> permits valid ICMP errors tied to active flows.</li>
+          <li><strong>NAT Port Exhaustion:</strong> When SNAT/MASQUERADE translates thousands of internal clients behind a single public IP to the same destination IP:port, ephemeral source ports (1024–65535) can exhaust.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3>2. Production Firewall Baseline Pattern</h3>
+        <pre class="cli"># 1. Allow loopback
+iptables -A INPUT -i lo -j ACCEPT
+
+# 2. Fast-path established and related sessions (including PMTUD ICMP)
+iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+iptables -A FORWARD -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
+
+# 3. Drop invalid out-of-state packets early
+iptables -A INPUT -m conntrack --ctstate INVALID -j DROP
+iptables -A FORWARD -m conntrack --ctstate INVALID -j DROP
+
+# 4. Allow new inbound sessions explicitly
+iptables -A INPUT -p tcp --dport 22 -m conntrack --ctstate NEW -j ACCEPT
+iptables -A INPUT -p tcp -m multiport --dports 80,443 -m conntrack --ctstate NEW -j ACCEPT</pre>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [
+  // Add Markdown docs here if needed
+];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const NAV_GROUPS = [
+    {
+      name: "Architecture & State",
+      items: [
+        { id: "sec-arch", title: "Firewall Models & Hooks", badge: "L3-L7", sub: "Stateless vs. stateful inspection and Netfilter packet traversal order." },
+        { id: "sec-statetable", title: "State Table Format", badge: "5-Tuple", sub: "Interactive breakdown of state table entries across Linux conntrack, pf, and enterprise firewalls." },
+        { id: "sec-states", title: "ctstate & Timeouts", badge: "Sysctl", sub: "ESTABLISHED, RELATED, NEW, INVALID, UNTRACKED states and kernel timeout tuning." }
+      ]
+    },
+    {
+      name: "Operations & Triage",
+      items: [
+        { id: "sec-cli", title: "State Table CLI Tools", badge: "8 cmds", sub: "Live conntrack, ss, nft, and iptables inspection commands." },
+        { id: "sec-sre", title: "SRE Failure Modes", badge: "Runbook", sub: "Table exhaustion, asymmetric routing, PMTUD blackholes, and baseline rules." }
+      ]
+    }
+  ];
+
+  const TOKEN_INFO = {
+    proto: "<strong>L4 Protocol Name (<code>tcp</code>):</strong> Transport protocol name resolved by <code>nf_conntrack</code> (e.g., <code>tcp</code>, <code>udp</code>, <code>icmp</code>).",
+    protonum: "<strong>IANA Protocol Number (<code>6</code>):</strong> Numeric IP protocol identifier (<code>6</code> = TCP, <code>17</code> = UDP, <code>1</code> = ICMP).",
+    ttl: "<strong>Remaining Idle TTL (<code>431999</code> seconds):</strong> Countdown until this state entry expires if no further matching packets arrive. Resets on valid traffic.",
+    tcpstate: "<strong>TCP Protocol State (<code>ESTABLISHED</code>):</strong> Kernel-tracked TCP FSM state (<code>SYN_SENT</code>, <code>SYN_RECV</code>, <code>ESTABLISHED</code>, <code>FIN_WAIT</code>, <code>TIME_WAIT</code>, <code>CLOSE</code>).",
+    orig_src: "<strong>Original Source IP (<code>src=10.24.1.15</code>):</strong> Client/initiator IP address as seen before SNAT/MASQUERADE.",
+    orig_dst: "<strong>Original Destination IP (<code>dst=93.184.216.34</code>):</strong> Target IP address as seen before DNAT.",
+    orig_sport: "<strong>Original Source Port (<code>sport=54210</code>):</strong> Ephemeral client port on the initiating side.",
+    orig_dport: "<strong>Original Destination Port (<code>dport=443</code>):</strong> Target service port on the destination host.",
+    orig_cnt: "<strong>Original-Direction Accounting (<code>packets=18 bytes=2490</code>):</strong> Cumulative packets and bytes sent from initiator to destination.",
+    rep_src: "<strong>Expected Reply Source IP (<code>src=93.184.216.34</code>):</strong> Source IP expected on return packets (reflects DNAT target if destination NAT occurred).",
+    rep_dst: "<strong>Expected Reply Destination IP (<code>dst=203.0.113.10</code>):</strong> Destination IP expected on return packets (shows translated public WAN IP when SNAT/MASQUERADE is active).",
+    rep_sport: "<strong>Expected Reply Source Port (<code>sport=443</code>):</strong> Source port expected from the responder.",
+    rep_dport: "<strong>Expected Reply Destination Port (<code>dport=54210</code>):</strong> Destination port expected back toward the initiator.",
+    rep_cnt: "<strong>Reply-Direction Accounting (<code>packets=22 bytes=14820</code>):</strong> Cumulative return packets and bytes from responder to initiator.",
+    assured: "<strong>Status Flag (<code>[ASSURED]</code>):</strong> Indicates traffic has been seen in both directions; the entry will not be evicted early under moderate table pressure.",
+    mark: "<strong>Netfilter Packet/Conn Mark (<code>mark=0</code>):</strong> 32-bit kernel mark (<code>CONNMARK</code>) used for policy routing (<code>ip rule fwmark</code>) or QoS/tc.",
+    use: "<strong>Reference Count (<code>use=1</code>):</strong> Internal kernel reference counter for active holders of this conntrack entry."
+  };
+
+  const CLI_COMMANDS = [
+    {
+      title: "Check current state table usage vs. maximum capacity",
+      cmd: "sysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max",
+      note: "Compare active entries against the hard ceiling before tuning or investigating drops."
+    },
+    {
+      title: "List active TCP ESTABLISHED entries in the state table",
+      cmd: "conntrack -L -p tcp --state ESTABLISHED",
+      note: "Filters kernel conntrack entries to verified bidirectional TCP flows."
+    },
+    {
+      title: "Watch real-time state table events (NEW, UPDATE, DESTROY)",
+      cmd: "conntrack -E -p tcp --dport 443",
+      note: "Streams live connection creation and teardown events for port 443."
+    },
+    {
+      title: "Find top source IPs consuming state table entries",
+      cmd: "conntrack -L -o extended | awk '{for(i=1;i<=NF;i++) if($i~/^src=/){print $i; break}}' | sort | uniq -c | sort -nr | head -n 15",
+      note: "Quickly identifies noisy clients or scanners driving state table exhaustion."
+    },
+    {
+      title: "View conntrack counters, drops, and hash-table search stats",
+      cmd: "conntrack -S",
+      note: "Shows per-CPU stats including insert_failed, drop, early_drop, and invalid counters."
+    },
+    {
+      title: "Inspect iptables filter rules with exact packet/byte counters",
+      cmd: "iptables -L -v -n --line-numbers",
+      note: "Verifies whether packets are hitting ESTABLISHED/RELATED fast-path rules or DROP rules."
+    },
+    {
+      title: "Inspect nftables active ruleset and stateful counters",
+      cmd: "nft list ruleset",
+      note: "Displays modern nftables tables, chains, sets, and ct state rules."
+    },
+    {
+      title: "Bypass conntrack (stateless fast-path) for high-rate DNS on port 53",
+      cmd: "iptables -t raw -A PREROUTING -p udp --dport 53 -j NOTRACK\niptables -t raw -A OUTPUT -p udp --sport 53 -j NOTRACK",
+      note: "Prevents high-volume stateless DNS queries from exhausting nf_conntrack."
+    }
+  ];
+
+  // Theme switcher
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("firewall_ref_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("firewall_ref_theme") || "auto");
+
+  // Render sidebar
+  const navEl = document.getElementById("nav-groups");
+  navEl.innerHTML = NAV_GROUPS.map(g => `
+    <h2>${g.name}</h2>
+    <div class="l">
+      ${g.items.map(item => `
+        <button type="button" class="cmd-btn" data-sec="${item.id}">
+          <span>${item.title}</span>
+          <span class="cnt">${item.badge}</span>
+        </button>
+      `).join("")}
+    </div>
+  `).join("");
+
+  const allItems = NAV_GROUPS.flatMap(g => g.items);
+
+  function activateSection(id) {
+    const meta = allItems.find(x => x.id === id) || allItems[0];
+    document.querySelectorAll("#nav-groups .cmd-btn").forEach(b => b.classList.toggle("on", b.dataset.sec === meta.id));
+    document.querySelectorAll("main .section").forEach(s => s.classList.toggle("active", s.id === meta.id));
+    document.getElementById("sec-title").textContent = meta.title;
+    document.getElementById("sec-sub").textContent = meta.sub;
+  }
+
+  navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+    btn.onclick = () => activateSection(btn.dataset.sec);
+  });
+
+  // Interactive conntrack tokens
+  const tokDetail = document.getElementById("tok-detail");
+  document.querySelectorAll("#tok-line .tok").forEach(tok => {
+    tok.onclick = () => {
+      document.querySelectorAll("#tok-line .tok").forEach(t => t.classList.remove("sel"));
+      tok.classList.add("sel");
+      tokDetail.innerHTML = TOKEN_INFO[tok.dataset.k] || "";
+    };
+  });
+
+  // Render CLI cards
+  const cliList = document.getElementById("cli-list");
+  cliList.innerHTML = CLI_COMMANDS.map((item, idx) => `
+    <div class="cmd-card">
+      <div class="cmd-top">
+        <span class="cmd-title">${item.title}</span>
+        <button type="button" class="cp-btn" data-copy="${idx}">Copy</button>
+      </div>
+      <pre class="cli">${item.cmd}</pre>
+      <div class="cmd-note">${item.note}</div>
+    </div>
+  `).join("");
+
+  cliList.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.onclick = async () => {
+      const text = CLI_COMMANDS[Number(btn.dataset.copy)].cmd;
+      try { await navigator.clipboard.writeText(text); } catch (_) {}
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = prev, 1200);
+    };
+  });
+
+  activateSection("sec-arch");
+})();
+</script>
+</body>
+</html>
