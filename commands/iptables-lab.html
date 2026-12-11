@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive iptables Lab — Beginner to GOD Level SRE</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:230px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="iptables interactive lab lessons">
+    <div class="hdr">
+      <h1>iptables lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 18</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated netfilter / iptables state">
+      <div class="stat-pill"><span>Filter Rules</span><strong id="st-rules">0</strong></div>
+      <div class="stat-pill"><span>NAT Rules</span><strong id="st-nat">0</strong></div>
+      <div class="stat-pill"><span>INPUT Policy</span><strong id="st-pol-in">ACCEPT</strong></div>
+      <div class="stat-pill"><span>FORWARD Policy</span><strong id="st-pol-fwd">ACCEPT</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/netfilter-lab (beginner -&gt; god iptables sim)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@fw:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type iptables / ip6tables command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    // --- TIER 1: BEGINNER ---
+    {
+      group: "1. Beginner: Tables, Chains & Lists",
+      id: "i1",
+      title: "1. List Rules (-L -v -n)",
+      badge: "Step 1",
+      heading: "Beginner: Inspect Chains, Counters & Numeric Listing",
+      body: "Start by listing current rules with <code>iptables -L -v -n</code> (and <code>--line-numbers</code>). In netfilter, <code>INPUT</code> handles traffic destined for the local host, <code>FORWARD</code> handles routed/bridged/VPN packets passing through, and <code>OUTPUT</code> handles locally generated traffic.",
+      whatToSee: "Chain names (<code>INPUT</code>, <code>FORWARD</code>, <code>OUTPUT</code>), default <code>policy</code>, and columns <code>pkts</code>, <code>bytes</code>, <code>target</code>, <code>prot</code>, <code>opt</code>, <code>in</code>, <code>out</code>, <code>source</code>, <code>destination</code>.",
+      nextSteps: "Allow loopback (<code>lo</code>) and established/related connections using connection tracking (<code>conntrack</code>).",
+      task: "Run <code>iptables -L -v -n --line-numbers</code>.",
+      sampleCmd: "iptables -L -v -n --line-numbers",
+      hint: "Run <code>iptables -L -v -n --line-numbers</code>.",
+      tokens: [
+        { tok: "-L / -v / -n", desc: "<code>-L</code> lists rules; <code>-v</code> shows packet/byte counters and interfaces; <code>-n</code> skips reverse DNS/service name lookups." },
+        { tok: "INPUT / FORWARD / OUTPUT", desc: "Built-in chains in the <code>filter</code> table for host inbound, forwarded/routed, and host outbound traffic." },
+        { tok: "pkts / bytes", desc: "Counters tracking how many packets and bytes matched each rule." }
+      ],
+      concepts: [
+        "Rules inside a chain are evaluated top-to-bottom; the <strong>first matching terminating target</strong> (like <code>ACCEPT</code>, <code>DROP</code>, or <code>REJECT</code>) decides the packet's fate.",
+        "Always pass <code>-n</code> when debugging live hosts so slow DNS lookups don't stall rule listings."
+      ],
+      check: (state, lastCmd) => /iptables\s+-L/.test(lastCmd)
+    },
+    {
+      group: "1. Beginner: Tables, Chains & Lists",
+      id: "i2",
+      title: "2. Loopback & ESTABLISHED",
+      badge: "Step 2",
+      heading: "Beginner: Allow Loopback (lo) & Stateful Return Traffic",
+      body: "Before setting a default <code>DROP</code> policy on <code>INPUT</code>, always allow loopback (<code>-i lo -j ACCEPT</code>) and return traffic for established/related flows (<code>-m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</code>).",
+      whatToSee: "Rules appended/inserted into <code>INPUT</code> matching <code>lo</code> and <code>RELATED,ESTABLISHED</code>.",
+      nextSteps: "Allow SSH (TCP 22) and HTTP/HTTPS (TCP 80/443) explicitly before locking down default policy.",
+      task: "Run <code>iptables -A INPUT -i lo -j ACCEPT && iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</code>.",
+      sampleCmd: "iptables -A INPUT -i lo -j ACCEPT && iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+      hint: "Run <code>iptables -A INPUT -i lo -j ACCEPT && iptables -A INPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</code>.",
+      tokens: [
+        { tok: "-A INPUT", desc: "Appends a rule to the end of the <code>INPUT</code> chain." },
+        { tok: "ESTABLISHED,RELATED", desc: "Connection tracking states for packets belonging to an existing connection or related control flow (e.g., ICMP error)." }
+      ],
+      concepts: [
+        "Dropping loopback traffic breaks local IPC, health checks, and services bound to <code>127.0.0.1</code>.",
+        "Matching <code>ESTABLISHED,RELATED</code> early avoids evaluating dozens of new-connection rules for every return packet."
+      ],
+      check: (state) => state.filterRules.length >= 2
+    },
+    {
+      group: "1. Beginner: Tables, Chains & Lists",
+      id: "i3",
+      title: "3. Allow SSH & Web Ports",
+      badge: "Step 3",
+      heading: "Beginner: Match TCP Ports (-p tcp --dport) & Accept",
+      body: "Use <code>-p tcp -m tcp --dport 22 -j ACCEPT</code> (and ports <code>80</code>/<code>443</code>) to permit intended inbound TCP services.",
+      whatToSee: "<code>tcp</code> rules with <code>dpt:22</code> and <code>dpt:443</code> accepting traffic in <code>INPUT</code>.",
+      nextSteps: "Set the default <code>INPUT</code> policy to <code>DROP</code> (carefully!) and see how unmatched traffic is dropped.",
+      task: "Run <code>iptables -A INPUT -p tcp --dport 22 -j ACCEPT && iptables -A INPUT -p tcp --dport 443 -j ACCEPT</code>.",
+      sampleCmd: "iptables -A INPUT -p tcp --dport 22 -j ACCEPT && iptables -A INPUT -p tcp --dport 443 -j ACCEPT",
+      hint: "Run <code>iptables -A INPUT -p tcp --dport 22 -j ACCEPT && iptables -A INPUT -p tcp --dport 443 -j ACCEPT</code>.",
+      tokens: [
+        { tok: "-p tcp --dport 22", desc: "Matches TCP protocol packets with destination port 22." },
+        { tok: "-j ACCEPT", desc: "Terminating target allowing the packet to proceed." }
+      ],
+      concepts: [
+        "When testing firewall rules over a remote SSH session, always add your SSH allow rule <em>before</em> changing default <code>INPUT</code> policy to <code>DROP</code>.",
+        "Scope management ports (like SSH or Prometheus/Redis/metrics ports) to trusted admin IPs or WireGuard interfaces when possible."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("--dport 22")) && state.filterRules.some(r => r.includes("--dport 443"))
+    },
+    {
+      group: "1. Beginner: Tables, Chains & Lists",
+      id: "i4",
+      title: "4. Chain Policy (-P) & DROP",
+      badge: "Step 4",
+      heading: "Beginner: Set Default Policy (-P) & Drop Unmatched Traffic",
+      body: "Every built-in chain has a default policy (<code>-P INPUT DROP</code>) that applies when no rule in the chain matches. Contrast <code>DROP</code> (silent discard) with <code>REJECT</code> (sends ICMP unreachable or TCP RST).",
+      whatToSee: "<code>INPUT Policy</code> indicator in status strip updates to <code>DROP</code>.",
+      nextSteps: "Move to Intermediate operations: inserting rules at specific positions (<code>-I</code>), deleting/replacing rules (<code>-D</code> / <code>-R</code>), and zeroing counters (<code>-Z</code>).",
+      task: "Run <code>iptables -P INPUT DROP</code>.",
+      sampleCmd: "iptables -P INPUT DROP",
+      hint: "Run <code>iptables -P INPUT DROP</code>.",
+      tokens: [
+        { tok: "-P INPUT DROP", desc: "Sets default policy of INPUT chain to DROP." },
+        { tok: "DROP vs REJECT", desc: "<code>DROP</code> silently drops packets; <code>REJECT</code> returns an explicit ICMP/RST error to the sender." }
+      ],
+      concepts: [
+        "Default <code>DROP</code> on <code>INPUT</code> is standard least-privilege host hardening once SSH, loopback, and return traffic are permitted.",
+        "Use <code>-P INPUT ACCEPT</code> only when intentionally opening the chain or recovering during lab testing."
+      ],
+      check: (state) => state.policies.INPUT === "DROP"
+    },
+
+    // --- TIER 2: INTERMEDIATE ---
+    {
+      group: "2. Intermediate: Rule Edits & NAT",
+      id: "i5",
+      title: "5. Insert (-I), Delete (-D) & Zero (-Z)",
+      badge: "Step 5",
+      heading: "Intermediate: Insert at Top (-I), Delete (-D) & Zero Counters (-Z)",
+      body: "<code>-I INPUT 1</code> inserts a rule at position <code>1</code> (top of the chain—crucial for urgent blocks or early matches). <code>-D</code> deletes a rule by spec or line number; <code>-Z</code> resets packet/byte counters.",
+      whatToSee: "New rule placed at rule #1 in <code>INPUT</code> and counters reset/updated.",
+      nextSteps: "Explore the <code>nat</code> table: <code>MASQUERADE</code> and <code>SNAT</code> in <code>POSTROUTING</code>.",
+      task: "Run <code>iptables -I INPUT 1 -s 198.51.100.50 -j DROP && iptables -Z</code>.",
+      sampleCmd: "iptables -I INPUT 1 -s 198.51.100.50 -j DROP && iptables -Z",
+      hint: "Run <code>iptables -I INPUT 1 -s 198.51.100.50 -j DROP && iptables -Z</code>.",
+      tokens: [
+        { tok: "-I CHAIN [N]", desc: "Inserts rule at position N (default 1 = top of chain)." },
+        { tok: "-D CHAIN <spec|num>", desc: "Deletes a matching rule by specification or numeric rule index." },
+        { tok: "-Z", desc: "Zeroes packet and byte counters across chains." }
+      ],
+      concepts: [
+        "Putting a <code>DROP</code> rule at position 1 ensures a specific source IP is blocked even if a broader <code>ACCEPT</code> rule sits lower in the chain.",
+        "Always check <code>--line-numbers</code> before deleting by index so you delete the exact rule you intend."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("198.51.100.50"))
+    },
+    {
+      group: "2. Intermediate: Rule Edits & NAT",
+      id: "i6",
+      title: "6. SNAT & MASQUERADE (nat table)",
+      badge: "Step 6",
+      heading: "Intermediate: Source NAT (SNAT & MASQUERADE) in POSTROUTING",
+      body: "In the <code>nat</code> table's <code>POSTROUTING</code> chain, <code>MASQUERADE</code> rewrites a private/overlay source IP to the outgoing interface IP (ideal for dynamic/DHCP/cloud IPs), while <code>SNAT --to-source &lt;ip&gt;</code> rewrites to a fixed public/VIP IP.",
+      whatToSee: "NAT Rules counter increments and <code>MASQUERADE</code> rule appears in <code>iptables -t nat -L -v -n</code>.",
+      nextSteps: "Learn Destination NAT (<code>DNAT</code>) in <code>PREROUTING</code> for port forwarding and ingress redirection.",
+      task: "Run <code>iptables -t nat -A POSTROUTING -s 10.200.0.0/24 -o eth0 -j MASQUERADE</code>.",
+      sampleCmd: "iptables -t nat -A POSTROUTING -s 10.200.0.0/24 -o eth0 -j MASQUERADE",
+      hint: "Run <code>iptables -t nat -A POSTROUTING -s 10.200.0.0/24 -o eth0 -j MASQUERADE</code>.",
+      tokens: [
+        { tok: "-t nat", desc: "Selects the <code>nat</code> table (used for address/port translation on the first packet of a flow)." },
+        { tok: "MASQUERADE", desc: "Dynamic SNAT using the egress interface's IP address (commonly used for VPN/container/NAT gateways)." },
+        { tok: "SNAT --to-source", desc: "Static SNAT rewriting source IP to a specified IP address." }
+      ],
+      concepts: [
+        "SNAT/MASQUERADE happens in <code>POSTROUTING</code> after routing decisions have chosen the outgoing interface.",
+        "Remember to enable <code>net.ipv4.ip_forward=1</code> when forwarding NATted packets between interfaces."
+      ],
+      check: (state) => state.natRules.some(r => r.includes("MASQUERADE"))
+    },
+    {
+      group: "2. Intermediate: Rule Edits & NAT",
+      id: "i7",
+      title: "7. DNAT Port Forwarding",
+      badge: "Step 7",
+      heading: "Intermediate: Destination NAT (DNAT) in PREROUTING",
+      body: "<code>DNAT --to-destination &lt;ip:port&gt;</code> in the <code>nat</code> table's <code>PREROUTING</code> chain rewrites the destination IP/port of incoming packets—used for port forwarding, load balancers, or local service redirection.",
+      whatToSee: "<code>DNAT</code> rule added to <code>nat</code> table and NAT Rules counter increments.",
+      nextSteps: "Explore <code>FORWARD</code> chain rules for VPN/overlay/container routing.",
+      task: "Run <code>iptables -t nat -A PREROUTING -p tcp --dport 80 -j DNAT --to-destination 10.200.0.10:8080</code>.",
+      sampleCmd: "iptables -t nat -A PREROUTING -p tcp --dport 80 -j DNAT --to-destination 10.200.0.10:8080",
+      hint: "Run <code>iptables -t nat -A PREROUTING -p tcp --dport 80 -j DNAT --to-destination 10.200.0.10:8080</code>.",
+      tokens: [
+        { tok: "PREROUTING", desc: "Hook for incoming packets before routing lookup—where DNAT rewrites destination IP/port." },
+        { tok: "DNAT --to-destination", desc: "Translates destination IP (and optional port) to an internal or backend target." }
+      ],
+      concepts: [
+        "If <code>FORWARD</code> policy is <code>DROP</code>, a <code>DNAT</code> rule alone is not enough—you also need an <code>ACCEPT</code> rule in <code>FORWARD</code> for the translated destination.",
+        "Subsequent packets in the same tracked connection automatically receive the same NAT translation via <code>conntrack</code>."
+      ],
+      check: (state) => state.natRules.some(r => r.includes("DNAT"))
+    },
+    {
+      group: "2. Intermediate: Rule Edits & NAT",
+      id: "i8",
+      title: "8. FORWARD Chain & Interfaces",
+      badge: "Step 8",
+      heading: "Intermediate: Forwarded Traffic Across Interfaces (-i / -o)",
+      body: "Packets routed between interfaces (such as <code>wg0</code> and <code>eth0</code>, or container/bridge interfaces) traverse the <code>FORWARD</code> chain using <code>-i</code> (input interface) and <code>-o</code> (output interface).",
+      whatToSee: "<code>FORWARD</code> rules allowing traffic between interfaces.",
+      nextSteps: "Move to Advanced topics: ICMP/rate-limiting, <code>mangle</code>/<code>raw</code> tables, and <code>ip6tables</code>.",
+      task: "Run <code>iptables -A FORWARD -i wg0 -o eth0 -j ACCEPT && iptables -A FORWARD -i eth0 -o wg0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</code>.",
+      sampleCmd: "iptables -A FORWARD -i wg0 -o eth0 -j ACCEPT && iptables -A FORWARD -i eth0 -o wg0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT",
+      hint: "Run <code>iptables -A FORWARD -i wg0 -o eth0 -j ACCEPT && iptables -A FORWARD -i eth0 -o wg0 -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT</code>.",
+      tokens: [
+        { tok: "-i <iface>", desc: "Matches incoming network interface (valid in PREROUTING, INPUT, FORWARD)." },
+        { tok: "-o <iface>", desc: "Matches outgoing network interface (valid in FORWARD, OUTPUT, POSTROUTING)." }
+      ],
+      concepts: [
+        "Local host traffic uses <code>INPUT</code>/<code>OUTPUT</code>; transit/routed traffic uses <code>FORWARD</code>.",
+        "Always check both directions or stateful return rules when forwarding between VPN/overlay and LAN/WAN interfaces."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("FORWARD") && r.includes("wg0"))
+    },
+
+    // --- TIER 3: ADVANCED ---
+    {
+      group: "3. Advanced: Matches, IPv6 & Tables",
+      id: "i9",
+      title: "9. ICMP & Rate Limit (-m limit)",
+      badge: "Step 9",
+      heading: "Advanced: ICMP Matching & Rate Limiting (-m limit)",
+      body: "Use <code>-p icmp --icmp-type echo-request</code> with <code>-m limit --limit 5/min --limit-burst 10</code> to allow pings or throttle bursty traffic/probes cleanly.",
+      whatToSee: "<code>icmp</code> rule with <code>limit: avg 5/min burst 10</code> in <code>INPUT</code>.",
+      nextSteps: "Practice <code>ip6tables</code> for IPv6 filtering alongside IPv4 <code>iptables</code>.",
+      task: "Run <code>iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 5/min --limit-burst 10 -j ACCEPT</code>.",
+      sampleCmd: "iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 5/min --limit-burst 10 -j ACCEPT",
+      hint: "Run <code>iptables -A INPUT -p icmp --icmp-type echo-request -m limit --limit 5/min --limit-burst 10 -j ACCEPT</code>.",
+      tokens: [
+        { tok: "-m limit", desc: "Token-bucket rate-limiting match module." },
+        { tok: "--limit / --limit-burst", desc: "Sustained average rate and initial burst token capacity." }
+      ],
+      concepts: [
+        "Blocking all ICMP indiscriminately can break Path MTU Discovery (PMTUD) and network diagnostics—be intentional with ICMP policies.",
+        "Rate limiting helps protect control-plane or SSH/probe endpoints from noisy bursts."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("limit"))
+    },
+    {
+      group: "3. Advanced: Matches, IPv6 & Tables",
+      id: "i10",
+      title: "10. ip6tables (IPv6 Rules)",
+      badge: "Step 10",
+      heading: "Advanced: Mirroring Security Policy in ip6tables",
+      body: "IPv4 <code>iptables</code> does not filter IPv6 traffic—configure <code>ip6tables</code> separately for IPv6 interfaces and dual-stack hosts so IPv6 doesn't bypass your IPv4 firewall.",
+      whatToSee: "IPv6 rule added and visible in <code>ip6tables -L -v -n</code>.",
+      nextSteps: "Learn <code>mangle</code> and <code>raw</code> tables and invalid/untracked packet handling.",
+      task: "Run <code>ip6tables -A INPUT -p tcp --dport 443 -j ACCEPT && ip6tables -L -v -n</code>.",
+      sampleCmd: "ip6tables -A INPUT -p tcp --dport 443 -j ACCEPT && ip6tables -L -v -n",
+      hint: "Run <code>ip6tables -A INPUT -p tcp --dport 443 -j ACCEPT && ip6tables -L -v -n</code>.",
+      tokens: [
+        { tok: "ip6tables", desc: "Netfilter rule tool for IPv6 packets (separate rule set from IPv4 iptables)." }
+      ],
+      concepts: [
+        "On dual-stack servers, forgetting <code>ip6tables</code> is a classic security gap when services listen on <code>[::]</code>.",
+        "In IPv6, ICMPv6 (neighbor discovery, router advertisements, PMTUD) is essential for basic connectivity."
+      ],
+      check: (state) => state.v6Rules.length > 0
+    },
+    {
+      group: "3. Advanced: Matches, IPv6 & Tables",
+      id: "i11",
+      title: "11. mangle, raw & INVALID State",
+      badge: "Step 11",
+      heading: "Advanced: INVALID Conntrack State, mangle & raw Tables",
+      body: "Packets with <code>--ctstate INVALID</code> fail connection tracking validation (corrupt/out-of-state packets) and are typically dropped early. The <code>raw</code> table runs before <code>conntrack</code> (<code>NOTRACK</code>), and <code>mangle</code> alters IP headers/DSCP/TTL/MSS.",
+      whatToSee: "<code>INVALID</code> drop rule added and <code>raw</code>/<code>mangle</code> table query output.",
+      nextSteps: "Save and restore rulesets cleanly with <code>iptables-save</code> and <code>iptables-restore</code>.",
+      task: "Run <code>iptables -I INPUT 1 -m conntrack --ctstate INVALID -j DROP && iptables -t raw -L -v -n</code>.",
+      sampleCmd: "iptables -I INPUT 1 -m conntrack --ctstate INVALID -j DROP && iptables -t raw -L -v -n",
+      hint: "Run <code>iptables -I INPUT 1 -m conntrack --ctstate INVALID -j DROP && iptables -t raw -L -v -n</code>.",
+      tokens: [
+        { tok: "INVALID", desc: "Conntrack state for packets that do not match any valid connection or have bad sequence/state." },
+        { tok: "-t raw", desc: "Table processed before connection tracking (used for NOTRACK / bypassing conntrack on high-rate flows)." },
+        { tok: "-t mangle", desc: "Table for packet header mangling (TCPMSS clamping, DSCP/QoS marking, TTL)." }
+      ],
+      concepts: [
+        "Bypassing conntrack via <code>-t raw -j NOTRACK</code> can reduce conntrack table pressure on high-throughput forwarding/load-balancer nodes.",
+        "<code>TCPMSS --clamp-mss-to-pmtu</code> in <code>mangle</code> prevents PMTUD blackholes over VPN/GRE/overlay tunnels."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("INVALID"))
+    },
+    {
+      group: "3. Advanced: Matches, IPv6 & Tables",
+      id: "i12",
+      title: "12. iptables-save & restore",
+      badge: "Step 12",
+      heading: "Advanced: Dump & Restore Rulesets (iptables-save / restore)",
+      body: "<code>iptables-save</code> exports the entire kernel ruleset in deterministic restore format; <code>iptables-restore</code> atomically loads a ruleset.",
+      whatToSee: "Complete <code>*filter</code> and <code>*nat</code> ruleset dump printed by <code>iptables-save</code>.",
+      nextSteps: "Enter GOD-level SRE internals: <code>iptables-nft</code> vs <code>iptables-legacy</code>, custom chains, and flush/triage.",
+      task: "Run <code>iptables-save</code>.",
+      sampleCmd: "iptables-save",
+      hint: "Run <code>iptables-save</code>.",
+      tokens: [
+        { tok: "iptables-save", desc: "Prints all tables, chains, policies, and rules in atomic restore format." },
+        { tok: "iptables-restore", desc: "Loads a saved ruleset atomically (supports --test for syntax validation)." }
+      ],
+      concepts: [
+        "Use <code>iptables-restore --test</code> before applying ruleset files to validate syntax without altering active rules.",
+        "Persist rules across reboots using <code>netfilter-persistent</code> / <code>iptables-persistent</code> or systemd units."
+      ],
+      check: (state, lastCmd) => /iptables-save/.test(lastCmd)
+    },
+
+    // --- TIER 4: GOD LEVEL / SRE INTERNALS ---
+    {
+      group: "4. GOD Level: Internals & Triage",
+      id: "i13",
+      title: "13. Custom Chains (-N / -X)",
+      badge: "Step 13",
+      heading: "GOD Level: Modular Custom Chains (-N, jump -j, -X)",
+      body: "Group related rules into custom chains (<code>iptables -N LOG_DROP</code>), jump to them from built-in chains (<code>-j LOG_DROP</code>), and delete empty unreferenced chains with <code>-X</code>.",
+      whatToSee: "Custom chain <code>LOG_DROP</code> created and referenced in <code>iptables -L -v -n</code>.",
+      nextSteps: "Understand <code>iptables-nft</code> vs. <code>iptables-legacy</code> backends on modern Linux kernels.",
+      task: "Run <code>iptables -N LOG_DROP && iptables -A INPUT -s 203.0.113.99 -j LOG_DROP && iptables -A LOG_DROP -j DROP</code>.",
+      sampleCmd: "iptables -N LOG_DROP && iptables -A INPUT -s 203.0.113.99 -j LOG_DROP && iptables -A LOG_DROP -j DROP",
+      hint: "Run <code>iptables -N LOG_DROP && iptables -A INPUT -s 203.0.113.99 -j LOG_DROP && iptables -A LOG_DROP -j DROP</code>.",
+      tokens: [
+        { tok: "-N <chain>", desc: "Creates a new user-defined chain." },
+        { tok: "-X [chain]", desc: "Deletes an empty user-defined chain that has zero references." }
+      ],
+      concepts: [
+        "Custom chains keep large firewall policies modular and readable instead of stuffing everything into <code>INPUT</code>.",
+        "If a custom chain has a rule jump or non-zero rule count, <code>-X</code> refuses deletion until unlinked and flushed."
+      ],
+      check: (state) => state.customChains.includes("LOG_DROP")
+    },
+    {
+      group: "4. GOD Level: Internals & Triage",
+      id: "i14",
+      title: "14. iptables-nft vs legacy",
+      badge: "Step 14",
+      heading: "GOD Level: iptables-nft vs iptables-legacy Backends",
+      body: "Modern Linux distributions often use <code>iptables-nft</code> (translating iptables syntax into kernel <code>nf_tables</code> bytecode) while keeping <code>iptables-legacy</code> (direct <code>x_tables</code>). Mixing both tools simultaneously without awareness can split rules across two backends.",
+      whatToSee: "Backend comparison output explaining <code>nf_tables</code> translation vs <code>x_tables</code> legacy.",
+      nextSteps: "Practice rule replacement (<code>-R</code>) and multi-port matching (<code>-m multiport --dports</code>).",
+      task: "Run <code>backend-info</code> in the lab terminal.",
+      sampleCmd: "backend-info",
+      hint: "Run <code>backend-info</code>.",
+      tokens: [
+        { tok: "iptables-nft", desc: "Uses iptables CLI syntax backed by Linux kernel nf_tables subsystem." },
+        { tok: "iptables-legacy", desc: "Uses iptables CLI syntax backed by legacy kernel x_tables (ip_tables)." }
+      ],
+      concepts: [
+        "Check <code>update-alternatives --display iptables</code> or <code>iptables --version</code> on Debian/Ubuntu to see which backend is active.",
+        "When troubleshooting unexpected drops on a host, inspect both <code>iptables -L -v -n</code> and <code>nft list ruleset</code> if nftables is active."
+      ],
+      check: (state) => state.sawBackendInfo
+    },
+    {
+      group: "4. GOD Level: Internals & Triage",
+      id: "i15",
+      title: "15. Multiport & Replace (-R)",
+      badge: "Step 15",
+      heading: "GOD Level: Multiport Matches (-m multiport) & Rule Replace (-R)",
+      body: "Match multiple ports in one rule with <code>-m multiport --dports 80,443,8443</code>, and replace an existing numbered rule in-place using <code>iptables -R INPUT &lt;num&gt; ...</code>.",
+      whatToSee: "Multiport rule added and rule #1 replaced cleanly via <code>-R</code>.",
+      nextSteps: "Practice <code>LOG</code> target and conntrack/packet troubleshooting habits.",
+      task: "Run <code>iptables -A INPUT -p tcp -m multiport --dports 80,443,8443 -j ACCEPT && iptables -R INPUT 1 -s 198.51.100.50 -j DROP</code>.",
+      sampleCmd: "iptables -A INPUT -p tcp -m multiport --dports 80,443,8443 -j ACCEPT && iptables -R INPUT 1 -s 198.51.100.50 -j DROP",
+      hint: "Run <code>iptables -A INPUT -p tcp -m multiport --dports 80,443,8443 -j ACCEPT && iptables -R INPUT 1 -s 198.51.100.50 -j DROP</code>.",
+      tokens: [
+        { tok: "-m multiport --dports", desc: "Matches a comma-separated list or range of destination ports in a single rule." },
+        { tok: "-R CHAIN <num>", desc: "Replaces the rule at 1-based index <num> in CHAIN." }
+      ],
+      concepts: [
+        "<code>-m multiport</code> reduces rule count and simplifies maintenance for multi-port services.",
+        "Always check rule numbers with <code>--line-numbers</code> before running <code>-R</code>."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("multiport"))
+    },
+    {
+      group: "4. GOD Level: Internals & Triage",
+      id: "i16",
+      title: "16. LOG Target & Audit",
+      badge: "Step 16",
+      heading: "GOD Level: Non-Terminating LOG Target & Kernel Logs",
+      body: "<code>-j LOG --log-prefix \"[FW-DROP] \"</code> logs matching packets to kernel logs without dropping them—so place <code>LOG</code> right <em>before</em> a <code>DROP</code>/<code>REJECT</code> rule. Note that <code>LOG</code> is non-terminating (execution continues to the next rule).",
+      whatToSee: "<code>LOG</code> rule recorded with prefix and counter tracking.",
+      nextSteps: "Practice chain flushing (<code>-F</code>) and safe policy reset.",
+      task: "Run <code>iptables -I INPUT 1 -j LOG --log-prefix \"[FW-AUDIT] \"</code>.",
+      sampleCmd: 'iptables -I INPUT 1 -j LOG --log-prefix "[FW-AUDIT] "',
+      hint: 'Run <code>iptables -I INPUT 1 -j LOG --log-prefix "[FW-AUDIT] "</code>.',
+      tokens: [
+        { tok: "-j LOG", desc: "Non-terminating target logging packet headers to kernel log; packet continues to next rule." },
+        { tok: "--log-prefix", desc: "Adds a custom string prefix (up to 29 chars) to kernel log lines for easy filtering." }
+      ],
+      concepts: [
+        "Rate-limit <code>LOG</code> rules (<code>-m limit</code>) during attacks/scans so high packet rates don't flood disk or journald.",
+        "<code>LOG</code> does not stop traversal—follow it with <code>DROP</code> or <code>REJECT</code> if you want the packet blocked."
+      ],
+      check: (state) => state.filterRules.some(r => r.includes("LOG"))
+    },
+    {
+      group: "4. GOD Level: Internals & Triage",
+      id: "i17",
+      title: "17. Flush (-F) & Policy Reset",
+      badge: "Step 17",
+      heading: "GOD Level: Flush Chains (-F) & Reset Default Policies",
+      body: "<code>iptables -F</code> flushes (deletes) all rules in a chain or table. Always set default policies back to <code>ACCEPT</code> before flushing if a chain's policy is <code>DROP</code> and you don't want to lock out traffic.",
+      whatToSee: "Policies reset to <code>ACCEPT</code> and rules flushed.",
+      nextSteps: "Complete Step 18 for a final clean ruleset verification.",
+      task: "Run <code>iptables -P INPUT ACCEPT && iptables -P FORWARD ACCEPT && iptables -F</code>.",
+      sampleCmd: "iptables -P INPUT ACCEPT && iptables -P FORWARD ACCEPT && iptables -F",
+      hint: "Run <code>iptables -P INPUT ACCEPT && iptables -P FORWARD ACCEPT && iptables -F</code>.",
+      tokens: [
+        { tok: "-F [chain]", desc: "Flushes all rules in the specified chain (or all chains in the table if omitted)." }
+      ],
+      concepts: [
+        "<code>iptables -F</code> deletes rules, not default chain policies (<code>-P</code>)—always check both!",
+        "When testing risky firewall changes remotely, schedule an automatic revert timer or keep out-of-band console access."
+      ],
+      check: (state) => state.policies.INPUT === "ACCEPT" && state.usedFlush
+    },
+    {
+      group: "4. GOD Level: Internals & Triage",
+      id: "i18",
+      title: "18. Final Ruleset Check",
+      badge: "Step 18",
+      heading: "GOD Level: Final Verification Across Tables & IPv4/IPv6",
+      body: "Finish by verifying clean state across <code>iptables -L -v -n</code>, <code>iptables -t nat -L -v -n</code>, and <code>ip6tables -L -v -n</code>.",
+      whatToSee: "Clean status counters and verified rule tables.",
+      nextSteps: "Cross-check your firewall rules with your WireGuard, DNS, Docker, and Redis Sentinel labs.",
+      task: "Run <code>iptables -L -v -n && iptables -t nat -L -v -n</code>.",
+      sampleCmd: "iptables -L -v -n && iptables -t nat -L -v -n",
+      hint: "Run <code>iptables -L -v -n && iptables -t nat -L -v -n</code>.",
+      tokens: [
+        { tok: "-t nat -L -v -n", desc: "Lists all NAT chains (PREROUTING, INPUT, OUTPUT, POSTROUTING) with packet/byte counters." }
+      ],
+      concepts: [
+        "Audit active rules after every deployment, VPN setup, or container/orchestrator change.",
+        "Keep firewall rules declarative and version-controlled whenever possible."
+      ],
+      check: (state, lastCmd) => /iptables\s+-t\s+nat\s+-L/.test(lastCmd)
+    }
+  ];
+
+  function initialState() {
+    return {
+      filterRules: [],
+      natRules: [],
+      v6Rules: [],
+      customChains: [],
+      policies: { INPUT: "ACCEPT", FORWARD: "ACCEPT", OUTPUT: "ACCEPT" },
+      sawBackendInfo: false,
+      usedFlush: false
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  let history = [];
+  let histIdx = -1;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("iptables_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("iptables_lab_theme") || "auto");
+
+  const termOut = document.getElementById("term-out");
+  const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
+
+  function printLine(html, cls = "") {
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateStats() {
+    document.getElementById("st-rules").textContent = String(state.filterRules.length);
+    document.getElementById("st-nat").textContent = String(state.natRules.length);
+    document.getElementById("st-pol-in").textContent = state.policies.INPUT;
+    document.getElementById("st-pol-fwd").textContent = state.policies.FORWARD;
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeLine(l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+    if (trimmed === "help") {
+      printLine(
+        `<span class="t-info">Supported netfilter lab commands:</span>\n` +
+        `  iptables [-t filter|nat|mangle|raw] [-A|-I|-R|-D|-P|-N|-X|-F|-Z|-L] ...\n` +
+        `  ip6tables [-A|-I|-L] ... | iptables-save | backend-info | clear | help`
+      );
+      return;
+    }
+
+    if (trimmed === "backend-info") {
+      state.sawBackendInfo = true;
+      printLine(
+        `<span class="t-info">=== Netfilter Backends: iptables-nft vs iptables-legacy ===</span>\n` +
+        `  <span class="t-ok">iptables-nft</span>    : Translates iptables syntax into kernel nf_tables ruleset.\n` +
+        `  <span class="t-warn">iptables-legacy</span> : Uses legacy kernel x_tables (ip_tables) directly.\n` +
+        `  <span class="t-dim">Tip: Check 'iptables --version' and avoid mixing backends on the same host.</span>`
+      );
+      return;
+    }
+
+    if (trimmed === "iptables-save") {
+      printLine(
+        `*filter\n:${"INPUT"} ${state.policies.INPUT} [0:0]\n:${"FORWARD"} ${state.policies.FORWARD} [0:0]\n:${"OUTPUT"} ${state.policies.OUTPUT} [0:0]\n` +
+        state.filterRules.map(r => `-A ${r.replace(/^iptables\s+(-t\s+\S+\s+)?-[AI]\s+/, "")}`).join("\n") +
+        `\nCOMMIT\n*nat\n:PREROUTING ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n` +
+        state.natRules.map(r => `-A ${r.replace(/^iptables\s+-t\s+nat\s+-[AI]\s+/, "")}`).join("\n") +
+        `\nCOMMIT`
+      );
+      return;
+    }
+
+    const parts = trimmed.split(/\s+/);
+    const bin = parts[0];
+    if (bin !== "iptables" && bin !== "ip6tables") {
+      printLine(`<span class="t-err">bash: ${esc(bin)}: command not found (try 'iptables ...' or 'help')</span>`);
+      return;
+    }
+
+    let table = "filter";
+    for (let i = 1; i < parts.length - 1; i++) {
+      if (parts[i] === "-t") table = parts[i + 1];
+    }
+
+    if (parts.includes("-L")) {
+      const list = bin === "ip6tables" ? state.v6Rules : (table === "nat" ? state.natRules : state.filterRules);
+      printLine(
+        `<span class="t-info">Chain INPUT (policy ${esc(state.policies.INPUT)} packets, 0 bytes)</span>\n` +
+        `num   pkts bytes target     prot opt in     out     source               destination\n` +
+        (list.length
+          ? list.map((r, idx) => `${String(idx + 1).padEnd(6)}0     0     <span class="t-ok">RULE</span>       all  --  any    any     0.0.0.0/0            0.0.0.0/0            <span class="t-dim">${esc(r)}</span>`).join("\n")
+          : `<span class="t-dim">(no rules in ${esc(table)} / ${esc(bin)})</span>`)
+      );
+      return;
+    }
+
+    if (parts.includes("-P")) {
+      const pIdx = parts.indexOf("-P");
+      const chain = (parts[pIdx + 1] || "INPUT").toUpperCase();
+      const pol = (parts[pIdx + 2] || "ACCEPT").toUpperCase();
+      if (state.policies[chain] !== undefined) state.policies[chain] = pol;
+      printLine(`<span class="t-ok">Set policy of chain ${esc(chain)} to ${esc(pol)}</span>`);
+      return;
+    }
+
+    if (parts.includes("-N")) {
+      const nIdx = parts.indexOf("-N");
+      const cName = parts[nIdx + 1];
+      if (cName && !state.customChains.includes(cName)) state.customChains.push(cName);
+      printLine(`<span class="t-ok">Created custom chain ${esc(cName || "")}</span>`);
+      return;
+    }
+
+    if (parts.includes("-F")) {
+      state.usedFlush = true;
+      if (table === "nat") state.natRules = [];
+      else state.filterRules = [];
+      printLine(`<span class="t-ok">Flushed chain(s) in table '${esc(table)}'</span>`);
+      return;
+    }
+
+    if (parts.includes("-Z")) {
+      printLine(`<span class="t-ok">Zeroed packet and byte counters.</span>`);
+      return;
+    }
+
+    if (bin === "ip6tables") {
+      state.v6Rules.push(trimmed);
+      printLine(`<span class="t-ok">Applied ip6tables rule: ${esc(trimmed)}</span>`);
+      return;
+    }
+
+    if (table === "nat") {
+      state.natRules.push(trimmed);
+      printLine(`<span class="t-ok">Applied nat rule: ${esc(trimmed)}</span>`);
+      return;
+    }
+
+    if (parts.includes("-R")) {
+      const rIdx = parts.indexOf("-R");
+      const lineNum = Math.max(1, Number(parts[rIdx + 2] || 1));
+      state.filterRules[lineNum - 1] = trimmed;
+      printLine(`<span class="t-ok">Replaced rule #${lineNum}: ${esc(trimmed)}</span>`);
+      return;
+    }
+
+    if (parts.includes("-I")) {
+      state.filterRules.unshift(trimmed);
+      printLine(`<span class="t-ok">Inserted rule at top of chain: ${esc(trimmed)}</span>`);
+      return;
+    }
+
+    state.filterRules.push(trimmed);
+    printLine(`<span class="t-ok">Appended rule: ${esc(trimmed)}</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">root@fw:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      submitCurrentInput();
+    } else if (ev.key === "ArrowUp") {
+      if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); }
+    } else if (ev.key === "ArrowDown") {
+      if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; }
+      else { histIdx = -1; termInput.value = ""; }
+      ev.preventDefault();
+    } else if (ev.key === "Tab") {
+      ev.preventDefault();
+      const v = termInput.value;
+      const sample = LESSONS[activeLessonIdx].sampleCmd;
+      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => {
+    if (!ev.target.closest("button")) termInput.focus();
+  });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">iptables interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive iptables &amp; Netfilter Lab!</span>`);
+  printLine(`<span class="t-dim">18 progressive steps covering -L/-v/-n, loopback/conntrack, SSH/HTTP, -P policies, -I/-D/-R/-Z, SNAT/MASQUERADE/DNAT, FORWARD, rate limits, ip6tables, raw/mangle/INVALID, custom chains, and iptables-nft vs legacy.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
