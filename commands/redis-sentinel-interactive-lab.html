@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Redis Sentinel Lab — Master, Sentinel &amp; Client</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:240px minmax(340px, 445px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+/* Lesson Pane */
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+/* Right Workspace */
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.split-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.mode-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-wrap:wrap}
+.mode-sw button{
+  border:0;background:none;color:var(--mut);padding:5px 9px;
+  font:600 11.5px system-ui;cursor:pointer;
+}
+.mode-sw button.active{background:var(--acc);color:#fff}
+.util-btns{display:flex;gap:6px;flex-wrap:wrap}
+.util-btns button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.util-btns button:hover{border-color:var(--acc);color:var(--acc)}
+
+.terminals-area{
+  flex:1;display:grid;gap:10px;padding:10px 12px 12px;
+  min-height:0;overflow:auto;
+}
+.terminals-area.mode-3col{grid-template-columns:repeat(3,1fr)}
+.terminals-area.mode-horiz{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+.terminals-area.mode-master{grid-template-columns:1fr}
+.terminals-area.mode-sentinel{grid-template-columns:1fr}
+.terminals-area.mode-client{grid-template-columns:1fr}
+
+.term-box{
+  display:flex;flex-direction:column;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;min-height:200px;box-shadow:0 8px 22px rgba(0,0,0,.2);
+}
+.term-box.hidden-host{display:none}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:6px 10px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 11px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-out{
+  flex:1;padding:9px 11px;overflow-y:auto;
+  font:12px/1.48 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 9px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 12px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:12.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+.term-submit{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.term-submit:hover{filter:brightness(1.1)}
+
+@media (max-width:1200px){
+  .app{grid-template-columns:220px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+  .terminals-area.mode-3col{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="Redis Sentinel lab steps">
+    <div class="hdr">
+      <h1>redis lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 7</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Redis Sentinel lesson steps"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Redis Sentinel cluster state">
+      <div class="stat-pill"><span>Active Master</span><strong id="st-master">172.30.0.10:6379</strong></div>
+      <div class="stat-pill"><span>Master Status</span><strong id="st-mstatus">ONLINE</strong></div>
+      <div class="stat-pill"><span>Sentinel</span><strong id="st-sentinel">172.30.0.130:26379</strong></div>
+      <div class="stat-pill"><span>Failovers</span><strong id="st-failovers">0</strong></div>
+    </div>
+
+    <div class="split-toolbar">
+      <div class="mode-sw" role="group" aria-label="Terminal split layout">
+        <button type="button" class="active" data-mode="3col">3-Column Split</button>
+        <button type="button" data-mode="horiz">Horizontal Stack</button>
+        <button type="button" data-mode="master">Master Only</button>
+        <button type="button" data-mode="sentinel">Sentinel Only</button>
+        <button type="button" data-mode="client">Client Only</button>
+      </div>
+      <div class="util-btns">
+        <button type="button" id="btn-help">help</button>
+        <button type="button" id="btn-clear">clear all</button>
+        <button type="button" id="btn-reset-lab">reset lab</button>
+      </div>
+    </div>
+
+    <div class="terminals-area mode-3col" id="terminals-area">
+      <!-- MASTER -->
+      <div class="term-box" id="box-master">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:5px">MASTER · 172.30.0.10:6379</span>
+          </div>
+          <span style="font-size:10.5px;color:#93c5fd">PRIMARY</span>
+        </div>
+        <div class="term-out" id="out-master"></div>
+        <div class="term-in-row">
+          <label for="in-master">master$</label>
+          <input type="text" id="in-master" autocomplete="off" spellcheck="false" placeholder="redis-cli PING, INFO replication, ROLE, SHUTDOWN...">
+          <button type="button" class="term-submit" id="sub-master">Submit</button>
+        </div>
+      </div>
+
+      <!-- SENTINEL -->
+      <div class="term-box" id="box-sentinel">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:5px">SENTINEL · 172.30.0.130:26379</span>
+          </div>
+          <span style="font-size:10.5px;color:#fbbf24">QUORUM</span>
+        </div>
+        <div class="term-out" id="out-sentinel"></div>
+        <div class="term-in-row">
+          <label for="in-sentinel">sentinel$</label>
+          <input type="text" id="in-sentinel" autocomplete="off" spellcheck="false" placeholder="redis-cli -p 26379 SENTINEL get-master-addr-by-name mymaster...">
+          <button type="button" class="term-submit" id="sub-sentinel">Submit</button>
+        </div>
+      </div>
+
+      <!-- CLIENT -->
+      <div class="term-box" id="box-client">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:5px">CLIENT · app-node</span>
+          </div>
+          <span style="font-size:10.5px;color:#2dd4bf">APP</span>
+        </div>
+        <div class="term-out" id="out-client"></div>
+        <div class="term-in-row">
+          <label for="in-client">client$</label>
+          <input type="text" id="in-client" autocomplete="off" spellcheck="false" placeholder="SET key val, GET key, SENTINEL resolve...">
+          <button type="button" class="term-submit" id="sub-client">Submit</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    {
+      group: "1. Topology & Discovery",
+      id: "r1",
+      title: "1. Master & Sentinel Role",
+      badge: "Step 1",
+      heading: "Start Here: Verify Master Role & Sentinel Discovery",
+      body: "In a Redis Sentinel deployment, applications do not hardcode a single Redis master IP—they query Sentinel (e.g., <code>172.30.0.130:26379</code>) to discover the current active master address.",
+      whatToSee: "<code>role:master</code> / <code>master_link_status:up</code> on Master, and <code>172.30.0.10</code> + <code>6379</code> returned by <code>SENTINEL get-master-addr-by-name mymaster</code>.",
+      nextSteps: "Inspect Sentinel master details (<code>SENTINEL master mymaster</code>) and replicas (<code>SENTINEL replicas mymaster</code>).",
+      task: "Check Master with <code>redis-cli INFO replication</code> and query Sentinel with <code>redis-cli -p 26379 SENTINEL get-master-addr-by-name mymaster</code>.",
+      targetHost: "sentinel",
+      sampleCmd: "redis-cli -p 26379 SENTINEL get-master-addr-by-name mymaster",
+      hint: "Run <code>redis-cli -p 26379 SENTINEL get-master-addr-by-name mymaster</code> on Sentinel.",
+      tokens: [
+        { tok: "role:master", desc: "Instance is currently serving as the primary writable Redis node." },
+        { tok: "mymaster", desc: "Logical master group name monitored by Sentinel." },
+        { tok: "26379", desc: "Default TCP port for Redis Sentinel control/discovery queries." }
+      ],
+      concepts: [
+        "Clients should always ask Sentinel for the active master before opening a write connection after reconnects.",
+        "Replica nodes stay connected to the master's replication stream so promotion has up-to-date data."
+      ],
+      check: (state, lastCmd) => /get-master-addr-by-name/.test(lastCmd)
+    },
+    {
+      group: "1. Topology & Discovery",
+      id: "r2",
+      title: "2. Quorum & Sentinel State",
+      badge: "Step 2",
+      heading: "Inspect Sentinel Master State, Quorum & Replicas",
+      body: "<code>SENTINEL master mymaster</code> shows how many Sentinels agree a master is down (<code>quorum</code>), how long it must be unreachable before marking Subjectively Down (<code>down-after-milliseconds</code>), and failover timeouts.",
+      whatToSee: "<code>quorum 2</code>, <code>flags master</code>, <code>num-slaves 1</code> (replica), and <code>num-other-sentinels 2</code>.",
+      nextSteps: "Write and read keys from the <strong>Client</strong> against the active master.",
+      task: "Run <code>redis-cli -p 26379 SENTINEL master mymaster</code> on <strong>Sentinel</strong>.",
+      targetHost: "sentinel",
+      sampleCmd: "redis-cli -p 26379 SENTINEL master mymaster",
+      hint: "Run <code>redis-cli -p 26379 SENTINEL master mymaster</code> on Sentinel.",
+      tokens: [
+        { tok: "quorum", desc: "Minimum number of Sentinels that must report a master unreachable to reach Objectively Down (ODOWN)." },
+        { tok: "flags master", desc: "Node is healthy and currently elected as the monitored master." },
+        { tok: "down-after-milliseconds", desc: "Milliseconds of failed PINGs/replies before a Sentinel marks a node subjectively down." }
+      ],
+      concepts: [
+        "<code>SDOWN</code> (Subjectively Down) is local to one Sentinel; <code>ODOWN</code> (Objectively Down) requires quorum agreement among Sentinels.",
+        "Electing a leader to execute failover requires a majority of Sentinels (<code>N/2 + 1</code>)."
+      ],
+      check: (state, lastCmd) => /SENTINEL\s+master\b/.test(lastCmd)
+    },
+    {
+      group: "2. Client Read/Write",
+      id: "r3",
+      title: "3. Client SET & GET",
+      badge: "Step 3",
+      heading: "Write & Read Keys from the Redis Client",
+      body: "Connect via the Redis client to write a key to the current master and verify reading it back.",
+      whatToSee: "<code>OK</code> on <code>SET</code> and the stored value returned by <code>GET</code>.",
+      nextSteps: "Simulate a master failure/outage and observe Sentinel detection and failover events.",
+      task: 'Run <code>SET edge:node "bhawanipatna-01" && GET edge:node</code> on <strong>Client</strong>.',
+      targetHost: "client",
+      sampleCmd: 'SET edge:node "bhawanipatna-01" && GET edge:node',
+      hint: 'Run <code>SET edge:node "bhawanipatna-01" && GET edge:node</code> on Client.',
+      tokens: [
+        { tok: "SET", desc: "Writes a string key-value pair to the writable master node." },
+        { tok: "GET", desc: "Reads the value associated with a key." }
+      ],
+      concepts: [
+        "Replicas are read-only by default (<code>replica-read-only yes</code>); writes go to the master.",
+        "Track key namespaces cleanly (e.g., <code>edge:node</code>) so caches and queues don't collide."
+      ],
+      check: (state) => state.kvStore["edge:node"] === "bhawanipatna-01"
+    },
+    {
+      group: "3. Failure & Failover",
+      id: "r4",
+      title: "4. Master Outage & +sdown/+odown",
+      badge: "Step 4",
+      heading: "Simulate Master Outage & Observe +sdown / +odown",
+      body: "Stop or simulate an outage on <strong>Master</strong> (<code>SHUTDOWN</code> or <code>kill-sim</code>) and inspect Sentinel events to see how Sentinel detects failure.",
+      whatToSee: "Master Status becomes <code>DOWN</code>, and Sentinel logs/events show <code>+sdown</code> followed by <code>+odown</code>.",
+      nextSteps: "Trigger or observe Sentinel failover (<code>+switch-master</code>) to promote replica <code>172.30.0.11:6379</code>.",
+      task: "Stop the master by running <code>SHUTDOWN</code> on <strong>Master</strong>.",
+      targetHost: "master",
+      sampleCmd: "SHUTDOWN",
+      hint: "Run <code>SHUTDOWN</code> on Master.",
+      tokens: [
+        { tok: "+sdown", desc: "Subjectively Down: this Sentinel sees the target master/replica as unreachable." },
+        { tok: "+odown", desc: "Objectively Down: quorum of Sentinels agrees the master is unreachable." }
+      ],
+      concepts: [
+        "A single Sentinel never failsover a master alone—it needs quorum for ODOWN and majority vote for leader election.",
+        "Always check network/firewall/conntrack state as well as Redis process health during outages."
+      ],
+      check: (state) => !state.masterUp
+    },
+    {
+      group: "3. Failure & Failover",
+      id: "r5",
+      title: "5. Failover & +switch-master",
+      badge: "Step 5",
+      heading: "Failover Promotion & +switch-master Event",
+      body: "During failover, Sentinels elect a leader (<code>+vote-for-leader</code>), promote a healthy replica to master (<code>+promoted-slave</code>), reconfigure remaining replicas, and emit <code>+switch-master</code>.",
+      whatToSee: "<code>+switch-master mymaster 172.30.0.10 6379 172.30.0.11 6379</code> and Active Master updates to <code>172.30.0.11:6379</code>.",
+      nextSteps: "Query Sentinel from the client to discover the new master address automatically.",
+      task: "Run <code>SENTINEL failover mymaster</code> on <strong>Sentinel</strong>.",
+      targetHost: "sentinel",
+      sampleCmd: "SENTINEL failover mymaster",
+      hint: "Run <code>SENTINEL failover mymaster</code> on Sentinel.",
+      tokens: [
+        { tok: "+switch-master", desc: "Sentinel event announcing master promotion from old IP:port to new IP:port." },
+        { tok: "+vote-for-leader", desc: "Sentinels voting on which Sentinel coordinates the failover." },
+        { tok: "+promoted-slave", desc: "Replica promoted to become the new master." }
+      ],
+      concepts: [
+        "<code>failover-timeout</code> caps how long a failover attempt takes before a retry.",
+        "<code>parallel-syncs</code> limits how many replicas reconfigure against the new master simultaneously to avoid saturation."
+      ],
+      check: (state) => state.failovers >= 1 && state.activeMaster === "172.30.0.11:6379"
+    },
+    {
+      group: "4. Post-Failover Client",
+      id: "r6",
+      title: "6. Client Re-Discovery",
+      badge: "Step 6",
+      heading: "Client Discovers New Master & Continues Writes",
+      body: "After failover, a client queries Sentinel for the new active master (<code>172.30.0.11:6379</code>) and writes new keys without manual intervention.",
+      whatToSee: "Sentinel returns <code>172.30.0.11</code> / <code>6379</code>, and client <code>SET</code>/<code>GET</code> succeeds on the promoted master.",
+      nextSteps: "Review DNS flag meanings (`qr`, `rd`, `aa`, `ra`) and observability checks.",
+      task: 'Resolve the new master and run <code>SET failover:ok "yes" && GET failover:ok</code> on <strong>Client</strong>.',
+      targetHost: "client",
+      sampleCmd: 'SENTINEL resolve && SET failover:ok "yes" && GET failover:ok',
+      hint: 'Run <code>SENTINEL resolve && SET failover:ok "yes" && GET failover:ok</code> on Client.',
+      tokens: [
+        { tok: "SENTINEL resolve", desc: "Client-side helper here that queries Sentinel for the active master endpoint." },
+        { tok: "172.30.0.11:6379", desc: "Promoted replica endpoint now serving as the active master." }
+      ],
+      concepts: [
+        "If an old master comes back online later, Sentinel instructs it to become a replica (<code>SLAVEOF</code>/<code>REPLICAOF</code>) of the new master to prevent split-brain.",
+        "Monitor <code>master_last_io_seconds_ago</code> and replication offset lag in production."
+      ],
+      check: (state) => state.kvStore["failover:ok"] === "yes"
+    },
+    {
+      group: "5. Output Flag Decoder",
+      id: "r7",
+      title: "7. DNS & Protocol Flags",
+      badge: "Step 7",
+      heading: "Decode Protocol Flags (qr, rd, aa, ra) & Status Codes",
+      body: "Whenever you read protocol headers—such as <code>flags: qr rd ra</code> or <code>flags: qr aa</code> in <code>dig</code> output—decode each flag so you know who answered and how.",
+      whatToSee: "Clear breakdown of <code>qr</code>, <code>rd</code>, <code>aa</code>, <code>ra</code>, and <code>ad</code> alongside Sentinel status tokens.",
+      nextSteps: "Practice combining Redis Sentinel health checks with your DNS & WireGuard labs.",
+      task: "Run <code>FLAGS_DECODER</code> on <strong>Client</strong> to print the complete flag reference in terminal.",
+      targetHost: "client",
+      sampleCmd: "FLAGS_DECODER",
+      hint: "Run <code>FLAGS_DECODER</code> on Client.",
+      tokens: [
+        { tok: "qr", desc: "Query (0) vs Response (1): 'qr' in dig output indicates a DNS response packet." },
+        { tok: "rd", desc: "Recursion Desired: client asked the resolver to perform recursive lookup." },
+        { tok: "aa", desc: "Authoritative Answer: responder owns the zone and is the source of truth." },
+        { tok: "ra", desc: "Recursion Available: server supports recursive resolution." },
+        { tok: "ad", desc: "Authenticated Data: validating resolver cryptographically verified answer via DNSSEC." }
+      ],
+      concepts: [
+        "Authoritative answers typically show <code>aa</code> without <code>ra</code>; recursive resolvers show <code>ra</code> (and <code>ad</code> when DNSSEC validates).",
+        "Keep a personal quick-reference table of flags and status codes for fast incident triage."
+      ],
+      check: (state, lastCmd) => /FLAGS_DECODER/.test(lastCmd)
+    }
+  ];
+
+  function initialState() {
+    return {
+      activeMaster: "172.30.0.10:6379",
+      replicaAddr: "172.30.0.11:6379",
+      sentinelAddr: "172.30.0.130:26379",
+      masterUp: true,
+      failovers: 0,
+      kvStore: { "app:env": "prod" },
+      events: ["+monitor master mymaster 172.30.0.10 6379 quorum 2"]
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  const hist = { master: [], sentinel: [], client: [] };
+  const hIdx = { master: -1, sentinel: -1, client: -1 };
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("redis_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("redis_lab_theme") || "auto");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function printHost(host, html) {
+    const map = { master: "out-master", sentinel: "out-sentinel", client: "out-client" };
+    const el = document.getElementById(map[host]);
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function updateStats() {
+    document.getElementById("st-master").textContent = state.activeMaster;
+    document.getElementById("st-mstatus").textContent = state.masterUp ? "ONLINE" : "DOWN";
+    document.getElementById("st-sentinel").textContent = state.sentinelAddr;
+    document.getElementById("st-failovers").textContent = String(state.failovers);
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeOnHost(l.targetHost, l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function handleSingleOnHost(host, raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") {
+      const map = { master: "out-master", sentinel: "out-sentinel", client: "out-client" };
+      document.getElementById(map[host]).innerHTML = "";
+      return;
+    }
+    if (trimmed === "help") {
+      printHost(host,
+        `<span class="t-info">Supported Redis Sentinel lab commands:</span>\n` +
+        `  PING | ROLE | INFO replication | SHUTDOWN\n` +
+        `  SENTINEL get-master-addr-by-name mymaster | SENTINEL master mymaster | SENTINEL failover mymaster | SENTINEL resolve\n` +
+        `  SET &lt;k&gt; &lt;v&gt; | GET &lt;k&gt; | FLAGS_DECODER | clear | help`
+      );
+      return;
+    }
+
+    // Strip optional "redis-cli [-p 26379]" prefix so users can run either style
+    const norm = trimmed.replace(/^redis-cli(\s+-p\s+\d+)?\s+/i, "");
+    const parts = norm.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+    const unq = s => s.replace(/^["']|["']$/g, "");
+    const cmd = (parts[0] || "").toUpperCase();
+
+    if (cmd === "FLAGS_DECODER") {
+      printHost(host,
+        `<span class="t-info">=== Protocol Flag &amp; Status Decoder ===</span>\n` +
+        `  <span class="t-ok">qr</span> : Query(0)/Response(1) — 'qr' in dig output = Response\n` +
+        `  <span class="t-ok">rd</span> : Recursion Desired — client requested recursive resolution\n` +
+        `  <span class="t-ok">aa</span> : Authoritative Answer — server owns authoritative zone data\n` +
+        `  <span class="t-ok">ra</span> : Recursion Available — resolver supports recursion\n` +
+        `  <span class="t-ok">ad</span> : Authenticated Data — DNSSEC signature verified\n` +
+        `  <span class="t-warn">+sdown / +odown</span> : Subjectively Down / Objectively Down (quorum)\n` +
+        `  <span class="t-warn">+switch-master</span> : Sentinel promoted replica and switched master`
+      );
+      return;
+    }
+
+    if (cmd === "PING") {
+      if (host === "master" && !state.masterUp) {
+        printHost(host, `<span class="t-err">Could not connect to Redis at 172.30.0.10:6379: Connection refused</span>`);
+        return;
+      }
+      printHost(host, `<span class="t-ok">PONG</span>`);
+      return;
+    }
+
+    if (cmd === "ROLE") {
+      if (host === "master" && !state.masterUp) {
+        printHost(host, `<span class="t-err">Error: master instance is DOWN</span>`);
+        return;
+      }
+      const r = state.failovers === 0 ? "master" : "replica (promoted)";
+      printHost(host, `1) "${r}"\n2) (integer) 1048576\n3) "172.30.0.11" "6379" "online"`);
+      return;
+    }
+
+    if (cmd === "INFO") {
+      const st = state.masterUp ? "online" : "down";
+      printHost(host,
+        `# Replication\nrole:${state.failovers === 0 ? "master" : "slave"}\nmaster_host:${state.activeMaster.split(":")[0]}\nmaster_port:${state.activeMaster.split(":")[1]}\nmaster_link_status:${st}\nconnected_slaves:1`
+      );
+      return;
+    }
+
+    if (cmd === "SHUTDOWN") {
+      if (host === "master") {
+        state.masterUp = false;
+        state.events.push("+sdown master mymaster 172.30.0.10 6379", "+odown master mymaster 172.30.0.10 6379 #quorum 2/2");
+        printHost("master", `<span class="t-warn">Redis master stopped (172.30.0.10:6379 is now DOWN).</span>`);
+        printHost("sentinel", `<span class="t-warn">+sdown master mymaster 172.30.0.10 6379\n+odown master mymaster 172.30.0.10 6379 #quorum 2/2</span>`);
+      } else {
+        printHost(host, `<span class="t-warn">Run SHUTDOWN on the MASTER pane to simulate master failure.</span>`);
+      }
+      return;
+    }
+
+    if (cmd === "SENTINEL") {
+      const sub = (parts[1] || "").toLowerCase();
+      if (sub === "get-master-addr-by-name" || sub === "resolve") {
+        const [mh, mp] = state.activeMaster.split(":");
+        printHost(host, `<span class="t-ok">1) "${esc(mh)}"\n2) "${esc(mp)}"</span>`);
+        return;
+      }
+      if (sub === "master") {
+        const [mh, mp] = state.activeMaster.split(":");
+        const flags = state.masterUp ? "master" : "s_down,o_down,master";
+        printHost(host,
+          `name: mymaster\nip: ${esc(mh)}\nport: ${esc(mp)}\nflags: <span class="t-info">${esc(flags)}</span>\nquorum: 2\ndown-after-milliseconds: 5000\nfailover-timeout: 180000\nparallel-syncs: 1\nnum-slaves: 1\nnum-other-sentinels: 2`
+        );
+        return;
+      }
+      if (sub === "failover") {
+        const oldAddr = state.activeMaster;
+        const newAddr = "172.30.0.11:6379";
+        const [oh, op] = oldAddr.split(":");
+        const [nh, np] = newAddr.split(":");
+        state.activeMaster = newAddr;
+        state.failovers += 1;
+        state.events.push(`+vote-for-leader sentinel-1 1`, `+promoted-slave slave 172.30.0.11:6379`, `+switch-master mymaster ${oh} ${op} ${nh} ${np}`);
+        printHost("sentinel",
+          `<span class="t-ok">+vote-for-leader sentinel-1 1\n+promoted-slave slave ${nh}:${np} @ mymaster ${oh} ${op}\n+switch-master mymaster ${oh} ${op} ${nh} ${np}</span>`
+        );
+        return;
+      }
+    }
+
+    if (cmd === "SET") {
+      const k = unq(parts[1] || "");
+      const v = unq(parts[2] || "");
+      if (!k) { printHost(host, `<span class="t-err">(error) ERR wrong number of arguments for 'set' command</span>`); return; }
+      state.kvStore[k] = v;
+      printHost(host, `<span class="t-ok">OK</span> <span class="t-dim">(written to ${esc(state.activeMaster)})</span>`);
+      return;
+    }
+
+    if (cmd === "GET") {
+      const k = unq(parts[1] || "");
+      const val = Object.prototype.hasOwnProperty.call(state.kvStore, k) ? state.kvStore[k] : null;
+      printHost(host, val === null ? `<span class="t-dim">(nil)</span>` : `<span class="t-ok">"${esc(val)}"</span>`);
+      return;
+    }
+
+    printHost(host, `<span class="t-warn">Simulated ${esc(host)}: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
+  }
+
+  function executeOnHost(host, raw) {
+    const line = raw.trim();
+    if (!line) return;
+    hist[host].unshift(line);
+    hIdx[host] = -1;
+
+    const prompts = { master: "master$", sentinel: "sentinel$", client: "client$" };
+    printHost(host, `<span class="t-prompt">${prompts[host]}</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleOnHost(host, part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printHost(host, `<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function wirePane(host, inId, subId) {
+    const inp = document.getElementById(inId);
+    const sub = document.getElementById(subId);
+    const run = () => {
+      const v = inp.value;
+      inp.value = "";
+      executeOnHost(host, v);
+      inp.focus();
+    };
+    sub.onclick = run;
+    inp.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") { ev.preventDefault(); run(); }
+      else if (ev.key === "ArrowUp") {
+        if (hIdx[host] + 1 < hist[host].length) { hIdx[host]++; inp.value = hist[host][hIdx[host]]; ev.preventDefault(); }
+      } else if (ev.key === "ArrowDown") {
+        if (hIdx[host] > 0) { hIdx[host]--; inp.value = hist[host][hIdx[host]]; }
+        else { hIdx[host] = -1; inp.value = ""; }
+        ev.preventDefault();
+      } else if (ev.key === "Tab") {
+        ev.preventDefault();
+        const l = LESSONS[activeLessonIdx];
+        if (l.targetHost === host && l.sampleCmd.startsWith(inp.value) && inp.value.length > 0) inp.value = l.sampleCmd;
+      }
+    });
+  }
+
+  wirePane("master", "in-master", "sub-master");
+  wirePane("sentinel", "in-sentinel", "sub-sentinel");
+  wirePane("client", "in-client", "sub-client");
+
+  const area = document.getElementById("terminals-area");
+  const bMaster = document.getElementById("box-master");
+  const bSentinel = document.getElementById("box-sentinel");
+  const bClient = document.getElementById("box-client");
+
+  document.querySelectorAll(".mode-sw button").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".mode-sw button").forEach(b => b.classList.toggle("active", b === btn));
+      const mode = btn.dataset.mode;
+      area.className = `terminals-area mode-${mode}`;
+      bMaster.classList.toggle("hidden-host", mode === "sentinel" || mode === "client");
+      bSentinel.classList.toggle("hidden-host", mode === "master" || mode === "client");
+      bClient.classList.toggle("hidden-host", mode === "master" || mode === "sentinel");
+    };
+  });
+
+  document.getElementById("btn-help").onclick = () => executeOnHost("sentinel", "help");
+  document.getElementById("btn-clear").onclick = () => {
+    document.getElementById("out-master").innerHTML = "";
+    document.getElementById("out-sentinel").innerHTML = "";
+    document.getElementById("out-client").innerHTML = "";
+  };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    document.getElementById("out-master").innerHTML = "";
+    document.getElementById("out-sentinel").innerHTML = "";
+    document.getElementById("out-client").innerHTML = "";
+    printHost("master", `<span class="t-info">Master (172.30.0.10:6379) ready.</span>`);
+    printHost("sentinel", `<span class="t-info">Sentinel (172.30.0.130:26379) monitoring mymaster.</span>`);
+    printHost("client", `<span class="t-info">Client ready.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printHost("master", `<span class="t-info">MASTER (172.30.0.10:6379) ready.</span>\n<span class="t-dim">Try: PING, INFO replication, ROLE, SHUTDOWN</span>\n`);
+  printHost("sentinel", `<span class="t-info">SENTINEL (172.30.0.130:26379) ready.</span>\n<span class="t-dim">Try: SENTINEL get-master-addr-by-name mymaster, SENTINEL master mymaster, SENTINEL failover mymaster</span>\n`);
+  printHost("client", `<span class="t-info">CLIENT ready.</span>\n<span class="t-dim">Try: SET edge:node "bhawanipatna-01", GET edge:node, SENTINEL resolve, FLAGS_DECODER</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
