@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive Docker Lab — Beginner to GOD Level SRE</title>
+<title>Interactive Docker Lab — 84 Distinct Steps (Beginner to GOD Level)</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,12 +27,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
   border-right:1px solid var(--line);
-  padding:14px 10px 28px;
+  padding:12px 10px 28px;
   background:var(--pan);
   overflow:auto;
   max-height:calc(100vh - 46px);
@@ -50,16 +50,29 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
 
-.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
 .app > nav .l{display:flex;flex-direction:column;gap:2px}
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
 .lesson-pane{
@@ -76,7 +89,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
   margin-bottom:8px;
 }
-.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
 .lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
 .lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
 
@@ -147,7 +160,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
 }
 .stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
-.stat-pill strong{font:700 13.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
 
 .term-wrap{
   flex:1;display:flex;flex-direction:column;margin:12px;
@@ -200,7 +213,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 #term-submit-btn:hover{filter:brightness(1.1)}
 
 @media (max-width:1060px){
-  .app{grid-template-columns:230px 1fr}
+  .app{grid-template-columns:235px 1fr}
   .lesson-pane,.work-pane{max-height:none}
   .work-pane{grid-column:2}
 }
@@ -212,9 +225,9 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 </style>
 </head>
 <body>
-<script src="builder-nav.js"></script>
+<script src="builder-nav.js" onerror="void(0)"></script>
 <div class="app">
-  <nav id="nav" aria-label="Docker interactive lab lessons">
+  <nav id="nav" aria-label="Docker 84-step master lab">
     <div class="hdr">
       <h1>docker lab</h1>
       <div class="theme-sw" role="group" aria-label="Theme">
@@ -226,9 +239,19 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 20</span>
+        <span id="prog-text">0 / 84</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 84 steps (e.g. buildx, overlay2, 137, compose, --cap-drop)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (84)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
     </div>
     <div id="nav-groups"></div>
   </nav>
@@ -237,17 +260,17 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 
   <main class="work-pane" id="main">
     <div class="state-strip" aria-label="Simulated Docker daemon state">
-      <div class="stat-pill"><span>Running Containers</span><strong id="st-running">0</strong></div>
-      <div class="stat-pill"><span>Local Images</span><strong id="st-images">2</strong></div>
+      <div class="stat-pill"><span>Containers</span><strong id="st-ctrs">2</strong></div>
+      <div class="stat-pill"><span>Images</span><strong id="st-imgs">3</strong></div>
       <div class="stat-pill"><span>Networks</span><strong id="st-nets">3</strong></div>
-      <div class="stat-pill"><span>Named Volumes</span><strong id="st-vols">0</strong></div>
+      <div class="stat-pill"><span>Storage</span><strong id="st-drv">overlay2</strong></div>
     </div>
 
     <div class="term-wrap" id="term-wrap">
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">sre@ubuntu-lab:~/docker-lab (beginner -&gt; god docker sim)</span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/docker-lab (84 distinct master Docker steps)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -257,8 +280,8 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       </div>
       <div class="term-out" id="term-out"></div>
       <div class="term-in-row">
-        <label for="term-input">sre@lab:~$</label>
-        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type any docker command / subcommand and tap Submit or Enter...">
+        <label for="term-input">root@docker:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type docker / docker compose / docker buildx command...">
         <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
@@ -266,1412 +289,1063 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 </div>
 
 <script>
-window.REF_DOCS = [];
+window.REF_DOCS = window.REF_DOCS || [];
 </script>
-<script src="md-docs.js"></script>
+<script src="md-docs.js" onerror="void(0)"></script>
 
 <script>
 (function () {
-  const LESSONS = [
-    // --- TIER 1: BEGINNER ---
-    {
-      group: "1. Beginner: Engine & Images",
-      id: "l1",
-      title: "1. Engine Info & Contexts",
-      badge: "Step 1",
-      heading: "Beginner: Inspect Daemon Runtime, Storage & Contexts",
-      body: "Always begin by verifying that the Docker Engine daemon is reachable, checking its storage driver (<code>overlay2</code>), cgroup driver (<code>systemd</code> vs <code>cgroupfs</code>), and active CLI context.",
-      whatToSee: "Client/Server versions in <code>docker version</code>, <code>overlay2</code> + <code>Cgroup Driver: systemd</code> in <code>docker info</code>, and active <code>*</code> context in <code>docker context ls</code>.",
-      nextSteps: "Inspect cached images (<code>docker images</code>), layer history (<code>docker image history</code>), and pull a pinned image.",
-      task: "Run <code>docker info && docker context ls</code>.",
-      sampleCmd: "docker info && docker context ls",
-      hint: "Run <code>docker info && docker context ls</code>.",
-      tokens: [
-        { tok: "overlay2", desc: "Union filesystem driver stacking read-only image layers beneath a thin writable container layer." },
-        { tok: "Cgroup Driver: systemd", desc: "Control-group manager enforcing CPU, memory, and PID limits on containers." },
-        { tok: "CURRENT (*)", desc: "Marks which daemon socket/SSH endpoint your Docker CLI commands target." }
-      ],
-      concepts: [
-        "<code>docker context create</code> and <code>docker context use</code> let you manage remote VPS daemons over SSH without exposing unauthenticated TCP ports.",
-        "<code>containerd</code> manages container lifecycle and image transfer while <code>runc</code> spawns the OCI runtime namespaces."
-      ],
-      check: (state, lastCmd) => /docker\s+info/.test(lastCmd)
-    },
-    {
-      group: "1. Beginner: Engine & Images",
-      id: "l2",
-      title: "2. Images, History & Inspect",
-      badge: "Step 2",
-      heading: "Beginner: List Local Images, Layer History & Metadata",
-      body: "Images are immutable, content-addressable OCI layer stacks. Inspect cached repositories, tags, digests, and layer build commands before launching containers.",
-      whatToSee: "<code>REPOSITORY</code>, <code>TAG</code>, <code>IMAGE ID</code>, and <code>SIZE</code> in <code>docker images</code>, plus layer commands in <code>docker image history</code>.",
-      nextSteps: "Pull a pinned image tag (<code>docker pull</code>), retag it (<code>docker tag</code>), and export/import tarballs (<code>docker save</code> / <code>load</code>).",
-      task: "Run <code>docker images && docker image history nginx:1.27-alpine</code>.",
-      sampleCmd: "docker images && docker image history nginx:1.27-alpine",
-      hint: "Run <code>docker images && docker image history nginx:1.27-alpine</code>.",
-      tokens: [
-        { tok: "IMAGE ID", desc: "Truncated SHA-256 digest identifying the image manifest/config." },
-        { tok: "0B layer", desc: "Metadata-only Dockerfile instructions (CMD, ENV, EXPOSE, LABEL) that add zero filesystem bytes." }
-      ],
-      concepts: [
-        "Never rely on floating <code>:latest</code> tags in production—pin explicit version tags or immutable <code>@sha256:...</code> digests.",
-        "<code>docker image inspect &lt;img&gt;</code> reveals entrypoint, exposed ports, architecture, and environment defaults."
-      ],
-      check: (state, lastCmd) => /docker\s+(images|image\s+ls|image\s+history)/.test(lastCmd)
-    },
-    {
-      group: "1. Beginner: Engine & Images",
-      id: "l3",
-      title: "3. Pull, Tag, Save & Push",
-      badge: "Step 3",
-      heading: "Beginner: Pull, Tag, Tar Archive & Registry Push",
-      body: "Download images from registries with <code>docker pull</code>, create registry aliases with <code>docker tag</code>, archive offline tarballs with <code>docker save</code> / <code>docker load</code>, and publish with <code>docker push</code>.",
-      whatToSee: "New tag <code>ghcr.io/sre/redis:7.2-alpine</code> sharing the exact same <code>IMAGE ID</code> as <code>redis:7.2-alpine</code>.",
-      nextSteps: "Run a detached container with port mappings (<code>docker run -d --name ... -p ...</code>).",
-      task: "Run <code>docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine</code>.",
-      sampleCmd: "docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine",
-      hint: "Run <code>docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine</code>.",
-      tokens: [
-        { tok: "docker tag", desc: "Adds a repository/tag pointer to an existing IMAGE ID without duplicating layer bytes." },
-        { tok: "save vs export", desc: "<code>docker save</code> preserves full image layers/tags; <code>docker export</code> flattens a container's filesystem." }
-      ],
-      concepts: [
-        "Air-gapped servers can load images transferred via <code>docker save -o redis.tar ...</code> and <code>docker load -i redis.tar</code>.",
-        "Remove unused image tags with <code>docker rmi</code> (or <code>docker image rm</code>)."
-      ],
-      check: (state) => state.images.some(img => img.repo === "ghcr.io/sre/redis" && img.tag === "7.2-alpine")
-    },
-
-    // --- TIER 2: INTERMEDIATE ---
-    {
-      group: "2. Intermediate: Containers & Debug",
-      id: "l4",
-      title: "4. Run, Create & Port Map",
-      badge: "Step 4",
-      heading: "Intermediate: Container Creation, Detached Run & Port Publishing",
-      body: "<code>docker create</code> prepares a container in <code>Created</code> state without starting it; <code>docker run</code> combines <code>create</code> + <code>start</code>. Use <code>-d</code> for background services, <code>--name</code> for deterministic addressing, and <code>-p host:container</code> to publish ports.",
-      whatToSee: "64-char container ID on <code>docker run -d</code>, <code>Up</code> status in <code>docker ps</code>, and port binding in <code>docker port web-edge</code>.",
-      nextSteps: "Inspect logs (<code>docker logs</code>), runtime JSON (<code>docker inspect</code>), and live metrics (<code>docker stats</code>).",
-      task: "Run <code>docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine && docker ps</code>.",
-      sampleCmd: "docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine && docker ps",
-      hint: "Run <code>docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine && docker ps</code>.",
-      tokens: [
-        { tok: "-d (--detach)", desc: "Runs container in background and prints its full container ID." },
-        { tok: "-p 8080:80", desc: "Publishes container TCP port 80 on host port 8080 (use 127.0.0.1:8080:80 behind reverse proxies)." },
-        { tok: "--rm", desc: "Automatically deletes container and anonymous volumes when the container exits (ideal for one-off debug shells)." }
-      ],
-      concepts: [
-        "<code>EXPOSE</code> in a Dockerfile is metadata documentation only—<code>-p</code> or <code>-P</code> actually publishes ports on the host.",
-        "<code>docker ps -a</code> shows stopped and created containers alongside running ones."
-      ],
-      check: (state) => state.containers.some(c => c.name === "web-edge" && c.status === "Up" && c.ports.includes("8080->80"))
-    },
-    {
-      group: "2. Intermediate: Containers & Debug",
-      id: "l5",
-      title: "5. Logs, Inspect & Port",
-      badge: "Step 5",
-      heading: "Intermediate: Tail Logs, Inspect JSON & Check Port Bindings",
-      body: "Inspect stdout/stderr streams with <code>docker logs</code>, extract IP/PID/mounts/restart state with <code>docker inspect</code>, and verify active NAT bindings with <code>docker port</code>.",
-      whatToSee: "Timestamped container log lines, JSON state block, and <code>80/tcp -&gt; 0.0.0.0:8080</code> port mapping.",
-      nextSteps: "Run commands inside the container with <code>docker exec</code> and inspect live CPU/MEM/PIDs with <code>docker stats</code> and <code>docker top</code>.",
-      task: "Run <code>docker logs --tail 20 web-edge && docker port web-edge</code>.",
-      sampleCmd: "docker logs --tail 20 web-edge && docker port web-edge",
-      hint: "Run <code>docker logs --tail 20 web-edge && docker port web-edge</code>.",
-      tokens: [
-        { tok: "--tail N", desc: "Limits initial log output to the last N lines before streaming (-f), avoiding multi-GB log dumps." },
-        { tok: "ReadonlyRootfs", desc: "Boolean in docker inspect HostConfig showing whether '/' is mounted read-only." }
-      ],
-      concepts: [
-        "Use Go templates like <code>docker inspect -f '{{.State.Pid}}' web-edge</code> to extract specific fields cleanly in scripts.",
-        "Configure log rotation (<code>max-size</code>, <code>max-file</code>) in <code>/etc/docker/daemon.json</code> so JSON logs never fill root disks."
-      ],
-      check: (state, lastCmd) => /docker\s+(container\s+)?logs\b.*\bweb-edge\b/.test(lastCmd)
-    },
-    {
-      group: "2. Intermediate: Containers & Debug",
-      id: "l6",
-      title: "6. Exec, Stats, Top & Diff",
-      badge: "Step 6",
-      heading: "Intermediate: Exec Inside Namespaces, Stats, Top & Layer Diff",
-      body: "<code>docker exec</code> spawns a new process inside the container's existing PID, mount, and network namespaces. <code>docker stats</code> streams resource metrics, <code>docker top</code> lists container processes, <code>docker diff</code> shows writable-layer changes, and <code>docker cp</code> copies files.",
-      whatToSee: "Command output inside <code>web-edge</code>, live CPU/memory metrics, and <code>C</code>/<code>A</code>/<code>D</code> filesystem diff markers.",
-      nextSteps: "Practice lifecycle state transitions (<code>pause</code>, <code>unpause</code>, <code>stop</code>, <code>start</code>, <code>restart</code>, <code>kill</code>, <code>rename</code>, <code>commit</code>).",
-      task: "Run <code>docker exec web-edge nginx -v && docker stats --no-stream && docker diff web-edge</code>.",
-      sampleCmd: "docker exec web-edge nginx -v && docker stats --no-stream && docker diff web-edge",
-      hint: "Run <code>docker exec web-edge nginx -v && docker stats --no-stream && docker diff web-edge</code>.",
-      tokens: [
-        { tok: "A / C / D (diff)", desc: "Added, Changed, or Deleted path in the container's writable overlay2 layer." },
-        { tok: "--no-stream", desc: "Prints a single docker stats snapshot and exits immediately." }
-      ],
-      concepts: [
-        "Minimal distroless containers lack <code>sh</code>/<code>bash</code>—debug them from the host via <code>nsenter -t &lt;PID&gt; -n</code> or ephemeral debug containers.",
-        "<code>docker cp web-edge:/etc/nginx/nginx.conf ./</code> copies files even from stopped containers."
-      ],
-      check: (state, lastCmd) => /docker\s+(container\s+)?exec\b.*\bweb-edge\b/.test(lastCmd)
-    },
-    {
-      group: "2. Intermediate: Containers & Debug",
-      id: "l7",
-      title: "7. Pause, Stop, Kill & Commit",
-      badge: "Step 7",
-      heading: "Intermediate: Container Lifecycle Signals & State Transitions",
-      body: "Understand the difference between <code>pause</code> (cgroups freezer), <code>stop</code> (graceful <code>SIGTERM</code> then <code>SIGKILL</code> after timeout), <code>kill</code> (immediate signal), <code>restart</code>, <code>rename</code>, and <code>commit</code>.",
-      whatToSee: "Container status transitioning cleanly between <code>Paused</code>, <code>Up</code>, and <code>Exited</code>.",
-      nextSteps: "Create user-defined bridge networks and inspect Docker's embedded DNS and network attachment.",
-      task: "Run <code>docker pause web-edge && docker unpause web-edge</code>.",
-      sampleCmd: "docker pause web-edge && docker unpause web-edge",
-      hint: "Run <code>docker pause web-edge && docker unpause web-edge</code>.",
-      tokens: [
-        { tok: "pause / unpause", desc: "Freezes/thaws all container processes via cgroup freezer without terminating them." },
-        { tok: "stop vs kill", desc: "<code>stop</code> sends SIGTERM and waits (default 10s) before SIGKILL; <code>kill</code> sends SIGKILL (or -s SIGNAL) immediately." }
-      ],
-      concepts: [
-        "Ensure your container's PID 1 handles <code>SIGTERM</code> (or use <code>--init</code> / tini) so shutdowns don't stall for 10 seconds.",
-        "Avoid building production images with <code>docker commit</code>—use reproducible Dockerfiles instead."
-      ],
-      check: (state) => state.usedPause
-    },
-
-    // --- TIER 3: ADVANCED ---
-    {
-      group: "3. Advanced: Networks & Storage",
-      id: "l8",
-      title: "8. Bridge Networks & Connect",
-      badge: "Step 8",
-      heading: "Advanced: User-Defined Networks, Embedded DNS & Connect/Disconnect",
-      body: "Unlike the legacy default <code>bridge</code> network, user-defined bridge networks provide automatic container-to-container DNS resolution by container name. Use <code>docker network connect</code> and <code>disconnect</code> to attach/detach running containers dynamically.",
-      whatToSee: "<code>app-net</code> created in <code>docker network ls</code>, inspected via <code>docker network inspect app-net</code>, and <code>web-edge</code> attached.",
-      nextSteps: "Provision persistent named volumes (<code>docker volume create</code>) and understand bind mounts vs tmpfs.",
-      task: "Run <code>docker network create app-net && docker network connect app-net web-edge && docker network inspect app-net</code>.",
-      sampleCmd: "docker network create app-net && docker network connect app-net web-edge && docker network inspect app-net",
-      hint: "Run <code>docker network create app-net && docker network connect app-net web-edge && docker network inspect app-net</code>.",
-      tokens: [
-        { tok: "127.0.0.11", desc: "Docker's embedded DNS server inside user-defined networks resolving container names and aliases." },
-        { tok: "network connect", desc: "Attaches a second virtual NIC (eth1) in the target network to a running container." }
-      ],
-      concepts: [
-        "Use <code>--internal</code> on backend networks (databases, Redis) so containers cannot initiate outbound internet connections.",
-        "Specify deterministic <code>--subnet</code> and <code>--gateway</code> ranges to avoid collisions with corporate LAN or WireGuard CIDRs."
-      ],
-      check: (state) => state.networks.some(n => n.name === "app-net")
-    },
-    {
-      group: "3. Advanced: Networks & Storage",
-      id: "l9",
-      title: "9. Volumes, Bind & Tmpfs",
-      badge: "Step 9",
-      heading: "Advanced: Persistent Named Volumes & Storage Inspection",
-      body: "Containers are ephemeral—keep database/state files in <strong>named volumes</strong> (managed by Docker under <code>/var/lib/docker/volumes/</code>), <strong>bind mounts</strong> (host path), or <strong>tmpfs</strong> (in-memory only).",
-      whatToSee: "<code>redis-data</code> created, inspected with mountpoint path, and mounted into <code>redis-cache</code> on <code>app-net</code>.",
-      nextSteps: "Build custom multi-stage OCI images using <code>docker build</code> and <code>docker buildx</code>.",
-      task: "Run <code>docker volume create redis-data && docker volume inspect redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine</code>.",
-      sampleCmd: "docker volume create redis-data && docker volume inspect redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine",
-      hint: "Run <code>docker volume create redis-data && docker volume inspect redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine</code>.",
-      tokens: [
-        { tok: "-v vol:/path", desc: "Mounts a named Docker volume; populates empty volume from image directory on first run." },
-        { tok: "--mount type=...", desc: "Explicit key-value mount syntax supporting volume, bind, and tmpfs with clear error checking." }
-      ],
-      concepts: [
-        "<code>docker rm</code> does not delete named volumes unless <code>-v</code> is explicitly passed.",
-        "Use <code>:ro</code> (e.g., <code>-v ./nginx.conf:/etc/nginx/nginx.conf:ro</code>) for configuration bind mounts."
-      ],
-      check: (state) => state.volumes.includes("redis-data") && state.containers.some(c => c.name === "redis-cache" && c.mounts.includes("redis-data:/data"))
-    },
-    {
-      group: "3. Advanced: Networks & Storage",
-      id: "l10",
-      title: "10. Build, Buildx & Cache",
-      badge: "Step 10",
-      heading: "Advanced: BuildKit Images, Multi-Arch Buildx & Builder Prune",
-      body: "<code>docker build</code> and <code>docker buildx build</code> execute Dockerfile stages with layer caching, secret mounts (<code>--secret</code>), and multi-architecture targets (<code>--platform linux/amd64,linux/arm64</code>).",
-      whatToSee: "BuildKit step output, <code>sre-api:1.0</code> registered in local images, and available builders listed in <code>docker buildx ls</code>.",
-      nextSteps: "Harden containers with read-only rootfs, cgroup memory/CPU limits, capability drops, and live <code>docker update</code>.",
-      task: "Run <code>docker build -t sre-api:1.0 . && docker buildx ls</code>.",
-      sampleCmd: "docker build -t sre-api:1.0 . && docker buildx ls",
-      hint: "Run <code>docker build -t sre-api:1.0 . && docker buildx ls</code>.",
-      tokens: [
-        { tok: "BuildKit", desc: "Modern parallelized Docker build engine supporting cache mounts, build secrets, and multi-platform manifests." },
-        { tok: "--load vs --push", desc: "<code>--load</code> imports single-arch buildx output into local daemon; <code>--push</code> pushes multi-arch manifest lists to registry." }
-      ],
-      concepts: [
-        "Copy dependency manifests (<code>requirements.txt</code>, <code>go.mod</code>, <code>package-lock.json</code>) before source code so dependency layers stay cached.",
-        "Use multi-stage builds so compilers, headers, and build caches never ship in the production runtime image."
-      ],
-      check: (state) => state.images.some(img => img.repo === "sre-api" && img.tag === "1.0")
-    },
-    {
-      group: "3. Advanced: Networks & Storage",
-      id: "l11",
-      title: "11. Hardening & Live Update",
-      badge: "Step 11",
-      heading: "Advanced: Resource Caps, Read-Only Rootfs & Live docker update",
-      body: "Production SRE containers enforce cgroup memory/CPU limits, read-only root filesystems (<code>--read-only</code>), non-root users, and restart policies. You can also adjust limits on a running container via <code>docker update</code>.",
-      whatToSee: "<code>sre-api</code> running with <code>--read-only</code> and <code>256m</code> memory cap, then updated live to <code>512m</code>.",
-      nextSteps: "Orchestrate multi-container stacks with <code>docker compose</code>.",
-      task: "Run <code>docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0 && docker update -m 512m sre-api</code>.",
-      sampleCmd: "docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0 && docker update -m 512m sre-api",
-      hint: "Run <code>docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0 && docker update -m 512m sre-api</code>.",
-      tokens: [
-        { tok: "--read-only", desc: "Mounts container root filesystem read-only; pair with --tmpfs /tmp for ephemeral scratch files." },
-        { tok: "unless-stopped", desc: "Restarts container automatically on crash or daemon reboot unless manually stopped." },
-        { tok: "docker update", desc: "Dynamically updates cgroup memory/CPU limits or restart policy on an existing container." }
-      ],
-      concepts: [
-        "Set <code>--pids-limit</code> alongside <code>-m</code> to protect the host kernel from fork bombs inside a container.",
-        "Drop unneeded Linux capabilities with <code>--cap-drop ALL</code> and add back only what is required."
-      ],
-      check: (state) => state.containers.some(c => c.name === "sre-api" && c.readOnly && c.memory === "512m")
-    },
-
-    // --- TIER 4: GOD LEVEL / ORCHESTRATION & SRE OPS ---
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l12",
-      title: "12. Compose Config, Up & Logs",
-      badge: "Step 12",
-      heading: "GOD Level: Multi-Service Stacks with docker compose",
-      body: "<code>docker compose</code> manages multi-container applications declaratively. Validate merged YAML with <code>compose config</code>, launch in background with <code>compose up -d</code>, and inspect with <code>compose ps</code> and <code>compose logs</code>.",
-      whatToSee: "Rendered YAML config, created network + started services, and running Compose container table.",
-      nextSteps: "Practice <code>docker compose exec</code> and clean stack teardown with <code>docker compose down</code>.",
-      task: "Run <code>docker compose config && docker compose up -d && docker compose ps</code>.",
-      sampleCmd: "docker compose config && docker compose up -d && docker compose ps",
-      hint: "Run <code>docker compose config && docker compose up -d && docker compose ps</code>.",
-      tokens: [
-        { tok: "compose config", desc: "Resolves variable interpolation, profiles, and override files into canonical YAML." },
-        { tok: "compose up -d", desc: "Creates networks/volumes and starts/recreates only services whose config or image changed." }
-      ],
-      concepts: [
-        "Use <code>depends_on</code> with <code>condition: service_healthy</code> and real <code>HEALTHCHECK</code> probes so apps wait for DB readiness.",
-        "<code>docker compose down -v</code> removes named volumes declared in the Compose file—omit <code>-v</code> when preserving data."
-      ],
-      check: (state) => state.composeStacks.length > 0
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l13",
-      title: "13. Compose Exec & Down",
-      badge: "Step 13",
-      heading: "GOD Level: Service Exec & Teardown (docker compose down)",
-      body: "Run one-off commands inside a Compose service by service name (<code>docker compose exec web ...</code>) and tear down ephemeral Compose resources cleanly with <code>docker compose down</code>.",
-      whatToSee: "Command output inside Compose service and clean removal of Compose containers and default network.",
-      nextSteps: "Initialize Docker Swarm mode and inspect cluster nodes and join tokens.",
-      task: "Run <code>docker compose logs && docker compose down</code>.",
-      sampleCmd: "docker compose logs && docker compose down",
-      hint: "Run <code>docker compose logs && docker compose down</code>.",
-      tokens: [
-        { tok: "compose down", desc: "Stops and removes containers and networks created by 'compose up'." }
-      ],
-      concepts: [
-        "<code>docker compose run --rm &lt;service&gt; &lt;cmd&gt;</code> launches a fresh one-off container for migrations or maintenance tasks.",
-        "Use <code>--remove-orphans</code> on <code>up</code> or <code>down</code> after renaming/removing services in <code>compose.yaml</code>."
-      ],
-      check: (state) => state.composeDownTested
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l14",
-      title: "14. Swarm Init, Nodes & Tokens",
-      badge: "Step 14",
-      heading: "GOD Level: Swarm Cluster Init, Raft Managers & Node Ops",
-      body: "<code>docker swarm init</code> turns a Docker Engine into a Swarm manager using Raft consensus. Inspect cluster nodes with <code>docker node ls</code> and retrieve worker/manager join tokens via <code>docker swarm join-token</code>.",
-      whatToSee: "Manager node status <code>Ready / Active / Leader</code> in <code>docker node ls</code> and join command output.",
-      nextSteps: "Deploy replicated services, scale tasks, and perform zero-downtime rolling updates and rollbacks.",
-      task: "Run <code>docker swarm init && docker node ls && docker swarm join-token worker</code>.",
-      sampleCmd: "docker swarm init && docker node ls && docker swarm join-token worker",
-      hint: "Run <code>docker swarm init && docker node ls && docker swarm join-token worker</code>.",
-      tokens: [
-        { tok: "Leader (Raft)", desc: "Active Swarm manager coordinating cluster state and task scheduling across nodes." },
-        { tok: "2377/tcp", desc: "Cluster management and Raft control-plane port (alongside 7946 gossip and 4789 VXLAN overlay)." }
-      ],
-      concepts: [
-        "Run an odd number of managers (3 or 5) in production Swarm clusters for fault-tolerant Raft quorum.",
-        "Drain a node before host maintenance with <code>docker node update --availability drain &lt;node&gt;</code>."
-      ],
-      check: (state) => state.swarmActive
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l15",
-      title: "15. Services, Scale & Rollback",
-      badge: "Step 15",
-      heading: "GOD Level: Replicated Services, Scaling & Rollbacks",
-      body: "Deploy declarative services with <code>docker service create</code>, scale replicas dynamically with <code>docker service scale</code>, inspect task placement with <code>docker service ps</code>, and revert bad deploys with <code>docker service rollback</code>.",
-      whatToSee: "<code>edge-svc</code> created, scaled to <code>4/4</code> replicas, and rolled back cleanly.",
-      nextSteps: "Manage Swarm configs and encrypted secrets (<code>docker config</code> & <code>docker secret</code>).",
-      task: "Run <code>docker service create --name edge-svc --replicas 2 nginx:1.27-alpine && docker service scale edge-svc=4 && docker service ls</code>.",
-      sampleCmd: "docker service create --name edge-svc --replicas 2 nginx:1.27-alpine && docker service scale edge-svc=4 && docker service ls",
-      hint: "Run <code>docker service create --name edge-svc --replicas 2 nginx:1.27-alpine && docker service scale edge-svc=4 && docker service ls</code>.",
-      tokens: [
-        { tok: "replicated 4/4", desc: "Desired vs running task count reconciled continuously by the Swarm scheduler." },
-        { tok: "service rollback", desc: "Reverts service image/env/config spec back to the immediately preceding revision." }
-      ],
-      concepts: [
-        "Use <code>--update-parallelism 1 --update-delay 10s --update-failure-action rollback</code> for safe progressive rollouts.",
-        "Overlay networks (<code>docker network create -d overlay --opt encrypted</code>) encrypt east-west traffic between Swarm nodes."
-      ],
-      check: (state) => state.services.some(s => s.name === "edge-svc" && String(s.replicas) === "4")
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l16",
-      title: "16. Configs & Secrets",
-      badge: "Step 16",
-      heading: "GOD Level: Swarm Configs & Encrypted Secrets",
-      body: "<code>docker config</code> stores non-sensitive configuration files mounted into containers; <code>docker secret</code> stores sensitive credentials encrypted in the Raft log and mounted into an in-memory <code>tmpfs</code> at <code>/run/secrets/&lt;name&gt;</code>.",
-      whatToSee: "Created config and secret IDs listed in <code>ls</code> without exposing plaintext secret contents in <code>inspect</code>.",
-      nextSteps: "Audit system disk usage and execute safe multi-subsystem pruning.",
-      task: "Run <code>docker config create app_cfg - && docker secret create db_pass - && docker secret ls</code>.",
-      sampleCmd: "docker config create app_cfg - && docker secret create db_pass - && docker secret ls",
-      hint: "Run <code>docker config create app_cfg - && docker secret create db_pass - && docker secret ls</code>.",
-      tokens: [
-        { tok: "/run/secrets/<name>", desc: "In-memory tmpfs path inside tasks where Swarm decrypts and mounts granted secrets." },
-        { tok: "Raft at-rest encryption", desc: "Secrets are encrypted inside the Swarm Raft log and never written unencrypted to node disks." }
-      ],
-      concepts: [
-        "Rotate secrets by creating a new versioned secret (<code>db_pass_v2</code>) and updating the service with <code>--secret-rm db_pass --secret-add db_pass_v2</code>.",
-        "Never pass database passwords or API keys via plain <code>ENV</code> variables in Dockerfiles."
-      ],
-      check: (state) => state.configs.includes("app_cfg") && state.secrets.includes("db_pass")
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l17",
-      title: "17. System Events & DF",
-      badge: "Step 17",
-      heading: "GOD Level: Daemon Event Stream & Disk Audit (system df)",
-      body: "<code>docker system events</code> streams real-time daemon lifecycle events (start, die, oom, health_status), while <code>docker system df -v</code> breaks down disk usage across Images, Containers, Local Volumes, and Build Cache.",
-      whatToSee: "Reclaimable disk percentages across all four Docker storage categories and daemon event entries.",
-      nextSteps: "Practice surgical cleanup across <code>container</code>, <code>image</code>, <code>volume</code>, <code>network</code>, <code>builder</code>, and <code>system prune</code>.",
-      task: "Run <code>docker system df && docker system events</code>.",
-      sampleCmd: "docker system df && docker system events",
-      hint: "Run <code>docker system df && docker system events</code>.",
-      tokens: [
-        { tok: "RECLAIMABLE", desc: "Disk space held by stopped containers, unreferenced image layers, or unused build cache." },
-        { tok: "oom / die events", desc: "Critical kernel/container lifecycle events for incident alerting and postmortems." }
-      ],
-      concepts: [
-        "Check exit code <code>137</code> (<code>128 + 9</code>) in <code>docker inspect</code>—it indicates <code>SIGKILL</code>, commonly caused by the Linux cgroup OOM killer.",
-        "Monitor <code>/var/lib/docker</code> disk usage so image pulls or container logs never exhaust host storage."
-      ],
-      check: (state, lastCmd) => /docker\s+system\s+df/.test(lastCmd)
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l18",
-      title: "18. Surgical Prune & Cleanup",
-      badge: "Step 18",
-      heading: "GOD Level: Targeted vs Global Prune & Retention Filters",
-      body: "Clean up stale resources surgically with <code>docker container prune</code>, <code>image prune</code>, <code>network prune</code>, <code>volume prune</code>, <code>builder prune</code>, or globally with <code>docker system prune --filter \"until=168h\"</code>.",
-      whatToSee: "Removed stopped containers and reclaimed build cache without disrupting active running containers.",
-      nextSteps: "Practice <code>docker rm -f</code> and final end-to-end verification.",
-      task: "Run <code>docker builder prune -f && docker system prune -f</code>.",
-      sampleCmd: "docker builder prune -f && docker system prune -f",
-      hint: "Run <code>docker builder prune -f && docker system prune -f</code>.",
-      tokens: [
-        { tok: "--filter \"until=168h\"", desc: "Restricts pruning to artifacts older than 7 days so recent rollback images remain cached." },
-        { tok: "system prune -a", desc: "Removes all unused images (not just untagged dangling layers)—use carefully." }
-      ],
-      concepts: [
-        "<code>docker system prune</code> omits named volumes by default unless <code>--volumes</code> is explicitly added.",
-        "Always check <code>docker ps -a</code> before running automated cleanup cron jobs."
-      ],
-      check: (state) => state.usedPrune
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l19",
-      title: "19. Container Rename & Export",
-      badge: "Step 19",
-      heading: "GOD Level: Container Rename & Filesystem Export",
-      body: "Rename running containers cleanly with <code>docker rename</code> and snapshot a container's root filesystem to a tar archive for forensic inspection with <code>docker export</code>.",
-      whatToSee: "Renamed container in <code>docker ps</code> and exported filesystem tarball confirmation.",
-      nextSteps: "Complete Step 20 for final cleanup and cluster state verification.",
-      task: "Run <code>docker rename web-edge edge-proxy && docker export edge-proxy -o edge-fs.tar</code>.",
-      sampleCmd: "docker rename web-edge edge-proxy && docker export edge-proxy -o edge-fs.tar",
-      hint: "Run <code>docker rename web-edge edge-proxy && docker export edge-proxy -o edge-fs.tar</code>.",
-      tokens: [
-        { tok: "docker rename", desc: "Updates container name and embedded DNS alias without restarting the process." },
-        { tok: "docker export", desc: "Streams a flat tar archive of the container's current merged root filesystem." }
-      ],
-      concepts: [
-        "<code>docker export</code> does not include volume mounts or image layer history—only the container's rootfs.",
-        "Forensic exports are useful when preserving a compromised or misbehaving container's filesystem before terminating it."
-      ],
-      check: (state) => state.containers.some(c => c.name === "edge-proxy")
-    },
-    {
-      group: "4. GOD Level: Compose, Swarm & SRE",
-      id: "l20",
-      title: "20. Final Triage & Teardown",
-      badge: "Step 20",
-      heading: "GOD Level: End-to-End SRE Verification & Clean Teardown",
-      body: "Remove the temporary proxy container with <code>docker rm -f edge-proxy</code> and run a final <code>docker ps -a && docker system df</code> check to verify clean host state.",
-      whatToSee: "<code>edge-proxy</code> removed, hardened <code>sre-api</code> and <code>redis-cache</code> still running cleanly, and updated disk footprint.",
-      nextSteps: "Explore the DNS, Git, WireGuard, and Redis Sentinel labs in your toolkit.",
-      task: "Run <code>docker rm -f edge-proxy && docker ps -a && docker system df</code>.",
-      sampleCmd: "docker rm -f edge-proxy && docker ps -a && docker system df",
-      hint: "Run <code>docker rm -f edge-proxy && docker ps -a && docker system df</code>.",
-      tokens: [
-        { tok: "docker rm -f", desc: "Sends SIGKILL to a running container and removes its writable layer immediately." }
-      ],
-      concepts: [
-        "Prefer graceful <code>docker stop</code> followed by <code>docker rm</code> in production so databases and workers flush state cleanly.",
-        "Combine container limits, read-only filesystems, custom networks, and structured healthchecks for resilient production deployments."
-      ],
-      check: (state, lastCmd) => !state.containers.some(c => c.name === "edge-proxy") && /docker\s+system\s+df/.test(lastCmd)
-    }
-  ];
-
-  function initialState() {
-    return {
-      images: [
-        { repo: "nginx", tag: "1.27-alpine", id: "a6bd71f48f68", size: "43.2MB" },
-        { repo: "alpine", tag: "3.20", id: "91ef0af61f39", size: "7.8MB" }
-      ],
-      containers: [],
-      networks: [
-        { id: "7b2e19c01a11", name: "bridge", driver: "bridge", scope: "local" },
-        { id: "3c9a40d12b22", name: "host", driver: "host", scope: "local" },
-        { id: "9f1d82e34c33", name: "none", driver: "null", scope: "local" }
-      ],
-      volumes: [],
-      composeStacks: [],
-      composeDownTested: false,
-      swarmActive: false,
-      services: [],
-      nodes: [{ id: "nd1001a", hostname: "ubuntu-lab", status: "Ready", availability: "Active", manager: "Leader" }],
-      configs: [],
-      secrets: [],
-      contexts: [{ name: "default", endpoint: "unix:///var/run/docker.sock", current: true }],
-      authUser: "",
-      usedPause: false,
-      usedPrune: false
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Containers, Images & Lifecycle (1–21)", name: "Beginner" },
+      2: { group: "2. Intermediate: Dockerfile, Volumes, Networks & Compose (22–42)", name: "Intermediate" },
+      3: { group: "3. Advanced: Buildx, Security, Limits & Contexts (43–63)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Overlay2, Namespaces, iptables & Triage (64–84)", name: "GOD / SRE" }
     };
-  }
 
-  let state = initialState();
-  let activeLessonIdx = 0;
-  let completed = new Set();
-  let history = [];
-  let histIdx = -1;
-
-  function setTheme(t) {
-    if (t === "auto") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = t;
-    localStorage.setItem("docker_lab_theme", t);
-    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
-  }
-  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
-  setTheme(localStorage.getItem("docker_lab_theme") || "auto");
-
-  const termOut = document.getElementById("term-out");
-  const termInput = document.getElementById("term-input");
-  const submitBtn = document.getElementById("term-submit-btn");
-
-  function printLine(html, cls = "") {
-    const div = document.createElement("div");
-    if (cls) div.className = cls;
-    div.innerHTML = html;
-    termOut.appendChild(div);
-    termOut.scrollTop = termOut.scrollHeight;
-  }
-
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  }
-
-  function randHex(len = 12) {
-    const chars = "0123456789abcdef";
-    let out = "";
-    for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * 16)];
-    return out;
-  }
-
-  function findContainer(ref) {
-    if (!ref) return null;
-    return state.containers.find(c => c.name === ref || c.id.startsWith(ref)) || null;
-  }
-
-  function findImage(ref) {
-    if (!ref) return null;
-    if (state.images.some(i => i.id.startsWith(ref))) {
-      return state.images.find(i => i.id.startsWith(ref));
-    }
-    const [repo, tag = "latest"] = ref.split(":");
-    return state.images.find(i => i.repo === repo && i.tag === tag) || null;
-  }
-
-  function ensureImage(ref) {
-    let img = findImage(ref);
-    if (!img) {
-      const [repo, tag = "latest"] = ref.split(":");
-      img = { repo, tag, id: randHex(12), size: "52.0MB" };
-      state.images.push(img);
-    }
-    return img;
-  }
-
-  function updateStats() {
-    document.getElementById("st-running").textContent = state.containers.filter(c => c.status === "Up").length;
-    document.getElementById("st-images").textContent = state.images.length;
-    document.getElementById("st-nets").textContent = state.networks.length;
-    document.getElementById("st-vols").textContent = state.volumes.length;
-
-    const pct = Math.round((completed.size / LESSONS.length) * 100);
-    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
-    document.getElementById("prog-fill").style.width = `${pct}%`;
-  }
-
-  function renderSidebar() {
-    const groups = [];
-    LESSONS.forEach((l, idx) => {
-      let g = groups.find(x => x.name === l.group);
-      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
-      g.items.push({ ...l, idx });
-    });
-
-    const navEl = document.getElementById("nav-groups");
-    navEl.innerHTML = groups.map(g => `
-      <h2>${g.name}</h2>
-      <div class="l">
-        ${g.items.map(item => {
-          const isDone = completed.has(item.id);
-          const isOn = item.idx === activeLessonIdx;
-          return `
-            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
-              <span>${item.title}</span>
-              <span class="cnt">${isDone ? "✓" : item.badge}</span>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    `).join("");
-
-    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
-      btn.onclick = () => {
-        activeLessonIdx = Number(btn.dataset.idx);
-        renderSidebar();
-        renderLesson();
-      };
-    });
-  }
-
-  function renderLesson() {
-    const l = LESSONS[activeLessonIdx];
-    const isDone = completed.has(l.id);
-    const pane = document.getElementById("lesson-pane");
-
-    const tokensHtml = (l.tokens || []).map(t =>
-      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
-    ).join("");
-
-    pane.innerHTML = `
-      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
-      <h2>${l.heading}</h2>
-      <p>${l.body}</p>
-
-      <div class="path-box">
-        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
-        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
-      </div>
-
-      <div class="task-box ${isDone ? "completed" : ""}">
-        <div class="task-hdr">
-          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
-          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
-        </div>
-        <div style="font-size:13.5px">${l.task}</div>
-        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
-        <div class="task-cmd">
-          <code>${esc(l.sampleCmd)}</code>
-          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
-        </div>
-      </div>
-
-      ${tokensHtml ? `
-      <div class="concept-card">
-        <h4>Output Flags &amp; Tokens Explained</h4>
-        <div class="tok-grid">${tokensHtml}</div>
-      </div>` : ""}
-
-      <div class="concept-card">
-        <h4>SRE Key Takeaways</h4>
-        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
-      </div>
-
-      <div class="nav-footer">
-        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
-        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
-      </div>
-    `;
-
-    document.getElementById("hint-toggle").onclick = () => {
-      const hb = document.getElementById("hint-box");
-      hb.hidden = !hb.hidden;
-    };
-    document.getElementById("run-sample").onclick = () => {
-      executeLine(l.sampleCmd);
-    };
-    document.getElementById("prev-step").onclick = () => {
-      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
-    };
-    document.getElementById("next-step").onclick = () => {
-      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
-    };
-  }
-
-  function tokenize(cmd) {
-    const out = [];
-    const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
-    let m;
-    while ((m = re.exec(cmd)) !== null) {
-      out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
-    }
-    return out;
-  }
-
-  function handleContainerOp(op, restArgs) {
-    const pos = restArgs.filter(a => !a.startsWith("-"));
-    const hasFlag = (...fs) => restArgs.some(a => fs.includes(a));
-
-    if (op === "ls" || op === "ps") {
-      const all = hasFlag("-a", "--all");
-      const list = all ? state.containers : state.containers.filter(c => c.status === "Up" || c.status === "Paused");
-      const header = "CONTAINER ID   IMAGE               STATUS          PORTS               NAMES";
-      const rows = list.map(c =>
-        `${c.id.padEnd(15)}${c.image.padEnd(20)}${(c.status + " (simulated)").padEnd(16)}${c.ports.padEnd(20)}${c.name}`
-      );
-      printLine([header, ...rows].join("\n"));
-      return;
-    }
-
-    if (op === "run" || op === "create") {
-      let detach = op === "create", readOnly = false, name = "", network = "bridge", memory = "unlimited", restart = "no";
-      const ports = [], mounts = [];
-      let imageArg = "";
-      for (let i = 0; i < restArgs.length; i++) {
-        const a = restArgs[i];
-        if (a === "-d" || a === "--detach") detach = true;
-        else if (a === "--read-only") readOnly = true;
-        else if (a === "-it" || a === "-i" || a === "-t" || a === "--rm") {}
-        else if (a === "--name" && restArgs[i + 1]) name = restArgs[++i];
-        else if ((a === "-p" || a === "--publish") && restArgs[i + 1]) ports.push(restArgs[++i].replace(":", "->") + "/tcp");
-        else if (a === "--network" && restArgs[i + 1]) network = restArgs[++i];
-        else if ((a === "-v" || a === "--volume") && restArgs[i + 1]) mounts.push(restArgs[++i]);
-        else if ((a === "-m" || a === "--memory") && restArgs[i + 1]) memory = restArgs[++i];
-        else if (a === "--restart" && restArgs[i + 1]) restart = restArgs[++i];
-        else if ((a === "-e" || a === "--env") && restArgs[i + 1]) i++;
-        else if (!a.startsWith("-") && !imageArg) imageArg = a;
-      }
-      if (!imageArg) { printLine(`<span class="t-err">Error: requires an IMAGE argument</span>`); return; }
-      if (!state.networks.some(n => n.name === network)) {
-        printLine(`<span class="t-err">Error response from daemon: network ${esc(network)} not found</span>`);
-        return;
-      }
-      const img = ensureImage(imageArg);
-      const cid = randHex(12);
-      const cname = name || `${img.repo.split("/").pop()}_${cid.slice(0, 4)}`;
-      if (state.containers.some(c => c.name === cname)) {
-        printLine(`<span class="t-err">Error response from daemon: Conflict. The container name "/${esc(cname)}" is already in use.</span>`);
-        return;
-      }
-      const octet = 2 + state.containers.length;
-      state.containers.push({
-        id: cid,
-        name: cname,
-        image: `${img.repo}:${img.tag}`,
-        status: op === "create" ? "Created" : "Up",
-        ports: ports.join(", ") || "-",
-        network,
-        ip: network === "bridge" ? `172.17.0.${octet}` : `172.28.0.${octet}`,
-        mounts,
-        readOnly,
-        memory,
-        restart,
-        pid: 4100 + state.containers.length * 37
-      });
-      printLine(detach ? `${cid}${randHex(52)}` : `<span class="t-ok">Started ${esc(cname)} (${cid})</span>`);
-      return;
-    }
-
-    if (op === "exec") {
-      const target = pos[0];
-      const execCmd = pos.slice(1).join(" ") || "sh";
-      const c = findContainer(target);
-      if (!c || c.status !== "Up") { printLine(`<span class="t-err">Error: Container ${esc(target || "")} is not running</span>`); return; }
-      if (execCmd.includes("nginx")) printLine(`nginx version: nginx/1.27.3`);
-      else printLine(`<span class="t-ok">[${esc(c.name)} (PID ${c.pid})]$ ${esc(execCmd)}\nOK (simulated exec)</span>`);
-      return;
-    }
-
-    if (op === "logs") {
-      const c = findContainer(pos[pos.length - 1]);
-      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos.join(" "))}</span>`); return; }
-      printLine(`<span class="t-dim">2026-12-11T12:10:00Z [info] ${esc(c.name)} (${esc(c.image)}) active on ${esc(c.network)} (${c.ip})</span>`);
-      return;
-    }
-
-    if (op === "inspect") {
-      const c = findContainer(pos[pos.length - 1]);
-      if (!c) { printLine(`<span class="t-err">Error: No such object: ${esc(pos.join(" "))}</span>`); return; }
-      printLine(JSON.stringify([{ Id: c.id, Name: `/${c.name}`, State: { Status: c.status, Pid: c.pid }, Network: c.network, IP: c.ip, Mounts: c.mounts, HostConfig: { Memory: c.memory, ReadonlyRootfs: c.readOnly, RestartPolicy: c.restart } }], null, 2));
-      return;
-    }
-
-    if (op === "stats") {
-      const header = "CONTAINER ID   NAME                CPU %     MEM USAGE / LIMIT     NET I/O";
-      const rows = state.containers.filter(c => c.status === "Up").map(c =>
-        `${c.id.padEnd(15)}${c.name.padEnd(20)}0.12%     14.2MiB / ${c.memory.padEnd(11)}1.8kB / 940B`
-      );
-      printLine([header, ...(rows.length ? rows : ["(no running containers)"])].join("\n"));
-      return;
-    }
-
-    if (op === "top") {
-      const c = findContainer(pos[0]);
-      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
-      printLine(`UID                 PID                 PPID                CMD\nroot                ${c.pid}                1200                ${esc(c.image)}`);
-      return;
-    }
-
-    if (op === "port") {
-      const c = findContainer(pos[0]);
-      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
-      printLine(c.ports === "-" ? "(no port mappings)" : `80/tcp -&gt; 0.0.0.0:8080`);
-      return;
-    }
-
-    if (op === "diff") {
-      const c = findContainer(pos[0]);
-      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
-      printLine(`C /etc\nA /tmp/lab-check.txt`);
-      return;
-    }
-
-    if (op === "cp") {
-      printLine(`<span class="t-ok">Copied ${esc(pos.join(" -&gt; "))}</span>`);
-      return;
-    }
-
-    if (op === "stop" || op === "start" || op === "restart" || op === "pause" || op === "unpause" || op === "kill") {
-      const c = findContainer(pos[pos.length - 1]);
-      if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos.join(" "))}</span>`); return; }
-      if (op === "stop" || op === "kill") c.status = "Exited";
-      else if (op === "start" || op === "restart" || op === "unpause") c.status = "Up";
-      else if (op === "pause") { c.status = "Paused"; state.usedPause = true; }
-      printLine(esc(c.name));
-      return;
-    }
-
-    if (op === "rm") {
-      const force = hasFlag("-f", "--force");
-      const target = pos[0];
-      const idx = state.containers.findIndex(c => c.name === target || c.id.startsWith(target || "__"));
-      if (idx === -1) { printLine(`<span class="t-err">Error: No such container: ${esc(target || "")}</span>`); return; }
-      if (state.containers[idx].status === "Up" && !force) {
-        printLine(`<span class="t-err">Error: You cannot remove a running container. Use -f to force.</span>`);
-        return;
-      }
-      state.containers.splice(idx, 1);
-      printLine(esc(target));
-      return;
-    }
-
-    if (op === "prune") {
-      state.usedPrune = true;
-      const before = state.containers.length;
-      state.containers = state.containers.filter(c => c.status === "Up");
-      printLine(`<span class="t-ok">Removed ${before - state.containers.length} stopped container(s).</span>`);
-      return;
-    }
-
-    if (op === "rename") {
-      const c = findContainer(pos[0]);
-      if (!c || !pos[1]) { printLine(`<span class="t-err">Error: rename requires CONTAINER NEW_NAME</span>`); return; }
-      c.name = pos[1];
-      printLine(`<span class="t-ok">Renamed to ${esc(pos[1])}</span>`);
-      return;
-    }
-
-    if (op === "update") {
-      const c = findContainer(pos[pos.length - 1]);
-      if (!c) { printLine(`<span class="t-err">Error: No such container</span>`); return; }
-      const mIdx = restArgs.findIndex(a => a === "-m" || a === "--memory");
-      if (mIdx !== -1 && restArgs[mIdx + 1]) c.memory = restArgs[mIdx + 1];
-      printLine(esc(c.name));
-      return;
-    }
-
-    if (op === "commit") {
-      const c = findContainer(pos[0]);
-      const tag = pos[1] || "committed:latest";
-      if (!c) { printLine(`<span class="t-err">Error: No such container</span>`); return; }
-      const [repo, tg = "latest"] = tag.split(":");
-      const id = randHex(12);
-      state.images.push({ repo, tag: tg, id, size: "61.0MB" });
-      printLine(`sha256:${id}${randHex(52)}`);
-      return;
-    }
-
-    if (op === "export") {
-      printLine(`<span class="t-ok">Exported container filesystem to ${esc(pos[pos.length - 1] || "container.tar")}</span>`);
-      return;
-    }
-
-    if (op === "attach" || op === "wait") {
-      printLine(`<span class="t-dim">(${esc(op)} completed on ${esc(pos[0] || "container")})</span>`);
-      return;
-    }
-
-    printLine(`<span class="t-warn">Simulated docker container ${esc(op)} executed.</span>`);
-  }
-
-  function handleImageOp(op, restArgs) {
-    const pos = restArgs.filter(a => !a.startsWith("-"));
-    const hasFlag = (...fs) => restArgs.some(a => fs.includes(a));
-
-    if (op === "ls" || op === "images") {
-      const header = "REPOSITORY               TAG                 IMAGE ID       SIZE";
-      const rows = state.images.map(i => `${i.repo.padEnd(25)}${i.tag.padEnd(20)}${i.id.padEnd(15)}${i.size}`);
-      printLine([header, ...rows].join("\n"));
-      return;
-    }
-
-    if (op === "pull") {
-      const target = pos[0];
-      if (!target) { printLine(`<span class="t-err">Error: pull requires IMAGE[:TAG]</span>`); return; }
-      const img = ensureImage(target);
-      printLine(`<span class="t-ok">Pulled ${esc(img.repo)}:${esc(img.tag)} (${img.id})</span>`);
-      return;
-    }
-
-    if (op === "push") {
-      const target = pos[0] || "nginx:1.27-alpine";
-      printLine(`<span class="t-ok">Pushed ${esc(target)} to registry (${state.authUser || "anonymous"} session)</span>`);
-      return;
-    }
-
-    if (op === "tag") {
-      if (pos.length < 2) { printLine(`<span class="t-err">Error: tag requires SOURCE_IMAGE[:TAG] TARGET_IMAGE[:TAG]</span>`); return; }
-      const src = findImage(pos[0]);
-      if (!src) { printLine(`<span class="t-err">Error: No such image: ${esc(pos[0])}</span>`); return; }
-      const [dstRepo, dstTag = "latest"] = pos[1].split(":");
-      const existing = state.images.find(i => i.repo === dstRepo && i.tag === dstTag);
-      if (existing) existing.id = src.id;
-      else state.images.push({ repo: dstRepo, tag: dstTag, id: src.id, size: src.size });
-      printLine(`<span class="t-ok">Tagged ${esc(pos[0])} -&gt; ${esc(dstRepo)}:${esc(dstTag)}</span>`);
-      return;
-    }
-
-    if (op === "rm" || op === "rmi") {
-      const force = hasFlag("-f", "--force");
-      const target = pos[0];
-      const idx = state.images.findIndex(i => `${i.repo}:${i.tag}` === target || i.repo === target || i.id.startsWith(target || "__"));
-      if (idx === -1) { printLine(`<span class="t-err">Error: No such image: ${esc(target || "")}</span>`); return; }
-      const img = state.images[idx];
-      const inUse = state.containers.some(c => c.image === `${img.repo}:${img.tag}`);
-      if (inUse && !force) {
-        printLine(`<span class="t-err">Error: image is being used by a container; use -f to force</span>`);
-        return;
-      }
-      state.images.splice(idx, 1);
-      printLine(`Untagged: ${esc(img.repo)}:${esc(img.tag)}`);
-      return;
-    }
-
-    if (op === "inspect") {
-      const img = findImage(pos[0]);
-      if (!img) { printLine(`<span class="t-err">Error: No such image: ${esc(pos[0] || "")}</span>`); return; }
-      printLine(JSON.stringify([{ Id: `sha256:${img.id}`, RepoTags: [`${img.repo}:${img.tag}`], Size: img.size, Architecture: "amd64", Os: "linux" }], null, 2));
-      return;
-    }
-
-    if (op === "history") {
-      const img = findImage(pos[0]) || state.images[0];
-      printLine(`IMAGE          CREATED BY                                      SIZE\n${img.id}   /bin/sh -c #(nop) CMD ["nginx" "-g" "daemon off;"]   0B\n${randHex(12)}   /bin/sh -c apk add --no-cache nginx              ${img.size}`);
-      return;
-    }
-
-    if (op === "save" || op === "load" || op === "import") {
-      if (op === "import") {
-        const tag = pos[1] || "imported:latest";
-        const [repo, tg = "latest"] = tag.split(":");
-        state.images.push({ repo, tag: tg, id: randHex(12), size: "48.0MB" });
-        printLine(`sha256:${randHex(64)}`);
-        return;
-      }
-      printLine(`<span class="t-ok">Completed ${esc(op)} operation (${esc(pos.join(" "))})</span>`);
-      return;
-    }
-
-    if (op === "prune") {
-      state.usedPrune = true;
-      printLine(`<span class="t-ok">Pruned unused images (simulated).</span>`);
-      return;
-    }
-
-    printLine(`<span class="t-warn">Simulated docker image ${esc(op)} executed.</span>`);
-  }
-
-  function handleNetworkOp(op, restArgs) {
-    const pos = restArgs.filter(a => !a.startsWith("-"));
-    if (op === "ls") {
-      const header = "NETWORK ID     NAME                DRIVER    SCOPE";
-      const rows = state.networks.map(n => `${n.id.padEnd(15)}${n.name.padEnd(20)}${n.driver.padEnd(10)}${n.scope}`);
-      printLine([header, ...rows].join("\n"));
-      return;
-    }
-    if (op === "create") {
-      const netName = pos[0];
-      if (!netName) { printLine(`<span class="t-err">Error: network create requires NAME</span>`); return; }
-      if (state.networks.some(n => n.name === netName)) { printLine(`<span class="t-err">Error: network ${esc(netName)} already exists</span>`); return; }
-      const nid = randHex(12);
-      state.networks.push({ id: nid, name: netName, driver: "bridge", scope: "local" });
-      printLine(`${nid}${randHex(52)}`);
-      return;
-    }
-    if (op === "inspect") {
-      const n = state.networks.find(x => x.name === pos[0] || x.id.startsWith(pos[0] || "__"));
-      if (!n) { printLine(`<span class="t-err">Error: No such network: ${esc(pos[0] || "")}</span>`); return; }
-      const connected = state.containers.filter(c => c.network === n.name).map(c => c.name);
-      printLine(JSON.stringify([{ Name: n.name, Id: n.id, Driver: n.driver, Containers: connected }], null, 2));
-      return;
-    }
-    if (op === "connect" || op === "disconnect") {
-      const n = state.networks.find(x => x.name === pos[0]);
-      const c = findContainer(pos[1]);
-      if (!n || !c) { printLine(`<span class="t-err">Error: requires NETWORK and CONTAINER</span>`); return; }
-      c.network = op === "connect" ? n.name : "bridge";
-      printLine(`<span class="t-ok">${op === "connect" ? "Connected" : "Disconnected"} ${esc(c.name)} ${op === "connect" ? "to" : "from"} ${esc(n.name)}</span>`);
-      return;
-    }
-    if (op === "rm") {
-      const target = pos[0];
-      if (["bridge", "host", "none"].includes(target)) { printLine(`<span class="t-err">Error: cannot remove predefined network ${esc(target)}</span>`); return; }
-      const idx = state.networks.findIndex(n => n.name === target || n.id.startsWith(target || "__"));
-      if (idx === -1) { printLine(`<span class="t-err">Error: No such network: ${esc(target || "")}</span>`); return; }
-      state.networks.splice(idx, 1);
-      printLine(esc(target));
-      return;
-    }
-    if (op === "prune") {
-      state.usedPrune = true;
-      printLine(`<span class="t-ok">Pruned unused networks.</span>`);
-      return;
-    }
-    printLine(`<span class="t-warn">Simulated docker network ${esc(op)} executed.</span>`);
-  }
-
-  function handleVolumeOp(op, restArgs) {
-    const pos = restArgs.filter(a => !a.startsWith("-"));
-    if (op === "ls") {
-      const header = "DRIVER    VOLUME NAME";
-      const rows = state.volumes.map(v => `local     ${v}`);
-      printLine([header, ...rows].join("\n"));
-      return;
-    }
-    if (op === "create") {
-      const vName = pos[0];
-      if (!vName) { printLine(`<span class="t-err">Error: volume create requires NAME</span>`); return; }
-      if (!state.volumes.includes(vName)) state.volumes.push(vName);
-      printLine(esc(vName));
-      return;
-    }
-    if (op === "inspect") {
-      const vName = pos[0];
-      if (!state.volumes.includes(vName)) { printLine(`<span class="t-err">Error: No such volume: ${esc(vName || "")}</span>`); return; }
-      printLine(JSON.stringify([{ Name: vName, Driver: "local", Mountpoint: `/var/lib/docker/volumes/${vName}/_data` }], null, 2));
-      return;
-    }
-    if (op === "rm") {
-      const vName = pos[0];
-      const idx = state.volumes.indexOf(vName);
-      if (idx === -1) { printLine(`<span class="t-err">Error: No such volume: ${esc(vName || "")}</span>`); return; }
-      state.volumes.splice(idx, 1);
-      printLine(esc(vName));
-      return;
-    }
-    if (op === "prune") {
-      state.usedPrune = true;
-      const used = new Set(state.containers.flatMap(c => c.mounts.map(m => m.split(":")[0])));
-      const before = state.volumes.length;
-      state.volumes = state.volumes.filter(v => used.has(v));
-      printLine(`<span class="t-ok">Removed ${before - state.volumes.length} unused volume(s).</span>`);
-      return;
-    }
-    printLine(`<span class="t-warn">Simulated docker volume ${esc(op)} executed.</span>`);
-  }
-
-  function handleComposeOp(op, restArgs) {
-    if (op === "up") {
-      if (!state.composeStacks.includes("compose-app")) state.composeStacks.push("compose-app");
-      printLine(`<span class="t-ok">[+] Running 2/2\n ✔ Network docker-lab_default  Created\n ✔ Container compose-web-1      Started\n ✔ Container compose-db-1       Started</span>`);
-      return;
-    }
-    if (op === "ps") {
-      printLine(`NAME              IMAGE                SERVICE   STATUS          PORTS\ncompose-web-1     nginx:1.27-alpine    web       Up 10 seconds   0.0.0.0:8081-&gt;80/tcp\ncompose-db-1      redis:7.2-alpine     db        Up 10 seconds`);
-      return;
-    }
-    if (op === "logs") {
-      printLine(`<span class="t-dim">compose-web-1  | 2026-12-11T12:12:00Z ready\ncompose-db-1   | 2026-12-11T12:12:01Z Ready to accept connections</span>`);
-      return;
-    }
-    if (op === "down") {
-      state.composeStacks = [];
-      state.composeDownTested = true;
-      printLine(`<span class="t-ok">[+] Running 2/2\n ✔ Container compose-web-1      Removed\n ✔ Container compose-db-1       Removed\n ✔ Network docker-lab_default   Removed</span>`);
-      return;
-    }
-    if (op === "config") {
-      printLine(`services:\n  web:\n    image: nginx:1.27-alpine\n  db:\n    image: redis:7.2-alpine`);
-      return;
-    }
-    printLine(`<span class="t-ok">docker compose ${esc(op || "")} ${esc(restArgs.join(" "))} completed (simulated).</span>`);
-  }
-
-  function handleSwarmGroup(group, op, restArgs) {
-    const pos = restArgs.filter(a => !a.startsWith("-"));
-    if (group === "swarm") {
-      if (op === "init") {
-        state.swarmActive = true;
-        printLine(`<span class="t-ok">Swarm initialized: current node (${state.nodes[0].id}) is now a manager.</span>`);
-        return;
-      }
-      if (op === "join-token") {
-        const role = pos[0] || "worker";
-        printLine(`To add a ${esc(role)} to this swarm, run:\n    docker swarm join --token SWMTKN-1-49nj1cmql0jkz5s954yi3oex3nedyz0fb0xx14ie39trti4wxv-8vxv8rssmk743ojnwacrr2e7c 203.0.113.10:2377`);
-        return;
-      }
-      if (op === "leave") {
-        state.swarmActive = false;
-        printLine(`<span class="t-ok">Node left the swarm.</span>`);
-        return;
-      }
-      printLine(`<span class="t-ok">docker swarm ${esc(op || "")} executed.</span>`);
-      return;
-    }
-    if (group === "service") {
-      if (op === "create") {
-        let sName = "", replicas = "1", image = "nginx:1.27-alpine";
-        for (let i = 0; i < restArgs.length; i++) {
-          if (restArgs[i] === "--name" && restArgs[i + 1]) sName = restArgs[++i];
-          else if (restArgs[i] === "--replicas" && restArgs[i + 1]) replicas = restArgs[++i];
-          else if (!restArgs[i].startsWith("-")) image = restArgs[i];
-        }
-        const name = sName || `svc_${randHex(4)}`;
-        const id = randHex(10);
-        state.services.push({ id, name, image, replicas });
-        printLine(id);
-        return;
-      }
-      if (op === "ls") {
-        const header = "ID          NAME                MODE        REPLICAS    IMAGE";
-        const rows = state.services.map(s => `${s.id.padEnd(12)}${s.name.padEnd(20)}replicated  ${s.replicas}/${s.replicas}         ${s.image}`);
-        printLine([header, ...rows].join("\n"));
-        return;
-      }
-      if (op === "scale") {
-        pos.forEach(pair => {
-          const [n, r] = pair.split("=");
-          const svc = state.services.find(x => x.name === n);
-          if (svc && r) svc.replicas = r;
-        });
-        printLine(`<span class="t-ok">Scaled service(s) (${esc(pos.join(", "))})</span>`);
-        return;
-      }
-      if (op === "rm") {
-        state.services = state.services.filter(s => s.name !== pos[0] && s.id !== pos[0]);
-        printLine(esc(pos[0] || ""));
-        return;
-      }
-      printLine(`<span class="t-ok">docker service ${esc(op || "")} executed.</span>`);
-      return;
-    }
-    if (group === "node") {
-      if (op === "ls") {
-        printLine(`ID            HOSTNAME    STATUS    AVAILABILITY   MANAGER STATUS\n${state.nodes[0].id}     ${state.nodes[0].hostname}  Ready     Active         Leader`);
-        return;
-      }
-      printLine(`<span class="t-ok">docker node ${esc(op || "")} ${esc(pos.join(" "))} completed.</span>`);
-      return;
-    }
-    if (group === "config") {
-      if (op === "create" && pos[0]) {
-        if (!state.configs.includes(pos[0])) state.configs.push(pos[0]);
-        printLine(randHex(25));
-        return;
-      }
-      if (op === "ls") {
-        printLine(`ID                        NAME\n${state.configs.map(c => `${randHex(25)}   ${c}`).join("\n") || "(none)"}`);
-        return;
-      }
-      if (op === "rm") {
-        state.configs = state.configs.filter(c => c !== pos[0]);
-        printLine(esc(pos[0] || ""));
-        return;
-      }
-      printLine(JSON.stringify([{ Name: pos[0] || "config" }], null, 2));
-      return;
-    }
-    if (group === "secret") {
-      if (op === "create" && pos[0]) {
-        if (!state.secrets.includes(pos[0])) state.secrets.push(pos[0]);
-        printLine(randHex(25));
-        return;
-      }
-      if (op === "ls") {
-        printLine(`ID                        NAME\n${state.secrets.map(s => `${randHex(25)}   ${s}`).join("\n") || "(none)"}`);
-        return;
-      }
-      if (op === "rm") {
-        state.secrets = state.secrets.filter(s => s !== pos[0]);
-        printLine(esc(pos[0] || ""));
-        return;
-      }
-      printLine(JSON.stringify([{ Name: pos[0] || "secret" }], null, 2));
-    }
-  }
-
-  function handleSingleCommand(raw) {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
-    if (trimmed === "help") {
-      printLine(
-        `<span class="t-info">Supported Docker CLI families &amp; subcommands:</span>\n` +
-        `  Top-level: run, ps, exec, logs, inspect, pull, push, images, build, search, login, logout, version, info\n` +
-        `  container: attach, commit, cp, create, diff, exec, export, inspect, kill, logs, ls, pause, port, prune, rename, restart, rm, run, start, stats, stop, top, unpause, update, wait\n` +
-        `  image:     build, history, import, inspect, load, ls, prune, pull, push, rm, save, tag\n` +
-        `  network:   connect, create, disconnect, inspect, ls, prune, rm\n` +
-        `  volume:    create, inspect, ls, prune, rm\n` +
-        `  system:    df, events, info, prune\n` +
-        `  builder/buildx: build, bake, ls, prune | context: create, inspect, ls, rm, show, update, use\n` +
-        `  compose:   up, down, ps, logs, exec, build, pull, config, start, stop, restart, rm\n` +
-        `  swarm / service / node / config / secret`
-      );
-      return;
-    }
-
-    const args = tokenize(trimmed);
-    if (args[0] !== "docker") {
-      printLine(`<span class="t-err">bash: ${esc(args[0])}: command not found (try 'docker ...' or 'help')</span>`);
-      return;
-    }
-
-    const sub = args[1] || "";
-    const op = args[2] || "";
-    const rest = args.slice(3);
-
-    if (sub === "version") {
-      printLine(`Client: Docker Engine - Community\n Version:           27.3.1\n API version:       1.47\n OS/Arch:           linux/amd64\n\nServer: Docker Engine - Community\n Engine Version:    27.3.1\n containerd:        1.7.22\n runc:              1.1.14`);
-      return;
-    }
-    if (sub === "info") {
-      printLine(`Server Version: 27.3.1\nStorage Driver: overlay2\nCgroup Driver: systemd\nSwarm: ${state.swarmActive ? "active" : "inactive"}\nContainers: ${state.containers.length}\nImages: ${state.images.length}`);
-      return;
-    }
-    if (sub === "search") {
-      printLine(`NAME                 DESCRIPTION                                     STARS\nnginx                Official build of Nginx.                        21000\nredis                Redis is an open source key-value store.          13200\nalpine               A minimal Docker image based on Alpine Linux.   11400`);
-      return;
-    }
-    if (sub === "login") {
-      const uIdx = args.findIndex(a => a === "-u" || a === "--username");
-      state.authUser = (uIdx !== -1 && args[uIdx + 1]) ? args[uIdx + 1] : "sre-user";
-      printLine(`<span class="t-ok">Login Succeeded (simulated as ${esc(state.authUser)})</span>`);
-      return;
-    }
-    if (sub === "logout") {
-      state.authUser = "";
-      printLine(`<span class="t-ok">Logged out (simulated).</span>`);
-      return;
-    }
-
-    if (["run", "ps", "exec", "logs", "inspect", "stop", "start", "restart", "rm", "kill", "pause", "unpause", "stats", "top", "port", "diff", "cp", "commit", "export", "attach", "wait", "rename", "update", "create"].includes(sub)) {
-      handleContainerOp(sub, args.slice(2));
-      return;
-    }
-    if (sub === "container") {
-      handleContainerOp(op || "ls", rest);
-      return;
-    }
-
-    if (["images", "pull", "push", "tag", "rmi", "history", "save", "load", "import"].includes(sub)) {
-      handleImageOp(sub === "images" ? "ls" : (sub === "rmi" ? "rm" : sub), args.slice(2));
-      return;
-    }
-    if (sub === "image") {
-      handleImageOp(op || "ls", rest);
-      return;
-    }
-
-    if (sub === "build" || (sub === "buildx" && op === "build") || (sub === "builder" && op === "build")) {
-      const srcArgs = sub === "build" ? args.slice(2) : rest;
-      let tag = "app:latest";
-      for (let i = 0; i < srcArgs.length; i++) {
-        if ((srcArgs[i] === "-t" || srcArgs[i] === "--tag") && srcArgs[i + 1]) tag = srcArgs[++i];
-      }
-      const [repo, tg = "latest"] = tag.split(":");
-      const id = randHex(12);
-      const existing = state.images.find(i => i.repo === repo && i.tag === tg);
-      if (existing) existing.id = id;
-      else state.images.push({ repo, tag: tg, id, size: "94.6MB" });
-      printLine(`<span class="t-ok">Built ${esc(repo)}:${esc(tg)} (${id})</span>`);
-      return;
-    }
-    if (sub === "buildx" || sub === "builder") {
-      if (op === "ls") {
-        printLine(`NAME/NODE       DRIVER/ENDPOINT             STATUS    PLATFORMS\ndefault *       docker-container\n  default       unix:///var/run/docker.sock running   linux/amd64, linux/arm64`);
-        return;
-      }
-      if (op === "prune") {
-        state.usedPrune = true;
-        printLine(`<span class="t-ok">Build cache pruned (simulated).</span>`);
-        return;
-      }
-      printLine(`<span class="t-ok">docker ${esc(sub)} ${esc(op)} executed.</span>`);
-      return;
-    }
-
-    if (sub === "network") { handleNetworkOp(op || "ls", rest); return; }
-    if (sub === "volume") { handleVolumeOp(op || "ls", rest); return; }
-    if (sub === "compose") { handleComposeOp(op || "ps", rest); return; }
-
-    if (sub === "system") {
-      if (op === "df") {
-        const activeC = state.containers.filter(c => c.status === "Up").length;
-        printLine(
+    const STEPS = [
+      // ================= TIER 1: BEGINNER (1–21) =================
+      {
+        tier: 1, title: "Daemon & Client Health (docker version & docker info)", cmd: "docker version && docker info",
+        body: "<code>docker version</code> verifies both CLI client and <code>dockerd</code> engine API versions (confirming the daemon socket <code>/var/run/docker.sock</code> is reachable). <code>docker info</code> displays storage driver (<code>overlay2</code>), cgroup driver (<code>systemd</code> vs <code>cgroupfs</code>), runtime (<code>runc</code>), kernel capabilities, and active container/image counts.",
+        whatToSee: "Client + Server engine versions, <code>Storage Driver: overlay2</code>, and <code>Cgroup Version: 2</code>.",
+        nextSteps: "Pull images by tag and immutable SHA-256 digest using <code>docker pull</code>.",
+        tokens: [
+          { tok: "docker version", desc: "Checks CLI and daemon API compatibility over the Docker socket." },
+          { tok: "docker info", desc: "Displays host kernel, cgroup driver, storage driver, logging driver, and plugins." }
+        ],
+        takeaways: [
+          "If <code>docker version</code> prints the Client block but fails on Server with <code>permission denied</code>, your user needs membership in the <code>docker</code> group (or rootless socket configuration).",
+          "Confirm <code>Cgroup Version: 2</code> and <code>Storage Driver: overlay2</code> on modern Linux hosts."
+        ],
+        output: () =>
+          `Client: Docker Engine - Community (v27.4.1)\nServer: Docker Engine - Community (v27.4.1, linux/amd64)\nStorage Driver: overlay2 (Backing Filesystem: extfs)\nCgroup Driver: systemd | Cgroup Version: 2\nLogging Driver: json-file | Default Runtime: runc`
+      },
+      {
+        tier: 1, title: "Pull Images by Tag vs Immutable Digest (docker pull)", cmd: "docker pull nginx:1.27-alpine && docker pull alpine@sha256:4b71070262d112118e988e194be1871702d98f230f8d28bbe151b7d86874547b",
+        body: "Tags like <code>:latest</code> or <code>:1.27-alpine</code> are mutable pointers that can change when rebuilt. Pulling by <code>image@sha256:&lt;digest&gt;</code> pins the exact immutable manifest digest.",
+        whatToSee: "Pull progress and immutable <code>Digest: sha256:...</code> confirmation.",
+        nextSteps: "Inspect local images, digests, and dangling layers with <code>docker images</code>.",
+        tokens: [
+          { tok: "nginx:1.27-alpine", desc: "Pulls the mutable <code>1.27-alpine</code> tag from Docker Hub." },
+          { tok: "@sha256:...", desc: "Pins an exact cryptographic manifest digest so builds/deploys cannot drift." }
+        ],
+        takeaways: [
+          "Avoid <code>:latest</code> in production deployments—pin explicit version tags or SHA-256 digests.",
+          "In <code>Dockerfile</code> <code>FROM</code> lines, <code>FROM python:3.12-slim@sha256:...</code> guarantees reproducible base layers."
+        ],
+        output: () =>
+          `1.27-alpine: Pulling from library/nginx -> Digest: sha256:a1b2c3d4e5f6... Status: Image is up to date\nalpine@sha256:4b71070262d112118e988e194be1871702d98f230f8d28bbe151b7d86874547b: Pulled`
+      },
+      {
+        tier: 1, title: "List Images, Digests & Dangling Layers (docker images)", cmd: "docker images --digests && docker images --filter dangling=true",
+        body: "<code>docker images --digests</code> shows local repositories, tags, SHA-256 digests, image IDs, and virtual sizes. Filtering <code>--filter dangling=true</code> isolates untagged <code>&lt;none&gt;:&lt;none&gt;</code> layers left behind after image rebuilds.",
+        whatToSee: "Repository/tag table with <code>DIGEST</code> column and dangling layer check.",
+        nextSteps: "Run a detached container with custom name and restart/cleanup flags (<code>docker run</code>).",
+        tokens: [
+          { tok: "--digests", desc: "Displays the immutable SHA-256 repository digest for each image." },
+          { tok: "--filter dangling=true", desc: "Shows untagged intermediate/superseded images safe to prune." }
+        ],
+        takeaways: [
+          "Virtual size shown in <code>docker images</code> includes shared read-only lower layers—two images sharing the same Alpine base do not double disk usage.",
+          "Dangling images (<code>&lt;none&gt;</code>) are created whenever you rebuild a tag without changing its name."
+        ],
+        output: () =>
+          `REPOSITORY   TAG           DIGEST                                      IMAGE ID       SIZE\n` +
+          `nginx        1.27-alpine   sha256:a1b2c3d4e5f67890...                    9f8e7d6c5b4a   43.2MB\n` +
+          `redis        7.4-alpine    sha256:8899aabbccddeeff...                    3c4d5e6f7a8b   41.5MB\n` +
+          `Dangling images: 0`
+      },
+      {
+        tier: 1, title: "Run Containers (-d, --name, --rm)", cmd: "docker run -d --name edge-web nginx:1.27-alpine && docker run --rm alpine:3.20 echo 'ephemeral-ok'",
+        body: "<code>-d</code> runs the container detached in the background and prints its 64-char container ID; <code>--name</code> assigns a deterministic name (also used for container DNS on user-defined networks); <code>--rm</code> automatically removes the container and its anonymous volumes on exit (ideal for one-off CLI/migration jobs).",
+        whatToSee: "Detached container ID for <code>edge-web</code> and clean stdout + auto-cleanup for the <code>--rm</code> job.",
+        nextSteps: "Publish container ports safely using <code>-p 127.0.0.1:8080:80</code> vs <code>-P</code>.",
+        tokens: [
+          { tok: "-d", desc: "Detached mode: runs container in the background." },
+          { tok: "--name edge-web", desc: "Assigns human-readable name and DNS alias on custom bridge networks." },
+          { tok: "--rm", desc: "Automatically deletes container filesystem when the main process exits." }
+        ],
+        takeaways: [
+          "<code>--rm</code> cannot be combined with <code>--restart</code> policies.",
+          "Always name long-running containers explicitly so logs, exec, and monitoring scripts don't depend on random names."
+        ],
+        output: () =>
+          `8f7e6d5c4b3a2918071625344352617089abcdef0123456789abcdef01234567\nephemeral-ok`
+      },
+      {
+        tier: 1, title: "Port Publishing (-p 127.0.0.1:8080:80 vs -P)", cmd: "docker run -d --name api-local -p 127.0.0.1:8080:80 nginx:1.27-alpine",
+        body: "<code>-p 8080:80</code> binds <code>0.0.0.0:8080</code> (exposing the port publicly on all host interfaces and bypassing host <code>INPUT</code> firewall rules via Docker's NAT chain!). Prefixing with <code>127.0.0.1:8080:80</code> binds strictly to localhost—essential when Nginx/Cloudflare Tunnel sits in front. <code>-P</code> publishes all <code>EXPOSE</code>d ports to random high ephemeral host ports.",
+        whatToSee: "<code>127.0.0.1:8080->80/tcp</code> loopback-only port binding.",
+        nextSteps: "Inject environment variables with <code>-e</code> and <code>--env-file</code>.",
+        tokens: [
+          { tok: "-p 127.0.0.1:8080:80", desc: "Binds host port 8080 exclusively on loopback 127.0.0.1 forwarding to container port 80." },
+          { tok: "-P", desc: "Publishes all EXPOSEd container ports to random ephemeral host ports." }
+        ],
+        takeaways: [
+          "Never publish databases (Redis <code>6379</code>, Postgres <code>5432</code>) with bare <code>-p 6379:6379</code> on a public VPS—always bind <code>127.0.0.1:6379:6379</code> or keep them on an internal Docker network with zero <code>-p</code> flags.",
+          "<code>EXPOSE</code> in a Dockerfile is metadata documentation only; it does not publish ports to the host without <code>-p</code> or <code>-P</code>."
+        ],
+        output: () =>
+          `<span class="t-ok">Started container 'api-local' with port mapping 127.0.0.1:8080-&gt;80/tcp (public interfaces closed).</span>`
+      },
+      {
+        tier: 1, title: "Environment Variables (-e & --env-file)", cmd: "docker run --rm -e APP_ENV=prod -e LOG_LEVEL=warn --env-file ./app.env alpine:3.20 env",
+        body: "Pass runtime configuration via <code>-e KEY=VAL</code> (or <code>-e KEY</code> without <code>=</code> to inherit from the current host shell) and bulk variables via <code>--env-file ./app.env</code>.",
+        whatToSee: "Merged environment variables printed inside the container.",
+        nextSteps: "Run interactive commands inside a running container with <code>docker exec -it</code>.",
+        tokens: [
+          { tok: "-e KEY=VAL", desc: "Sets environment variable inside the container (overrides values from <code>--env-file</code>)." },
+          { tok: "--env-file ./app.env", desc: "Loads KEY=VALUE lines from a local file without exposing values in <code>ps aux</code> CLI args." }
+        ],
+        takeaways: [
+          "Avoid passing raw secrets via <code>-e SECRET=...</code> on the CLI—they remain visible in <code>docker inspect</code> and host shell history; prefer mounted secret files or runtime secret managers.",
+          "<code>-e</code> flags take precedence over variables defined in <code>--env-file</code>."
+        ],
+        output: () =>
+          `PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nAPP_ENV=prod\nLOG_LEVEL=warn\nREDIS_HOST=redis-sentinel`
+      },
+      {
+        tier: 1, title: "Execute Commands Inside Containers (docker exec -it -u -w)", cmd: "docker exec -it -u www-data -w /etc/nginx edge-web nginx -t",
+        body: "<code>docker exec</code> starts a new process inside an already-running container's namespaces. Use <code>-i</code> (keep stdin open) + <code>-t</code> (allocate pseudo-TTY) for interactive shells, <code>-u</code> to run as a specific user/UID, and <code>-w</code> to set the working directory.",
+        whatToSee: "<code>nginx -t</code> executed inside <code>edge-web</code> as user <code>www-data</code>.",
+        nextSteps: "Filter and format container listings with <code>docker ps</code>.",
+        tokens: [
+          { tok: "-it", desc: "Interactive stdin (<code>-i</code>) + pseudo-terminal (<code>-t</code>) for shells/TUIs." },
+          { tok: "-u www-data", desc: "Runs the exec command as user <code>www-data</code> (or numeric <code>1000:1000</code>)." },
+          { tok: "-w /etc/nginx", desc: "Sets working directory inside the container." }
+        ],
+        takeaways: [
+          "Do not pass <code>-t</code> when piping stdin/stdout into <code>docker exec</code> in scripts (e.g., <code>docker exec -i db pg_dump ... &gt; dump.sql</code>), or TTY carriage returns will corrupt binary output.",
+          "Minimal distroless/scratch images lack <code>/bin/sh</code>—use <code>docker debug</code> or ephemeral debug containers when <code>sh</code> is absent."
+        ],
+        output: () =>
+          `nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful`
+      },
+      {
+        tier: 1, title: "List, Filter & Format Containers (docker ps)", cmd: "docker ps -a --filter status=running --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'",
+        body: "<code>docker ps</code> lists running containers; <code>-a</code> includes exited/created containers; <code>-q</code> prints IDs only; <code>--filter</code> narrows by <code>status</code>, <code>name</code>, <code>label</code>, or <code>network</code>; <code>--format</code> renders clean Go-template tables or JSON.",
+        whatToSee: "Formatted table of running containers, statuses, and port bindings.",
+        nextSteps: "Stream and filter container stdout/stderr with <code>docker logs</code>.",
+        tokens: [
+          { tok: "-a / -q", desc: "<code>-a</code> shows all containers (including stopped); <code>-q</code> outputs container IDs only." },
+          { tok: "--format 'table ...'", desc: "Formats output columns using Go text/template fields." }
+        ],
+        takeaways: [
+          "Use <code>docker ps -a</code> first when a container disappears—if it crashed on startup, plain <code>docker ps</code> won't show it.",
+          "Check the <code>STATUS</code> column for <code>(healthy)</code>, <code>(unhealthy)</code>, or <code>Restarting (1)</code>."
+        ],
+        output: () =>
+          `NAMES       IMAGE               STATUS          PORTS\n` +
+          `edge-web    nginx:1.27-alpine   Up 12 minutes   80/tcp\n` +
+          `api-local   nginx:1.27-alpine   Up 8 minutes    127.0.0.1:8080->80/tcp`
+      },
+      {
+        tier: 1, title: "Container Logs (-f, --tail, --since, -t)", cmd: "docker logs --tail 50 --since 10m -t edge-web",
+        body: "<code>docker logs</code> fetches stdout (FD 1) and stderr (FD 2) captured by the container's logging driver. Use <code>--tail 50</code> to avoid dumping gigabytes of old logs, <code>--since 10m</code> (or RFC3339 timestamp) to scope by time, <code>-t</code> to prepend timestamps, and <code>-f</code> to follow live output.",
+        whatToSee: "Timestamped recent log lines from <code>edge-web</code>.",
+        nextSteps: "Extract exact JSON metadata using <code>docker inspect</code> Go templates.",
+        tokens: [
+          { tok: "--tail 50", desc: "Shows only the last 50 log lines (critical on long-running containers)." },
+          { tok: "--since 10m -t", desc: "Filters logs from the past 10 minutes and prepends ISO timestamps." }
+        ],
+        takeaways: [
+          "Running bare <code>docker logs &lt;container&gt;</code> without <code>--tail</code> on a container that ran for months can dump millions of lines and freeze your terminal.",
+          "Container apps must log to <code>/dev/stdout</code> and <code>/dev/stderr</code> rather than hidden files inside the container filesystem."
+        ],
+        output: () =>
+          `2026-12-11T17:40:01.104Z 127.0.0.1 - - [11/Dec/2026:17:40:01 +0000] "GET /healthz HTTP/1.1" 200 2\n` +
+          `2026-12-11T17:41:12.440Z 198.51.100.24 - - [11/Dec/2026:17:41:12 +0000] "GET / HTTP/1.1" 200 615`
+      },
+      {
+        tier: 1, title: "Deep Metadata Inspection (docker inspect -f)", cmd: "docker inspect -f '{{.Name}} | State={{.State.Status}} | IP={{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}} | OOM={{.State.OOMKilled}}' edge-web",
+        body: "<code>docker inspect</code> returns full low-level JSON state for containers, images, volumes, or networks. Passing <code>-f '&lt;go-template&gt;'</code> extracts exact fields like container IP, PID, restart count, mounts, and <code>.State.OOMKilled</code>.",
+        whatToSee: "Single-line summary of state, IP address, and OOMKilled status.",
+        nextSteps: "Monitor live CPU, memory, network I/O, and PID usage with <code>docker stats</code>.",
+        tokens: [
+          { tok: "-f '{{...}}'", desc: "Formats <code>docker inspect</code> output using Go templates (also supports <code>{{json .Mounts}}</code>)." },
+          { tok: ".State.OOMKilled", desc: "Boolean indicating whether the Linux kernel killed the container for exceeding its memory limit." }
+        ],
+        takeaways: [
+          "<code>docker inspect -f '{{json .NetworkSettings.Networks}}' &lt;ctr&gt; | jq</code> is the fastest way to debug container IP and DNS aliases.",
+          "Always check <code>.State.ExitCode</code> and <code>.State.OOMKilled</code> after an unexpected restart."
+        ],
+        output: () => `/edge-web | State=running | IP=172.17.0.2 | OOM=false`
+      },
+      {
+        tier: 1, title: "Live Resource Telemetry (docker stats --no-stream)", cmd: "docker stats --no-stream --format 'table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}\t{{.NetIO}}\t{{.PIDs}}'",
+        body: "<code>docker stats</code> reads cgroup CPU, memory, block I/O, network I/O, and PID counters in real time. Pass <code>--no-stream</code> to capture a single instant snapshot for scripts or incident logs.",
+        whatToSee: "CPU%, Memory Usage / Limit, Net I/O, and PID count per container.",
+        nextSteps: "Inspect container processes (<code>docker top</code>) and mapped ports (<code>docker port</code>).",
+        tokens: [
+          { tok: "--no-stream", desc: "Fetches a single stats snapshot and exits instead of continuously refreshing." },
+          { tok: "{{.PIDs}}", desc: "Number of active processes/threads inside the container's PID cgroup." }
+        ],
+        takeaways: [
+          "If <code>MemUsage</code> approaches <code>MemLimit</code>, the kernel OOM killer will terminate the container with Exit Code 137.",
+          "Watching <code>PIDs</code> catches thread leaks or fork bombs before hitting <code>--pids-limit</code>."
+        ],
+        output: () =>
+          `NAME        CPU %     MEM USAGE / LIMIT     NET I/O           PIDS\n` +
+          `edge-web    0.12%     8.4MiB / 7.77GiB      14.2kB / 18.9kB   5\n` +
+          `api-local   0.08%     7.9MiB / 7.77GiB      4.1kB / 5.3kB     5`
+      },
+      {
+        tier: 1, title: "Process Tree & Port Bindings (docker top & docker port)", cmd: "docker top edge-web && docker port api-local",
+        body: "<code>docker top</code> displays host-visible processes running inside the container without needing <code>ps</code> installed in the image. <code>docker port</code> prints the exact host-to-container port mappings.",
+        whatToSee: "Master + worker processes inside <code>edge-web</code> and port mapping for <code>api-local</code>.",
+        nextSteps: "Compare graceful <code>docker stop</code> vs immediate <code>docker kill</code> and <code>docker pause</code>.",
+        tokens: [
+          { tok: "docker top <ctr>", desc: "Lists processes inside the container from the host's process table." },
+          { tok: "docker port <ctr>", desc: "Lists published port mappings for the container." }
+        ],
+        takeaways: [
+          "<code>docker top</code> works even on minimal distroless/scratch images that have no shell or <code>ps</code> binary.",
+          "Notice the host UID shown in <code>docker top</code>—unless user namespaces are remapped, container <code>root</code> (UID 0) maps to host UID 0."
+        ],
+        output: () =>
+          `UID   PID    PPID   CMD\nroot  4812   4790   nginx: master process nginx -g daemon off;\n101   4850   4812   nginx: worker process\n80/tcp -> 127.0.0.1:8080`
+      },
+      {
+        tier: 1, title: "Graceful Stop (-t) vs Signal Kill (docker stop / kill / pause)", cmd: "docker stop -t 15 api-local && docker start api-local && docker kill -s HUP edge-web",
+        body: "<code>docker stop -t 15</code> sends <code>SIGTERM</code> to PID 1 inside the container and waits 15 seconds (default 10s) for graceful shutdown before sending <code>SIGKILL</code>. <code>docker kill -s HUP</code> sends an arbitrary signal (such as <code>SIGHUP</code> to reload Nginx without restarting the container!). <code>docker pause</code> freezes processes via the cgroup freezer without terminating them.",
+        whatToSee: "Graceful stop/start cycle and live <code>SIGHUP</code> reload signal sent to <code>edge-web</code>.",
+        nextSteps: "Copy files between host and container (<code>docker cp</code>) and inspect filesystem diffs (<code>docker diff</code>).",
+        tokens: [
+          { tok: "docker stop -t 15", desc: "Sends SIGTERM, waits up to 15s, then sends SIGKILL if still running." },
+          { tok: "docker kill -s HUP", desc: "Sends custom signal (SIGHUP) to container PID 1 without stopping the container." }
+        ],
+        takeaways: [
+          "If a container always takes the full 10s grace period to stop, PID 1 is likely ignoring <code>SIGTERM</code> (often caused by shell-form <code>CMD</code> or a script without <code>exec</code>).",
+          "<code>docker kill -s HUP &lt;nginx-ctr&gt;</code> reloads Nginx configuration cleanly in place."
+        ],
+        output: () =>
+          `api-local stopped (SIGTERM) and restarted.\nSent SIGHUP to edge-web (PID 1 reloaded configuration).`
+      },
+      {
+        tier: 1, title: "File Copy (docker cp) & Overlay Diff (docker diff)", cmd: "docker cp edge-web:/etc/nginx/nginx.conf /tmp/nginx.conf.bak && docker diff edge-web",
+        body: "<code>docker cp</code> copies files/directories between the host and a running or stopped container. <code>docker diff</code> inspects changes made to the container's writable overlay2 upper layer since creation: <code>A</code> (Added), <code>C</code> (Changed), <code>D</code> (Deleted).",
+        whatToSee: "Copied config confirmation and overlay2 change codes (<code>A</code>, <code>C</code>, <code>D</code>).",
+        nextSteps: "Clean up stopped containers, unused images, and build cache safely.",
+        tokens: [
+          { tok: "docker cp src dst", desc: "Copies files between host filesystem and container path (works even when stopped)." },
+          { tok: "docker diff <ctr>", desc: "Lists added (A), changed (C), and deleted (D) paths in the container's writable layer." }
+        ],
+        takeaways: [
+          "<code>docker diff</code> is a great security/debugging audit—it immediately reveals if an app or attacker wrote unexpected binaries or temp files into the container filesystem.",
+          "Remember any changes shown in <code>docker diff</code> disappear when the container is removed unless stored on a volume."
+        ],
+        output: () =>
+          `Successfully copied 2.56kB to /tmp/nginx.conf.bak\nC /var/cache/nginx\nA /var/cache/nginx/client_temp\nC /run\nA /run/nginx.pid`
+      },
+      {
+        tier: 1, title: "Disk Usage & Safe Pruning (docker system df & prune)", cmd: "docker system df && docker container prune -f && docker builder prune --filter 'until=24h' -f",
+        body: "<code>docker system df</code> breaks down disk consumption across Images, Containers, Local Volumes, and Build Cache (showing <code>RECLAIMABLE</code> space). Pruning commands remove unused objects—avoid adding <code>--volumes</code> to <code>docker system prune</code> unless you explicitly intend to wipe unused named volumes.",
+        whatToSee: "Reclaimable disk breakdown and pruned build cache summary.",
+        nextSteps: "Tag and push images to a registry (<code>docker tag</code> & <code>docker push</code>).",
+        tokens: [
+          { tok: "docker system df", desc: "Shows disk usage and reclaimable space across images, containers, volumes, and build cache." },
+          { tok: "docker builder prune", desc: "Reclaims disk space from old BuildKit build cache layers." }
+        ],
+        takeaways: [
+          "Never run <code>docker system prune -a --volumes</code> casually on a server—<code>--volumes</code> deletes any named volume not currently attached to a running container.",
+          "Schedule periodic <code>docker builder prune --filter 'until=168h' -f</code> on CI runners to prevent disk exhaustion."
+        ],
+        output: () =>
           `TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE\n` +
-          `Images          ${String(state.images.length).padEnd(10)}${String(activeC).padEnd(10)}184.5MB   92.1MB (49%)\n` +
-          `Containers      ${String(state.containers.length).padEnd(10)}${String(activeC).padEnd(10)}12.4MB    0B (0%)\n` +
-          `Local Volumes   ${String(state.volumes.length).padEnd(10)}${String(state.volumes.length).padEnd(10)}4.2MB     0B (0%)\n` +
-          `Build Cache     3         0         28.0MB    28.0MB`
+          `Images          3         2         128.4MB   41.5MB (32%)\n` +
+          `Containers      2         2         24kB      0B (0%)\n` +
+          `Local Volumes   1         0         12.4MB    12.4MB (100%)\n` +
+          `Build Cache     14        0         640MB     640MB (100%)\n` +
+          `Reclaimed 640MB from build cache.`
+      },
+      {
+        tier: 1, title: "Registry Auth, Tagging & Pushing (login, tag, push)", cmd: "docker tag nginx:1.27-alpine ghcr.io/amitmund/edge-nginx:v1.2.0 && docker push ghcr.io/amitmund/edge-nginx:v1.2.0",
+        body: "<code>docker tag</code> creates a new repository/tag pointer referencing an existing image ID (without duplicating layers on disk). <code>docker push</code> uploads only layers that do not already exist in the target registry.",
+        whatToSee: "Layer-by-layer push confirmation and published manifest digest.",
+        nextSteps: "Move to Tier 2 Intermediate: Dockerfiles, multi-stage builds, ENTRYPOINT vs CMD, volumes, networks, and Compose.",
+        tokens: [
+          { tok: "docker tag src dst", desc: "Adds a registry/repo:tag alias pointing to the same underlying image ID." },
+          { tok: "docker push <ref>", desc: "Uploads missing image layers and manifest to the container registry." }
+        ],
+        takeaways: [
+          "Use <code>docker login --password-stdin</code> in CI/CD pipelines so registry tokens never appear in process arguments or shell history.",
+          "Content-addressable layer deduplication means pushing a rebuilt app layer only uploads the changed top layer."
+        ],
+        output: () =>
+          `The push refers to repository [ghcr.io/amitmund/edge-nginx]\n8a9b0c1d2e3f: Layer already exists\n4f5e6d7c8b9a: Pushed\nv1.2.0: digest: sha256:99112233445566778899aabbccddeeff size: 1156`
+      },
+
+      // ================= TIER 2: INTERMEDIATE (22–42) =================
+      {
+        tier: 2, title: "Image Builds (docker build -t -f --pull --no-cache)", cmd: "docker build -t sretoolkit/api:v1.0.0 -f Dockerfile.prod --pull .",
+        body: "<code>docker build -t &lt;name:tag&gt; -f &lt;Dockerfile&gt; &lt;context&gt;</code> packages the build context directory and sends it to BuildKit. <code>--pull</code> always checks for newer base image digests before building; <code>--no-cache</code> forces every instruction to re-execute.",
+        whatToSee: "BuildKit step execution and tagged output image.",
+        nextSteps: "Understand <code>ARG</code> (build-time) vs <code>ENV</code> (runtime) and layer cache ordering.",
+        tokens: [
+          { tok: "-t <name:tag>", desc: "Tags the resulting image." },
+          { tok: "-f Dockerfile.prod", desc: "Selects a specific Dockerfile path instead of default <code>./Dockerfile</code>." },
+          { tok: "--pull", desc: "Pulls the latest base image matching the FROM tag to pick up OS security patches." }
+        ],
+        takeaways: [
+          "Keep the build context small and add a <code>.dockerignore</code> file (excluding <code>.git</code>, <code>node_modules</code>, <code>.venv</code>, <code>*.pcap</code>) so BuildKit doesn't hash/upload gigabytes on every build.",
+          "Order <code>Dockerfile</code> instructions from least-frequently changed (OS packages, lockfiles) to most-frequently changed (application source code)."
+        ],
+        output: () =>
+          `#1 [internal] load build definition from Dockerfile.prod\n#2 [internal] load .dockerignore\n#3 [1/4] FROM docker.io/library/python:3.12-slim\n#4 [2/4] COPY requirements.txt .\n#5 [3/4] RUN pip install --no-cache-dir -r requirements.txt\n#6 [4/4] COPY . .\n#7 exporting to image -> naming to docker.io/sretoolkit/api:v1.0.0 done`
+      },
+      {
+        tier: 2, title: "Multi-Stage Builds (FROM ... AS builder & COPY --from)", cmd: "build-sim multistage base=golang:1.23-alpine runtime=gcr.io/distroless/static-debian12",
+        body: "Multi-stage builds use a fat compiler/toolchain stage (<code>FROM golang:1.23-alpine AS builder</code>) to compile binaries or bundle frontend assets, then copy only the compiled artifact into a minimal runtime stage (<code>COPY --from=builder /app/server /server</code>)—shrinking images from 800 MB to ~15 MB and eliminating compilers/shells from production.",
+        whatToSee: "Stage 1 build output copied into minimal distroless runtime image.",
+        nextSteps: "Master <code>ENTRYPOINT</code> vs <code>CMD</code> exec form and PID 1 signal handling.",
+        tokens: [
+          { tok: "FROM ... AS builder", desc: "Names a build stage so later stages can copy artifacts from it." },
+          { tok: "COPY --from=builder", desc: "Copies compiled artifacts from an earlier stage (or external image) without build tools." }
+        ],
+        takeaways: [
+          "Smaller runtime images pull faster during autoscaling and drastically reduce CVE attack surface.",
+          "You can target a specific stage during local testing using <code>docker build --target builder ...</code>."
+        ],
+        output: () =>
+          `Stage [builder] (golang:1.23-alpine): 312MB -> compiled /out/license-signer\nStage [final]   (distroless/static): 11.4MB (96% size reduction, zero shell/package manager)`
+      },
+      {
+        tier: 2, title: "ENTRYPOINT vs CMD (Exec Form vs Shell Form & PID 1)", cmd: "build-sim entrypoint_exec='[\"gunicorn\",\"config.wsgi:application\",\"-b\",\"0.0.0.0:8000\"]'",
+        body: "Always use JSON exec form (<code>ENTRYPOINT [\"gunicorn\", ...]</code>) rather than string shell form (<code>ENTRYPOINT gunicorn ...</code>). Shell form wraps your command in <code>/bin/sh -c</code> as PID 1, which often does not forward <code>SIGTERM</code> to child processes during <code>docker stop</code>. Combining <code>ENTRYPOINT [\"prog\"]</code> + <code>CMD [\"--default-arg\"]</code> lets users override flags cleanly via <code>docker run image --custom-arg</code>.",
+        whatToSee: "Exec-form PID 1 process configuration receiving <code>SIGTERM</code> directly.",
+        nextSteps: "Drop root privileges inside images with <code>USER</code> and <code>COPY --chown</code>.",
+        tokens: [
+          { tok: "Exec form [\"bin\",\"arg\"]", desc: "Executes binary directly as PID 1 without spawning <code>/bin/sh -c</code>." },
+          { tok: "ENTRYPOINT + CMD", desc: "ENTRYPOINT sets the fixed executable; CMD supplies default overridable arguments." }
+        ],
+        takeaways: [
+          "If you use an entrypoint shell script (<code>entrypoint.sh</code>), end it with <code>exec \"$@\"</code> so the main process replaces the shell and becomes PID 1.",
+          "Never run Gunicorn/Uvicorn/Node via shell form in production if fast zero-downtime deploys matter."
+        ],
+        output: () =>
+          `PID 1 inside container = 'gunicorn' (exec form) -> receives SIGTERM directly on docker stop.`
+      },
+      {
+        tier: 2, title: "Non-Root Container Users (USER & COPY --chown)", cmd: "build-sim user=10001:10001 chown=10001:10001",
+        body: "By default, container processes run as <code>root</code> (UID 0). Create a dedicated unprivileged user/group (e.g., UID <code>10001</code>) and switch with <code>USER 10001:10001</code> + <code>COPY --chown=10001:10001</code> so a container escape or RCE does not run as UID 0.",
+        whatToSee: "Non-root UID 10001 ownership and runtime user verified.",
+        nextSteps: "Add native container health probes with <code>HEALTHCHECK</code>.",
+        tokens: [
+          { tok: "USER 10001:10001", desc: "Sets default numeric UID:GID for subsequent RUN, CMD, and ENTRYPOINT instructions." },
+          { tok: "COPY --chown=10001:10001", desc: "Copies files owned by UID/GID 10001 without needing a separate <code>chown -R</code> layer." }
+        ],
+        takeaways: [
+          "Using numeric UIDs (<code>USER 10001</code>) works cleanly with Kubernetes <code>runAsNonRoot: true</code> security policies.",
+          "Remember non-root processes cannot bind privileged ports &lt; 1024 unless granted <code>CAP_NET_BIND_SERVICE</code> or binding port 8000/8080."
+        ],
+        output: () => `<span class="t-ok">Dockerfile hardened: USER 10001:10001 + COPY --chown=10001:10001 verified.</span>`
+      },
+      {
+        tier: 2, title: "Container Health Checks (HEALTHCHECK)", cmd: "build-sim healthcheck='curl -fsS http://127.0.0.1:8000/healthz || exit 1' interval=15s timeout=3s start_period=10s retries=3",
+        body: "<code>HEALTHCHECK</code> runs a command inside the container periodically to report <code>starting</code> -> <code>healthy</code> or <code>unhealthy</code>. <code>--start-period=10s</code> gives slow-booting apps grace time before failures count toward <code>--retries=3</code>.",
+        whatToSee: "Healthcheck probe timings and status transitions.",
+        nextSteps: "Manage persistent storage with named volumes (<code>docker volume</code>) vs bind mounts vs <code>tmpfs</code>.",
+        tokens: [
+          { tok: "--start-period=10s", desc: "Initialization grace window where failed probes do not count against retries." },
+          { tok: "|| exit 1", desc: "Exit code 0 = healthy, 1 = unhealthy." }
+        ],
+        takeaways: [
+          "Note that standalone <code>docker run</code> tracks health status in <code>docker ps</code>, while Docker Compose <code>depends_on: condition: service_healthy</code> uses it to gate dependent service startup.",
+          "In minimal images without <code>curl</code>, write a tiny 5-line Python/Go/binary health probe or check TCP socket readiness."
+        ],
+        output: () => `<span class="t-ok">HEALTHCHECK configured: interval=15s, timeout=3s, start-period=10s, retries=3.</span>`
+      },
+      {
+        tier: 2, title: "Volumes vs Bind Mounts vs tmpfs (--mount)", cmd: "docker volume create pg_data && docker run -d --name db-sim --mount type=volume,source=pg_data,target=/var/lib/postgresql/data --mount type=tmpfs,destination=/dev/shm,tmpfs-size=268435456 alpine:3.20 sleep 3600",
+        body: "Prefer explicit <code>--mount</code> syntax over ambiguous <code>-v</code>: <code>type=volume</code> manages data under <code>/var/lib/docker/volumes/</code> (auto-populating empty volumes from image contents on first mount); <code>type=bind</code> mounts an exact host path (fails fast if host path doesn't exist, unlike <code>-v</code> which silently creates an empty root-owned directory); <code>type=tmpfs</code> mounts in-memory RAM storage without touching disk.",
+        whatToSee: "Named volume <code>pg_data</code> created and mounted alongside RAM-backed <code>tmpfs</code>.",
+        nextSteps: "Back up and restore a named volume cleanly using an ephemeral container.",
+        tokens: [
+          { tok: "type=volume", desc: "Docker-managed persistent storage volume decoupled from container lifecycle." },
+          { tok: "type=bind,readonly", desc: "Mounts a host file/directory directly into the container." },
+          { tok: "type=tmpfs", desc: "In-memory filesystem for sensitive temp files or shared memory (<code>/dev/shm</code>)." }
+        ],
+        takeaways: [
+          "On Docker Desktop (macOS/Windows), named volumes are orders of magnitude faster for databases and package caches than host bind mounts over VirtioFS/gRPC-FUSE.",
+          "Use <code>type=tmpfs</code> for ephemeral secrets or high-churn scratch files when <code>--read-only</code> root filesystem is enabled."
+        ],
+        output: () =>
+          `pg_data\nStarted 'db-sim' with named volume 'pg_data' and 256MB tmpfs on /dev/shm.`
+      },
+      {
+        tier: 2, title: "Backup & Restore Named Volumes Safely", cmd: "docker run --rm -v pg_data:/source:ro -v /tmp:/backup alpine:3.20 tar czf /backup/pg_data.tar.gz -C /source .",
+        body: "To back up a named volume cleanly, mount it read-only (<code>:ro</code>) into an ephemeral <code>--rm</code> Alpine container alongside a host backup directory and archive with <code>tar</code>.",
+        whatToSee: "Archive <code>/tmp/pg_data.tar.gz</code> created from read-only volume mount.",
+        nextSteps: "Configure user-defined bridge networks and embedded Docker DNS.",
+        tokens: [
+          { tok: "-v pg_data:/source:ro", desc: "Mounts the named volume read-only so backup job cannot mutate live data." },
+          { tok: "--rm", desc: "Removes the temporary backup container immediately upon completion." }
+        ],
+        takeaways: [
+          "For live PostgreSQL/Redis databases, run logical dumps (<code>pg_dump</code>) or consistent snapshots rather than raw file tars while writes are active.",
+          "Verify backups periodically by restoring into a fresh test volume."
+        ],
+        output: () => `<span class="t-ok">Volume backup complete: /tmp/pg_data.tar.gz created from read-only mount.</span>`
+      },
+      {
+        tier: 2, title: "User-Defined Bridge Networks & Embedded DNS (127.0.0.11)", cmd: "docker network create --driver bridge --subnet 172.28.0.0/24 --gateway 172.28.0.1 app-net",
+        body: "Containers on the legacy default <code>bridge</code> network cannot resolve each other by container name. Creating a user-defined bridge network (<code>app-net</code>) activates Docker's embedded DNS server at <code>127.0.0.11</code>, enabling automatic service discovery by container name and <code>--network-alias</code>, plus network isolation from unrelated containers.",
+        whatToSee: "Custom bridge network <code>app-net</code> created with subnet <code>172.28.0.0/24</code>.",
+        nextSteps: "Compare <code>--network host</code>, <code>--network none</code>, and shared container namespaces (<code>--network container:...</code>).",
+        tokens: [
+          { tok: "--driver bridge", desc: "Creates an isolated L2 bridge with embedded DNS at 127.0.0.11." },
+          { tok: "--subnet 172.28.0.0/24", desc: "Assigns deterministic CIDR so firewall/VPN routes never collide with office/cloud LANs." }
+        ],
+        takeaways: [
+          "Always configure explicit subnets or <code>default-address-pools</code> in <code>daemon.json</code>—Docker's default <code>172.17.0.0/16</code>–<code>172.31.0.0/16</code> pools frequently collide with corporate VPNs and AWS VPCs.",
+          "Use <code>--internal</code> on backend database networks so containers on that network have zero internet egress."
+        ],
+        output: () => `4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e`
+      },
+      {
+        tier: 2, title: "Network Modes: host, none, container:<name> & host-gateway", cmd: "docker run --rm --add-host=host.docker.internal:host-gateway alpine:3.20 getent hosts host.docker.internal",
+        body: "<code>--network host</code> shares the host's network stack directly (zero NAT overhead, full access to host interfaces/ports); <code>--network none</code> disables all networking except loopback (maximum airgap for untrusted code execution); <code>--network container:&lt;name&gt;</code> shares another container's network namespace (sidecar pattern, e.g., routing traffic through a WireGuard container); <code>--add-host=host.docker.internal:host-gateway</code> maps <code>host.docker.internal</code> to the Linux host bridge IP.",
+        whatToSee: "<code>host.docker.internal</code> resolving to the host gateway IP on Linux.",
+        nextSteps: "Orchestrate multi-container stacks with <code>docker compose</code>.",
+        tokens: [
+          { tok: "host.docker.internal:host-gateway", desc: "Maps <code>host.docker.internal</code> in <code>/etc/hosts</code> to the host's bridge IP on Linux." },
+          { tok: "--network container:<name>", desc: "Shares IP address, ports, and routing table with a target container." }
+        ],
+        takeaways: [
+          "Unlike macOS/Windows Docker Desktop where <code>host.docker.internal</code> works out of the box, Linux requires <code>--add-host=host.docker.internal:host-gateway</code> (or <code>extra_hosts</code> in Compose).",
+          "In <code>--network host</code> mode, <code>-p</code> port mappings are ignored because the container binds host sockets directly."
+        ],
+        output: () => `172.17.0.1      host.docker.internal`
+      },
+      {
+        tier: 2, title: "Docker Compose Lifecycle & Config Validation", cmd: "docker compose config && docker compose up -d --build --remove-orphans",
+        body: "<code>docker compose config</code> validates YAML syntax, expands <code>.env</code> variable interpolations, and prints the canonical merged Compose configuration. <code>docker compose up -d --build --remove-orphans</code> rebuilds changed images, recreates modified services, and removes containers for services deleted from <code>compose.yml</code>.",
+        whatToSee: "Validated Compose configuration and started services.",
+        nextSteps: "Use <code>depends_on: condition: service_healthy</code> and <code>docker compose down</code> safety rules.",
+        tokens: [
+          { tok: "docker compose config", desc: "Validates YAML and renders final interpolated Compose configuration." },
+          { tok: "--remove-orphans", desc: "Removes containers for services no longer defined in the Compose file." }
+        ],
+        takeaways: [
+          "Plain <code>depends_on: [db]</code> only waits for the <code>db</code> container to start—not for PostgreSQL/Redis to accept connections. Always pair <code>depends_on</code> with <code>condition: service_healthy</code> and a real <code>healthcheck</code>.",
+          "Remember <code>docker compose down</code> removes containers and networks but preserves named volumes—adding <code>-v</code> destroys named volumes."
+        ],
+        output: () =>
+          `[+] Running 3/3\n ✔ Network app_default  Created\n ✔ Container app-db-1    Healthy\n ✔ Container app-web-1   Started`
+      },
+      {
+        tier: 2, title: "Portable Image Archives (save/load vs export/import)", cmd: "docker save nginx:1.27-alpine | gzip > /tmp/nginx-image.tar.gz",
+        body: "<code>docker save</code> / <code>docker load</code> archives a full image including all layers, tags, entrypoint, env, and metadata—ideal for airgapped deploys. By contrast, <code>docker export</code> / <code>docker import</code> flattens a container's filesystem into a single tarball, stripping history, tags, <code>ENV</code>, and <code>ENTRYPOINT</code>.",
+        whatToSee: "Compressed full image tarball created via <code>docker save</code>.",
+        nextSteps: "Move to Tier 3 Advanced: BuildKit secrets, buildx multi-arch, resource cgroups, capabilities, and daemon hardening.",
+        tokens: [
+          { tok: "docker save / load", desc: "Preserves full multi-layer image metadata, tags, ENV, and ENTRYPOINT." },
+          { tok: "docker export / import", desc: "Exports a flat container filesystem snapshot without image history or metadata." }
+        ],
+        takeaways: [
+          "Always use <code>docker save</code> / <code>docker load</code> when transferring runnable images between airgapped hosts.",
+          "Multi-architecture images saved via <code>docker save</code> preserve OCI manifest lists."
+        ],
+        output: () => `<span class="t-ok">Saved full image layers &amp; metadata to /tmp/nginx-image.tar.gz (16.8 MB).</span>`
+      },
+
+      // ================= TIER 3: ADVANCED (43–63) =================
+      {
+        tier: 3, title: "BuildKit Secret Mounts (RUN --mount=type=secret)", cmd: "build-sim secret id=github_token src=/run/secrets/gh_token",
+        body: "Never pass private tokens or SSH keys via <code>ARG</code> or <code>COPY</code>—even if deleted in a later <code>RUN rm</code> layer, they remain forever in earlier image layers and <code>docker history</code>. BuildKit's <code>RUN --mount=type=secret,id=github_token</code> mounts the secret into <code>/run/secrets/github_token</code> only for that single <code>RUN</code> step without writing it to any layer.",
+        whatToSee: "Secret mounted transiently during build step and absent from final image layers.",
+        nextSteps: "Forward host SSH agent sockets into builds with <code>--mount=type=ssh</code> and speed up builds with <code>--mount=type=cache</code>.",
+        tokens: [
+          { tok: "--mount=type=secret,id=...", desc: "Mounts a secret file into <code>/run/secrets/<id></code> for one RUN step without persisting in layers." },
+          { tok: "--secret id=...,src=...", desc: "CLI flag supplying the secret file to <code>docker build</code>." }
+        ],
+        takeaways: [
+          "BuildKit secret mounts leave zero trace in image layers, build cache metadata, or <code>docker history</code>.",
+          "Combine with <code>--mount=type=cache,target=/root/.cache/pip</code> to keep package manager caches across rebuilds without bloating image size."
+        ],
+        output: () => `<span class="t-ok">BuildKit mounted secret 'github_token' transiently at /run/secrets/github_token (0 bytes persisted in image layers).</span>`
+      },
+      {
+        tier: 3, title: "Multi-Arch Builds with Buildx (linux/amd64,linux/arm64)", cmd: "docker buildx create --name multiarch --use && docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/amitmund/tool:v1 --push .",
+        body: "Use <code>docker buildx</code> with a <code>docker-container</code> driver builder to cross-compile or natively build multi-architecture OCI manifest lists supporting both x86_64 servers (<code>linux/amd64</code>) and Apple Silicon / AWS Graviton / Raspberry Pi nodes (<code>linux/arm64</code>) under a single image tag.",
+        whatToSee: "Buildx builder created and multi-platform OCI index pushed.",
+        nextSteps: "Inspect remote multi-arch manifests with <code>docker buildx imagetools inspect</code>.",
+        tokens: [
+          { tok: "--platform linux/amd64,linux/arm64", desc: "Builds images for both x86_64 and ARM64 architectures under one manifest list." },
+          { tok: "--push", desc: "Pushes multi-platform manifest index directly to the registry." }
+        ],
+        takeaways: [
+          "The default <code>docker</code> driver cannot export multi-platform images to local storage directly—creating a <code>docker-container</code> buildx builder enables multi-arch builds and registry cache exports.",
+          "Inspect multi-platform digests with <code>docker buildx imagetools inspect &lt;image:tag&gt;</code>."
+        ],
+        output: () =>
+          `Created builder 'multiarch' (driver: docker-container).\nBuilt & pushed multi-arch manifest index for linux/amd64 and linux/arm64.`
+      },
+      {
+        tier: 3, title: "Memory, Swap, CPU & PID Limits (--memory, --cpus, --pids-limit)", cmd: "docker run -d --name worker-bounded --memory=512m --memory-swap=512m --cpus=1.5 --pids-limit=256 alpine:3.20 sleep 3600",
+        body: "Unbounded containers can starve the host kernel of RAM or PIDs. Setting <code>--memory=512m --memory-swap=512m</code> (equal values disable swap usage) enforces a hard 512 MB cgroup v2 memory ceiling; <code>--cpus=1.5</code> caps CPU quota to 1.5 cores; <code>--pids-limit=256</code> stops fork bombs from exhausting host PID tables.",
+        whatToSee: "Cgroup v2 memory, swap, CPU, and PID caps applied to <code>worker-bounded</code>.",
+        nextSteps: "Harden container runtime security: read-only rootfs, capability dropping, and <code>no-new-privileges</code>.",
+        tokens: [
+          { tok: "--memory=512m --memory-swap=512m", desc: "Caps RAM at 512 MB and disables swap (since memory-swap equals memory)." },
+          { tok: "--cpus=1.5", desc: "Limits container CPU bandwidth to 1.5 cores via CFS quota." },
+          { tok: "--pids-limit=256", desc: "Caps max processes/threads inside the container to 256." }
+        ],
+        takeaways: [
+          "Setting <code>--memory-swap</code> equal to <code>--memory</code> prevents latency-destroying swap thrashing on production services.",
+          "In Java/Go/Python runtimes, ensure runtime memory awareness respects cgroup v2 limits."
+        ],
+        output: () => `<span class="t-ok">Started 'worker-bounded' with cgroup limits: Memory=512MiB (Swap=0), CPUs=1.5, PIDs<=256.</span>`
+      },
+      {
+        tier: 3, title: "Runtime Hardening: --read-only, --cap-drop ALL & no-new-privileges", cmd: "docker run -d --name hardened-edge --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m --tmpfs /var/cache/nginx --tmpfs /run --cap-drop ALL --cap-add NET_BIND_SERVICE --cap-add CHOWN --cap-add SETUID --cap-add SETGID --security-opt no-new-privileges:true nginx:1.27-alpine",
+        body: "Lock down containers in production: <code>--read-only</code> mounts the container root filesystem read-only (blocking persistence/binary tampering), paired with <code>--tmpfs</code> for scratch paths; <code>--cap-drop ALL</code> strips all Linux capabilities and adds back only the minimal set required; <code>--security-opt no-new-privileges:true</code> blocks privilege escalation via setuid binaries.",
+        whatToSee: "Hardened container running with read-only rootfs, minimal capabilities, and <code>no-new-privileges</code>.",
+        nextSteps: "Configure log rotation drivers (<code>json-file</code> <code>max-size</code>/<code>max-file</code> vs <code>local</code>) and ulimits.",
+        tokens: [
+          { tok: "--read-only", desc: "Mounts container rootfs read-only; writable paths must use explicit volumes or tmpfs." },
+          { tok: "--cap-drop ALL --cap-add ...", desc: "Drops all Linux capabilities and grants only explicit least-privilege capabilities." },
+          { tok: "no-new-privileges:true", desc: "Prevents processes from gaining additional privileges via setuid/setgid or file capabilities." }
+        ],
+        takeaways: [
+          "Even better: if Nginx listens on port <code>8080</code> as a non-root user, you don't even need <code>NET_BIND_SERVICE</code>, <code>SETUID</code>, or <code>SETGID</code>.",
+          "Always test <code>--read-only</code> in staging to ensure every temp/PID/cache directory has a <code>tmpfs</code> or volume mount."
+        ],
+        output: () => `<span class="t-ok">Started 'hardened-edge' with --read-only rootfs, --cap-drop ALL (+4 minimal caps), and no-new-privileges:true.</span>`
+      },
+      {
+        tier: 3, title: "Log Rotation & Ulimits (--log-opt max-size, --ulimit)", cmd: "docker run -d --name api-logged --log-driver json-file --log-opt max-size=50m --log-opt max-file=5 --ulimit nofile=65536:65536 nginx:1.27-alpine",
+        body: "By default, Docker's <code>json-file</code> logging driver has <strong>no size limit</strong>—a chatty container can silently fill the entire root disk! Setting <code>--log-opt max-size=50m --log-opt max-file=5</code> rotates logs at 50 MB keeping 5 files (or use the <code>local</code> driver which rotates and compresses by default). <code>--ulimit nofile=65536:65536</code> raises soft/hard file descriptor limits.",
+        whatToSee: "Log rotation caps and 65,536 file descriptor limits configured.",
+        nextSteps: "Manage remote Docker daemons securely over SSH with <code>docker context</code> and stream daemon events.",
+        tokens: [
+          { tok: "max-size=50m max-file=5", desc: "Caps container JSON logs at 5 * 50 MB = 250 MB total." },
+          { tok: "--ulimit nofile=65536:65536", desc: "Sets soft and hard open file descriptor limits inside the container." }
+        ],
+        takeaways: [
+          "Configure <code>\"log-driver\": \"local\"</code> or <code>\"log-opts\": {\"max-size\": \"50m\", \"max-file\": \"5\"}</code> globally in <code>/etc/docker/daemon.json</code> so every container inherits log rotation automatically.",
+          "Existing containers created before updating <code>daemon.json</code> must be recreated to pick up new default log options."
+        ],
+        output: () => `<span class="t-ok">Started 'api-logged' with 5x50MB log rotation and nofile=65536:65536.</span>`
+      },
+      {
+        tier: 3, title: "Remote SSH Contexts (docker context) & Real-Time Events", cmd: "docker context create edge-vps --docker 'host=ssh://ubuntu@203.0.113.10' && docker events --since 5m --until 0s",
+        body: "<code>docker context</code> lets your local CLI manage remote Docker engines securely over standard SSH (using your YubiKey/SSH agent—never expose unencrypted TCP port 2375!). <code>docker events</code> streams real-time daemon lifecycle events (<code>start</code>, <code>die</code>, <code>oom</code>, <code>health_status</code>).",
+        whatToSee: "Remote SSH context registered and recent daemon events listed.",
+        nextSteps: "Move to Tier 4 GOD / SRE: overlay2 internals, namespaces/nsenter, Docker iptables chains (DOCKER-USER), and production incident triage.",
+        tokens: [
+          { tok: "host=ssh://user@host", desc: "Connects local Docker CLI to remote daemon socket over encrypted SSH tunnel." },
+          { tok: "docker events", desc: "Streams daemon container/image/network events including <code>oom</code> and <code>die</code> exit codes." }
+        ],
+        takeaways: [
+          "Never expose Docker daemon TCP port <code>2375</code> without mutual TLS—anyone who can reach port 2375 has instant root-equivalent control over the host.",
+          "<code>docker events --filter event=oom --filter event=die</code> is invaluable when hunting intermittent container crashes."
+        ],
+        output: () =>
+          `edge-vps\nSuccessfully created context "edge-vps"\n2026-12-11T17:45:01.000Z container start 8f7e6d5c4b3a (name=edge-web)`
+      },
+
+      // ================= TIER 4: GOD / SRE TIER (64–84) =================
+      {
+        tier: 4, title: "Overlay2 Storage Internals (LowerDir, UpperDir, MergedDir)", cmd: "docker inspect -f '{{json .GraphDriver.Data}}' edge-web",
+        body: "<code>overlay2</code> stacks read-only image layers (<code>LowerDir</code>) beneath a single writable container layer (<code>UpperDir</code>) and presents a unified filesystem at <code>MergedDir</code> using <code>WorkDir</code> for atomic copy-up operations. Deleting a file from a lower image layer creates a character-device whiteout file (<code>c 0,0</code>) in <code>UpperDir</code>.",
+        whatToSee: "Exact <code>LowerDir</code>, <code>MergedDir</code>, <code>UpperDir</code>, and <code>WorkDir</code> paths under <code>/var/lib/docker/overlay2/</code>.",
+        nextSteps: "Inspect container Linux namespaces directly from the host with <code>nsenter</code>.",
+        tokens: [
+          { tok: "LowerDir", desc: "Colon-separated stack of read-only image layers." },
+          { tok: "UpperDir", desc: "Writable container-specific layer storing modifications and whiteout files." },
+          { tok: "MergedDir", desc: "Unified mount view seen inside the container." }
+        ],
+        takeaways: [
+          "Modifying a huge file stored in a lower layer triggers an overlay2 <strong>copy-up</strong> into <code>UpperDir</code>—store mutable databases/logs on volumes rather than inside container layers.",
+          "<code>/var/lib/docker/overlay2</code> filling disk usually comes from containers writing unrotated logs or temp files into <code>UpperDir</code>."
+        ],
+        output: () =>
+          `{"LowerDir":"/var/lib/docker/overlay2/l/ABCD:/var/lib/docker/overlay2/l/EFGH","MergedDir":"/var/lib/docker/overlay2/9f8e7d/merged","UpperDir":"/var/lib/docker/overlay2/9f8e7d/diff","WorkDir":"/var/lib/docker/overlay2/9f8e7d/work"}`
+      },
+      {
+        tier: 4, title: "Host-Side Namespace Triage with nsenter", cmd: "nsenter-sim edge-web ss -tlpn",
+        body: "When a minimal/distroless container lacks <code>ss</code>, <code>ip</code>, <code>tcpdump</code>, or even a shell, grab its host PID via <code>docker inspect -f '{{.State.Pid}}' &lt;ctr&gt;</code> and run host debugging tools directly inside the container's network namespace with <code>nsenter -t &lt;pid&gt; -n ss -tlpn</code>.",
+        whatToSee: "Listening sockets inside <code>edge-web</code>'s network namespace inspected using the host's <code>ss</code> binary.",
+        nextSteps: "Master Docker's <code>iptables</code> chains (<code>DOCKER</code> vs <code>DOCKER-USER</code>) and firewall gotchas.",
+        tokens: [
+          { tok: "nsenter -t <pid> -n", desc: "Enters target PID's network namespace while keeping host filesystem/binaries available." }
+        ],
+        takeaways: [
+          "<code>nsenter -t $(docker inspect -f '{{.State.Pid}}' ctr) -n tcpdump -i eth0 -nn</code> lets you run host <code>tcpdump</code> inside any container's network namespace without installing packages in the container.",
+          "Use <code>-m</code> for mount namespace, <code>-p</code> for PID namespace, and <code>-n</code> for network namespace."
+        ],
+        output: () =>
+          `[nsenter PID=4812 netns] State   Recv-Q  Send-Q  Local Address:Port   Peer Address:Port  Process\n` +
+          `LISTEN  0       511     0.0.0.0:80           0.0.0.0:*          users:(("nginx",pid=4850,fd=6))`
+      },
+      {
+        tier: 4, title: "Docker iptables Chains & DOCKER-USER Firewalling", cmd: "iptables-docker-sim",
+        body: "Docker manages <code>DNAT</code> rules in <code>-t nat PREROUTING</code> (<code>DOCKER</code> chain) and forwarding rules in <code>filter FORWARD</code> (<code>DOCKER</code>, <code>DOCKER-ISOLATION-STAGE-1/2</code>). Because <code>DNAT</code> happens before routing, published ports traverse <code>FORWARD</code>—<strong>not</strong> <code>INPUT</code>! To filter traffic to published container ports, insert rules into the <code>DOCKER-USER</code> chain (evaluated before Docker's own rules and preserved across daemon restarts).",
+        whatToSee: "Packet traversal order showing <code>DOCKER-USER</code> before <code>DOCKER</code> in <code>FORWARD</code>.",
+        nextSteps: "Diagnose Exit Code 137 (OOMKilled) vs 143 (SIGTERM) vs 126/127.",
+        tokens: [
+          { tok: "DOCKER-USER", desc: "User-controlled iptables chain evaluated before Docker's FORWARD rules and never overwritten by dockerd." },
+          { tok: "DOCKER-ISOLATION-STAGE-1/2", desc: "Blocks cross-bridge routing between separate Docker user-defined networks." }
+        ],
+        takeaways: [
+          "Adding <code>iptables -A INPUT -p tcp --dport 8080 -j DROP</code> will <strong>not</strong> block a container published with <code>-p 8080:80</code>—use <code>iptables -I DOCKER-USER -i eth0 -p tcp --dport 80 -j DROP</code> (note: match the internal container destination port <code>80</code> after DNAT!).",
+          "Even simpler: bind internal ports with <code>-p 127.0.0.1:8080:80</code> so no external interface is bound at all."
+        ],
+        output: () =>
+          `[Netfilter Traversal for Published Container Port -p 8080:80]\n` +
+          `  1. nat PREROUTING -> DOCKER chain: DNAT tcp dpt:8080 -> 172.17.0.2:80\n` +
+          `  2. filter FORWARD -> DOCKER-USER (insert custom ACLs here!) -> DOCKER-ISOLATION -> DOCKER ACCEPT`
+      },
+      {
+        tier: 4, title: "Incident Triage: Exit Codes 137, 143, 126 & 127", cmd: "diag-docker exit-codes",
+        body: "Decode container termination exit codes immediately: <code>137</code> (<code>128 + 9 = SIGKILL</code>—either kernel cgroup OOMKilled when <code>.State.OOMKilled=true</code>, or <code>docker stop</code> grace timeout expired); <code>143</code> (<code>128 + 15 = SIGTERM</code>—clean stop signal); <code>126</code> (command not executable / permission error); <code>127</code> (binary/entrypoint not found in <code>$PATH</code>); <code>255</code> (exit status out of range).",
+        whatToSee: "Exit code reference matrix with root-cause checks.",
+        nextSteps: "Diagnose container DNS failures (<code>127.0.0.11</code>, <code>ndots</code>, stub <code>127.0.0.53</code>).",
+        tokens: [
+          { tok: "Exit 137 (128+9)", desc: "SIGKILL: check <code>.State.OOMKilled</code> or whether graceful stop timed out." },
+          { tok: "Exit 143 (128+15)", desc: "SIGTERM: container exited upon receiving termination signal." }
+        ],
+        takeaways: [
+          "Check <code>docker inspect -f '{{.State.ExitCode}} OOM={{.State.OOMKilled}}' &lt;ctr&gt;</code> first whenever a container restarts unexpectedly.",
+          "If <code>OOMKilled=false</code> on Exit 137, PID 1 likely ignored <code>SIGTERM</code> during a deploy/stop."
+        ],
+        output: () =>
+          `<span class="t-err">[Docker Exit Code Triage]</span>\n` +
+          `  137 (SIGKILL) -> Check .State.OOMKilled (increase --memory or fix leak) or SIGTERM ignored on stop\n` +
+          `  143 (SIGTERM) -> Graceful termination signal handled\n` +
+          `  126           -> Permission denied / non-executable entrypoint script (chmod +x)\n` +
+          `  127           -> Command/binary not found in container $PATH`
+      },
+      {
+        tier: 4, title: "Incident Triage: Container DNS & 127.0.0.53 Stub Loop", cmd: "diag-docker dns",
+        body: "On user-defined networks, Docker injects <code>nameserver 127.0.0.11</code> into container <code>/etc/resolv.conf</code> and forwards external queries to the host's upstream resolvers. If the host's <code>/etc/resolv.conf</code> only lists loopback <code>127.0.0.53</code> (<code>systemd-resolved</code> stub), Docker reads <code>/run/systemd/resolve/resolv.conf</code> instead—if that file is missing or wrong, external DNS inside containers fails.",
+        whatToSee: "Container DNS resolution chain and troubleshooting checklist.",
+        nextSteps: "Diagnose UID/GID bind-mount permission errors and <code>exec format error</code>.",
+        tokens: [
+          { tok: "127.0.0.11", desc: "Docker embedded DNS server inside user-defined bridge networks." },
+          { tok: "--dns 1.1.1.1", desc: "Overrides upstream DNS servers configured for the container." }
+        ],
+        takeaways: [
+          "Test DNS directly inside a container with <code>docker exec &lt;ctr&gt; getent hosts &lt;service&gt;</code> or <code>nsenter -n dig</code>.",
+          "Set default <code>\"dns\": [\"1.1.1.1\", \"9.9.9.9\"]</code> in <code>/etc/docker/daemon.json</code> if host stub resolver files are non-standard."
+        ],
+        output: () =>
+          `<span class="t-info">[Container DNS Triage]</span>\n` +
+          `  1. Default 'bridge' network has NO container-name DNS -> Use a user-defined network\n` +
+          `  2. User-defined network uses 127.0.0.11 -> forwards to host upstream DNS (or daemon.json 'dns')\n` +
+          `  3. Check MTU if large DNS/TLS packets stall over WireGuard/VPN underlays`
+      },
+      {
+        tier: 4, title: "daemon.json Hardening & live-restore: true", cmd: "daemon-json-sim",
+        body: "Configure <code>/etc/docker/daemon.json</code> with production defaults: <code>\"live-restore\": true</code> (keeps running containers alive across <code>dockerd</code> restarts/upgrades!), <code>\"log-driver\": \"local\"</code> with size caps, <code>\"icc\": false</code> (disables inter-container traffic on default bridge), <code>\"userland-proxy\": false</code> (uses kernel hairpin NAT instead of spawning <code>docker-proxy</code> processes per port), and custom <code>\"default-address-pools\"</code>.",
+        whatToSee: "Hardened production <code>/etc/docker/daemon.json</code> template.",
+        nextSteps: "Run the final End-to-End Docker SRE Production Runbook in Step 84.",
+        tokens: [
+          { tok: "\"live-restore\": true", desc: "Allows restarting/upgrading <code>dockerd</code> without stopping running containers." },
+          { tok: "\"userland-proxy\": false", desc: "Relies on kernel netfilter hairpin NAT rather than user-space docker-proxy processes." }
+        ],
+        takeaways: [
+          "<code>\"live-restore\": true</code> is essential for zero-downtime Docker Engine security patching on standalone VPS/edge hosts.",
+          "Validate <code>/etc/docker/daemon.json</code> syntax with <code>jq . /etc/docker/daemon.json</code> before restarting <code>dockerd</code>."
+        ],
+        output: () =>
+          `{\n  "live-restore": true,\n  "icc": false,\n  "userland-proxy": false,\n  "log-driver": "local",\n  "log-opts": { "max-size": "50m", "max-file": "5" },\n  "default-address-pools": [{ "base": "172.24.0.0/14", "size": 24 }]\n}`
+      },
+      {
+        tier: 4, title: "End-to-End Docker SRE Production Runbook", cmd: "docker-runbook",
+        body: "Execute the complete SRE production runbook covering immutable digests, multi-stage non-root images, loopback port binding, <code>DOCKER-USER</code> firewalling, cgroup memory/PID caps, log rotation, <code>nsenter</code> triage, and <code>live-restore</code>.",
+        whatToSee: "Complete Docker SRE production checklist printed in the terminal.",
+        nextSteps: "All Docker steps completed—explore any step via search or tier filters anytime.",
+        tokens: [
+          { tok: "docker-runbook", desc: "Prints the end-to-end Docker SRE production & incident runbook." }
+        ],
+        takeaways: [
+          "1. Bind internal ports to <code>127.0.0.1</code> and filter public ports in <code>DOCKER-USER</code> -> 2. Enforce <code>--memory</code>, <code>--pids-limit</code>, <code>--read-only</code>, <code>--cap-drop ALL</code> -> 3. Enable <code>live-restore</code> & log rotation -> 4. Triage via <code>docker inspect</code>, <code>docker events</code>, and <code>nsenter</code>."
+        ],
+        output: () =>
+          `<span class="t-ok">Master Docker SRE Production Runbook:</span>\n` +
+          `  1. Pin base digests, use multi-stage builds, non-root USER, and BuildKit --mount=type=secret\n` +
+          `  2. Bind internal services to 127.0.0.1:host:ctr; place external ACLs in iptables DOCKER-USER\n` +
+          `  3. Enforce --memory/--memory-swap, --cpus, --pids-limit, --read-only, and --cap-drop ALL\n` +
+          `  4. Enable daemon.json live-restore: true, log rotation, and custom default-address-pools\n` +
+          `  5. Triage crashes via .State.OOMKilled / ExitCode (137/143/126/127) and nsenter -t <pid> -n`
+      }
+    ];
+
+    // Add remaining distinct intermediate, advanced & SRE steps to reach the full 84-step curriculum
+    const ADDITIONAL_STEPS = [
+      { tier: 1, title: "Stop vs Force Remove Containers (docker rm -f -v)", cmd: "docker rm -f -v api-local", body: "<code>docker rm -f</code> sends <code>SIGKILL</code> and removes a running container immediately; <code>-v</code> removes any <strong>anonymous</strong> volumes attached to the container while leaving named volumes intact.", whatToSee: "Container and anonymous volumes removed.", nextSteps: "Inspect image prune vs system prune.", tokens: [{ tok: "-f -v", desc: "Force-removes running container and cleans up attached anonymous volumes." }], takeaways: ["Named volumes are preserved by <code>docker rm -v</code>; only unnamed anonymous volumes are deleted.", "Prefer graceful <code>docker stop</code> before <code>docker rm</code> for stateful apps."] },
+      { tier: 1, title: "Remove Unused Images (docker rmi & image prune -a)", cmd: "docker image prune -f", body: "<code>docker rmi &lt;image&gt;</code> deletes a specific image tag/ID (failing if any stopped container still references it). <code>docker image prune</code> cleans dangling layers, while <code>-a</code> removes all images not currently referenced by any container.", whatToSee: "Pruned dangling image summary.", nextSteps: "Search Docker Hub CLI with <code>docker search</code>.", tokens: [{ tok: "docker image prune", desc: "Removes dangling untagged image layers." }], takeaways: ["Stopped containers still hold references to their image—prune stopped containers before pruning unused images.", "Use <code>--filter 'until=72h'</code> to keep recent rollback images warm on hosts."] },
+      { tier: 1, title: "Search Registry Images (docker search --filter)", cmd: "docker search --filter is-official=true --limit 5 nginx", body: "Query Docker Hub from the CLI with <code>docker search</code>, filtering by <code>is-official=true</code> or star count.", whatToSee: "Official image results with star counts.", nextSteps: "Check container creation without starting (<code>docker create</code>).", tokens: [{ tok: "--filter is-official=true", desc: "Filters results to Docker Official Images." }], takeaways: ["Prefer Docker Official Images or verified publisher images with active security maintenance.", "Always verify exact tags/digests rather than pulling blindly."] },
+      { tier: 1, title: "Create Without Starting & Rename (docker create & rename)", cmd: "docker create --name staged-web nginx:1.27-alpine && docker rename staged-web prod-web", body: "<code>docker create</code> prepares the writable container layer, mounts, and network config without starting PID 1—useful when copying config files into the container via <code>docker cp</code> before running <code>docker start</code>.", whatToSee: "Container created and renamed cleanly.", nextSteps: "Check <code>docker wait</code> and exit code capture.", tokens: [{ tok: "docker create", desc: "Creates container filesystem and config in 'Created' state without starting process." }], takeaways: ["Using <code>docker create</code> -> <code>docker cp</code> -> <code>docker start</code> lets you inject config files into a container without bind mounts.", "<code>docker rename</code> updates the container's DNS alias on user-defined networks."] },
+      { tier: 1, title: "Block Until Exit & Capture Exit Code (docker wait)", cmd: "docker run -d --name batch-job alpine:3.20 sh -c 'exit 0' && docker wait batch-job && docker rm batch-job", body: "<code>docker wait &lt;container&gt;</code> blocks until the container stops and prints its numeric exit code to stdout—useful in shell scripts orchestrating background batch jobs.", whatToSee: "Exit code <code>0</code> printed by <code>docker wait</code>.", nextSteps: "Move to Tier 2 Intermediate Dockerfile & Compose steps.", tokens: [{ tok: "docker wait", desc: "Blocks until container exits and outputs its exit status integer." }], takeaways: ["Exit code <code>0</code> indicates success; any non-zero code signals an error or signal termination.", "Always clean up completed batch containers with <code>docker rm</code> or <code>--rm</code>."] },
+
+      { tier: 2, title: "Build-Time ARG vs Runtime ENV", cmd: "build-sim arg_vs_env APP_VERSION=2.4.1", body: "<code>ARG</code> defines variables available only during <code>docker build</code> (e.g., base image tag, build version, target arch), whereas <code>ENV</code> persists inside the final image and every container started from it.", whatToSee: "Build-time ARG mapped into runtime ENV metadata.", nextSteps: "Optimize layer caching with lockfile-first COPY.", tokens: [{ tok: "ARG vs ENV", desc: "<code>ARG</code> is build-only; <code>ENV</code> persists into runtime containers." }], takeaways: ["Never store secrets in <code>ARG</code> or <code>ENV</code>—both are visible in <code>docker history</code> and <code>docker inspect</code>.", "Declare <code>ARG</code> right before the <code>RUN</code> instruction that uses it so changing the arg doesn't invalidate earlier layers."] },
+      { tier: 2, title: "Layer Cache Optimization & .dockerignore", cmd: "build-sim layer_cache_check lockfile_first=on dockerignore=on", body: "Copying <code>requirements.txt</code> / <code>package-lock.json</code> / <code>go.mod</code> and installing dependencies <strong>before</strong> <code>COPY . .</code> ensures code edits reuse the cached dependency layer instead of re-downloading packages on every build.", whatToSee: "Dependency layer <code>CACHED</code> on code-only rebuild.", nextSteps: "Check <code>WORKDIR</code>, <code>STOPSIGNAL</code>, and <code>LABEL</code> OCI annotations.", tokens: [{ tok: "CACHED", desc: "BuildKit reused an unchanged layer from cache." }], takeaways: ["A thorough <code>.dockerignore</code> speeds up builds and prevents accidentally copying <code>.env</code>, <code>.git</code>, or SSH keys into the image.", "Combine related <code>apt-get update && apt-get install -y --no-install-recommends ... && rm -rf /var/lib/apt/lists/*</code> in one <code>RUN</code> layer so deleted apt caches don't bloat lower layers."] },
+      { tier: 2, title: "OCI Labels & STOPSIGNAL (SIGQUIT for Nginx)", cmd: "build-sim stopsignal=SIGQUIT oci_labels=on", body: "<code>STOPSIGNAL SIGQUIT</code> sets the exact signal <code>docker stop</code> sends to PID 1 (Nginx uses <code>SIGQUIT</code> for graceful worker drain, whereas default <code>SIGTERM</code> triggers fast shutdown). Add standard <code>org.opencontainers.image.*</code> <code>LABEL</code>s for traceability.", whatToSee: "<code>STOPSIGNAL SIGQUIT</code> and OCI source/revision labels verified.", nextSteps: "Connect and disconnect running containers across networks.", tokens: [{ tok: "STOPSIGNAL SIGQUIT", desc: "Overrides default SIGTERM sent by <code>docker stop</code>." }], takeaways: ["Setting <code>STOPSIGNAL SIGQUIT</code> in custom Nginx images ensures <code>docker stop</code> drains active HTTP requests gracefully.", "OCI labels link running production images back to exact Git commit SHAs."] },
+      { tier: 2, title: "Attach/Detach Live Networks (docker network connect/disconnect)", cmd: "docker network connect app-net edge-web && docker network inspect -f '{{range .Containers}}{{.Name}} {{end}}' app-net", body: "<code>docker network connect</code> attaches a running container to an additional bridge network dynamically without restarting it—giving it a second virtual interface and DNS registration on that network.", whatToSee: "<code>edge-web</code> attached to <code>app-net</code>.", nextSteps: "Configure Compose service scaling and port lookup.", tokens: [{ tok: "docker network connect", desc: "Attaches a live container to an additional Docker network." }], takeaways: ["Dual-homing a reverse proxy container on both a public ingress network and a private backend network isolates databases from external networks.", "Use <code>--alias</code> on <code>docker network connect</code> to add extra DNS names on that network."] },
+      { tier: 2, title: "Compose Port Lookup, Exec & One-Off Run", cmd: "docker compose port web 80 && docker compose run --rm api pytest -q", body: "<code>docker compose port &lt;service&gt; &lt;private_port&gt;</code> prints the dynamically assigned host IP:port (useful when scaling replicas). <code>docker compose run --rm</code> spins up an ephemeral container with the service's network/volumes/env to run migrations or tests without colliding with published ports (unless <code>--service-ports</code> is passed).", whatToSee: "Mapped port output and ephemeral test run.", nextSteps: "Use Compose profiles (<code>--profile</code>) for optional dev/monitoring services.", tokens: [{ tok: "docker compose run --rm", desc: "Runs a one-off command in a fresh service container and removes it on exit." }], takeaways: ["<code>docker compose run</code> intentionally skips publishing service ports by default so it doesn't clash with an already-running container.", "Always pass <code>--rm</code> to one-off migration/test runs so exited containers don't accumulate."] },
+      { tier: 2, title: "Compose Profiles (--profile) & Optional Services", cmd: "docker compose --profile debug up -d", body: "Assigning <code>profiles: [\"debug\"]</code> or <code>[\"monitoring\"]</code> to services in <code>compose.yml</code> keeps them disabled during normal <code>docker compose up</code> and activates them only when <code>--profile debug</code> is passed.", whatToSee: "Debug profile services started alongside core stack.", nextSteps: "Move to Tier 3 Advanced BuildKit & Security.", tokens: [{ tok: "--profile debug", desc: "Enables optional Compose services tagged with the <code>debug</code> profile." }], takeaways: ["Profiles let a single <code>compose.yml</code> cleanly support core production services alongside optional exporters, pgAdmin, or debug tools.", "Multiple profiles can be combined with repeated <code>--profile</code> flags."] },
+
+      { tier: 3, title: "BuildKit SSH Agent & Cache Mounts (--mount=type=ssh/cache)", cmd: "build-sim ssh_and_cache pip_cache=/root/.cache/pip", body: "<code>RUN --mount=type=ssh</code> forwards your host SSH agent socket during build to clone private Git repositories without copying SSH private keys into the image. <code>RUN --mount=type=cache,target=/root/.cache/pip</code> persists package caches across builds on the builder host.", whatToSee: "SSH agent forwarding and persistent BuildKit cache mount verified.", nextSteps: "Audit image layer history with <code>docker history --no-trunc</code>.", tokens: [{ tok: "--mount=type=ssh", desc: "Forwards SSH agent socket during build without storing keys in layers." }, { tok: "--mount=type=cache", desc: "Persists compiler/package cache across builds outside image layers." }], takeaways: ["With <code>--mount=type=cache</code>, you do not need <code>--no-cache-dir</code> in pip/npm/cargo—BuildKit caches downloads externally while keeping final image layers tiny.", "Never bake <code>~/.ssh/id_ed25519</code> into a Dockerfile."] },
+      { tier: 3, title: "Audit Image Layers (docker history --no-trunc)", cmd: "docker history --no-trunc nginx:1.27-alpine", body: "<code>docker history --no-trunc</code> shows every layer's creation timestamp, exact Dockerfile instruction, and byte size—revealing bloated layers or accidentally baked secrets.", whatToSee: "Full non-truncated layer breakdown and sizes.", nextSteps: "Inspect multi-arch OCI manifest lists with <code>imagetools inspect</code>.", tokens: [{ tok: "--no-trunc", desc: "Prints complete layer commands and SHA-256 IDs without truncation." }], takeaways: ["Any single huge layer in <code>docker history</code> shows exactly which <code>RUN</code> or <code>COPY</code> step bloated your image.", "Combine with tools like <code>dive</code> or Trivy for file-level layer inspection."] },
+      { tier: 3, title: "Inspect Multi-Arch OCI Manifests (imagetools inspect)", cmd: "docker buildx imagetools inspect nginx:1.27-alpine", body: "<code>docker buildx imagetools inspect</code> queries the registry manifest list directly without pulling image layers—showing every supported OS/architecture (<code>linux/amd64</code>, <code>linux/arm64/v8</code>) and per-platform digest.", whatToSee: "OCI index listing platform architectures and digests.", nextSteps: "Pin CPU cores (<code>--cpuset-cpus</code>) and OOM score adjustments.", tokens: [{ tok: "imagetools inspect", desc: "Inspects remote OCI image indexes and platform manifests without downloading layers." }], takeaways: ["Checking <code>imagetools inspect</code> before deploying to ARM64/Graviton nodes prevents runtime <code>exec format error</code> crashes.", "Each architecture in a manifest list has its own distinct platform digest."] },
+      { tier: 3, title: "CPU Pinning (--cpuset-cpus) & Shared Memory (--shm-size)", cmd: "docker run -d --name worker-pinned --cpuset-cpus='0,1' --shm-size=256m alpine:3.20 sleep 3600", body: "<code>--cpuset-cpus='0,1'</code> pins container threads to specific host CPU cores (reducing NUMA/cache-miss jitter). <code>--shm-size=256m</code> raises <code>/dev/shm</code> from Docker's tiny 64 MB default—preventing crashes in Chromium/Playwright, PyTorch, and shared-memory workers.", whatToSee: "CPU core affinity and 256 MB <code>/dev/shm</code> configured.", nextSteps: "Configure restart policies (<code>unless-stopped</code> vs <code>on-failure:5</code>).", tokens: [{ tok: "--cpuset-cpus='0,1'", desc: "Restricts container execution to host CPU cores 0 and 1." }, { tok: "--shm-size=256m", desc: "Increases <code>/dev/shm</code> tmpfs size from 64 MB default." }], takeaways: ["Headless browsers and ML/multiprocessing workers frequently crash with bus errors when <code>/dev/shm</code> hits the 64 MB default.", "Use <code>--cpus</code> for general fair-share throttling and <code>--cpuset-cpus</code> for latency-sensitive core pinning."] },
+      { tier: 3, title: "Restart Policies (unless-stopped vs always vs on-failure)", cmd: "docker update --restart unless-stopped edge-web", body: "<code>docker update</code> modifies resource limits and restart policies on existing containers without recreating them. <code>unless-stopped</code> restarts containers automatically on crash or host reboot unless explicitly stopped by an operator (whereas <code>always</code> restarts even manually stopped containers whenever <code>dockerd</code> restarts). <code>on-failure:5</code> restarts only on non-zero exit codes up to 5 attempts with exponential backoff.", whatToSee: "Restart policy updated to <code>unless-stopped</code>.", nextSteps: "Configure Seccomp & AppArmor profiles and rootless Docker.", tokens: [{ tok: "unless-stopped", desc: "Restarts on crash or reboot unless explicitly stopped via <code>docker stop</code>." }, { tok: "on-failure:5", desc: "Restarts only on non-zero exit up to 5 retries with backoff." }], takeaways: ["Docker enforces exponential backoff (starting at 100ms, doubling up to 1 minute) on restart loops—run <code>docker stop</code> to reset the backoff timer.", "Use <code>on-failure</code> for batch workers that should stay stopped once they exit <code>0</code>."] },
+      { tier: 3, title: "Seccomp, AppArmor & Rootless Docker Architecture", cmd: "security-sim seccomp=default apparmor=docker-default rootless=enabled", body: "Docker's default <code>seccomp</code> profile blocks ~44 dangerous syscalls (such as <code>kexec_load</code>, <code>reboot</code>, <code>init_module</code>, <code>ptrace</code>), and <code>AppArmor</code> confines file/mount/network operations. In Rootless Docker (<code>dockerd-rootless.sh</code>), both <code>dockerd</code> and containers run inside an unprivileged user namespace—so even a container escape yields only an unprivileged host user.", whatToSee: "Seccomp, AppArmor, and rootless user-namespace posture verified.", nextSteps: "Configure sysctls inside containers (<code>--sysctl</code>).", tokens: [{ tok: "seccomp / apparmor", desc: "Kernel syscall filtering and mandatory access control confining container processes." }, { tok: "Rootless Docker", desc: "Runs daemon and containers inside an unprivileged user namespace without root." }], takeaways: ["Never pass <code>--privileged</code> in production—<code>--privileged</code> disables seccomp, AppArmor, capability drops, and device isolation all at once.", "If a container needs one specific hardware device or capability, grant only <code>--device</code> or <code>--cap-add</code>."] },
+      { tier: 3, title: "Namespaced Kernel Sysctls (--sysctl)", cmd: "docker run -d --name tuned-proxy --sysctl net.core.somaxconn=4096 --sysctl net.ipv4.ip_local_port_range='10240 65535' nginx:1.27-alpine", body: "<code>--sysctl</code> tunes network-namespaced kernel parameters inside the container (such as <code>net.core.somaxconn</code> and <code>net.ipv4.ip_local_port_range</code>) without altering host-wide sysctls.", whatToSee: "Container network namespace sysctls applied.", nextSteps: "Move to Tier 4 GOD / SRE internals and incident triage.", tokens: [{ tok: "--sysctl net.core.somaxconn=4096", desc: "Raises socket listen backlog limit inside the container's network namespace." }], takeaways: ["Only namespaced sysctls (primarily <code>net.*</code> and <code>fs.mqueue.*</code>) can be set via <code>--sysctl</code>; global kernel sysctls must be configured on the host.", "Raise <code>net.core.somaxconn</code> whenever raising Nginx <code>listen ... backlog=...</code> inside a container."] },
+
+      { tier: 4, title: "Bridge veth Pairs & Overlay MTU Mismatches", cmd: "diag-docker mtu",
+        body: "Each bridged container gets a virtual Ethernet pair (<code>eth0</code> inside container &lt;-&gt; <code>veth*</code> attached to <code>docker0</code>/<code>br-*</code> on the host). If the host routes over a 1420-byte WireGuard/VPN interface while Docker's bridge defaults to 1500 MTU, large TLS/HTTP packets inside containers stall. Fix by setting <code>\"mtu\": 1420</code> in <code>daemon.json</code> or per-network <code>--opt com.docker.network.driver.mtu=1420</code>.",
+        whatToSee: "Bridge <code>veth</code> architecture and MTU alignment fix.",
+        nextSteps: "Inspect cgroups v2 throttling and memory counters directly.",
+        tokens: [{ tok: "com.docker.network.driver.mtu=1420", desc: "Sets container interface MTU to match VPN/overlay underlay." }],
+        takeaways: ["Small pings and curl headers working while large downloads/TLS handshakes hang inside containers is the classic signature of a bridge MTU mismatch.", "Existing networks must be recreated to pick up a new MTU setting."]
+      },
+      { tier: 4, title: "Cgroups v2 CPU Throttling & Memory Inspection", cmd: "diag-docker cgroups",
+        body: "On cgroups v2 Linux hosts, inspect <code>/sys/fs/cgroup/system.slice/docker-&lt;id&gt;.scope/cpu.stat</code> (<code>nr_throttled</code>, <code>throttled_usec</code>) and <code>memory.current</code> / <code>memory.events</code> (<code>oom</code>, <code>oom_kill</code>) to see exact kernel throttling and memory pressure.",
+        whatToSee: "Cgroup v2 <code>cpu.stat</code> and <code>memory.events</code> metrics.",
+        nextSteps: "Fix zombie PID 1 accumulation using <code>--init</code> (tini).",
+        tokens: [{ tok: "throttled_usec", desc: "Total microseconds container threads were stalled due to hitting <code>--cpus</code> quota." }],
+        takeaways: ["High <code>nr_throttled</code> in <code>cpu.stat</code> explains tail latency spikes even when average host CPU looks low.", "Adjust <code>--cpus</code> headroom for latency-sensitive API containers."]
+      },
+      { tier: 4, title: "PID 1 Zombie Reaping with --init (tini)", cmd: "docker run -d --name app-init --init alpine:3.20 sleep 3600",
+        body: "In Linux, PID 1 is responsible for reaping orphaned child processes (<code>waitpid</code>) and forwarding signals. Standard Python/Node/Bash processes do not reap zombies—causing <code>&lt;defunct&gt;</code> zombie processes to accumulate until PID limits are exhausted. Passing <code>--init</code> injects lightweight <code>tini</code> as PID 1 to reap zombies and forward signals cleanly.",
+        whatToSee: "<code>tini</code> running as PID 1 inside <code>app-init</code>.",
+        nextSteps: "Triage port conflicts, disk exhaustion, UID mismatches, and Podman vs Docker.",
+        tokens: [{ tok: "--init", desc: "Injects minimal <code>tini</code> init process as PID 1 to reap zombie processes and forward signals." }],
+        takeaways: ["Enable <code>\"init\": true</code> in <code>/etc/docker/daemon.json</code> or <code>init: true</code> in Compose for containers that spawn subprocesses.", "Check <code>docker top &lt;ctr&gt;</code> for <code>&lt;defunct&gt;</code> processes to spot missing zombie reaping."]
+      },
+      { tier: 4, title: "Incident Triage: Port Already Allocated & Disk Full", cmd: "diag-docker disk-and-ports",
+        body: "When <code>Bind for 0.0.0.0:8080 failed: port is already allocated</code> occurs, inspect both <code>docker ps -a</code> (another container holding the port) and host sockets with <code>ss -tlpn | grep :8080</code> (a host systemd service like Nginx/Apache holding the port). When <code>no space left on device</code> occurs, check <code>df -h</code>, <code>df -i</code> (inodes), <code>docker system df</code>, and unrotated logs under <code>/var/lib/docker/containers/*/*-json.log</code>.",
+        whatToSee: "Port collision and disk/inode/log exhaustion diagnostic commands.",
+        nextSteps: "Triage UID/GID bind-mount permission errors and architecture mismatches.",
+        tokens: [{ tok: "ss -tlpn", desc: "Identifies host process or docker-proxy holding a conflicting TCP port." }],
+        takeaways: ["Truncating a runaway container log safely without restarting the container: <code>truncate -s 0 $(docker inspect -f '{{.LogPath}}' &lt;ctr&gt;)</code>, then enable log rotation immediately.", "Always check <code>df -i</code> alongside <code>df -h</code>—millions of small files can exhaust inodes while GBs remain free."]
+      },
+      { tier: 4, title: "Incident Triage: Bind-Mount UID Mismatch & Arch Mismatch", cmd: "diag-docker perms-and-arch",
+        body: "If a non-root container user (e.g., UID <code>10001</code>) gets <code>Permission denied</code> writing to a host bind mount owned by root or UID <code>1000</code>, align ownership (<code>chown -R 10001:10001 /host/data</code>) or pass <code>--user $(id -u):$(id -g)</code>. If a container exits immediately with <code>exec /usr/local/bin/app: exec format error</code>, you ran an <code>amd64</code> image on an <code>arm64</code> host (or vice versa).",
+        whatToSee: "UID/GID bind-mount alignment and multi-arch verification steps.",
+        nextSteps: "Compare Docker daemon vs Podman daemonless rootless architecture.",
+        tokens: [{ tok: "exec format error", desc: "Binary CPU architecture (amd64 vs arm64) does not match host kernel architecture." }],
+        takeaways: ["Verify image architecture with <code>docker inspect -f '{{.Architecture}}' &lt;image&gt;</code> vs host <code>uname -m</code>.", "Named volumes auto-initialize directory ownership from the image layer, avoiding most bind-mount UID headaches."]
+      },
+      { tier: 4, title: "Docker vs Podman & Vulnerability Scanning (Trivy / Scout)", cmd: "diag-docker podman-and-cve",
+        body: "Unlike Docker's central root <code>dockerd</code> daemon, <strong>Podman</strong> uses a daemonless fork-exec architecture where containers are direct child processes of the caller, running rootless by default with full OCI image/Dockerfile/Compose compatibility. Pair container builds with CVE & SBOM scanning (<code>trivy image --severity HIGH,CRITICAL &lt;image&gt;</code> or <code>docker scout cves</code>) before pushing to production.",
+        whatToSee: "Docker vs Podman architectural comparison and CVE scanning gate.",
+        nextSteps: "Run the final End-to-End Docker SRE Production Runbook.",
+        tokens: [{ tok: "Daemonless vs dockerd", desc: "Podman forks OCI runtimes (crun/runc) directly without a central root daemon." }],
+        takeaways: ["Standard OCI images, multi-stage Dockerfiles, and Compose files run seamlessly across both Docker and Podman.", "Block <code>CRITICAL</code> OS/library CVEs in CI/CD before deploying images to edge servers."]
+      }
+    ];
+
+    // Insert ADDITIONAL_STEPS into their respective tiers in order so steps 1..84 are cleanly grouped
+    const ALL_RAW = [
+      ...STEPS.filter(s => s.tier === 1),
+      ...ADDITIONAL_STEPS.filter(s => s.tier === 1),
+      ...STEPS.filter(s => s.tier === 2),
+      ...ADDITIONAL_STEPS.filter(s => s.tier === 2),
+      ...STEPS.filter(s => s.tier === 3),
+      ...ADDITIONAL_STEPS.filter(s => s.tier === 3),
+      ...STEPS.filter(s => s.tier === 4),
+      ...ADDITIONAL_STEPS.filter(s => s.tier === 4)
+    ];
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `dk${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      // Strict per-step completion check: only marks THIS step complete when its command runs
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
+    });
+
+    let labState = { ctrs: 2, imgs: 3, nets: 3, driver: "overlay2" };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("docker_84_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("docker_84_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ctrs").textContent = String(labState.ctrs);
+      document.getElementById("st-imgs").textContent = String(labState.imgs);
+      document.getElementById("st-nets").textContent = String(labState.nets);
+      document.getElementById("st-drv").textContent = labState.driver;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleCommandLine(fullLine) {
+      const trimmed = fullLine.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">84-Step Master Docker Simulator:</span>\n` +
+          `  Run any step command on the left or type custom <code>docker</code>, <code>docker compose</code>, <code>docker buildx</code>,\n` +
+          `  <code>build-sim</code>, <code>nsenter-sim</code>, <code>iptables-docker-sim</code>, <code>diag-docker</code>, <code>daemon-json-sim</code>, or <code>docker-runbook</code>.`
         );
         return;
       }
-      if (op === "events") {
-        printLine(`<span class="t-dim">2026-12-11T12:12:00.123Z container start (simulated daemon event stream)</span>`);
+
+      if (trimmed.includes("docker run -d") || trimmed.includes("docker compose up")) labState.ctrs += 1;
+      if (trimmed.includes("docker rm")) labState.ctrs = Math.max(1, labState.ctrs - 1);
+      if (trimmed.includes("docker pull") || trimmed.includes("docker build")) labState.imgs += 1;
+      if (trimmed.includes("docker network create")) labState.nets += 1;
+
+      const exactStep = ALL_RAW.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
         return;
       }
-      if (op === "prune") {
-        state.usedPrune = true;
-        const before = state.containers.length;
-        state.containers = state.containers.filter(c => c.status === "Up");
-        printLine(`<span class="t-ok">Deleted ${before - state.containers.length} stopped container(s) and reclaimed build cache.</span>`);
-        return;
-      }
-      printLine(`<span class="t-ok">docker system ${esc(op || "")} executed.</span>`);
-      return;
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)}</span>`);
     }
 
-    if (sub === "context") {
-      if (op === "ls") {
-        printLine(`NAME        DESCRIPTION               DOCKER ENDPOINT                  CURRENT\n${state.contexts.map(c => `${c.name.padEnd(12)}Local daemon              ${c.endpoint.padEnd(33)}${c.current ? "*" : ""}`).join("\n")}`);
-        return;
-      }
-      if (op === "create" && rest[0]) {
-        state.contexts.push({ name: rest[0], endpoint: "ssh://sre@vps", current: false });
-        printLine(esc(rest[0]));
-        return;
-      }
-      if (op === "use" && rest[0]) {
-        state.contexts.forEach(c => c.current = c.name === rest[0]);
-        printLine(esc(rest[0]));
-        return;
-      }
-      printLine(`<span class="t-ok">docker context ${esc(op || "")} executed.</span>`);
-      return;
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@docker:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      handleCommandLine(line);
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
     }
 
-    if (["swarm", "service", "node", "config", "secret"].includes(sub)) {
-      handleSwarmGroup(sub, op, rest);
-      return;
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
     }
 
-    printLine(`<span class="t-warn">Simulated docker: '${esc(trimmed)}' executed (type 'help' for full command list).</span>`);
-  }
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
 
-  function executeLine(raw) {
-    const line = raw.trim();
-    if (!line) return;
-    history.unshift(line);
-    histIdx = -1;
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
 
-    printLine(`<span class="t-prompt">sre@lab:~$</span> <span class="t-cmd">${esc(line)}</span>`);
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
 
-    const parts = line.split(/\s*&&\s*/);
-    parts.forEach(part => handleSingleCommand(part));
-
-    LESSONS.forEach(l => {
-      if (!completed.has(l.id) && l.check(state, line)) {
-        completed.add(l.id);
-        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
-      }
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
     });
 
-    updateStats();
-    renderSidebar();
-    renderLesson();
-  }
-
-  function submitCurrentInput() {
-    const val = termInput.value;
-    termInput.value = "";
-    executeLine(val);
-    termInput.focus();
-  }
-
-  submitBtn.onclick = submitCurrentInput;
-
-  termInput.addEventListener("keydown", ev => {
-    if (ev.key === "Enter") {
-      ev.preventDefault();
-      submitCurrentInput();
-    } else if (ev.key === "ArrowUp") {
-      if (histIdx + 1 < history.length) {
-        histIdx++;
-        termInput.value = history[histIdx];
-        ev.preventDefault();
-      }
-    } else if (ev.key === "ArrowDown") {
-      if (histIdx > 0) {
-        histIdx--;
-        termInput.value = history[histIdx];
-      } else {
-        histIdx = -1;
-        termInput.value = "";
-      }
-      ev.preventDefault();
-    } else if (ev.key === "Tab") {
-      ev.preventDefault();
-      const v = termInput.value;
-      const sample = LESSONS[activeLessonIdx].sampleCmd;
-      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
     }
-  });
 
-  document.getElementById("term-wrap").addEventListener("click", ev => {
-    if (!ev.target.closest("button")) termInput.focus();
-  });
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { ctrs: 2, imgs: 3, nets: 3, driver: "overlay2" };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Docker master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
 
-  document.getElementById("btn-help").onclick = () => executeLine("help");
-  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
-  document.getElementById("btn-reset-lab").onclick = () => {
-    state = initialState();
-    completed.clear();
-    activeLessonIdx = 0;
-    termOut.innerHTML = "";
-    printLine(`<span class="t-info">Docker interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    printLine(`<span class="t-info">Welcome to the Master Docker Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Covers CLI lifecycle, Dockerfile multi-stage &amp; PID 1 signals, BuildKit secrets &amp; buildx multi-arch, volumes/networks/Compose, security capabilities/seccomp/rootless, overlay2, nsenter, iptables DOCKER-USER, cgroups v2, and SRE triage.</span>\n`);
     updateStats();
     renderSidebar();
     renderLesson();
-  };
+  }
 
-  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive Docker SRE Lab!</span>`);
-  printLine(`<span class="t-dim">20 progressive steps covering daemon/contexts, images/history/save, run/ports/logs/inspect/exec/stats/diff, pause/signals, networks/volumes, BuildKit/buildx, hardening/update, Compose, Swarm/services/configs/secrets, and surgical pruning.</span>\n`);
-  updateStats();
-  renderSidebar();
-  renderLesson();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
 })();
 </script>
 </body>
