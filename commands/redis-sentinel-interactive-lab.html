@@ -1,3 +1,6 @@
+Here is the complete, self-contained `redis-lab` file with inline CSS and inline JavaScript, including the per-host and failover-aware `INFO` (`redis-cli info`) output across `master`, `sentinel`, and `client` (`172.30.0.10:6379` / `172.30.0.130:26379`), split/stacked terminal views, and flag/token explanations.
+
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -62,7 +65,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
-/* Lesson Pane */
 .lesson-pane{
   border-right:1px solid var(--line);
   padding:18px 20px 40px;
@@ -134,7 +136,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .nav-footer button:disabled{opacity:.45;cursor:not-allowed}
 
-/* Right Workspace */
 .work-pane{
   display:flex;flex-direction:column;
   background:var(--bg);
@@ -283,7 +284,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     </div>
 
     <div class="terminals-area mode-3col" id="terminals-area">
-      <!-- MASTER -->
       <div class="term-box" id="box-master">
         <div class="term-bar">
           <div class="dots">
@@ -300,7 +300,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
         </div>
       </div>
 
-      <!-- SENTINEL -->
       <div class="term-box" id="box-sentinel">
         <div class="term-bar">
           <div class="dots">
@@ -317,7 +316,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
         </div>
       </div>
 
-      <!-- CLIENT -->
       <div class="term-box" id="box-client">
         <div class="term-bar">
           <div class="dots">
@@ -422,7 +420,7 @@ window.REF_DOCS = [];
       title: "4. Master Outage & +sdown/+odown",
       badge: "Step 4",
       heading: "Simulate Master Outage & Observe +sdown / +odown",
-      body: "Stop or simulate an outage on <strong>Master</strong> (<code>SHUTDOWN</code> or <code>kill-sim</code>) and inspect Sentinel events to see how Sentinel detects failure.",
+      body: "Stop or simulate an outage on <strong>Master</strong> (<code>SHUTDOWN</code>) and inspect Sentinel events to see how Sentinel detects failure.",
       whatToSee: "Master Status becomes <code>DOWN</code>, and Sentinel logs/events show <code>+sdown</code> followed by <code>+odown</code>.",
       nextSteps: "Trigger or observe Sentinel failover (<code>+switch-master</code>) to promote replica <code>172.30.0.11:6379</code>.",
       task: "Stop the master by running <code>SHUTDOWN</code> on <strong>Master</strong>.",
@@ -471,7 +469,7 @@ window.REF_DOCS = [];
       heading: "Client Discovers New Master & Continues Writes",
       body: "After failover, a client queries Sentinel for the new active master (<code>172.30.0.11:6379</code>) and writes new keys without manual intervention.",
       whatToSee: "Sentinel returns <code>172.30.0.11</code> / <code>6379</code>, and client <code>SET</code>/<code>GET</code> succeeds on the promoted master.",
-      nextSteps: "Review DNS flag meanings (`qr`, `rd`, `aa`, `ra`) and observability checks.",
+      nextSteps: "Review DNS flag meanings (<code>qr</code>, <code>rd</code>, <code>aa</code>, <code>ra</code>) and observability checks.",
       task: 'Resolve the new master and run <code>SET failover:ok "yes" && GET failover:ok</code> on <strong>Client</strong>.',
       targetHost: "client",
       sampleCmd: 'SENTINEL resolve && SET failover:ok "yes" && GET failover:ok',
@@ -680,7 +678,6 @@ window.REF_DOCS = [];
       return;
     }
 
-    // Strip optional "redis-cli [-p 26379]" prefix so users can run either style
     const norm = trimmed.replace(/^redis-cli(\s+-p\s+\d+)?\s+/i, "");
     const parts = norm.match(/"[^"]*"|'[^']*'|\S+/g) || [];
     const unq = s => s.replace(/^["']|["']$/g, "");
@@ -714,15 +711,46 @@ window.REF_DOCS = [];
         printHost(host, `<span class="t-err">Error: master instance is DOWN</span>`);
         return;
       }
-      const r = state.failovers === 0 ? "master" : "replica (promoted)";
-      printHost(host, `1) "${r}"\n2) (integer) 1048576\n3) "172.30.0.11" "6379" "online"`);
+      if (host === "master") {
+        const r = state.failovers === 0 ? "master" : "slave (demoted)";
+        printHost(host, `1) "${r}"\n2) (integer) 1048576\n3) "172.30.0.11" "6379" "online"`);
+      } else if (host === "sentinel") {
+        printHost(host, `1) "sentinel"\n2) (integer) 0\n3) "mymaster (${esc(state.activeMaster)})"`);
+      } else {
+        printHost(host, `1) "client-view -> master (${esc(state.activeMaster)})"\n2) (integer) 1048576`);
+      }
       return;
     }
 
     if (cmd === "INFO") {
+      const [mh, mp] = state.activeMaster.split(":");
       const st = state.masterUp ? "online" : "down";
-      printHost(host,
-        `# Replication\nrole:${state.failovers === 0 ? "master" : "slave"}\nmaster_host:${state.activeMaster.split(":")[0]}\nmaster_port:${state.activeMaster.split(":")[1]}\nmaster_link_status:${st}\nconnected_slaves:1`
+
+      if (host === "master") {
+        if (!state.masterUp) {
+          printHost(host, `<span class="t-err">Could not connect to Redis at 172.30.0.10:6379: Connection refused</span>`);
+          return;
+        }
+        const masterRole = state.failovers === 0 ? "master" : "slave (demoted after failover)";
+        printHost(
+          host,
+          `# Server\ntcp_port:6379\n# Replication\nrole:${masterRole}\nactive_master:${mh}:${mp}\nmaster_link_status:${st}\nconnected_slaves:1`
+        );
+        return;
+      }
+
+      if (host === "sentinel") {
+        printHost(
+          host,
+          `# Sentinel\nsentinel_masters:1\nsentinel_tilt:0\nsentinel_running_scripts:0\n# Monitored Master (mymaster)\nrole:sentinel\nmaster_host:${mh}\nmaster_port:${mp}\nmaster_link_status:${st}\nfailovers:${state.failovers}`
+        );
+        return;
+      }
+
+      const clientRole = state.failovers === 0 ? "master (172.30.0.10:6379)" : "master (promoted 172.30.0.11:6379)";
+      printHost(
+        host,
+        `# Target Endpoint (${mh}:${mp})\nrole:${clientRole}\nmaster_host:${mh}\nmaster_port:${mp}\nmaster_link_status:${st}`
       );
       return;
     }
@@ -888,3 +916,5 @@ window.REF_DOCS = [];
 </script>
 </body>
 </html>
+
+```
