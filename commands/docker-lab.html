@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive Docker Lab — Learning Path &amp; Full CLI</title>
+<title>Interactive Docker Lab — Beginner to GOD Level SRE</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:255px minmax(330px, 445px) 1fr;
+  grid-template-columns:260px minmax(345px, 465px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
@@ -55,11 +55,11 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
 .lesson-pane{
@@ -111,9 +111,16 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   background:var(--bg);border:1px solid var(--line);border-radius:8px;
   padding:11px 13px;margin:12px 0;font-size:13.5px;
 }
-.concept-card h4{margin:0 0 5px;font:700 12.5px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .concept-card ul{margin:4px 0 0;padding-left:18px}
 .concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
 
 .nav-footer{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -219,7 +226,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 13</span>
+        <span id="prog-text">0 / 20</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
@@ -240,7 +247,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">sre@ubuntu-lab:~/docker-lab (simulated engine)</span>
+          <span style="margin-left:6px">sre@ubuntu-lab:~/docker-lab (beginner -&gt; god docker sim)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -266,239 +273,453 @@ window.REF_DOCS = [];
 <script>
 (function () {
   const LESSONS = [
+    // --- TIER 1: BEGINNER ---
     {
-      group: "1. Daemon & Images",
+      group: "1. Beginner: Engine & Images",
       id: "l1",
-      title: "1. Daemon & Local Images",
+      title: "1. Engine Info & Contexts",
       badge: "Step 1",
-      heading: "Start Here: Daemon Info, Contexts & Local Images",
-      body: "Always begin by confirming the daemon is reachable, checking storage/cgroup setup, and listing locally cached images before launching workloads.",
-      whatToSee: "<code>REPOSITORY</code>, <code>TAG</code>, <code>IMAGE ID</code>, and <code>SIZE</code> in <code>docker images</code>; plus <code>overlay2</code> and <code>systemd</code> cgroups in <code>docker info</code>.",
-      nextSteps: "<code>docker pull &lt;img:tag&gt;</code>, <code>docker tag</code>, <code>docker image inspect</code>, <code>docker image history</code>, <code>docker context ls</code>",
-      task: "Run <code>docker images</code> (or <code>docker image ls</code>) to inspect local images.",
-      sampleCmd: "docker images",
-      hint: "Run <code>docker images</code>.",
-      concepts: [
-        "<code>docker context ls</code> lets you switch between local and remote Docker daemons without changing scripts.",
-        "<code>docker image history &lt;img&gt;</code> shows the layer stack and build commands of an image."
+      heading: "Beginner: Inspect Daemon Runtime, Storage & Contexts",
+      body: "Always begin by verifying that the Docker Engine daemon is reachable, checking its storage driver (<code>overlay2</code>), cgroup driver (<code>systemd</code> vs <code>cgroupfs</code>), and active CLI context.",
+      whatToSee: "Client/Server versions in <code>docker version</code>, <code>overlay2</code> + <code>Cgroup Driver: systemd</code> in <code>docker info</code>, and active <code>*</code> context in <code>docker context ls</code>.",
+      nextSteps: "Inspect cached images (<code>docker images</code>), layer history (<code>docker image history</code>), and pull a pinned image.",
+      task: "Run <code>docker info && docker context ls</code>.",
+      sampleCmd: "docker info && docker context ls",
+      hint: "Run <code>docker info && docker context ls</code>.",
+      tokens: [
+        { tok: "overlay2", desc: "Union filesystem driver stacking read-only image layers beneath a thin writable container layer." },
+        { tok: "Cgroup Driver: systemd", desc: "Control-group manager enforcing CPU, memory, and PID limits on containers." },
+        { tok: "CURRENT (*)", desc: "Marks which daemon socket/SSH endpoint your Docker CLI commands target." }
       ],
-      check: (state, lastCmd) => /^docker\s+(images|image\s+ls)\b/.test(lastCmd)
+      concepts: [
+        "<code>docker context create</code> and <code>docker context use</code> let you manage remote VPS daemons over SSH without exposing unauthenticated TCP ports.",
+        "<code>containerd</code> manages container lifecycle and image transfer while <code>runc</code> spawns the OCI runtime namespaces."
+      ],
+      check: (state, lastCmd) => /docker\s+info/.test(lastCmd)
     },
     {
-      group: "1. Daemon & Images",
+      group: "1. Beginner: Engine & Images",
       id: "l2",
-      title: "2. Pull, Tag & Push Images",
+      title: "2. Images, History & Inspect",
       badge: "Step 2",
-      heading: "Pull, Tag, Inspect & Push OCI Images",
-      body: "Practice pulling pinned image tags, creating additional tags for registries, inspecting layers, and pushing/removing images.",
-      whatToSee: "Download/tag confirmation and a new entry in <code>docker images</code> sharing the same <code>IMAGE ID</code>.",
-      nextSteps: "<code>docker push</code>, <code>docker image inspect</code>, <code>docker rmi</code> / <code>docker image rm</code>, <code>docker save</code> / <code>docker load</code>",
-      task: "Pull <code>redis:7.2-alpine</code> and tag it as <code>ghcr.io/sre/redis:7.2-alpine</code>.",
+      heading: "Beginner: List Local Images, Layer History & Metadata",
+      body: "Images are immutable, content-addressable OCI layer stacks. Inspect cached repositories, tags, digests, and layer build commands before launching containers.",
+      whatToSee: "<code>REPOSITORY</code>, <code>TAG</code>, <code>IMAGE ID</code>, and <code>SIZE</code> in <code>docker images</code>, plus layer commands in <code>docker image history</code>.",
+      nextSteps: "Pull a pinned image tag (<code>docker pull</code>), retag it (<code>docker tag</code>), and export/import tarballs (<code>docker save</code> / <code>load</code>).",
+      task: "Run <code>docker images && docker image history nginx:1.27-alpine</code>.",
+      sampleCmd: "docker images && docker image history nginx:1.27-alpine",
+      hint: "Run <code>docker images && docker image history nginx:1.27-alpine</code>.",
+      tokens: [
+        { tok: "IMAGE ID", desc: "Truncated SHA-256 digest identifying the image manifest/config." },
+        { tok: "0B layer", desc: "Metadata-only Dockerfile instructions (CMD, ENV, EXPOSE, LABEL) that add zero filesystem bytes." }
+      ],
+      concepts: [
+        "Never rely on floating <code>:latest</code> tags in production—pin explicit version tags or immutable <code>@sha256:...</code> digests.",
+        "<code>docker image inspect &lt;img&gt;</code> reveals entrypoint, exposed ports, architecture, and environment defaults."
+      ],
+      check: (state, lastCmd) => /docker\s+(images|image\s+ls|image\s+history)/.test(lastCmd)
+    },
+    {
+      group: "1. Beginner: Engine & Images",
+      id: "l3",
+      title: "3. Pull, Tag, Save & Push",
+      badge: "Step 3",
+      heading: "Beginner: Pull, Tag, Tar Archive & Registry Push",
+      body: "Download images from registries with <code>docker pull</code>, create registry aliases with <code>docker tag</code>, archive offline tarballs with <code>docker save</code> / <code>docker load</code>, and publish with <code>docker push</code>.",
+      whatToSee: "New tag <code>ghcr.io/sre/redis:7.2-alpine</code> sharing the exact same <code>IMAGE ID</code> as <code>redis:7.2-alpine</code>.",
+      nextSteps: "Run a detached container with port mappings (<code>docker run -d --name ... -p ...</code>).",
+      task: "Run <code>docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine</code>.",
       sampleCmd: "docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine",
       hint: "Run <code>docker pull redis:7.2-alpine && docker tag redis:7.2-alpine ghcr.io/sre/redis:7.2-alpine</code>.",
+      tokens: [
+        { tok: "docker tag", desc: "Adds a repository/tag pointer to an existing IMAGE ID without duplicating layer bytes." },
+        { tok: "save vs export", desc: "<code>docker save</code> preserves full image layers/tags; <code>docker export</code> flattens a container's filesystem." }
+      ],
       concepts: [
-        "<code>docker tag</code> creates an additional tag pointing to the same image ID—it does not duplicate layers on disk.",
-        "<code>docker save -o bundle.tar &lt;img&gt;</code> and <code>docker load -i bundle.tar</code> move images across air-gapped hosts."
+        "Air-gapped servers can load images transferred via <code>docker save -o redis.tar ...</code> and <code>docker load -i redis.tar</code>.",
+        "Remove unused image tags with <code>docker rmi</code> (or <code>docker image rm</code>)."
       ],
       check: (state) => state.images.some(img => img.repo === "ghcr.io/sre/redis" && img.tag === "7.2-alpine")
     },
+
+    // --- TIER 2: INTERMEDIATE ---
     {
-      group: "2. Containers & Lifecycle",
-      id: "l3",
-      title: "3. Run Detached & Port Map",
-      badge: "Step 3",
-      heading: "Run Detached Container with Port Mapping",
-      body: "Launch a background container with a deterministic name and published host port so you can verify reachability and status.",
-      whatToSee: "A 64-character container ID on <code>docker run -d</code>, <code>Up</code> status in <code>docker ps</code>, and <code>8080->80/tcp</code> port mapping.",
-      nextSteps: "<code>docker ps -a</code>, <code>docker port &lt;name&gt;</code>, <code>docker logs</code>, <code>docker inspect</code>, <code>docker exec</code>",
-      task: "Start <code>web-edge</code> using <code>nginx:1.27-alpine</code> with <code>-d</code> and <code>-p 8080:80</code>.",
-      sampleCmd: "docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine",
-      hint: "Run <code>docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine</code>.",
+      group: "2. Intermediate: Containers & Debug",
+      id: "l4",
+      title: "4. Run, Create & Port Map",
+      badge: "Step 4",
+      heading: "Intermediate: Container Creation, Detached Run & Port Publishing",
+      body: "<code>docker create</code> prepares a container in <code>Created</code> state without starting it; <code>docker run</code> combines <code>create</code> + <code>start</code>. Use <code>-d</code> for background services, <code>--name</code> for deterministic addressing, and <code>-p host:container</code> to publish ports.",
+      whatToSee: "64-char container ID on <code>docker run -d</code>, <code>Up</code> status in <code>docker ps</code>, and port binding in <code>docker port web-edge</code>.",
+      nextSteps: "Inspect logs (<code>docker logs</code>), runtime JSON (<code>docker inspect</code>), and live metrics (<code>docker stats</code>).",
+      task: "Run <code>docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine && docker ps</code>.",
+      sampleCmd: "docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine && docker ps",
+      hint: "Run <code>docker run -d --name web-edge -p 8080:80 nginx:1.27-alpine && docker ps</code>.",
+      tokens: [
+        { tok: "-d (--detach)", desc: "Runs container in background and prints its full container ID." },
+        { tok: "-p 8080:80", desc: "Publishes container TCP port 80 on host port 8080 (use 127.0.0.1:8080:80 behind reverse proxies)." },
+        { tok: "--rm", desc: "Automatically deletes container and anonymous volumes when the container exits (ideal for one-off debug shells)." }
+      ],
       concepts: [
-        "<code>-p 127.0.0.1:8080:80</code> binds strictly to localhost so reverse proxies (Nginx/Cloudflare Tunnel) front the service safely.",
-        "Every container gets a thin writable copy-on-write layer on top of its image layers."
+        "<code>EXPOSE</code> in a Dockerfile is metadata documentation only—<code>-p</code> or <code>-P</code> actually publishes ports on the host.",
+        "<code>docker ps -a</code> shows stopped and created containers alongside running ones."
       ],
       check: (state) => state.containers.some(c => c.name === "web-edge" && c.status === "Up" && c.ports.includes("8080->80"))
     },
     {
-      group: "2. Containers & Lifecycle",
-      id: "l4",
-      title: "4. Logs, Inspect & Diff",
-      badge: "Step 4",
-      heading: "Inspect Logs, Metadata, Stats, Top & Filesystem Diff",
-      body: "Read stdout/stderr logs and inspect container runtime state without restarting the workload.",
-      whatToSee: "Timestamped startup/runtime log lines, plus container network IP, PID, and mounts in <code>docker inspect</code>.",
-      nextSteps: "<code>docker inspect &lt;name&gt;</code>, <code>docker stats --no-stream</code>, <code>docker top &lt;name&gt;</code>, <code>docker diff &lt;name&gt;</code>, <code>docker cp</code>",
-      task: "Inspect logs for <code>web-edge</code> with <code>docker logs web-edge</code>.",
-      sampleCmd: "docker logs --tail 20 web-edge",
-      hint: "Run <code>docker logs web-edge</code>.",
-      concepts: [
-        "<code>docker diff &lt;container&gt;</code> lists added (<code>A</code>), modified (<code>C</code>), and deleted (<code>D</code>) paths in the container's writable layer.",
-        "<code>docker stats --no-stream</code> prints a single CPU/memory/I/O snapshot."
-      ],
-      check: (state, lastCmd) => /^docker\s+(container\s+)?logs\b.*\bweb-edge\b/.test(lastCmd)
-    },
-    {
-      group: "2. Containers & Lifecycle",
+      group: "2. Intermediate: Containers & Debug",
       id: "l5",
-      title: "5. Exec, Pause & Lifecycle",
+      title: "5. Logs, Inspect & Port",
       badge: "Step 5",
-      heading: "Exec Commands & Control Container Lifecycle",
-      body: "Execute commands inside a running container's namespaces and practice lifecycle transitions.",
-      whatToSee: "Command output executed inside the target container (`nginx/1.27.3` or shell/process output).",
-      nextSteps: "<code>docker pause</code> / <code>unpause</code>, <code>docker stop</code> / <code>start</code> / <code>restart</code>, <code>docker kill</code>, <code>docker update</code>, <code>docker commit</code>",
-      task: "Execute a command inside <code>web-edge</code> using <code>docker exec web-edge nginx -v</code>.",
-      sampleCmd: "docker exec web-edge nginx -v",
-      hint: "Run <code>docker exec web-edge nginx -v</code>.",
-      concepts: [
-        "<code>docker stop</code> sends <code>SIGTERM</code> and waits (default 10s) before <code>SIGKILL</code>; <code>docker kill</code> sends <code>SIGKILL</code> (or custom signal via <code>-s</code>) immediately.",
-        "<code>docker container prune</code> removes stopped containers in bulk."
+      heading: "Intermediate: Tail Logs, Inspect JSON & Check Port Bindings",
+      body: "Inspect stdout/stderr streams with <code>docker logs</code>, extract IP/PID/mounts/restart state with <code>docker inspect</code>, and verify active NAT bindings with <code>docker port</code>.",
+      whatToSee: "Timestamped container log lines, JSON state block, and <code>80/tcp -&gt; 0.0.0.0:8080</code> port mapping.",
+      nextSteps: "Run commands inside the container with <code>docker exec</code> and inspect live CPU/MEM/PIDs with <code>docker stats</code> and <code>docker top</code>.",
+      task: "Run <code>docker logs --tail 20 web-edge && docker port web-edge</code>.",
+      sampleCmd: "docker logs --tail 20 web-edge && docker port web-edge",
+      hint: "Run <code>docker logs --tail 20 web-edge && docker port web-edge</code>.",
+      tokens: [
+        { tok: "--tail N", desc: "Limits initial log output to the last N lines before streaming (-f), avoiding multi-GB log dumps." },
+        { tok: "ReadonlyRootfs", desc: "Boolean in docker inspect HostConfig showing whether '/' is mounted read-only." }
       ],
-      check: (state, lastCmd) => /^docker\s+(container\s+)?exec\b.*\bweb-edge\b/.test(lastCmd)
+      concepts: [
+        "Use Go templates like <code>docker inspect -f '{{.State.Pid}}' web-edge</code> to extract specific fields cleanly in scripts.",
+        "Configure log rotation (<code>max-size</code>, <code>max-file</code>) in <code>/etc/docker/daemon.json</code> so JSON logs never fill root disks."
+      ],
+      check: (state, lastCmd) => /docker\s+(container\s+)?logs\b.*\bweb-edge\b/.test(lastCmd)
     },
     {
-      group: "3. Networks & Volumes",
+      group: "2. Intermediate: Containers & Debug",
       id: "l6",
-      title: "6. Network Subcommands",
+      title: "6. Exec, Stats, Top & Diff",
       badge: "Step 6",
-      heading: "Create, Inspect, Connect, Disconnect & Prune Networks",
-      body: "Create an isolated user-defined bridge network so containers get embedded DNS resolution by container name.",
-      whatToSee: "New network ID and <code>app-net</code> listed under <code>docker network ls</code> (Networks counter increments).",
-      nextSteps: "<code>docker network inspect app-net</code>, <code>docker network connect</code>, <code>docker network disconnect</code>, <code>docker network rm</code>, <code>prune</code>",
-      task: "Create network <code>app-net</code> with <code>docker network create app-net</code>.",
-      sampleCmd: "docker network create app-net",
-      hint: "Run <code>docker network create app-net</code>.",
+      heading: "Intermediate: Exec Inside Namespaces, Stats, Top & Layer Diff",
+      body: "<code>docker exec</code> spawns a new process inside the container's existing PID, mount, and network namespaces. <code>docker stats</code> streams resource metrics, <code>docker top</code> lists container processes, <code>docker diff</code> shows writable-layer changes, and <code>docker cp</code> copies files.",
+      whatToSee: "Command output inside <code>web-edge</code>, live CPU/memory metrics, and <code>C</code>/<code>A</code>/<code>D</code> filesystem diff markers.",
+      nextSteps: "Practice lifecycle state transitions (<code>pause</code>, <code>unpause</code>, <code>stop</code>, <code>start</code>, <code>restart</code>, <code>kill</code>, <code>rename</code>, <code>commit</code>).",
+      task: "Run <code>docker exec web-edge nginx -v && docker stats --no-stream && docker diff web-edge</code>.",
+      sampleCmd: "docker exec web-edge nginx -v && docker stats --no-stream && docker diff web-edge",
+      hint: "Run <code>docker exec web-edge nginx -v && docker stats --no-stream && docker diff web-edge</code>.",
+      tokens: [
+        { tok: "A / C / D (diff)", desc: "Added, Changed, or Deleted path in the container's writable overlay2 layer." },
+        { tok: "--no-stream", desc: "Prints a single docker stats snapshot and exits immediately." }
+      ],
       concepts: [
-        "<code>docker network connect &lt;net&gt; &lt;container&gt;</code> attaches a running container to an additional network without recreating it.",
-        "<code>docker network disconnect &lt;net&gt; &lt;container&gt;</code> detaches it cleanly."
+        "Minimal distroless containers lack <code>sh</code>/<code>bash</code>—debug them from the host via <code>nsenter -t &lt;PID&gt; -n</code> or ephemeral debug containers.",
+        "<code>docker cp web-edge:/etc/nginx/nginx.conf ./</code> copies files even from stopped containers."
+      ],
+      check: (state, lastCmd) => /docker\s+(container\s+)?exec\b.*\bweb-edge\b/.test(lastCmd)
+    },
+    {
+      group: "2. Intermediate: Containers & Debug",
+      id: "l7",
+      title: "7. Pause, Stop, Kill & Commit",
+      badge: "Step 7",
+      heading: "Intermediate: Container Lifecycle Signals & State Transitions",
+      body: "Understand the difference between <code>pause</code> (cgroups freezer), <code>stop</code> (graceful <code>SIGTERM</code> then <code>SIGKILL</code> after timeout), <code>kill</code> (immediate signal), <code>restart</code>, <code>rename</code>, and <code>commit</code>.",
+      whatToSee: "Container status transitioning cleanly between <code>Paused</code>, <code>Up</code>, and <code>Exited</code>.",
+      nextSteps: "Create user-defined bridge networks and inspect Docker's embedded DNS and network attachment.",
+      task: "Run <code>docker pause web-edge && docker unpause web-edge</code>.",
+      sampleCmd: "docker pause web-edge && docker unpause web-edge",
+      hint: "Run <code>docker pause web-edge && docker unpause web-edge</code>.",
+      tokens: [
+        { tok: "pause / unpause", desc: "Freezes/thaws all container processes via cgroup freezer without terminating them." },
+        { tok: "stop vs kill", desc: "<code>stop</code> sends SIGTERM and waits (default 10s) before SIGKILL; <code>kill</code> sends SIGKILL (or -s SIGNAL) immediately." }
+      ],
+      concepts: [
+        "Ensure your container's PID 1 handles <code>SIGTERM</code> (or use <code>--init</code> / tini) so shutdowns don't stall for 10 seconds.",
+        "Avoid building production images with <code>docker commit</code>—use reproducible Dockerfiles instead."
+      ],
+      check: (state) => state.usedPause
+    },
+
+    // --- TIER 3: ADVANCED ---
+    {
+      group: "3. Advanced: Networks & Storage",
+      id: "l8",
+      title: "8. Bridge Networks & Connect",
+      badge: "Step 8",
+      heading: "Advanced: User-Defined Networks, Embedded DNS & Connect/Disconnect",
+      body: "Unlike the legacy default <code>bridge</code> network, user-defined bridge networks provide automatic container-to-container DNS resolution by container name. Use <code>docker network connect</code> and <code>disconnect</code> to attach/detach running containers dynamically.",
+      whatToSee: "<code>app-net</code> created in <code>docker network ls</code>, inspected via <code>docker network inspect app-net</code>, and <code>web-edge</code> attached.",
+      nextSteps: "Provision persistent named volumes (<code>docker volume create</code>) and understand bind mounts vs tmpfs.",
+      task: "Run <code>docker network create app-net && docker network connect app-net web-edge && docker network inspect app-net</code>.",
+      sampleCmd: "docker network create app-net && docker network connect app-net web-edge && docker network inspect app-net",
+      hint: "Run <code>docker network create app-net && docker network connect app-net web-edge && docker network inspect app-net</code>.",
+      tokens: [
+        { tok: "127.0.0.11", desc: "Docker's embedded DNS server inside user-defined networks resolving container names and aliases." },
+        { tok: "network connect", desc: "Attaches a second virtual NIC (eth1) in the target network to a running container." }
+      ],
+      concepts: [
+        "Use <code>--internal</code> on backend networks (databases, Redis) so containers cannot initiate outbound internet connections.",
+        "Specify deterministic <code>--subnet</code> and <code>--gateway</code> ranges to avoid collisions with corporate LAN or WireGuard CIDRs."
       ],
       check: (state) => state.networks.some(n => n.name === "app-net")
     },
     {
-      group: "3. Networks & Volumes",
-      id: "l7",
-      title: "7. Volume Subcommands",
-      badge: "Step 7",
-      heading: "Create, Inspect, List, Prune & Remove Volumes",
-      body: "Provision a named volume and attach it to a container on your custom network so data outlives container recreation.",
-      whatToSee: "<code>redis-data</code> in <code>docker volume ls</code> (Named Volumes counter = 1) and <code>redis-cache</code> running on <code>app-net</code>.",
-      nextSteps: "<code>docker volume inspect redis-data</code>, <code>docker volume rm</code>, <code>docker volume prune</code>, <code>--mount</code> syntax",
-      task: "Create volume <code>redis-data</code> and start <code>redis-cache</code> on <code>app-net</code> with <code>-v redis-data:/data</code>.",
-      sampleCmd: "docker volume create redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine",
-      hint: "Create <code>redis-data</code> and run <code>redis-cache</code> with <code>-v redis-data:/data</code>.",
-      concepts: [
-        "<code>docker volume inspect &lt;vol&gt;</code> shows the host mountpoint and driver metadata.",
-        "<code>docker volume prune</code> cleans up unmounted volumes."
+      group: "3. Advanced: Networks & Storage",
+      id: "l9",
+      title: "9. Volumes, Bind & Tmpfs",
+      badge: "Step 9",
+      heading: "Advanced: Persistent Named Volumes & Storage Inspection",
+      body: "Containers are ephemeral—keep database/state files in <strong>named volumes</strong> (managed by Docker under <code>/var/lib/docker/volumes/</code>), <strong>bind mounts</strong> (host path), or <strong>tmpfs</strong> (in-memory only).",
+      whatToSee: "<code>redis-data</code> created, inspected with mountpoint path, and mounted into <code>redis-cache</code> on <code>app-net</code>.",
+      nextSteps: "Build custom multi-stage OCI images using <code>docker build</code> and <code>docker buildx</code>.",
+      task: "Run <code>docker volume create redis-data && docker volume inspect redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine</code>.",
+      sampleCmd: "docker volume create redis-data && docker volume inspect redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine",
+      hint: "Run <code>docker volume create redis-data && docker volume inspect redis-data && docker run -d --name redis-cache --network app-net -v redis-data:/data redis:7.2-alpine</code>.",
+      tokens: [
+        { tok: "-v vol:/path", desc: "Mounts a named Docker volume; populates empty volume from image directory on first run." },
+        { tok: "--mount type=...", desc: "Explicit key-value mount syntax supporting volume, bind, and tmpfs with clear error checking." }
       ],
-      check: (state) => state.volumes.includes("redis-data") && state.containers.some(c => c.name === "redis-cache" && c.network === "app-net" && c.mounts.includes("redis-data:/data"))
+      concepts: [
+        "<code>docker rm</code> does not delete named volumes unless <code>-v</code> is explicitly passed.",
+        "Use <code>:ro</code> (e.g., <code>-v ./nginx.conf:/etc/nginx/nginx.conf:ro</code>) for configuration bind mounts."
+      ],
+      check: (state) => state.volumes.includes("redis-data") && state.containers.some(c => c.name === "redis-cache" && c.mounts.includes("redis-data:/data"))
     },
     {
-      group: "4. Build & Compose",
-      id: "l8",
-      title: "8. Build & Buildx",
-      badge: "Step 8",
-      heading: "Build Images with docker build, buildx & builder",
-      body: "Build a tagged image from a build context and verify it appears in the local image list.",
-      whatToSee: "Build confirmation and <code>sre-api:1.0</code> appearing in <code>docker images</code>.",
-      nextSteps: "<code>docker buildx build --platform ...</code>, <code>docker buildx bake</code>, <code>docker buildx ls</code>, <code>docker builder prune</code>",
-      task: "Build <code>sre-api:1.0</code> using <code>docker build -t sre-api:1.0 .</code>.",
-      sampleCmd: "docker build -t sre-api:1.0 .",
-      hint: "Run <code>docker build -t sre-api:1.0 .</code>.",
+      group: "3. Advanced: Networks & Storage",
+      id: "l10",
+      title: "10. Build, Buildx & Cache",
+      badge: "Step 10",
+      heading: "Advanced: BuildKit Images, Multi-Arch Buildx & Builder Prune",
+      body: "<code>docker build</code> and <code>docker buildx build</code> execute Dockerfile stages with layer caching, secret mounts (<code>--secret</code>), and multi-architecture targets (<code>--platform linux/amd64,linux/arm64</code>).",
+      whatToSee: "BuildKit step output, <code>sre-api:1.0</code> registered in local images, and available builders listed in <code>docker buildx ls</code>.",
+      nextSteps: "Harden containers with read-only rootfs, cgroup memory/CPU limits, capability drops, and live <code>docker update</code>.",
+      task: "Run <code>docker build -t sre-api:1.0 . && docker buildx ls</code>.",
+      sampleCmd: "docker build -t sre-api:1.0 . && docker buildx ls",
+      hint: "Run <code>docker build -t sre-api:1.0 . && docker buildx ls</code>.",
+      tokens: [
+        { tok: "BuildKit", desc: "Modern parallelized Docker build engine supporting cache mounts, build secrets, and multi-platform manifests." },
+        { tok: "--load vs --push", desc: "<code>--load</code> imports single-arch buildx output into local daemon; <code>--push</code> pushes multi-arch manifest lists to registry." }
+      ],
       concepts: [
-        "<code>docker builder prune</code> reclaims BuildKit cache layers independently of image/container pruning.",
-        "<code>docker buildx ls</code> lists available BuildKit builders and supported platforms."
+        "Copy dependency manifests (<code>requirements.txt</code>, <code>go.mod</code>, <code>package-lock.json</code>) before source code so dependency layers stay cached.",
+        "Use multi-stage builds so compilers, headers, and build caches never ship in the production runtime image."
       ],
       check: (state) => state.images.some(img => img.repo === "sre-api" && img.tag === "1.0")
     },
     {
-      group: "4. Build & Compose",
-      id: "l9",
-      title: "9. Hardened Run & Stats",
-      badge: "Step 9",
-      heading: "Run Hardened Container & Inspect Resource Usage",
-      body: "Apply runtime guardrails—read-only root filesystem, memory limit, and restart policy—then inspect with <code>docker inspect</code> or <code>docker stats</code>.",
-      whatToSee: "Running <code>sre-api</code> container with <code>ReadonlyRootfs: true</code>, <code>Memory: \"256m\"</code>, and <code>RestartPolicy: unless-stopped</code>.",
-      nextSteps: "<code>docker stats</code>, <code>docker update --memory</code>, <code>--tmpfs</code>, <code>--cap-drop ALL</code>, <code>--user</code>",
-      task: "Run <code>sre-api</code> from <code>sre-api:1.0</code> on <code>app-net</code> with <code>--read-only</code>, <code>-m 256m</code>, and <code>--restart unless-stopped</code>.",
-      sampleCmd: "docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0",
-      hint: "Run <code>docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0</code>.",
-      concepts: [
-        "Without <code>-m</code> (memory limit), a memory leak in one container can trigger the Linux OOM killer against critical host daemons.",
-        "<code>--read-only</code> blocks runtime binary tampering inside the container filesystem."
+      group: "3. Advanced: Networks & Storage",
+      id: "l11",
+      title: "11. Hardening & Live Update",
+      badge: "Step 11",
+      heading: "Advanced: Resource Caps, Read-Only Rootfs & Live docker update",
+      body: "Production SRE containers enforce cgroup memory/CPU limits, read-only root filesystems (<code>--read-only</code>), non-root users, and restart policies. You can also adjust limits on a running container via <code>docker update</code>.",
+      whatToSee: "<code>sre-api</code> running with <code>--read-only</code> and <code>256m</code> memory cap, then updated live to <code>512m</code>.",
+      nextSteps: "Orchestrate multi-container stacks with <code>docker compose</code>.",
+      task: "Run <code>docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0 && docker update -m 512m sre-api</code>.",
+      sampleCmd: "docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0 && docker update -m 512m sre-api",
+      hint: "Run <code>docker run -d --name sre-api --network app-net --read-only -m 256m --restart unless-stopped sre-api:1.0 && docker update -m 512m sre-api</code>.",
+      tokens: [
+        { tok: "--read-only", desc: "Mounts container root filesystem read-only; pair with --tmpfs /tmp for ephemeral scratch files." },
+        { tok: "unless-stopped", desc: "Restarts container automatically on crash or daemon reboot unless manually stopped." },
+        { tok: "docker update", desc: "Dynamically updates cgroup memory/CPU limits or restart policy on an existing container." }
       ],
-      check: (state) => state.containers.some(c => c.name === "sre-api" && c.readOnly && c.memory === "256m" && c.restart === "unless-stopped")
-    },
-    {
-      group: "4. Build & Compose",
-      id: "l10",
-      title: "10. Docker Compose CLI",
-      badge: "Step 10",
-      heading: "Practice docker compose Subcommands",
-      body: "Bring up and inspect multi-service stacks using <code>docker compose</code> subcommands.",
-      whatToSee: "Started Compose services on <code>docker compose up -d</code> and active service rows in <code>docker compose ps</code>.",
-      nextSteps: "<code>docker compose logs</code>, <code>docker compose config</code>, <code>docker compose exec</code>, <code>docker compose down</code>",
-      task: "Run <code>docker compose up -d</code> and then <code>docker compose ps</code>.",
-      sampleCmd: "docker compose up -d && docker compose ps",
-      hint: "Run <code>docker compose up -d && docker compose ps</code>.",
       concepts: [
-        "<code>docker compose config</code> validates and renders the merged Compose specification.",
-        "<code>docker compose down</code> stops and removes Compose networks/containers (add <code>-v</code> to also remove volumes)."
+        "Set <code>--pids-limit</code> alongside <code>-m</code> to protect the host kernel from fork bombs inside a container.",
+        "Drop unneeded Linux capabilities with <code>--cap-drop ALL</code> and add back only what is required."
+      ],
+      check: (state) => state.containers.some(c => c.name === "sre-api" && c.readOnly && c.memory === "512m")
+    },
+
+    // --- TIER 4: GOD LEVEL / ORCHESTRATION & SRE OPS ---
+    {
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l12",
+      title: "12. Compose Config, Up & Logs",
+      badge: "Step 12",
+      heading: "GOD Level: Multi-Service Stacks with docker compose",
+      body: "<code>docker compose</code> manages multi-container applications declaratively. Validate merged YAML with <code>compose config</code>, launch in background with <code>compose up -d</code>, and inspect with <code>compose ps</code> and <code>compose logs</code>.",
+      whatToSee: "Rendered YAML config, created network + started services, and running Compose container table.",
+      nextSteps: "Practice <code>docker compose exec</code> and clean stack teardown with <code>docker compose down</code>.",
+      task: "Run <code>docker compose config && docker compose up -d && docker compose ps</code>.",
+      sampleCmd: "docker compose config && docker compose up -d && docker compose ps",
+      hint: "Run <code>docker compose config && docker compose up -d && docker compose ps</code>.",
+      tokens: [
+        { tok: "compose config", desc: "Resolves variable interpolation, profiles, and override files into canonical YAML." },
+        { tok: "compose up -d", desc: "Creates networks/volumes and starts/recreates only services whose config or image changed." }
+      ],
+      concepts: [
+        "Use <code>depends_on</code> with <code>condition: service_healthy</code> and real <code>HEALTHCHECK</code> probes so apps wait for DB readiness.",
+        "<code>docker compose down -v</code> removes named volumes declared in the Compose file—omit <code>-v</code> when preserving data."
       ],
       check: (state) => state.composeStacks.length > 0
     },
     {
-      group: "5. Swarm & Cluster Ops",
-      id: "l11",
-      title: "11. Swarm, Service & Node",
-      badge: "Step 11",
-      heading: "Practice Swarm Mode Subcommands",
-      body: "Initialize a Swarm manager and deploy a replicated service.",
-      whatToSee: "Swarm initialized message and <code>edge-svc</code> service created with <code>2/2</code> replicas.",
-      nextSteps: "<code>docker service ls</code>, <code>docker service scale edge-svc=4</code>, <code>docker service rollback</code>, <code>docker node ls</code>",
-      task: "Initialize Swarm (<code>docker swarm init</code>) and create a service (<code>docker service create --name edge-svc --replicas 2 nginx:1.27-alpine</code>).",
-      sampleCmd: "docker swarm init && docker service create --name edge-svc --replicas 2 nginx:1.27-alpine",
-      hint: "Run <code>docker swarm init && docker service create --name edge-svc --replicas 2 nginx:1.27-alpine</code>.",
-      concepts: [
-        "<code>docker service scale edge-svc=4</code> adjusts desired replicas across Swarm nodes.",
-        "<code>docker service rollback edge-svc</code> reverts to the previous service spec."
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l13",
+      title: "13. Compose Exec & Down",
+      badge: "Step 13",
+      heading: "GOD Level: Service Exec & Teardown (docker compose down)",
+      body: "Run one-off commands inside a Compose service by service name (<code>docker compose exec web ...</code>) and tear down ephemeral Compose resources cleanly with <code>docker compose down</code>.",
+      whatToSee: "Command output inside Compose service and clean removal of Compose containers and default network.",
+      nextSteps: "Initialize Docker Swarm mode and inspect cluster nodes and join tokens.",
+      task: "Run <code>docker compose logs && docker compose down</code>.",
+      sampleCmd: "docker compose logs && docker compose down",
+      hint: "Run <code>docker compose logs && docker compose down</code>.",
+      tokens: [
+        { tok: "compose down", desc: "Stops and removes containers and networks created by 'compose up'." }
       ],
-      check: (state) => state.swarmActive && state.services.some(s => s.name === "edge-svc")
+      concepts: [
+        "<code>docker compose run --rm &lt;service&gt; &lt;cmd&gt;</code> launches a fresh one-off container for migrations or maintenance tasks.",
+        "Use <code>--remove-orphans</code> on <code>up</code> or <code>down</code> after renaming/removing services in <code>compose.yaml</code>."
+      ],
+      check: (state) => state.composeDownTested
     },
     {
-      group: "5. Swarm & Cluster Ops",
-      id: "l12",
-      title: "12. Configs & Secrets",
-      badge: "Step 12",
-      heading: "Practice docker config & docker secret Subcommands",
-      body: "Create and list Swarm configs and secrets for configuration and credential separation.",
-      whatToSee: "Generated IDs for <code>app_cfg</code> and <code>db_pass</code> (visible in <code>ls</code>, never plaintext secret values).",
-      nextSteps: "<code>docker config ls</code> / <code>inspect</code> / <code>rm</code>, <code>docker secret ls</code> / <code>inspect</code> / <code>rm</code>",
-      task: "Create a config (<code>docker config create app_cfg -</code>) and a secret (<code>docker secret create db_pass -</code>).",
-      sampleCmd: "docker config create app_cfg - && docker secret create db_pass -",
-      hint: "Run <code>docker config create app_cfg - && docker secret create db_pass -</code>.",
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l14",
+      title: "14. Swarm Init, Nodes & Tokens",
+      badge: "Step 14",
+      heading: "GOD Level: Swarm Cluster Init, Raft Managers & Node Ops",
+      body: "<code>docker swarm init</code> turns a Docker Engine into a Swarm manager using Raft consensus. Inspect cluster nodes with <code>docker node ls</code> and retrieve worker/manager join tokens via <code>docker swarm join-token</code>.",
+      whatToSee: "Manager node status <code>Ready / Active / Leader</code> in <code>docker node ls</code> and join command output.",
+      nextSteps: "Deploy replicated services, scale tasks, and perform zero-downtime rolling updates and rollbacks.",
+      task: "Run <code>docker swarm init && docker node ls && docker swarm join-token worker</code>.",
+      sampleCmd: "docker swarm init && docker node ls && docker swarm join-token worker",
+      hint: "Run <code>docker swarm init && docker node ls && docker swarm join-token worker</code>.",
+      tokens: [
+        { tok: "Leader (Raft)", desc: "Active Swarm manager coordinating cluster state and task scheduling across nodes." },
+        { tok: "2377/tcp", desc: "Cluster management and Raft control-plane port (alongside 7946 gossip and 4789 VXLAN overlay)." }
+      ],
       concepts: [
-        "Secrets are encrypted at rest in Raft logs and mounted into tmpfs (<code>/run/secrets/&lt;name&gt;</code>) inside Swarm containers.",
-        "<code>docker secret inspect</code> never reveals the plaintext secret value."
+        "Run an odd number of managers (3 or 5) in production Swarm clusters for fault-tolerant Raft quorum.",
+        "Drain a node before host maintenance with <code>docker node update --availability drain &lt;node&gt;</code>."
+      ],
+      check: (state) => state.swarmActive
+    },
+    {
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l15",
+      title: "15. Services, Scale & Rollback",
+      badge: "Step 15",
+      heading: "GOD Level: Replicated Services, Scaling & Rollbacks",
+      body: "Deploy declarative services with <code>docker service create</code>, scale replicas dynamically with <code>docker service scale</code>, inspect task placement with <code>docker service ps</code>, and revert bad deploys with <code>docker service rollback</code>.",
+      whatToSee: "<code>edge-svc</code> created, scaled to <code>4/4</code> replicas, and rolled back cleanly.",
+      nextSteps: "Manage Swarm configs and encrypted secrets (<code>docker config</code> & <code>docker secret</code>).",
+      task: "Run <code>docker service create --name edge-svc --replicas 2 nginx:1.27-alpine && docker service scale edge-svc=4 && docker service ls</code>.",
+      sampleCmd: "docker service create --name edge-svc --replicas 2 nginx:1.27-alpine && docker service scale edge-svc=4 && docker service ls",
+      hint: "Run <code>docker service create --name edge-svc --replicas 2 nginx:1.27-alpine && docker service scale edge-svc=4 && docker service ls</code>.",
+      tokens: [
+        { tok: "replicated 4/4", desc: "Desired vs running task count reconciled continuously by the Swarm scheduler." },
+        { tok: "service rollback", desc: "Reverts service image/env/config spec back to the immediately preceding revision." }
+      ],
+      concepts: [
+        "Use <code>--update-parallelism 1 --update-delay 10s --update-failure-action rollback</code> for safe progressive rollouts.",
+        "Overlay networks (<code>docker network create -d overlay --opt encrypted</code>) encrypt east-west traffic between Swarm nodes."
+      ],
+      check: (state) => state.services.some(s => s.name === "edge-svc" && String(s.replicas) === "4")
+    },
+    {
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l16",
+      title: "16. Configs & Secrets",
+      badge: "Step 16",
+      heading: "GOD Level: Swarm Configs & Encrypted Secrets",
+      body: "<code>docker config</code> stores non-sensitive configuration files mounted into containers; <code>docker secret</code> stores sensitive credentials encrypted in the Raft log and mounted into an in-memory <code>tmpfs</code> at <code>/run/secrets/&lt;name&gt;</code>.",
+      whatToSee: "Created config and secret IDs listed in <code>ls</code> without exposing plaintext secret contents in <code>inspect</code>.",
+      nextSteps: "Audit system disk usage and execute safe multi-subsystem pruning.",
+      task: "Run <code>docker config create app_cfg - && docker secret create db_pass - && docker secret ls</code>.",
+      sampleCmd: "docker config create app_cfg - && docker secret create db_pass - && docker secret ls",
+      hint: "Run <code>docker config create app_cfg - && docker secret create db_pass - && docker secret ls</code>.",
+      tokens: [
+        { tok: "/run/secrets/<name>", desc: "In-memory tmpfs path inside tasks where Swarm decrypts and mounts granted secrets." },
+        { tok: "Raft at-rest encryption", desc: "Secrets are encrypted inside the Swarm Raft log and never written unencrypted to node disks." }
+      ],
+      concepts: [
+        "Rotate secrets by creating a new versioned secret (<code>db_pass_v2</code>) and updating the service with <code>--secret-rm db_pass --secret-add db_pass_v2</code>.",
+        "Never pass database passwords or API keys via plain <code>ENV</code> variables in Dockerfiles."
       ],
       check: (state) => state.configs.includes("app_cfg") && state.secrets.includes("db_pass")
     },
     {
-      group: "5. Swarm & Cluster Ops",
-      id: "l13",
-      title: "13. System DF & Prune",
-      badge: "Step 13",
-      heading: "Audit System Usage & Prune Unused Resources",
-      body: "Remove unneeded containers and inspect disk breakdown across Images, Containers, Local Volumes, and Build Cache.",
-      whatToSee: "<code>web-edge</code> removed and total/reclaimable sizes displayed by <code>docker system df</code>.",
-      nextSteps: "<code>docker system prune -f --filter \"until=168h\"</code>, <code>docker system events</code>, <code>docker container prune</code>",
-      task: "Remove <code>web-edge</code> (<code>docker rm -f web-edge</code>) and run <code>docker system df</code>.",
-      sampleCmd: "docker rm -f web-edge && docker system df",
-      hint: "Run <code>docker rm -f web-edge && docker system df</code>.",
-      concepts: [
-        "<code>docker system prune -a</code> removes all unused images (not just dangling ones) and build cache.",
-        "Always verify running workloads before pruning."
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l17",
+      title: "17. System Events & DF",
+      badge: "Step 17",
+      heading: "GOD Level: Daemon Event Stream & Disk Audit (system df)",
+      body: "<code>docker system events</code> streams real-time daemon lifecycle events (start, die, oom, health_status), while <code>docker system df -v</code> breaks down disk usage across Images, Containers, Local Volumes, and Build Cache.",
+      whatToSee: "Reclaimable disk percentages across all four Docker storage categories and daemon event entries.",
+      nextSteps: "Practice surgical cleanup across <code>container</code>, <code>image</code>, <code>volume</code>, <code>network</code>, <code>builder</code>, and <code>system prune</code>.",
+      task: "Run <code>docker system df && docker system events</code>.",
+      sampleCmd: "docker system df && docker system events",
+      hint: "Run <code>docker system df && docker system events</code>.",
+      tokens: [
+        { tok: "RECLAIMABLE", desc: "Disk space held by stopped containers, unreferenced image layers, or unused build cache." },
+        { tok: "oom / die events", desc: "Critical kernel/container lifecycle events for incident alerting and postmortems." }
       ],
-      check: (state, lastCmd) => !state.containers.some(c => c.name === "web-edge") && /docker\s+system\s+df/.test(lastCmd)
+      concepts: [
+        "Check exit code <code>137</code> (<code>128 + 9</code>) in <code>docker inspect</code>—it indicates <code>SIGKILL</code>, commonly caused by the Linux cgroup OOM killer.",
+        "Monitor <code>/var/lib/docker</code> disk usage so image pulls or container logs never exhaust host storage."
+      ],
+      check: (state, lastCmd) => /docker\s+system\s+df/.test(lastCmd)
+    },
+    {
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l18",
+      title: "18. Surgical Prune & Cleanup",
+      badge: "Step 18",
+      heading: "GOD Level: Targeted vs Global Prune & Retention Filters",
+      body: "Clean up stale resources surgically with <code>docker container prune</code>, <code>image prune</code>, <code>network prune</code>, <code>volume prune</code>, <code>builder prune</code>, or globally with <code>docker system prune --filter \"until=168h\"</code>.",
+      whatToSee: "Removed stopped containers and reclaimed build cache without disrupting active running containers.",
+      nextSteps: "Practice <code>docker rm -f</code> and final end-to-end verification.",
+      task: "Run <code>docker builder prune -f && docker system prune -f</code>.",
+      sampleCmd: "docker builder prune -f && docker system prune -f",
+      hint: "Run <code>docker builder prune -f && docker system prune -f</code>.",
+      tokens: [
+        { tok: "--filter \"until=168h\"", desc: "Restricts pruning to artifacts older than 7 days so recent rollback images remain cached." },
+        { tok: "system prune -a", desc: "Removes all unused images (not just untagged dangling layers)—use carefully." }
+      ],
+      concepts: [
+        "<code>docker system prune</code> omits named volumes by default unless <code>--volumes</code> is explicitly added.",
+        "Always check <code>docker ps -a</code> before running automated cleanup cron jobs."
+      ],
+      check: (state) => state.usedPrune
+    },
+    {
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l19",
+      title: "19. Container Rename & Export",
+      badge: "Step 19",
+      heading: "GOD Level: Container Rename & Filesystem Export",
+      body: "Rename running containers cleanly with <code>docker rename</code> and snapshot a container's root filesystem to a tar archive for forensic inspection with <code>docker export</code>.",
+      whatToSee: "Renamed container in <code>docker ps</code> and exported filesystem tarball confirmation.",
+      nextSteps: "Complete Step 20 for final cleanup and cluster state verification.",
+      task: "Run <code>docker rename web-edge edge-proxy && docker export edge-proxy -o edge-fs.tar</code>.",
+      sampleCmd: "docker rename web-edge edge-proxy && docker export edge-proxy -o edge-fs.tar",
+      hint: "Run <code>docker rename web-edge edge-proxy && docker export edge-proxy -o edge-fs.tar</code>.",
+      tokens: [
+        { tok: "docker rename", desc: "Updates container name and embedded DNS alias without restarting the process." },
+        { tok: "docker export", desc: "Streams a flat tar archive of the container's current merged root filesystem." }
+      ],
+      concepts: [
+        "<code>docker export</code> does not include volume mounts or image layer history—only the container's rootfs.",
+        "Forensic exports are useful when preserving a compromised or misbehaving container's filesystem before terminating it."
+      ],
+      check: (state) => state.containers.some(c => c.name === "edge-proxy")
+    },
+    {
+      group: "4. GOD Level: Compose, Swarm & SRE",
+      id: "l20",
+      title: "20. Final Triage & Teardown",
+      badge: "Step 20",
+      heading: "GOD Level: End-to-End SRE Verification & Clean Teardown",
+      body: "Remove the temporary proxy container with <code>docker rm -f edge-proxy</code> and run a final <code>docker ps -a && docker system df</code> check to verify clean host state.",
+      whatToSee: "<code>edge-proxy</code> removed, hardened <code>sre-api</code> and <code>redis-cache</code> still running cleanly, and updated disk footprint.",
+      nextSteps: "Explore the DNS, Git, WireGuard, and Redis Sentinel labs in your toolkit.",
+      task: "Run <code>docker rm -f edge-proxy && docker ps -a && docker system df</code>.",
+      sampleCmd: "docker rm -f edge-proxy && docker ps -a && docker system df",
+      hint: "Run <code>docker rm -f edge-proxy && docker ps -a && docker system df</code>.",
+      tokens: [
+        { tok: "docker rm -f", desc: "Sends SIGKILL to a running container and removes its writable layer immediately." }
+      ],
+      concepts: [
+        "Prefer graceful <code>docker stop</code> followed by <code>docker rm</code> in production so databases and workers flush state cleanly.",
+        "Combine container limits, read-only filesystems, custom networks, and structured healthchecks for resilient production deployments."
+      ],
+      check: (state, lastCmd) => !state.containers.some(c => c.name === "edge-proxy") && /docker\s+system\s+df/.test(lastCmd)
     }
   ];
 
@@ -516,13 +737,16 @@ window.REF_DOCS = [];
       ],
       volumes: [],
       composeStacks: [],
+      composeDownTested: false,
       swarmActive: false,
       services: [],
       nodes: [{ id: "nd1001a", hostname: "ubuntu-lab", status: "Ready", availability: "Active", manager: "Leader" }],
       configs: [],
       secrets: [],
       contexts: [{ name: "default", endpoint: "unix:///var/run/docker.sock", current: true }],
-      authUser: ""
+      authUser: "",
+      usedPause: false,
+      usedPrune: false
     };
   }
 
@@ -638,6 +862,10 @@ window.REF_DOCS = [];
     const isDone = completed.has(l.id);
     const pane = document.getElementById("lesson-pane");
 
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
     pane.innerHTML = `
       <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
       <h2>${l.heading}</h2>
@@ -660,6 +888,12 @@ window.REF_DOCS = [];
           <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
         </div>
       </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
 
       <div class="concept-card">
         <h4>SRE Key Takeaways</h4>
@@ -774,7 +1008,7 @@ window.REF_DOCS = [];
     if (op === "logs") {
       const c = findContainer(pos[pos.length - 1]);
       if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos.join(" "))}</span>`); return; }
-      printLine(`<span class="t-dim">2026-12-10T15:00:00Z [info] ${esc(c.name)} (${esc(c.image)}) active on ${esc(c.network)} (${c.ip})</span>`);
+      printLine(`<span class="t-dim">2026-12-11T12:10:00Z [info] ${esc(c.name)} (${esc(c.image)}) active on ${esc(c.network)} (${c.ip})</span>`);
       return;
     }
 
@@ -804,7 +1038,7 @@ window.REF_DOCS = [];
     if (op === "port") {
       const c = findContainer(pos[0]);
       if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos[0] || "")}</span>`); return; }
-      printLine(c.ports === "-" ? "(no port mappings)" : `80/tcp -> 0.0.0.0:8080`);
+      printLine(c.ports === "-" ? "(no port mappings)" : `80/tcp -&gt; 0.0.0.0:8080`);
       return;
     }
 
@@ -816,7 +1050,7 @@ window.REF_DOCS = [];
     }
 
     if (op === "cp") {
-      printLine(`<span class="t-ok">Copied ${esc(pos.join(" -> "))}</span>`);
+      printLine(`<span class="t-ok">Copied ${esc(pos.join(" -&gt; "))}</span>`);
       return;
     }
 
@@ -825,7 +1059,7 @@ window.REF_DOCS = [];
       if (!c) { printLine(`<span class="t-err">Error: No such container: ${esc(pos.join(" "))}</span>`); return; }
       if (op === "stop" || op === "kill") c.status = "Exited";
       else if (op === "start" || op === "restart" || op === "unpause") c.status = "Up";
-      else if (op === "pause") c.status = "Paused";
+      else if (op === "pause") { c.status = "Paused"; state.usedPause = true; }
       printLine(esc(c.name));
       return;
     }
@@ -845,6 +1079,7 @@ window.REF_DOCS = [];
     }
 
     if (op === "prune") {
+      state.usedPrune = true;
       const before = state.containers.length;
       state.containers = state.containers.filter(c => c.status === "Up");
       printLine(`<span class="t-ok">Removed ${before - state.containers.length} stopped container(s).</span>`);
@@ -925,7 +1160,7 @@ window.REF_DOCS = [];
       const existing = state.images.find(i => i.repo === dstRepo && i.tag === dstTag);
       if (existing) existing.id = src.id;
       else state.images.push({ repo: dstRepo, tag: dstTag, id: src.id, size: src.size });
-      printLine(`<span class="t-ok">Tagged ${esc(pos[0])} -> ${esc(dstRepo)}:${esc(dstTag)}</span>`);
+      printLine(`<span class="t-ok">Tagged ${esc(pos[0])} -&gt; ${esc(dstRepo)}:${esc(dstTag)}</span>`);
       return;
     }
 
@@ -971,6 +1206,7 @@ window.REF_DOCS = [];
     }
 
     if (op === "prune") {
+      state.usedPrune = true;
       printLine(`<span class="t-ok">Pruned unused images (simulated).</span>`);
       return;
     }
@@ -1020,6 +1256,7 @@ window.REF_DOCS = [];
       return;
     }
     if (op === "prune") {
+      state.usedPrune = true;
       printLine(`<span class="t-ok">Pruned unused networks.</span>`);
       return;
     }
@@ -1056,6 +1293,7 @@ window.REF_DOCS = [];
       return;
     }
     if (op === "prune") {
+      state.usedPrune = true;
       const used = new Set(state.containers.flatMap(c => c.mounts.map(m => m.split(":")[0])));
       const before = state.volumes.length;
       state.volumes = state.volumes.filter(v => used.has(v));
@@ -1072,15 +1310,16 @@ window.REF_DOCS = [];
       return;
     }
     if (op === "ps") {
-      printLine(`NAME              IMAGE                SERVICE   STATUS          PORTS\ncompose-web-1     nginx:1.27-alpine    web       Up 10 seconds   0.0.0.0:8081->80/tcp\ncompose-db-1      redis:7.2-alpine     db        Up 10 seconds`);
+      printLine(`NAME              IMAGE                SERVICE   STATUS          PORTS\ncompose-web-1     nginx:1.27-alpine    web       Up 10 seconds   0.0.0.0:8081-&gt;80/tcp\ncompose-db-1      redis:7.2-alpine     db        Up 10 seconds`);
       return;
     }
     if (op === "logs") {
-      printLine(`<span class="t-dim">compose-web-1  | 2026-12-10T15:01:00Z ready\ncompose-db-1   | 2026-12-10T15:01:01Z Ready to accept connections</span>`);
+      printLine(`<span class="t-dim">compose-web-1  | 2026-12-11T12:12:00Z ready\ncompose-db-1   | 2026-12-11T12:12:01Z Ready to accept connections</span>`);
       return;
     }
     if (op === "down") {
       state.composeStacks = [];
+      state.composeDownTested = true;
       printLine(`<span class="t-ok">[+] Running 2/2\n ✔ Container compose-web-1      Removed\n ✔ Container compose-db-1       Removed\n ✔ Network docker-lab_default   Removed</span>`);
       return;
     }
@@ -1097,6 +1336,11 @@ window.REF_DOCS = [];
       if (op === "init") {
         state.swarmActive = true;
         printLine(`<span class="t-ok">Swarm initialized: current node (${state.nodes[0].id}) is now a manager.</span>`);
+        return;
+      }
+      if (op === "join-token") {
+        const role = pos[0] || "worker";
+        printLine(`To add a ${esc(role)} to this swarm, run:\n    docker swarm join --token SWMTKN-1-49nj1cmql0jkz5s954yi3oex3nedyz0fb0xx14ie39trti4wxv-8vxv8rssmk743ojnwacrr2e7c 203.0.113.10:2377`);
         return;
       }
       if (op === "leave") {
@@ -1281,6 +1525,7 @@ window.REF_DOCS = [];
         return;
       }
       if (op === "prune") {
+        state.usedPrune = true;
         printLine(`<span class="t-ok">Build cache pruned (simulated).</span>`);
         return;
       }
@@ -1305,10 +1550,11 @@ window.REF_DOCS = [];
         return;
       }
       if (op === "events") {
-        printLine(`<span class="t-dim">2026-12-10T15:02:00.123Z container start (simulated daemon event stream)</span>`);
+        printLine(`<span class="t-dim">2026-12-11T12:12:00.123Z container start (simulated daemon event stream)</span>`);
         return;
       }
       if (op === "prune") {
+        state.usedPrune = true;
         const before = state.containers.length;
         state.containers = state.containers.filter(c => c.status === "Up");
         printLine(`<span class="t-ok">Deleted ${before - state.containers.length} stopped container(s) and reclaimed build cache.</span>`);
@@ -1421,8 +1667,8 @@ window.REF_DOCS = [];
     renderLesson();
   };
 
-  printLine(`<span class="t-info">Welcome to the Interactive Docker SRE Lab!</span>`);
-  printLine(`<span class="t-dim">Follow the 13-step learning path on the left: see what to start with, what output to look for, and which commands or flags to try next.</span>\n`);
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive Docker SRE Lab!</span>`);
+  printLine(`<span class="t-dim">20 progressive steps covering daemon/contexts, images/history/save, run/ports/logs/inspect/exec/stats/diff, pause/signals, networks/volumes, BuildKit/buildx, hardening/update, Compose, Swarm/services/configs/secrets, and surgical pruning.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
