@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive ip Lab — Beginner to GOD Level Linux Networking</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:230px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="ip command lab lessons">
+    <div class="hdr">
+      <h1>ip lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 16</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux iproute2 state">
+      <div class="stat-pill"><span>Interfaces</span><strong id="st-links">3</strong></div>
+      <div class="stat-pill"><span>Routes</span><strong id="st-routes">2</strong></div>
+      <div class="stat-pill"><span>Neighbors</span><strong id="st-neighs">2</strong></div>
+      <div class="stat-pill"><span>Namespaces</span><strong id="st-ns">0</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/iproute2-lab (beginner -&gt; god ip sim)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@net:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type ip link / addr / route / rule / neigh / tuntap / netns command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    // --- BEGINNER ---
+    {
+      group: "1. Beginner: Links & Addresses",
+      id: "n1",
+      title: "1. Link Brief & Address Show",
+      badge: "Step 1",
+      heading: "Beginner: Inspect Interfaces (ip link) & IP Addresses (ip addr)",
+      body: "<code>ip</code> replaces legacy <code>ifconfig</code>, <code>route</code>, and <code>arp</code>. Start with <code>ip -br link</code> and <code>ip -br addr</code> for concise state + IP overviews, or <code>ip addr show</code> for full MTU, flags, and MAC details.",
+      whatToSee: "Interface names (<code>lo</code>, <code>eth0</code>), operational state (<code>UP</code> / <code>UNKNOWN</code>), MAC address, MTU (<code>1500</code>), and assigned CIDRs.",
+      nextSteps: "Add/delete IP addresses with <code>ip addr add</code> and <code>ip addr del</code>.",
+      task: "Run <code>ip -br link && ip -br addr</code>.",
+      sampleCmd: "ip -br link && ip -br addr",
+      hint: "Run <code>ip -br link && ip -br addr</code>.",
+      tokens: [
+        { tok: "-br (--brief)", desc: "Formats ip link/addr/neigh output into compact aligned columns." },
+        { tok: "LOWER_UP", desc: "Physical/lower-layer link carrier is detected." },
+        { tok: "mtu 1500", desc: "Maximum Transmission Unit in bytes on the interface." }
+      ],
+      concepts: [
+        "An interface can be administratively <code>UP</code> while showing <code>NO-CARRIER</code> if the physical link or peer is down.",
+        "<code>ip a</code> is the standard shorthand for <code>ip address show</code>."
+      ],
+      check: (state, lastCmd) => /ip\s+(-br\s+)?(link|addr|a)\b/.test(lastCmd)
+    },
+    {
+      group: "1. Beginner: Links & Addresses",
+      id: "n2",
+      title: "2. Add & Delete IP Addresses",
+      badge: "Step 2",
+      heading: "Beginner: Assign & Remove CIDR Addresses (ip addr add/del)",
+      body: "Assign IPv4/IPv6 addresses with subnet masks using <code>ip addr add &lt;ip/cidr&gt; dev &lt;iface&gt;</code> and remove them with <code>ip addr del</code>.",
+      whatToSee: "New CIDR (such as <code>10.200.0.1/24</code>) appears in <code>ip -br addr</code> on <code>eth0</code>.",
+      nextSteps: "Bring interfaces up/down and tune MTU with <code>ip link set</code>.",
+      task: "Run <code>ip addr add 10.200.0.1/24 dev eth0 && ip -br addr</code>.",
+      sampleCmd: "ip addr add 10.200.0.1/24 dev eth0 && ip -br addr",
+      hint: "Run <code>ip addr add 10.200.0.1/24 dev eth0 && ip -br addr</code>.",
+      tokens: [
+        { tok: "dev eth0", desc: "Specifies the target network interface device." },
+        { tok: "scope global", desc: "Address is globally routable across networks (vs link or host scope)." }
+      ],
+      concepts: [
+        "A single interface can hold multiple secondary IP addresses simultaneously.",
+        "Changes made with <code>ip addr</code> are runtime kernel state unless persisted via network configuration."
+      ],
+      check: (state) => state.links.some(l => l.name === "eth0" && l.addrs.includes("10.200.0.1/24"))
+    },
+    {
+      group: "1. Beginner: Links & Addresses",
+      id: "n3",
+      title: "3. Link Up/Down & MTU",
+      badge: "Step 3",
+      heading: "Beginner: Toggle Link State & Adjust MTU (ip link set)",
+      body: "Use <code>ip link set dev &lt;if&gt; up|down</code> to change administrative link state and <code>mtu &lt;bytes&gt;</code> to adjust maximum payload size (e.g., <code>1420</code> for WireGuard overlays).",
+      whatToSee: "Updated MTU value and link state in <code>ip link show</code>.",
+      nextSteps: "Move to Intermediate routing: inspect and modify the main routing table with <code>ip route</code>.",
+      task: "Run <code>ip link set dev eth0 mtu 1420 && ip link show eth0</code>.",
+      sampleCmd: "ip link set dev eth0 mtu 1420 && ip link show eth0",
+      hint: "Run <code>ip link set dev eth0 mtu 1420 && ip link show eth0</code>.",
+      tokens: [
+        { tok: "mtu 1420", desc: "Sets interface MTU to 1420 bytes to accommodate tunnel/encapsulation headers." },
+        { tok: "up / down", desc: "Enables or disables administrative state of the interface." }
+      ],
+      concepts: [
+        "MTU mismatches between underlay and overlay interfaces cause packet drops or fragmentation issues.",
+        "Always check <code>ip link show</code> after changing MTU or link state."
+      ],
+      check: (state) => state.links.some(l => l.name === "eth0" && l.mtu === 1420)
+    },
+
+    // --- INTERMEDIATE ---
+    {
+      group: "2. Intermediate: Routes & Neighbors",
+      id: "n4",
+      title: "4. Routing Table & ip route get",
+      badge: "Step 4",
+      heading: "Intermediate: Inspect Routes (ip route) & Path Lookup (ip route get)",
+      body: "<code>ip route show</code> (<code>ip r</code>) lists kernel routes; <code>ip route get &lt;ip&gt;</code> shows the exact egress interface, source IP, gateway, and route metrics the kernel selects for a destination IP.",
+      whatToSee: "<code>default via</code> gateway route, subnet routes, and selected path details from <code>ip route get</code>.",
+      nextSteps: "Add and delete static or subnet routes using <code>ip route add</code> / <code>del</code>.",
+      task: "Run <code>ip route show && ip route get 1.1.1.1</code>.",
+      sampleCmd: "ip route show && ip route get 1.1.1.1",
+      hint: "Run <code>ip route show && ip route get 1.1.1.1</code>.",
+      tokens: [
+        { tok: "default via <gw>", desc: "Default route sending unmatched traffic to gateway IP <gw>." },
+        { tok: "dev / src / proto", desc: "Egress device, preferred source address, and route origin protocol (kernel, static, dhcp, bird/bgp)." }
+      ],
+      concepts: [
+        "Longest Prefix Match (LPM) chooses the most specific matching CIDR (e.g., <code>/32</code> beats <code>/24</code>, which beats <code>0.0.0.0/0</code>).",
+        "Use <code>ip route get &lt;dst&gt;</code> during incidents to verify which interface and gateway the kernel actually picks."
+      ],
+      check: (state, lastCmd) => /ip\s+route\s+get/.test(lastCmd)
+    },
+    {
+      group: "2. Intermediate: Routes & Neighbors",
+      id: "n5",
+      title: "5. Add & Delete Routes",
+      badge: "Step 5",
+      heading: "Intermediate: Add & Remove Routes (ip route add / del)",
+      body: "Add routes for remote subnets or VPN peers via a gateway or device using <code>ip route add &lt;cidr&gt; via &lt;gw&gt; dev &lt;if&gt;</code>, and remove them with <code>ip route del</code>.",
+      whatToSee: "New route entry appears in <code>ip route show</code> and Routes counter increments.",
+      nextSteps: "Inspect ARP/NDP neighbor cache states with <code>ip neigh</code>.",
+      task: "Run <code>ip route add 172.30.0.0/24 via 192.168.1.1 dev eth0 && ip route show</code>.",
+      sampleCmd: "ip route add 172.30.0.0/24 via 192.168.1.1 dev eth0 && ip route show",
+      hint: "Run <code>ip route add 172.30.0.0/24 via 192.168.1.1 dev eth0 && ip route show</code>.",
+      tokens: [
+        { tok: "via <gw>", desc: "Next-hop router/gateway IP address for reaching the destination prefix." }
+      ],
+      concepts: [
+        "If a gateway IP is not directly on-link in a connected subnet, add an on-link route or verify interface addressing first.",
+        "Dynamic routing daemons like BIRD or FRR install/withdraw routes in these same kernel routing tables."
+      ],
+      check: (state) => state.routes.some(r => r.includes("172.30.0.0/24"))
+    },
+    {
+      group: "2. Intermediate: Routes & Neighbors",
+      id: "n6",
+      title: "6. Neighbor Table (ARP / NDP)",
+      badge: "Step 6",
+      heading: "Intermediate: Inspect & Manage Neighbors (ip neigh)",
+      body: "<code>ip neigh show</code> (<code>ip n</code>) displays IP-to-MAC mappings (IPv4 ARP and IPv6 NDP) along with neighbor reachability states (<code>REACHABLE</code>, <code>STALE</code>, <code>DELAY</code>, <code>PROBE</code>, <code>FAILED</code>, <code>PERMANENT</code>).",
+      whatToSee: "IP addresses, link-layer MAC addresses, devices, and neighbor states (e.g., <code>REACHABLE</code>, <code>STALE</code>).",
+      nextSteps: "Move to Advanced policy routing (<code>ip rule</code> + custom route tables).",
+      task: "Run <code>ip -br neigh && ip neigh show</code>.",
+      sampleCmd: "ip -br neigh && ip neigh show",
+      hint: "Run <code>ip -br neigh && ip neigh show</code>.",
+      tokens: [
+        { tok: "REACHABLE", desc: "Neighbor is confirmed reachable within base reachability timeout." },
+        { tok: "STALE", desc: "Entry exists but needs re-confirmation before sending new traffic." },
+        { tok: "FAILED", desc: "ARP/NDP resolution timed out—often indicates L2/ARP issue, dead IP, or wrong subnet." }
+      ],
+      concepts: [
+        "Seeing <code>FAILED</code> for a gateway or peer IP points to L2/ARP or IP reachability trouble on the local segment.",
+        "<code>ip neigh flush dev eth0</code> clears stale/invalid neighbor entries for troubleshooting."
+      ],
+      check: (state, lastCmd) => /ip\s+(-br\s+)?neigh/.test(lastCmd)
+    },
+
+    // --- ADVANCED ---
+    {
+      group: "3. Advanced: Policy Routing & Tunnels",
+      id: "n7",
+      title: "7. Policy Routing (ip rule)",
+      badge: "Step 7",
+      heading: "Advanced: Routing Policy Database (ip rule) & Tables",
+      body: "Beyond the <code>main</code> routing table, <code>ip rule</code> selects which routing table to consult based on source IP, fwmark, incoming interface, or priority number (lower priority number runs first).",
+      whatToSee: "Priority-ordered rules (<code>0: from all lookup local</code>, <code>32766: from all lookup main</code>, plus any custom rule).",
+      nextSteps: "Create virtual TUN/TAP tunnel interfaces with <code>ip tuntap</code>.",
+      task: "Run <code>ip rule show && ip rule add from 10.200.0.0/24 table 100 && ip rule show</code>.",
+      sampleCmd: "ip rule show && ip rule add from 10.200.0.0/24 table 100 && ip rule show",
+      hint: "Run <code>ip rule show && ip rule add from 10.200.0.0/24 table 100 && ip rule show</code>.",
+      tokens: [
+        { tok: "ip rule", desc: "Evaluates policy rules by ascending priority to choose a routing table." },
+        { tok: "table <N|name>", desc: "Target routing table (e.g., main, local, or custom numbered table)." }
+      ],
+      concepts: [
+        "Source-based routing (<code>from &lt;cidr&gt; lookup &lt;table&gt;</code>) is essential for multi-homed hosts or VPN/overlay gateways.",
+        "Rule <code>0</code> (<code>local</code>) and default <code>main</code>/<code>default</code> rules exist in every Linux network namespace."
+      ],
+      check: (state) => state.rules.some(r => r.includes("10.200.0.0/24"))
+    },
+    {
+      group: "3. Advanced: Policy Routing & Tunnels",
+      id: "n8",
+      title: "8. TUN/TAP Devices (ip tuntap)",
+      badge: "Step 8",
+      heading: "Advanced: Create TUN / TAP Interfaces with ip tuntap",
+      body: "<code>ip tuntap add mode tun dev &lt;name&gt;</code> creates a Layer 3 TUN interface (IP packets) or Layer 2 TAP interface (Ethernet frames) for userspace VPNs, overlays, or packet-processing tools.",
+      whatToSee: "New <code>tun0</code> interface created and visible in <code>ip -br link</code>.",
+      nextSteps: "Isolate full network stacks using network namespaces (<code>ip netns</code>).",
+      task: "Run <code>ip tuntap add mode tun dev tun0 && ip link set dev tun0 up && ip -br link</code>.",
+      sampleCmd: "ip tuntap add mode tun dev tun0 && ip link set dev tun0 up && ip -br link",
+      hint: "Run <code>ip tuntap add mode tun dev tun0 && ip link set dev tun0 up && ip -br link</code>.",
+      tokens: [
+        { tok: "mode tun", desc: "Creates a Layer 3 IP point-to-point/tunnel interface." },
+        { tok: "mode tap", desc: "Creates a Layer 2 Ethernet frame interface." }
+      ],
+      concepts: [
+        "TUN devices pass raw IP packets to/from userspace file descriptors without Ethernet headers.",
+        "Clean up temporary devices with <code>ip tuntap del mode tun dev tun0</code>."
+      ],
+      check: (state) => state.links.some(l => l.name === "tun0")
+    },
+
+    // --- GOD LEVEL ---
+    {
+      group: "4. GOD Level: Namespaces & SRE",
+      id: "n9",
+      title: "9. Network Namespaces (ip netns)",
+      badge: "Step 9",
+      heading: "GOD Level: Network Namespaces (ip netns) & Isolated Stacks",
+      body: "Network namespaces (<code>ip netns</code>) give a process its own isolated interfaces, IP addresses, routing tables, ARP tables, and netfilter rules—the building block behind container networking and test topologies.",
+      whatToSee: "Namespaces counter increments and <code>ip netns list</code> shows the created namespace.",
+      nextSteps: "Run commands inside a namespace with <code>ip netns exec</code> and clean up namespaces.",
+      task: "Run <code>ip netns add ns-edge && ip netns list && ip netns exec ns-edge ip -br link</code>.",
+      sampleCmd: "ip netns add ns-edge && ip netns list && ip netns exec ns-edge ip -br link",
+      hint: "Run <code>ip netns add ns-edge && ip netns list && ip netns exec ns-edge ip -br link</code>.",
+      tokens: [
+        { tok: "ip netns add <name>", desc: "Creates a named network namespace under /var/run/netns/." },
+        { tok: "ip netns exec <name> <cmd>", desc: "Executes a command inside the specified network namespace." }
+      ],
+      concepts: [
+        "Pair network namespaces with veth pairs (<code>ip link add ... type veth peer name ...</code>) to wire virtual topologies on one host.",
+        "Always remove unused test namespaces via <code>ip netns del &lt;name&gt;</code>."
+      ],
+      check: (state) => state.netns.includes("ns-edge")
+    },
+    {
+      group: "4. GOD Level: Namespaces & SRE",
+      id: "n10",
+      title: "10. Statistics & Final Check",
+      badge: "Step 10",
+      heading: "GOD Level: Interface Counters (-s -s) & Final State Audit",
+      body: "Use <code>ip -s -s link show</code> to inspect RX/TX packet, byte, drop, error, overrun, and carrier counters when diagnosing packet loss or ring-buffer saturation.",
+      whatToSee: "Detailed RX/TX statistics block and verified link/route/neigh state.",
+      nextSteps: "Move to the <code>ss</code> lab next to inspect TCP/UDP sockets, states, and listening processes.",
+      task: "Run <code>ip -s -s link show eth0</code>.",
+      sampleCmd: "ip -s -s link show eth0",
+      hint: "Run <code>ip -s -s link show eth0</code>.",
+      tokens: [
+        { tok: "-s -s (stats)", desc: "Displays detailed RX/TX packet, byte, error, dropped, and over-run counters." }
+      ],
+      concepts: [
+        "Rising <code>RX dropped</code> or <code>overrun</code> counters indicate socket buffer pressure or NIC/IRQ bottlenecks.",
+        "Combine <code>ip</code> diagnostics with <code>ss</code> and <code>tcpdump</code> for full L2–L4 visibility."
+      ],
+      check: (state, lastCmd) => /ip\s+-s/.test(lastCmd)
+    }
+  ];
+
+  function initialState() {
+    return {
+      links: [
+        { name: "lo", state: "UNKNOWN", mtu: 65536, addrs: ["127.0.0.1/8"] },
+        { name: "eth0", state: "UP", mtu: 1500, addrs: ["192.168.1.45/24"] }
+      ],
+      routes: [
+        "default via 192.168.1.1 dev eth0 proto dhcp metric 100",
+        "192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.45"
+      ],
+      rules: [
+        "0: from all lookup local",
+        "32766: from all lookup main",
+        "32767: from all lookup default"
+      ],
+      neighs: [
+        { ip: "192.168.1.1", dev: "eth0", lladdr: "52:54:00:12:34:01", state: "REACHABLE" },
+        { ip: "192.168.1.10", dev: "eth0", lladdr: "52:54:00:12:34:0a", state: "STALE" }
+      ],
+      netns: []
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  let history = [];
+  let histIdx = -1;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("ip_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("ip_lab_theme") || "auto");
+
+  const termOut = document.getElementById("term-out");
+  const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
+
+  function printLine(html, cls = "") {
+    const div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateStats() {
+    document.getElementById("st-links").textContent = String(state.links.length);
+    document.getElementById("st-routes").textContent = String(state.routes.length);
+    document.getElementById("st-neighs").textContent = String(state.neighs.length);
+    document.getElementById("st-ns").textContent = String(state.netns.length);
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeLine(l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+    if (trimmed === "help") {
+      printLine(
+        `<span class="t-info">Supported iproute2 lab commands:</span>\n` +
+        `  ip [-br] [-s] link [show [dev]|set dev &lt;if&gt; up|down|mtu N]\n` +
+        `  ip [-br] addr [show|add &lt;cidr&gt; dev &lt;if&gt;|del &lt;cidr&gt; dev &lt;if&gt;]\n` +
+        `  ip route [show|get &lt;ip&gt;|add &lt;cidr&gt; via &lt;gw&gt; dev &lt;if&gt;|del &lt;cidr&gt;]\n` +
+        `  ip [-br] neigh [show] | ip rule [show|add ... table N] | ip tuntap [add|del] mode tun|tap dev &lt;name&gt;\n` +
+        `  ip netns [add &lt;ns&gt;|list|exec &lt;ns&gt; &lt;cmd&gt;|del &lt;ns&gt;] | clear | help`
+      );
+      return;
+    }
+
+    const parts = trimmed.split(/\s+/);
+    if (parts[0] !== "ip") {
+      printLine(`<span class="t-err">bash: ${esc(parts[0])}: command not found (try 'ip ...' or 'help')</span>`);
+      return;
+    }
+
+    const brief = parts.includes("-br") || parts.includes("--brief");
+    const stats = parts.includes("-s");
+    const clean = parts.filter(p => !p.startsWith("-"));
+    const obj = clean[1] || "addr";
+    const op = clean[2] || "show";
+
+    if (obj === "link" || obj === "l") {
+      if (op === "set") {
+        const dIdx = clean.indexOf("dev");
+        const ifName = dIdx !== -1 ? clean[dIdx + 1] : clean[3];
+        const lk = state.links.find(x => x.name === ifName);
+        if (!lk) { printLine(`<span class="t-err">Cannot find device "${esc(ifName || "")}"</span>`); return; }
+        if (clean.includes("up")) lk.state = "UP";
+        if (clean.includes("down")) lk.state = "DOWN";
+        const mIdx = clean.indexOf("mtu");
+        if (mIdx !== -1 && clean[mIdx + 1]) lk.mtu = Number(clean[mIdx + 1]);
+        printLine(`<span class="t-ok">Updated link ${esc(lk.name)} (state=${esc(lk.state)}, mtu=${lk.mtu})</span>`);
+        return;
+      }
+      const targetIf = clean[3];
+      const list = targetIf ? state.links.filter(x => x.name === targetIf) : state.links;
+      if (brief) {
+        printLine(list.map(l => `${l.name.padEnd(16)}<span class="t-ok">${l.state.padEnd(10)}</span>mtu=${l.mtu}`).join("\n"));
+        return;
+      }
+      printLine(list.map((l, i) =>
+        `${i + 1}: ${esc(l.name)}: &lt;BROADCAST,MULTICAST,${l.state === "UP" ? "UP,LOWER_UP" : l.state}&gt; mtu ${l.mtu} state <span class="t-ok">${l.state}</span>` +
+        (stats ? `\n    RX: bytes 4829104 packets 3912 errors 0 dropped 0 overrun 0\n    TX: bytes 2910482 packets 2840 errors 0 dropped 0 carrier 0` : "")
+      ).join("\n"));
+      return;
+    }
+
+    if (obj === "addr" || obj === "a") {
+      if (op === "add" || op === "del") {
+        const cidr = clean[3] || "10.200.0.1/24";
+        const dIdx = clean.indexOf("dev");
+        const ifName = dIdx !== -1 ? clean[dIdx + 1] : "eth0";
+        const lk = state.links.find(x => x.name === ifName);
+        if (!lk) { printLine(`<span class="t-err">Cannot find device "${esc(ifName)}"</span>`); return; }
+        if (op === "add" && !lk.addrs.includes(cidr)) lk.addrs.push(cidr);
+        if (op === "del") lk.addrs = lk.addrs.filter(a => a !== cidr);
+        printLine(`<span class="t-ok">${op === "add" ? "Added" : "Deleted"} ${esc(cidr)} ${op === "add" ? "on" : "from"} ${esc(ifName)}</span>`);
+        return;
+      }
+      if (brief) {
+        printLine(state.links.map(l => `${l.name.padEnd(16)}<span class="t-ok">${l.state.padEnd(10)}</span>${l.addrs.join("  ")}`).join("\n"));
+        return;
+      }
+      printLine(state.links.map((l, i) =>
+        `${i + 1}: ${esc(l.name)}: &lt;${l.state}&gt; mtu ${l.mtu} state <span class="t-ok">${l.state}</span>\n` +
+        l.addrs.map(a => `    inet <span class="t-info">${esc(a)}</span> scope global ${esc(l.name)}`).join("\n")
+      ).join("\n"));
+      return;
+    }
+
+    if (obj === "route" || obj === "r") {
+      if (op === "get") {
+        const dst = clean[3] || "1.1.1.1";
+        printLine(`<span class="t-ok">${esc(dst)} via 192.168.1.1 dev eth0 src 192.168.1.45 uid 0</span>\n    cache`);
+        return;
+      }
+      if (op === "add") {
+        const spec = clean.slice(3).join(" ");
+        if (!state.routes.includes(spec)) state.routes.push(spec);
+        printLine(`<span class="t-ok">Added route: ${esc(spec)}</span>`);
+        return;
+      }
+      if (op === "del") {
+        const prefix = clean[3] || "";
+        state.routes = state.routes.filter(r => !r.startsWith(prefix));
+        printLine(`<span class="t-ok">Deleted route matching ${esc(prefix)}</span>`);
+        return;
+      }
+      printLine(state.routes.map(r => esc(r)).join("\n"));
+      return;
+    }
+
+    if (obj === "neigh" || obj === "n") {
+      printLine(state.neighs.map(n =>
+        `${n.ip.padEnd(18)}dev ${n.dev.padEnd(8)}lladdr ${n.lladdr}  <span class="t-ok">${n.state}</span>`
+      ).join("\n"));
+      return;
+    }
+
+    if (obj === "rule") {
+      if (op === "add") {
+        const spec = clean.slice(3).join(" ");
+        const lineRule = `100: ${spec}`;
+        if (!state.rules.includes(lineRule)) state.rules.push(lineRule);
+        printLine(`<span class="t-ok">Added policy rule: ${esc(lineRule)}</span>`);
+        return;
+      }
+      printLine(state.rules.map(r => esc(r)).join("\n"));
+      return;
+    }
+
+    if (obj === "tuntap") {
+      const mIdx = clean.indexOf("mode");
+      const mode = mIdx !== -1 ? clean[mIdx + 1] : "tun";
+      const dIdx = clean.indexOf("dev");
+      const devName = dIdx !== -1 ? clean[dIdx + 1] : "tun0";
+      if (op === "add") {
+        if (!state.links.some(l => l.name === devName)) {
+          state.links.push({ name: devName, state: "DOWN", mtu: 1500, addrs: [] });
+        }
+        printLine(`<span class="t-ok">Created ${esc(mode)} interface '${esc(devName)}'</span>`);
+        return;
+      }
+      if (op === "del") {
+        state.links = state.links.filter(l => l.name !== devName);
+        printLine(`<span class="t-ok">Deleted ${esc(mode)} interface '${esc(devName)}'</span>`);
+        return;
+      }
+    }
+
+    if (obj === "netns") {
+      if (op === "add" && clean[3]) {
+        if (!state.netns.includes(clean[3])) state.netns.push(clean[3]);
+        printLine(`<span class="t-ok">Created network namespace '${esc(clean[3])}'</span>`);
+        return;
+      }
+      if (op === "list") {
+        printLine(state.netns.join("\n") || `<span class="t-dim">(no network namespaces)</span>`);
+        return;
+      }
+      if (op === "exec" && clean[3]) {
+        printLine(`<span class="t-info">[netns:${esc(clean[3])}]</span> lo               UNKNOWN        127.0.0.1/8`);
+        return;
+      }
+      if (op === "del" && clean[3]) {
+        state.netns = state.netns.filter(n => n !== clean[3]);
+        printLine(`<span class="t-ok">Deleted network namespace '${esc(clean[3])}'</span>`);
+        return;
+      }
+    }
+
+    printLine(`<span class="t-warn">Simulated ip: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">root@net:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      submitCurrentInput();
+    } else if (ev.key === "ArrowUp") {
+      if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); }
+    } else if (ev.key === "ArrowDown") {
+      if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; }
+      else { histIdx = -1; termInput.value = ""; }
+      ev.preventDefault();
+    } else if (ev.key === "Tab") {
+      ev.preventDefault();
+      const v = termInput.value;
+      const sample = LESSONS[activeLessonIdx].sampleCmd;
+      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => {
+    if (!ev.target.closest("button")) termInput.focus();
+  });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">ip command interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive iproute2 (ip) Lab!</span>`);
+  printLine(`<span class="t-dim">10 progressive steps covering ip link, ip addr, MTU, ip route &amp; route get, ip neigh (ARP/NDP), ip rule policy routing, ip tuntap, ip netns, and link stats.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
