@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive WireGuard Lab — Server + Client Split Terminal</title>
+<title>Interactive Nginx Lab — 80 Distinct Steps (Beginner to GOD Level)</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,12 +27,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:245px minmax(330px, 430px) 1fr;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
   border-right:1px solid var(--line);
-  padding:14px 10px 28px;
+  padding:12px 10px 28px;
   background:var(--pan);
   overflow:auto;
   max-height:calc(100vh - 46px);
@@ -50,19 +50,31 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
 
-.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
 .app > nav .l{display:flex;flex-direction:column;gap:2px}
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
-/* Lesson Pane */
 .lesson-pane{
   border-right:1px solid var(--line);
   padding:18px 20px 40px;
@@ -116,6 +128,13 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .concept-card ul{margin:4px 0 0;padding-left:18px}
 .concept-card li{margin:4px 0}
 
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
 .nav-footer{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
@@ -127,7 +146,6 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .nav-footer button:disabled{opacity:.45;cursor:not-allowed}
 
-/* Right Workspace: Status + Split View Controls + Dual Terminals */
 .work-pane{
   display:flex;flex-direction:column;
   background:var(--bg);
@@ -142,51 +160,31 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
 }
 .stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
-.stat-pill strong{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
 
-.split-toolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:8px 14px;background:var(--pan);border-bottom:1px solid var(--line);
-}
-.mode-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
-.mode-sw button{
-  border:0;background:none;color:var(--mut);padding:5px 10px;
-  font:600 11.5px system-ui;cursor:pointer;
-}
-.mode-sw button.active{background:var(--acc);color:#fff}
-.util-btns{display:flex;gap:6px;flex-wrap:wrap}
-.util-btns button{
-  border:1px solid var(--line);background:var(--bg);color:var(--ink);
-  border-radius:6px;padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;
-}
-.util-btns button:hover{border-color:var(--acc);color:var(--acc)}
-
-.terminals-area{
-  flex:1;display:grid;gap:10px;padding:10px 12px 12px;
-  min-height:0;overflow:auto;
-}
-.terminals-area.mode-both-v{grid-template-columns:1fr 1fr}
-.terminals-area.mode-both-h{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
-.terminals-area.mode-server{grid-template-columns:1fr}
-.terminals-area.mode-client{grid-template-columns:1fr}
-
-.term-box{
-  display:flex;flex-direction:column;
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
   background:var(--term);border:1px solid #24324d;border-radius:10px;
-  overflow:hidden;min-height:220px;box-shadow:0 8px 22px rgba(0,0,0,.2);
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
 }
-.term-box.hidden-host{display:none}
 .term-bar{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:7px 11px;background:#0f172a;border-bottom:1px solid #1e293b;
-  font:600 11.5px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
 }
-.dots{display:flex;gap:5px;align-items:center}
-.dot{width:9px;height:9px;border-radius:50%}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
 .dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
 .term-out{
-  flex:1;padding:10px 12px;overflow-y:auto;
-  font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
   color:var(--termt);white-space:pre-wrap;word-break:break-word;
 }
 .t-prompt{color:#34d399;font-weight:700}
@@ -198,27 +196,26 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .t-dim{color:#64748b}
 
 .term-in-row{
-  display:flex;align-items:center;gap:6px;
-  padding:7px 10px;background:#0b1324;border-top:1px solid #1e293b;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
 }
 .term-in-row label{
-  color:#34d399;font:700 12.5px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
 }
 .term-in-row input{
   flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
-  font:13px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
 }
-.term-submit{
-  border:0;background:var(--acc);color:#fff;border-radius:5px;
-  padding:5px 10px;font:600 12px system-ui;cursor:pointer;flex-shrink:0;
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
 }
-.term-submit:hover{filter:brightness(1.1)}
+#term-submit-btn:hover{filter:brightness(1.1)}
 
-@media (max-width:1120px){
-  .app{grid-template-columns:225px 1fr}
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
   .lesson-pane,.work-pane{max-height:none}
   .work-pane{grid-column:2}
-  .terminals-area.mode-both-v{grid-template-columns:1fr}
 }
 @media (max-width:780px){
   .app{grid-template-columns:1fr}
@@ -228,11 +225,11 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 </style>
 </head>
 <body>
-<script src="builder-nav.js"></script>
+<script src="builder-nav.js" onerror="void(0)"></script>
 <div class="app">
-  <nav id="nav" aria-label="WireGuard lab steps">
+  <nav id="nav" aria-label="Nginx 80-step master lab">
     <div class="hdr">
-      <h1>wg lab</h1>
+      <h1>nginx lab</h1>
       <div class="theme-sw" role="group" aria-label="Theme">
         <button type="button" data-th="auto">Auto</button>
         <button type="button" data-th="light">Light</button>
@@ -242,635 +239,1634 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 9</span>
+        <span id="prog-text">0 / 80</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 80 steps (e.g. -T, alias, 502, quic, limit_req, stream)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (80)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
     </div>
     <div id="nav-groups"></div>
   </nav>
 
-  <section class="lesson-pane" id="lesson-pane" aria-label="WireGuard lesson steps"></section>
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
 
   <main class="work-pane" id="main">
-    <div class="state-strip" aria-label="Simulated WireGuard state">
-      <div class="stat-pill"><span>Server wg0</span><strong id="st-srv-wg">DOWN</strong></div>
-      <div class="stat-pill"><span>Client wg0</span><strong id="st-cli-wg">DOWN</strong></div>
-      <div class="stat-pill"><span>IP Forward</span><strong id="st-fwd">0</strong></div>
-      <div class="stat-pill"><span>Handshake</span><strong id="st-hs">none</strong></div>
+    <div class="state-strip" aria-label="Simulated Nginx proxy state">
+      <div class="stat-pill"><span>Config Test</span><strong id="st-valid">OK</strong></div>
+      <div class="stat-pill"><span>Workers</span><strong id="st-workers">auto (4)</strong></div>
+      <div class="stat-pill"><span>Reloads</span><strong id="st-reloads">0</strong></div>
+      <div class="stat-pill"><span>Last Status</span><strong id="st-status">200</strong></div>
     </div>
 
-    <div class="split-toolbar">
-      <div class="mode-sw" role="group" aria-label="Terminal split layout">
-        <button type="button" class="active" data-mode="both-v">Split Side-by-Side</button>
-        <button type="button" data-mode="both-h">Split Horizontal</button>
-        <button type="button" data-mode="server">Server Only</button>
-        <button type="button" data-mode="client">Client Only</button>
-      </div>
-      <div class="util-btns">
-        <button type="button" id="btn-help">help</button>
-        <button type="button" id="btn-clear">clear both</button>
-        <button type="button" id="btn-reset-lab">reset lab</button>
-      </div>
-    </div>
-
-    <div class="terminals-area mode-both-v" id="terminals-area">
-      <!-- SERVER TERMINAL -->
-      <div class="term-box" id="box-server">
-        <div class="term-bar">
-          <div class="dots">
-            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-            <span style="margin-left:6px">SERVER · wg-hub (10.200.0.1/24 · :51820)</span>
-          </div>
-          <span style="font-size:11px;color:#93c5fd">HUB</span>
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:/etc/nginx (80 distinct master Nginx steps)</span>
         </div>
-        <div class="term-out" id="out-server"></div>
-        <div class="term-in-row">
-          <label for="in-server">sre@wg-hub:~$</label>
-          <input type="text" id="in-server" autocomplete="off" spellcheck="false" placeholder="Server cmd (e.g. wg genkey, sysctl, wg-quick up wg0)...">
-          <button type="button" class="term-submit" id="sub-server">Submit</button>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
         </div>
       </div>
-
-      <!-- CLIENT TERMINAL -->
-      <div class="term-box" id="box-client">
-        <div class="term-bar">
-          <div class="dots">
-            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-            <span style="margin-left:6px">CLIENT · wg-peer (10.200.0.2/24)</span>
-          </div>
-          <span style="font-size:11px;color:#2dd4bf">PEER</span>
-        </div>
-        <div class="term-out" id="out-client"></div>
-        <div class="term-in-row">
-          <label for="in-client">sre@wg-peer:~$</label>
-          <input type="text" id="in-client" autocomplete="off" spellcheck="false" placeholder="Client cmd (e.g. wg genkey, wg-quick up wg0, ping)...">
-          <button type="button" class="term-submit" id="sub-client">Submit</button>
-        </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@nginx:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type nginx / curl-sim / cfg-sim command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
   </main>
 </div>
 
 <script>
-window.REF_DOCS = [];
+window.REF_DOCS = window.REF_DOCS || [];
 </script>
-<script src="md-docs.js"></script>
+<script src="md-docs.js" onerror="void(0)"></script>
 
 <script>
 (function () {
-  const LESSONS = [
-    {
-      group: "1. Keys & Kernel Prep",
-      id: "w1",
-      title: "1. Generate Keys & PSK",
-      badge: "Step 1",
-      heading: "Start Here: Generate Keypairs & Preshared Key (PSK)",
-      body: "WireGuard uses Curve25519 keypairs (<code>wg genkey</code> + <code>wg pubkey</code>) for peer authentication and an optional 256-bit Preshared Key (<code>wg genpsk</code>) for symmetric post-quantum defense-in-depth.",
-      whatToSee: "Base64-encoded 44-character private key, public key, and preshared key generated on server and client.",
-      nextSteps: "Enable IP forwarding (<code>sysctl -w net.ipv4.ip_forward=1</code>) on the hub/gateway if routing subnets.",
-      task: "Generate a keypair and PSK on the <strong>Server</strong> (<code>wg genkey && wg genpsk</code>).",
-      targetHost: "server",
-      sampleCmd: "wg genkey && wg genpsk",
-      hint: "Run <code>wg genkey && wg genpsk</code> on the Server terminal.",
-      concepts: [
-        "Never share a <code>PrivateKey</code>; only exchange <code>PublicKey</code> values between peers.",
-        "A <code>PresharedKey</code> adds an extra symmetric layer on top of Curve25519 Diffie-Hellman."
-      ],
-      check: (state) => state.keysGenerated
-    },
-    {
-      group: "1. Keys & Kernel Prep",
-      id: "w2",
-      title: "2. Enable IP Forwarding",
-      badge: "Step 2",
-      heading: "Enable IP Forwarding on the Server / Gateway",
-      body: "When the server acts as a hub, VPN gateway, or subnet router (forwarding traffic between peers or into a LAN/VPC), the Linux kernel must have IP forwarding enabled.",
-      whatToSee: "<code>net.ipv4.ip_forward = 1</code> reported by <code>sysctl</code> (IP Forward counter switches from <code>0</code> to <code>1</code>).",
-      nextSteps: "Inspect and bring up <code>wg0</code> on the server with <code>wg-quick up wg0</code>.",
-      task: "Enable IPv4 forwarding on <strong>Server</strong> using <code>sysctl -w net.ipv4.ip_forward=1</code>.",
-      targetHost: "server",
-      sampleCmd: "sysctl -w net.ipv4.ip_forward=1",
-      hint: "Run <code>sysctl -w net.ipv4.ip_forward=1</code> on Server.",
-      concepts: [
-        "Persist forwarding in <code>/etc/sysctl.d/99-wireguard.conf</code> and apply with <code>sysctl --system</code>.",
-        "Pair forwarding with firewall <code>FORWARD</code> and <code>MASQUERADE</code>/SNAT rules when routing to external/LAN subnets."
-      ],
-      check: (state) => state.ipForward === 1
-    },
-    {
-      group: "2. Interface Bring-Up",
-      id: "w3",
-      title: "3. Server wg-quick up",
-      badge: "Step 3",
-      heading: "Bring Up Server Interface wg0 (:51820)",
-      body: "<code>wg-quick up wg0</code> reads <code>/etc/wireguard/wg0.conf</code>, creates the <code>wg0</code> interface, assigns its tunnel IP (<code>10.200.0.1/24</code>), sets <code>MTU = 1420</code>, and binds UDP port <code>51820</code>.",
-      whatToSee: "Server <code>wg0</code> status becomes <code>UP</code>; <code>wg show</code> displays interface public key, listening port <code>51820</code>, and peer <code>AllowedIPs</code>.",
-      nextSteps: "Bring up <code>wg0</code> on the <strong>Client</strong> and configure <code>Endpoint</code> + <code>PersistentKeepalive</code>.",
-      task: "Bring up <code>wg0</code> on <strong>Server</strong> using <code>wg-quick up wg0</code>.",
-      targetHost: "server",
-      sampleCmd: "wg-quick up wg0 && wg show",
-      hint: "Run <code>wg-quick up wg0 && wg show</code> on Server.",
-      concepts: [
-        "Default WireGuard <code>MTU</code> is <code>1420</code> over a <code>1500</code>-byte Ethernet MTU (leaving 80 bytes for IPv4/UDP/WireGuard encapsulation overhead).",
-        "<code>wg-quick strip wg0</code> prints the raw <code>wg(8)</code> configuration without <code>wg-quick</code> helper options."
-      ],
-      check: (state) => state.serverUp
-    },
-    {
-      group: "2. Interface Bring-Up",
-      id: "w4",
-      title: "4. Client wg-quick up",
-      badge: "Step 4",
-      heading: "Bring Up Client Interface wg0 & Endpoint",
-      body: "On the client, <code>[Interface]</code> sets the client tunnel IP (<code>10.200.0.2/24</code>) and <code>[Peer]</code> specifies the server's <code>PublicKey</code>, <code>Endpoint</code> (public IP/hostname:51820), and <code>AllowedIPs</code>.",
-      whatToSee: "Client <code>wg0</code> becomes <code>UP</code> with endpoint <code>203.0.113.10:51820</code> and <code>AllowedIPs: 10.200.0.1/32</code>.",
-      nextSteps: "Test tunnel reachability with <code>ping</code> to trigger a live cryptographic handshake.",
-      task: "Bring up <code>wg0</code> on <strong>Client</strong> using <code>wg-quick up wg0</code>.",
-      targetHost: "client",
-      sampleCmd: "wg-quick up wg0 && wg show",
-      hint: "Run <code>wg-quick up wg0 && wg show</code> on Client.",
-      concepts: [
-        "Clients behind NAT set <code>PersistentKeepalive = 25</code> (seconds) so NAT mappings stay open when traffic is idle.",
-        "A server behind a static public IP usually does not need <code>Endpoint</code> for roaming clients—WireGuard updates the peer's roaming IP/port automatically upon authenticated packets."
-      ],
-      check: (state) => state.clientUp
-    },
-    {
-      group: "3. Handshake & Routing",
-      id: "w5",
-      title: "5. Handshake & Ping",
-      badge: "Step 5",
-      heading: "Trigger Handshake & Verify Tunnel Reachability",
-      body: "WireGuard is silent until packets match a peer's <code>AllowedIPs</code>. Sending a packet (like <code>ping 10.200.0.1</code>) triggers the Noise_IK handshake and updates RX/TX byte counters.",
-      whatToSee: "Successful ICMP replies from <code>10.200.0.1</code> and <code>latest handshake</code> + transfer counters in <code>wg show</code>.",
-      nextSteps: "Inspect <code>AllowedIPs</code> cryptokey routing and subnet/full-tunnel (`0.0.0.0/0`) behavior.",
-      task: "Ping <code>10.200.0.1</code> from <strong>Client</strong> using <code>ping -c 3 10.200.0.1</code>.",
-      targetHost: "client",
-      sampleCmd: "ping -c 3 10.200.0.1",
-      hint: "Run <code>ping -c 3 10.200.0.1</code> on Client.",
-      concepts: [
-        "WireGuard keys expire/rotate roughly every ~2 minutes of active traffic (rekeying seamlessly without dropping packets).",
-        "No handshake + TX bytes > 0 with RX = 0 usually points to UDP/51820 being blocked or wrong <code>PublicKey</code>/<code>Endpoint</code>."
-      ],
-      check: (state) => state.handshakeDone
-    },
-    {
-      group: "3. Handshake & Routing",
-      id: "w6",
-      title: "6. AllowedIPs Routing",
-      badge: "Step 6",
-      heading: "Understand AllowedIPs (Cryptokey Routing Table)",
-      body: "In WireGuard, <code>AllowedIPs</code> serves two critical jobs simultaneously: (1) <strong>Outbound routing</strong>—which destination IPs/CIDRs route into this peer; and (2) <strong>Inbound source validation</strong>—which source IPs are accepted from this peer.",
-      whatToSee: "Peer <code>AllowedIPs</code> entries and route entries (e.g., adding <code>10.50.0.0/24</code> or <code>0.0.0.0/0</code>).",
-      nextSteps: "Inspect configuration files (<code>wg showconf wg0</code>) and test interface teardown (<code>wg-quick down wg0</code>).",
-      task: "Run <code>wg show</code> on <strong>Server</strong> or <strong>Client</strong> to inspect <code>allowed ips</code> and <code>endpoint</code>.",
-      targetHost: "server",
-      sampleCmd: "wg show",
-      hint: "Run <code>wg show</code>.",
-      concepts: [
-        "Never assign overlapping <code>AllowedIPs</code> to two different peers on the same interface—the second entry overwrites the first in the cryptokey routing table.",
-        "Setting <code>AllowedIPs = 0.0.0.0/0, ::/0</code> routes all IPv4/IPv6 traffic through the peer (full tunnel)."
-      ],
-      check: (state, lastCmd) => /^wg\s+show\b/.test(lastCmd)
-    },
-    {
-      group: "4. Config, Down & Diagnostics",
-      id: "w7",
-      title: "7. Showconf & Strip",
-      badge: "Step 7",
-      heading: "Inspect Active Config with wg showconf & wg-quick strip",
-      body: "<code>wg showconf wg0</code> dumps the live kernel WireGuard configuration, while <code>wg-quick strip wg0</code> shows the pure WireGuard config stripped of <code>Address</code>, <code>MTU</code>, and <code>PostUp/PostDown</code> hooks.",
-      whatToSee: "Rendered <code>[Interface]</code> and <code>[Peer]</code> configuration blocks.",
-      nextSteps: "Test <code>wg-quick down wg0</code> and bringing it back up cleanly.",
-      task: "Run <code>wg showconf wg0</code> on <strong>Server</strong>.",
-      targetHost: "server",
-      sampleCmd: "wg showconf wg0",
-      hint: "Run <code>wg showconf wg0</code> on Server.",
-      concepts: [
-        "Use <code>PostUp</code> / <code>PostDown</code> in <code>wg-quick</code> configs to add/remove firewall MASQUERADE or policy routing rules automatically.",
-        "<code>wg syncconf wg0 &lt;(wg-quick strip wg0)</code> reloads peer/key changes with zero packet loss."
-      ],
-      check: (state, lastCmd) => /^wg\s+showconf\b/.test(lastCmd)
-    },
-    {
-      group: "4. Config, Down & Diagnostics",
-      id: "w8",
-      title: "8. Teardown (wg-quick down)",
-      badge: "Step 8",
-      heading: "Bring Down wg0 Cleanly with wg-quick down",
-      body: "<code>wg-quick down wg0</code> removes routes, executes <code>PostDown</code> hooks, and deletes the <code>wg0</code> interface.",
-      whatToSee: "Client <code>wg0</code> status transitions to <code>DOWN</code>.",
-      nextSteps: "Bring it back up with <code>wg-quick up wg0</code> and re-verify connectivity.",
-      task: "Bring down <code>wg0</code> on <strong>Client</strong> using <code>wg-quick down wg0</code>.",
-      targetHost: "client",
-      sampleCmd: "wg-quick down wg0",
-      hint: "Run <code>wg-quick down wg0</code> on Client.",
-      concepts: [
-        "Always check <code>ip route show</code> after tearing down a tunnel to verify custom routes cleaned up cleanly.",
-        "If a container or namespace was holding <code>wg0</code>, recreate cleanly with <code>wg-quick up wg0</code>."
-      ],
-      check: (state) => state.clientDownTested
-    },
-    {
-      group: "4. Config, Down & Diagnostics",
-      id: "w9",
-      title: "9. Full End-to-End Check",
-      badge: "Step 9",
-      heading: "Restore Tunnel & Verify End-to-End Handshake",
-      body: "Ensure both <code>wg-hub</code> and <code>wg-peer</code> have <code>wg0</code> UP and confirm end-to-end reachability via <code>ping</code>.",
-      whatToSee: "Both Server wg0 and Client wg0 show <code>UP</code>, and <code>ping 10.200.0.1</code> succeeds.",
-      nextSteps: "Practice hub-and-spoke multi-peer topologies, MTU tuning (`1380`/`1420`), and `tcpdump -ni any udp port 51820`.",
-      task: "Ensure client <code>wg0</code> is UP and ping <code>10.200.0.1</code> from <strong>Client</strong>.",
-      targetHost: "client",
-      sampleCmd: "wg-quick up wg0 && ping -c 3 10.200.0.1",
-      hint: "Run <code>wg-quick up wg0 && ping -c 3 10.200.0.1</code> on Client.",
-      concepts: [
-        "Over double encapsulation (such as WireGuard inside another tunnel or overlay), lower <code>MTU</code> further (e.g., <code>1360–1380</code>) to prevent fragmentation.",
-        "Use <code>tcpdump -ni any -nn udp port 51820</code> to see encrypted WireGuard packets on the underlay."
-      ],
-      check: (state) => state.serverUp && state.clientUp && state.handshakeDone
-    }
-  ];
-
-  function initialState() {
-    return {
-      keysGenerated: false,
-      ipForward: 0,
-      serverUp: false,
-      clientUp: false,
-      clientDownTested: false,
-      handshakeDone: false,
-      serverPriv: "sSrvPrivKeyBase64Example1234567890abcdef=",
-      serverPub: "sSrvPubKeyBase64Example0987654321fedcba=",
-      clientPriv: "cCliPrivKeyBase64Example1234567890abcdef=",
-      clientPub: "cCliPubKeyBase64Example0987654321fedcba=",
-      psk: "pSharedKey256BitBase64Example7890abcdef12=",
-      listenPort: 51820,
-      mtu: 1420,
-      serverAllowedIps: "10.200.0.2/32",
-      clientAllowedIps: "10.200.0.1/32",
-      endpoint: "203.0.113.10:51820",
-      keepalive: 25,
-      rxBytes: 0,
-      txBytes: 0
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: CLI, Core Events & Locations (1–20)", name: "Beginner" },
+      2: { group: "2. Intermediate: Reverse Proxy, Upstreams & Buffers (21–40)", name: "Intermediate" },
+      3: { group: "3. Advanced: TLS, Cache, Rate Limits & Auth (41–60)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Stream, Logs, Internals & Triage (61–80)", name: "GOD / SRE" }
     };
-  }
 
-  let state = initialState();
-  let activeLessonIdx = 0;
-  let completed = new Set();
-  const hostHistory = { server: [], client: [] };
-  const hostHistIdx = { server: -1, client: -1 };
+    const STEPS = [
+      // ================= TIER 1: BEGINNER (1–20) =================
+      {
+        tier: 1, title: "Version (-v) vs Build Arguments (-V)", cmd: "nginx -V",
+        body: "Lowercase <code>nginx -v</code> prints only the Nginx version number. Uppercase <code>nginx -V</code> prints the Nginx version, OpenSSL/TLS library version, default paths (<code>--conf-path</code>, <code>--error-log-path</code>), and every <code>--with-...</code> or <code>--add-module=...</code> flag compiled into the binary.",
+        whatToSee: "Version string, OpenSSL build version, and compiled <code>configure arguments:</code>.",
+        nextSteps: "Validate configuration syntax and file permissions with <code>nginx -t</code>.",
+        tokens: [
+          { tok: "nginx -V", desc: "Prints version, TLS library, and compile-time configure arguments (uppercase -V)." },
+          { tok: "--with-http_ssl_module", desc: "Enables HTTPS/TLS termination support in the http context." },
+          { tok: "--with-stream", desc: "Enables raw Layer 4 TCP/UDP proxying outside the http block." }
+        ],
+        takeaways: [
+          "Whenever an Nginx directive throws <code>unknown directive</code>, check <code>nginx -V</code> first to verify the module was compiled in.",
+          "Dynamic modules (<code>.so</code>) are loaded via <code>load_module modules/ngx_...so;</code> at the very top of <code>nginx.conf</code>."
+        ],
+        output: () =>
+          `nginx version: nginx/1.26.2 (Ubuntu)\n` +
+          `built with OpenSSL 3.0.13 30 Jan 2024\n` +
+          `TLS SNI support enabled\n` +
+          `configure arguments: --with-cc-opt='-g -O2' --prefix=/usr/share/nginx --conf-path=/etc/nginx/nginx.conf --http-log-path=/var/log/nginx/access.log --error-log-path=/var/log/nginx/error.log --with-http_ssl_module --with-http_v2_module --with-http_v3_module --with-http_realip_module --with-http_stub_status_module --with-http_sub_module --with-http_auth_request_module --with-stream --with-stream_ssl_preread_module`
+      },
+      {
+        tier: 1, title: "Syntax & File Validation (nginx -t)", cmd: "nginx -t",
+        body: "<code>nginx -t</code> parses <code>/etc/nginx/nginx.conf</code> and all <code>include</code>d files, verifies directive contexts, checks that SSL certificates/keys exist and match, and tests log directory permissions without disturbing running workers.",
+        whatToSee: "<code>syntax is ok</code> and <code>test is successful</code>.",
+        nextSteps: "Dump the complete merged configuration tree with <code>nginx -T</code>.",
+        tokens: [
+          { tok: "nginx -t", desc: "Tests configuration syntax and referenced file readability without reloading." }
+        ],
+        takeaways: [
+          "Make <code>nginx -t && nginx -s reload</code> an unbreakable habit—if <code>-t</code> fails, <code>&&</code> prevents running a broken reload.",
+          "<code>nginx -q -t</code> suppresses non-error messages, printing output only if a warning or syntax error occurs."
+        ],
+        output: () =>
+          `<span class="t-ok">nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful</span>`
+      },
+      {
+        tier: 1, title: "Dump Full Merged Config (nginx -T)", cmd: "nginx -T",
+        body: "<code>nginx -T</code> runs the configuration test and dumps the entire resolved configuration across <code>nginx.conf</code>, <code>conf.d/*.conf</code>, and <code>sites-enabled/*</code> to stdout, prefixed with <code># configuration file ...:</code> headers.",
+        whatToSee: "Full merged configuration file contents with file boundary headers.",
+        nextSteps: "Test an alternate config file or prefix path with <code>-c</code> and <code>-p</code>.",
+        tokens: [
+          { tok: "nginx -T", desc: "Tests config and prints every included file's contents in exact parse order." }
+        ],
+        takeaways: [
+          "<code>nginx -T | grep -n 'server_name\\|listen\\|proxy_pass'</code> immediately exposes duplicate virtual hosts or conflicting <code>default_server</code> flags across dozens of included files.",
+          "File include order matters: directives in earlier files can affect later includes."
+        ],
+        output: () =>
+          `<span class="t-info"># configuration file /etc/nginx/nginx.conf:</span>\n` +
+          `user www-data;\nworker_processes auto;\npid /run/nginx.pid;\n\nevents {\n    worker_connections 2048;\n    use epoll;\n}\n\nhttp {\n    include /etc/nginx/mime.types;\n    default_type application/octet-stream;\n    sendfile on;\n    keepalive_timeout 65;\n    include /etc/nginx/conf.d/*.conf;\n    include /etc/nginx/sites-enabled/*;\n}`
+      },
+      {
+        tier: 1, title: "Alternate Config & Prefix (-c -p -g)", cmd: "nginx -t -p /etc/nginx -c /etc/nginx/nginx.conf -g 'worker_processes 2;'",
+        body: "<code>-c &lt;file&gt;</code> specifies an alternate configuration file (great for staging/testing changes before swapping), <code>-p &lt;dir&gt;</code> sets the prefix path for relative paths, and <code>-g &lt;directives&gt;</code> injects global directives from the CLI.",
+        whatToSee: "Validation success using explicit <code>-p</code>, <code>-c</code>, and <code>-g</code> overrides.",
+        nextSteps: "Send master process control signals using <code>nginx -s</code>.",
+        tokens: [
+          { tok: "-c <file>", desc: "Uses an alternate configuration file instead of the compiled-in default." },
+          { tok: "-p <prefix>", desc: "Sets Nginx server prefix directory for relative config/log paths." },
+          { tok: "-g '<directives>'", desc: "Sets global configuration directives outside the config file." }
+        ],
+        takeaways: [
+          "You can validate a candidate config file in <code>/tmp/nginx-candidate.conf</code> using <code>nginx -t -c /tmp/nginx-candidate.conf</code> before touching live files.",
+          "In containers, <code>nginx -g 'daemon off;'</code> keeps the master process in the foreground as PID 1."
+        ],
+        output: () =>
+          `<span class="t-ok">nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful</span>`
+      },
+      {
+        tier: 1, title: "Process Signals (-s reload, reopen, quit, stop)", cmd: "nginx -s reload && nginx -s reopen",
+        body: "<code>nginx -s reload</code> (<code>SIGHUP</code>) spawns new worker processes with the new config while old workers finish active requests gracefully. <code>nginx -s reopen</code> (<code>SIGUSR1</code>) reopens log files after log rotation. <code>quit</code> (<code>SIGQUIT</code>) drains gracefully; <code>stop</code> (<code>SIGTERM</code>) shuts down fast.",
+        whatToSee: "Reload counter incremented and signal dispatch confirmation.",
+        nextSteps: "Tune <code>worker_processes</code>, <code>worker_connections</code>, and <code>worker_rlimit_nofile</code>.",
+        tokens: [
+          { tok: "-s reload", desc: "Sends HUP to master: validates config, starts new workers, gracefully drains old workers." },
+          { tok: "-s reopen", desc: "Sends USR1 to master: reopens access/error log file descriptors for logrotate." },
+          { tok: "-s quit vs stop", desc: "<code>quit</code> (SIGQUIT) drains open requests; <code>stop</code> (SIGTERM) terminates immediately." }
+        ],
+        takeaways: [
+          "During a reload, if a long-lived WebSocket or download keeps an old worker alive, <code>worker_shutdown_timeout 30s;</code> caps how long shutting-down workers wait before closing.",
+          "Logrotate postrotate hooks must call <code>nginx -s reopen</code> or <code>kill -USR1 $(cat /run/nginx.pid)</code>—otherwise Nginx keeps writing to the renamed/deleted file descriptor."
+        ],
+        output: () =>
+          `<span class="t-ok">Master PID 1420 received SIGHUP (reload): spawning new workers, draining old workers.\nMaster PID 1420 received SIGUSR1 (reopen): reopened access.log and error.log.</span>`
+      },
+      {
+        tier: 1, title: "Workers, Connections & Rlimit Nofile", cmd: "cfg-sim worker_processes=auto worker_connections=4096 worker_rlimit_nofile=16384",
+        body: "<code>worker_processes auto;</code> spawns one worker per CPU core. Each worker handles up to <code>worker_connections</code> simultaneous sockets via Linux <code>epoll</code>. Set <code>worker_rlimit_nofile</code> higher than <code>worker_connections</code> so workers never hit <code>Too many open files (EMFILE)</code>.",
+        whatToSee: "Worker count updated and total connection capacity calculated.",
+        nextSteps: "Configure <code>events</code> directives: <code>use epoll;</code> and <code>multi_accept</code>.",
+        tokens: [
+          { tok: "worker_processes auto", desc: "Matches worker process count to available CPU cores." },
+          { tok: "worker_connections 4096", desc: "Max concurrent open connections per worker process." },
+          { tok: "worker_rlimit_nofile 16384", desc: "Raises open file descriptor ulimit for Nginx worker processes." }
+        ],
+        takeaways: [
+          "In reverse-proxy mode, every client request uses 2 sockets (1 client + 1 upstream)—so 4 workers * 4096 connections supports ~8,192 concurrent proxied clients.",
+          "Also ensure systemd unit <code>LimitNOFILE</code> is high enough so <code>worker_rlimit_nofile</code> is permitted."
+        ],
+        output: () =>
+          `<span class="t-ok">Workers=4 (auto), worker_connections=4096, worker_rlimit_nofile=16384\nMax raw sockets=16,384 (~8,192 simultaneous client+upstream proxy pairs)</span>`
+      },
+      {
+        tier: 1, title: "Event Loop: use epoll & multi_accept", cmd: "cfg-sim events_use=epoll multi_accept=on accept_mutex=off",
+        body: "Inside <code>events { ... }</code>, Linux uses <code>epoll</code> by default. <code>multi_accept on;</code> lets a worker accept all pending connections from the listen queue in one wake-up rather than one per event loop tick, while <code>accept_mutex off;</code> (default in modern Nginx) avoids lock contention when <code>EPOLLEXCLUSIVE</code> is available.",
+        whatToSee: "Event loop parameters verified.",
+        nextSteps: "Enable zero-copy kernel file transfers with <code>sendfile</code>, <code>tcp_nopush</code>, and <code>tcp_nodelay</code>.",
+        tokens: [
+          { tok: "use epoll", desc: "Selects Linux O(1) scalable I/O event notification mechanism." },
+          { tok: "multi_accept on", desc: "Accepts all newly queued connections in a single event notification." },
+          { tok: "accept_mutex off", desc: "Avoids user-space accept lock serialization across workers on modern kernels." }
+        ],
+        takeaways: [
+          "On Linux, <code>epoll</code> is selected automatically—explicitly setting it documents intent.",
+          "<code>multi_accept on</code> helps absorb sudden connection bursts quickly."
+        ],
+        output: () => `<span class="t-ok">events { use epoll; multi_accept on; accept_mutex off; } applied.</span>`
+      },
+      {
+        tier: 1, title: "TCP Socket Tuning: sendfile, tcp_nopush, tcp_nodelay", cmd: "cfg-sim sendfile=on tcp_nopush=on tcp_nodelay=on",
+        body: "<code>sendfile on;</code> copies static files directly from kernel page cache to the socket without user-space buffer copies. <code>tcp_nopush on;</code> coalesces HTTP response headers and file chunks into full MSS frames when <code>sendfile</code> is active; <code>tcp_nodelay on;</code> disables Nagle's algorithm on keepalive/interactive packets so small responses aren't delayed by ~40 ms.",
+        whatToSee: "Zero-copy and TCP framing flags enabled.",
+        nextSteps: "Master <code>server_name</code> matching precedence and <code>default_server</code> catch-alls.",
+        tokens: [
+          { tok: "sendfile on", desc: "Uses kernel <code>sendfile()</code> syscall for zero-copy static file transmission." },
+          { tok: "tcp_nopush on", desc: "Sets <code>TCP_CORK</code> to send HTTP headers and initial file data in full packets." },
+          { tok: "tcp_nodelay on", desc: "Sets <code>TCP_NODELAY</code> so small packets flush immediately without Nagle delay." }
+        ],
+        takeaways: [
+          "Using <code>sendfile on</code>, <code>tcp_nopush on</code>, and <code>tcp_nodelay on</code> together is standard best practice on Linux Nginx nodes.",
+          "Note that <code>sendfile</code> bypasses user-space filters—modules like <code>sub_filter</code> or <code>gzip</code> read the file into user space when active."
+        ],
+        output: () => `<span class="t-ok">http { sendfile on; tcp_nopush on; tcp_nodelay on; } configured.</span>`
+      },
+      {
+        tier: 1, title: "server_name Precedence & default_server", cmd: "req-sim GET / Host:unknown-scanner.example",
+        body: "When multiple <code>server</code> blocks share a <code>listen</code> IP:port, Nginx matches <code>Host</code> / SNI in strict precedence order: (1) exact name (<code>sretoolkit.com</code>), (2) longest leading wildcard (<code>*.sretoolkit.com</code>), (3) longest trailing wildcard (<code>api.sretoolkit.*</code>), (4) first matching regex (<code>~^v\\d+\\.api\\.</code>), (5) <code>default_server</code> (or first server block if none marked).",
+        whatToSee: "Unrecognized Host header routed to the <code>default_server</code> block.",
+        nextSteps: "Master <code>location</code> block matching precedence (<code>=</code>, <code>^~</code>, <code>~</code>, <code>~*</code>, prefix).",
+        tokens: [
+          { tok: "default_server", desc: "Marks the fallback server block for unmatched Host headers or direct IP requests." },
+          { tok: "server_name _", desc: "Invalid domain placeholder conventionally paired with <code>default_server</code>." }
+        ],
+        takeaways: [
+          "Always configure an explicit <code>default_server</code> returning <code>444</code> or <code>404</code> so direct IP scans or arbitrary Host headers never hit a live application.",
+          "Exact matches are stored in a hash table and evaluated fastest—prefer exact names over regexes when possible."
+        ],
+        output: () =>
+          `<span class="t-warn">Host 'unknown-scanner.example' matched no explicit server_name -> routed to default_server (444 / 404).</span>`
+      },
+      {
+        tier: 1, title: "Location Matching Precedence (=, ^~, ~, ~*, prefix)", cmd: "loc-sim /api/v1/users",
+        body: "Nginx evaluates <code>location</code> blocks by modifier precedence—not file order for prefix vs regex: (1) exact <code>= /uri</code> wins immediately, (2) longest prefix match is found; if it has <code>^~</code>, regex search is skipped and it wins immediately, (3) case-sensitive <code>~</code> and case-insensitive <code>~*</code> regexes are tested in top-to-bottom config order (first match wins), (4) otherwise the longest plain prefix wins.",
+        whatToSee: "Step-by-step location selection trace.",
+        nextSteps: "Compare <code>root</code> vs <code>alias</code> path resolution and fix <code>403 Forbidden</code> errors.",
+        tokens: [
+          { tok: "= /exact", desc: "Exact URI match—highest priority, stops searching immediately." },
+          { tok: "^~ /prefix/", desc: "Preferential prefix match—if longest prefix, skips all regex checks." },
+          { tok: "~ / ~*", desc: "Case-sensitive (<code>~</code>) and case-insensitive (<code>~*</code>) PCRE regex locations evaluated in file order." }
+        ],
+        takeaways: [
+          "Use <code>location = /healthz</code> or <code>location = /</code> for hot exact endpoints to skip regex scanning completely.",
+          "Remember that regex locations (<code>~</code>) override plain prefix locations (<code>location /api/</code>) unless <code>^~</code> is used."
+        ],
+        output: () =>
+          `URI '/api/v1/users' -> checked exact (=) [miss] -> longest prefix '/api/' (no ^~) -> regex '~ ^/api/v1/' [MATCHED]`
+      },
+      {
+        tier: 1, title: "root vs alias & Fixing 403 Forbidden", cmd: "path-sim root:/var/www/app /static/main.js && path-sim alias:/var/www/assets/ /static/main.js",
+        body: "<code>root /var/www/app;</code> appends the full URI to the root directory (<code>/var/www/app/static/main.js</code>). <code>alias /var/www/assets/;</code> replaces the matched <code>location</code> prefix with the alias path (<code>/var/www/assets/main.js</code>). Always match trailing slashes between <code>location /static/</code> and <code>alias /var/www/assets/;</code>.",
+        whatToSee: "Exact filesystem path computed for <code>root</code> vs <code>alias</code>.",
+        nextSteps: "Configure <code>index</code> files and directory listing (<code>autoindex</code>).",
+        tokens: [
+          { tok: "root /dir", desc: "Appends entire <code>$uri</code> onto <code>/dir</code>." },
+          { tok: "alias /dir/", desc: "Substitutes the matched location prefix with <code>/dir/</code>." },
+          { tok: "403 Forbidden", desc: "Usually caused by missing execute (<code>+x</code>) permission on parent directories or missing index file." }
+        ],
+        takeaways: [
+          "Prefer <code>root</code> whenever the directory layout matches the URL path; reserve <code>alias</code> for remapping prefixes.",
+          "If Nginx returns <code>403</code> on static files, check <code>namei -l /path/to/file</code> to verify every parent directory has <code>+x</code> for <code>www-data</code>/<code>nginx</code>."
+        ],
+        output: () =>
+          `[root]  location /static/ + root /var/www/app      + /static/main.js -> /var/www/app/static/main.js\n` +
+          `[alias] location /static/ + alias /var/www/assets/ + /static/main.js -> /var/www/assets/main.js`
+      },
+      {
+        tier: 1, title: "index & autoindex Directory Listings", cmd: "cfg-sim index='index.html index.htm' autoindex=off autoindex_exact_size=off",
+        body: "<code>index</code> defines default files served when a URI ends with <code>/</code> (causing an internal redirect to the matched file). <code>autoindex on;</code> generates an HTML directory listing if no index file exists—keep <code>autoindex off;</code> in production unless intentionally publishing open file mirrors.",
+        whatToSee: "Index order and directory listing safety flags.",
+        nextSteps: "Use <code>try_files</code> for static assets, clean URLs, and SPA routing.",
+        tokens: [
+          { tok: "index", desc: "Ordered list of index filenames checked for trailing-slash directory URIs." },
+          { tok: "autoindex off", desc: "Prevents exposing directory file listings (returns 403 if no index file exists)." }
+        ],
+        takeaways: [
+          "Leaving <code>autoindex on;</code> globally or on upload directories is a common source of accidental directory disclosure.",
+          "For public file repositories where <code>autoindex on;</code> is desired, <code>autoindex_exact_size off;</code> and <code>autoindex_localtime on;</code> improve readability."
+        ],
+        output: () => `<span class="t-ok">index index.html index.htm; autoindex off; configured.</span>`
+      },
+      {
+        tier: 1, title: "try_files Resolution & SPA Fallback", cmd: "req-sim GET /dashboard/settings Host:app.sretoolkit.com --try-files",
+        body: "<code>try_files $uri $uri/ /index.html;</code> checks whether <code>$uri</code> exists as a file, then <code>$uri/</code> as a directory, and falls back to an internal redirect to <code>/index.html</code> (or returns <code>=404</code> if the final argument is a status code).",
+        whatToSee: "File check sequence ending in <code>/index.html</code> fallback (HTTP 200).",
+        nextSteps: "Master clean redirects and connection drops with <code>return 301 / 308 / 444</code>.",
+        tokens: [
+          { tok: "try_files $uri $uri/ /index.html", desc: "Tests file, then directory, then falls back to <code>/index.html</code>." },
+          { tok: "=404", desc: "Optional final status code argument returning 404 when none of the candidate paths exist." }
+        ],
+        takeaways: [
+          "For API/static asset locations where missing files should 404 rather than serve HTML, use <code>try_files $uri =404;</code>.",
+          "Never end <code>try_files</code> with a directory that lacks an index file when <code>autoindex off</code> is set—it triggers a 403 or redirect cycle."
+        ],
+        output: () =>
+          `try_files check: '/dashboard/settings' (file: miss) -> '/dashboard/settings/' (dir: miss) -> fallback '/index.html' (200 OK)`
+      },
+      {
+        tier: 1, title: "return 301, 308 & Nginx 444 Connection Drop", cmd: "req-sim GET /login http://sretoolkit.com/login --redirect-308",
+        body: "<code>return</code> stops processing immediately and sends a status code or redirect. Use <code>301</code> (permanent redirect, browsers convert POST to GET), <code>308</code> (permanent redirect preserving HTTP method and request body—critical for APIs/webhooks), or Nginx's non-standard <code>444</code> to close the TCP socket immediately without sending any response bytes.",
+        whatToSee: "<code>308 Permanent Redirect</code> to <code>https://sretoolkit.com/login</code>.",
+        nextSteps: "Move to Tier 2 Intermediate: <code>rewrite</code> flags, <code>proxy_pass</code> URI rules, upstreams, and buffering.",
+        tokens: [
+          { tok: "return 301 https://$host$request_uri", desc: "Permanent HTTPS redirect (note: clients typically downgrade POST to GET)." },
+          { tok: "return 308 https://$host$request_uri", desc: "Permanent HTTPS redirect preserving original HTTP method and POST body." },
+          { tok: "return 444", desc: "Closes client connection immediately with zero response headers or body." }
+        ],
+        takeaways: [
+          "Prefer <code>return 301 ...</code> over <code>rewrite ^/(.*)$ https://... permanent;</code>—<code>return</code> avoids regex evaluation overhead.",
+          "Use <code>307</code> (temporary) or <code>308</code> (permanent) on webhook/API endpoints so POST payloads aren't lost on redirect."
+        ],
+        output: () =>
+          `<span class="t-info">HTTP/1.1 308 Permanent Redirect</span>\nLocation: https://sretoolkit.com/login\nContent-Length: 0`
+      },
+      {
+        tier: 1, title: "listen Options: reuseport, backlog & ipv6only", cmd: "cfg-sim listen='443 ssl reuseport backlog=4096' ipv6='[::]:443 ssl'",
+        body: "<code>reuseport</code> creates an independent kernel listening socket per worker process so the kernel distributes incoming SYNs directly across workers without accept-queue contention. <code>backlog=4096</code> increases the pending TCP accept queue (paired with <code>net.core.somaxconn</code>).",
+        whatToSee: "Socket listen options verified.",
+        nextSteps: "Configure <code>keepalive_timeout</code> and <code>keepalive_requests</code> for client HTTP keepalive.",
+        tokens: [
+          { tok: "reuseport", desc: "Enables <code>SO_REUSEPORT</code> so each worker has its own kernel accept queue." },
+          { tok: "backlog=4096", desc: "Sets TCP listen backlog queue size (capped by kernel <code>net.core.somaxconn</code>)." }
+        ],
+        takeaways: [
+          "Only specify <code>reuseport</code> once per IP:port socket pair across all virtual hosts (usually on the <code>default_server</code>).",
+          "Raise <code>net.core.somaxconn</code> via sysctl whenever raising Nginx <code>backlog</code>."
+        ],
+        output: () => `<span class="t-ok">listen 443 ssl reuseport backlog=4096; listen [::]:443 ssl; configured.</span>`
+      },
+      {
+        tier: 1, title: "Client Keepalive: keepalive_timeout & keepalive_requests", cmd: "cfg-sim keepalive_timeout=65s keepalive_requests=1000",
+        body: "<code>keepalive_timeout 65s;</code> keeps idle client TCP/TLS connections open for reuse (avoiding repeated TCP 3-way and TLS handshakes). <code>keepalive_requests 1000;</code> closes a persistent connection cleanly after 1,000 requests to free per-connection memory.",
+        whatToSee: "Client keepalive parameters verified.",
+        nextSteps: "Configure <code>error_page</code> mappings for 404 and 50x errors.",
+        tokens: [
+          { tok: "keepalive_timeout 65s", desc: "Duration an idle client keepalive connection stays open before closing." },
+          { tok: "keepalive_requests 1000", desc: "Max requests served over a single keepalive connection before graceful close." }
+        ],
+        takeaways: [
+          "When Nginx sits behind an L4/L7 load balancer (ALB/NLB/Cloudflare), set Nginx <code>keepalive_timeout</code> slightly <strong>higher</strong> than the upstream LB's idle timeout to prevent race-condition 502s.",
+          "Higher <code>keepalive_requests</code> (e.g., 1000–10000) reduces TLS handshake CPU on high-QPS APIs."
+        ],
+        output: () => `<span class="t-ok">keepalive_timeout 65s; keepalive_requests 1000; configured.</span>`
+      },
+      {
+        tier: 1, title: "Custom error_page & Status Overriding", cmd: "cfg-sim error_page_404=/404.html error_page_50x='502 503 504 /50x.html'",
+        body: "<code>error_page 502 503 504 /50x.html;</code> maps upstream/server error codes to a custom static URI. Using <code>=200</code> (e.g., <code>error_page 404 =200 /index.html;</code>) overrides the returned HTTP status code.",
+        whatToSee: "Custom error page mappings configured.",
+        nextSteps: "Configure MIME types (<code>include mime.types</code> and <code>default_type</code>).",
+        tokens: [
+          { tok: "error_page 502 503 504 /50x.html", desc: "Serves <code>/50x.html</code> whenever Nginx generates 502, 503, or 504." },
+          { tok: "proxy_intercept_errors on", desc: "Required if you want Nginx's error_page to replace 4xx/5xx bodies returned by a proxied backend." }
+        ],
+        takeaways: [
+          "By default, Nginx passes backend 4xx/5xx responses straight through—enable <code>proxy_intercept_errors on;</code> only if you want Nginx to replace upstream error HTML.",
+          "Mark custom error locations <code>internal;</code> so users cannot browse to <code>/50x.html</code> directly."
+        ],
+        output: () => `<span class="t-ok">error_page 404 /404.html; error_page 502 503 504 /50x.html; configured.</span>`
+      },
+      {
+        tier: 1, title: "MIME Types & charset utf-8", cmd: "cfg-sim include_mime=on default_type=application/octet-stream charset=utf-8",
+        body: "<code>include /etc/nginx/mime.types;</code> maps file extensions (<code>.css</code>, <code>.js</code>, <code>.wasm</code>, <code>.svg</code>) to proper <code>Content-Type</code> headers, while <code>charset utf-8;</code> appends <code>; charset=utf-8</code> to text responses.",
+        whatToSee: "MIME and UTF-8 charset settings verified.",
+        nextSteps: "Configure method filtering with <code>limit_except</code>.",
+        tokens: [
+          { tok: "default_type application/octet-stream", desc: "Fallback Content-Type for unknown file extensions (prompts download instead of sniffing)." },
+          { tok: "charset utf-8", desc: "Adds UTF-8 charset parameter to text/html, CSS, JS, and JSON responses." }
+        ],
+        takeaways: [
+          "Missing <code>mime.types</code> causes browsers to reject CSS/ES modules with strict MIME type errors.",
+          "Pair with <code>add_header X-Content-Type-Options nosniff always;</code> to stop browser MIME sniffing."
+        ],
+        output: () => `<span class="t-ok">include mime.types; default_type application/octet-stream; charset utf-8; applied.</span>`
+      },
+      {
+        tier: 1, title: "Restrict HTTP Methods (limit_except)", cmd: "cfg-sim limit_except='GET HEAD' deny_all=on",
+        body: "Inside a <code>location</code> block, <code>limit_except GET HEAD { deny all; }</code> restricts which HTTP methods are allowed on that endpoint (note: allowing <code>GET</code> automatically permits <code>HEAD</code>).",
+        whatToSee: "Method restriction active (returns <code>403 Forbidden</code> or <code>405</code> for disallowed methods).",
+        nextSteps: "Move to Tier 2 Intermediate: <code>rewrite</code>, <code>proxy_pass</code>, upstreams, timeouts, and buffering.",
+        tokens: [
+          { tok: "limit_except GET HEAD", desc: "Applies nested access rules to all HTTP methods except GET and HEAD." }
+        ],
+        takeaways: [
+          "<code>limit_except</code> is cleaner and safer than writing <code>if ($request_method !~ ^(GET|HEAD)$)</code>.",
+          "Useful on static/public read-only locations to block unexpected POST/PUT/DELETE/TRACE requests."
+        ],
+        output: () => `<span class="t-ok">limit_except GET HEAD { deny all; } configured on location.</span>`
+      },
+      {
+        tier: 1, title: "Why 'if is evil' in location Blocks", cmd: "cfg-sim check_if_safety=on",
+        body: "In Nginx's declarative phase engine, <code>if (...)</code> inside a <code>location</code> creates an implicit nested configuration block where directives like <code>proxy_pass</code> or <code>try_files</code> behave unexpectedly. Only <code>return ...</code> and <code>rewrite ... last</code> are considered 100% safe inside <code>location</code> <code>if</code> blocks; use <code>map</code> instead for conditional variables.",
+        whatToSee: "Best-practice check confirming <code>map</code> / <code>return</code> usage over complex <code>if</code> blocks.",
+        nextSteps: "Proceed to Tier 2 Intermediate (Steps 21–40).",
+        tokens: [
+          { tok: "map $var $out", desc: "Declarative lookup table evaluated lazily at variable-read time—safe replacement for if-else chains." }
+        ],
+        takeaways: [
+          "Use <code>map</code> in the <code>http</code> context to compute conditional headers, rate-limit keys, or routing flags cleanly.",
+          "Reserve <code>if</code> inside <code>location</code> strictly for <code>return</code> or <code>rewrite ... last</code>."
+        ],
+        output: () => `<span class="t-ok">If-safety verified: use map{} for variable logic and return/rewrite-last inside location if{}.</span>`
+      },
 
-  function setTheme(t) {
-    if (t === "auto") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = t;
-    localStorage.setItem("wg_lab_theme", t);
-    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
-  }
-  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
-  setTheme(localStorage.getItem("wg_lab_theme") || "auto");
+      // ================= TIER 2: INTERMEDIATE (21–40) =================
+      {
+        tier: 2, title: "rewrite Flags: last vs break vs redirect vs permanent", cmd: "rewrite-sim '^/old/(.*)$' '/new/$1' break",
+        body: "<code>rewrite regex replacement [flag];</code> mutates <code>$uri</code>. <code>last</code> stops current rewrite directives and restarts location matching with the new URI; <code>break</code> stops rewrite processing and stays inside the current <code>location</code> (essential before <code>proxy_pass</code> so it doesn't loop); <code>redirect</code> returns 302; <code>permanent</code> returns 301.",
+        whatToSee: "Rewritten URI and flag behavior (<code>break</code> stays in location; <code>last</code> re-searches locations).",
+        nextSteps: "Master <code>proxy_pass</code> trailing-slash URI normalization rules.",
+        tokens: [
+          { tok: "break", desc: "Halts rewrite rules and executes the current location's content/proxy handler immediately." },
+          { tok: "last", desc: "Halts rewrite rules and searches for a new matching location using the rewritten URI." }
+        ],
+        takeaways: [
+          "When rewriting a path right before <code>proxy_pass http://backend;</code> inside a <code>location</code>, use <code>break</code>—using <code>last</code> would jump out of the proxy location.",
+          "Nginx caps internal rewrite/redirect cycles at 10 iterations before returning <code>500 Internal Server Error</code>."
+        ],
+        output: () =>
+          `rewrite '^/old/(.*)$' -> '/new/profile' [flag=break]: stayed in current location, ready for proxy_pass.`
+      },
+      {
+        tier: 2, title: "proxy_pass Trailing Slash URI Normalization", cmd: "proxy-uri-sim /api/v1/items http://127.0.0.1:8001/ vs http://127.0.0.1:8001",
+        body: "A subtle rule in Nginx: if <code>proxy_pass</code> has <strong>no URI path</strong> (<code>proxy_pass http://127.0.0.1:8001;</code>), Nginx forwards the original client URI unchanged (<code>/api/v1/items</code>). If <code>proxy_pass</code> <strong>includes a URI path or trailing slash</strong> (<code>proxy_pass http://127.0.0.1:8001/;</code>), Nginx replaces the matched <code>location /api/</code> prefix with <code>/</code> (forwarding <code>/v1/items</code>).",
+        whatToSee: "Exact upstream request URI produced with vs without a trailing slash on <code>proxy_pass</code>.",
+        nextSteps: "Configure <code>proxy_http_version 1.1</code> and clear <code>Connection</code> for upstream keepalive.",
+        tokens: [
+          { tok: "proxy_pass http://backend;", desc: "No URI part: forwards the full original client <code>$request_uri</code>." },
+          { tok: "proxy_pass http://backend/;", desc: "Trailing slash URI part: strips matched location prefix and substitutes <code>/</code>." }
+        ],
+        takeaways: [
+          "Forgetting or accidentally adding a trailing <code>/</code> on <code>proxy_pass</code> is one of the top causes of unexpected upstream 404s.",
+          "When <code>proxy_pass</code> uses variables (e.g., <code>proxy_pass http://$upstream;</code>), Nginx does not automatically strip the location prefix—construct the full URI explicitly."
+        ],
+        output: () =>
+          `location /api/ + client GET /api/v1/items:\n` +
+          `  proxy_pass http://127.0.0.1:8001;  -> Upstream sees: GET /api/v1/items\n` +
+          `  proxy_pass http://127.0.0.1:8001/; -> Upstream sees: GET /v1/items`
+      },
+      {
+        tier: 2, title: "proxy_http_version 1.1 & Connection Header", cmd: "cfg-sim proxy_http_version=1.1 proxy_clear_connection=on",
+        body: "By default, Nginx talks to upstream backends over HTTP/1.0 and sets <code>Connection: close</code>, tearing down backend TCP sockets on every request. Setting <code>proxy_http_version 1.1;</code> and <code>proxy_set_header Connection \"\";</code> enables persistent upstream keepalive connections.",
+        whatToSee: "HTTP/1.1 upstream keepalive headers verified.",
+        nextSteps: "Forward client IP, Host, and scheme headers with <code>proxy_set_header</code>.",
+        tokens: [
+          { tok: "proxy_http_version 1.1", desc: "Upgrades Nginx-to-upstream protocol from HTTP/1.0 to HTTP/1.1." },
+          { tok: "proxy_set_header Connection \"\"", desc: "Clears hop-by-hop <code>Connection: close</code> so upstream keepalive pools work." }
+        ],
+        takeaways: [
+          "Without both directives, adding <code>keepalive 32;</code> inside an <code>upstream</code> block has no effect.",
+          "Eliminating per-request TCP handshakes to local or VPC upstreams lowers latency and avoids ephemeral port exhaustion (<code>TIME_WAIT</code>)."
+        ],
+        output: () => `<span class="t-ok">proxy_http_version 1.1; proxy_set_header Connection ""; configured.</span>`
+      },
+      {
+        tier: 2, title: "Forwarding Host, X-Real-IP & X-Forwarded-*", cmd: "req-sim GET /api/orders https://api.sretoolkit.com/api/orders --proxy-headers",
+        body: "Set <code>proxy_set_header Host $host;</code>, <code>X-Real-IP $remote_addr;</code>, <code>X-Forwarded-For $proxy_add_x_forwarded_for;</code>, and <code>X-Forwarded-Proto $scheme;</code> so backend frameworks (Django, FastAPI, Node, Go) generate accurate HTTPS URLs and log real client IPs.",
+        whatToSee: "Exact headers injected into the upstream request.",
+        nextSteps: "Restore true client IP when Nginx sits behind Cloudflare or an L7 load balancer using <code>ngx_http_realip_module</code>.",
+        tokens: [
+          { tok: "$proxy_add_x_forwarded_for", desc: "Appends <code>$remote_addr</code> to any incoming <code>X-Forwarded-For</code> header." },
+          { tok: "X-Forwarded-Proto $scheme", desc: "Passes <code>https</code> or <code>http</code> from the TLS-terminating Nginx edge to the backend." }
+        ],
+        takeaways: [
+          "Note that if you put a single <code>proxy_set_header</code> inside a nested <code>location</code> block, Nginx stops inheriting <code>proxy_set_header</code> directives from the parent <code>server</code>/<code>http</code> level—keep shared proxy headers in an <code>include proxy_params;</code> snippet.",
+          "Configure trusted proxy settings in your backend app (e.g., Django <code>SECURE_PROXY_SSL_HEADER</code>) so CSRF and redirect URLs honor <code>X-Forwarded-Proto</code>."
+        ],
+        output: () =>
+          `Upstream request headers:\n` +
+          `  Host: api.sretoolkit.com\n` +
+          `  X-Real-IP: 198.51.100.24\n` +
+          `  X-Forwarded-For: 198.51.100.24\n` +
+          `  X-Forwarded-Proto: https`
+      },
+      {
+        tier: 2, title: "Real IP Restoration Behind CDN/LB (set_real_ip_from)", cmd: "cfg-sim set_real_ip_from=173.245.48.0/20 real_ip_header=CF-Connecting-IP real_ip_recursive=on",
+        body: "When traffic arrives via Cloudflare, an ALB, or a reverse proxy, <code>$remote_addr</code> is the proxy's IP. Using <code>set_real_ip_from &lt;trusted_cidr&gt;;</code> and <code>real_ip_header CF-Connecting-IP;</code> (or <code>X-Forwarded-For</code> with <code>real_ip_recursive on;</code>) replaces <code>$remote_addr</code> with the true client IP for logs, ACLs, and rate limits.",
+        whatToSee: "Trusted proxy CIDR and real IP header configured.",
+        nextSteps: "Configure <code>upstream</code> load-balancing algorithms (weighted round-robin, <code>least_conn</code>, <code>ip_hash</code>, consistent hash).",
+        tokens: [
+          { tok: "set_real_ip_from <cidr>", desc: "Declares trusted proxy CIDRs allowed to supply real client IP headers." },
+          { tok: "real_ip_recursive on", desc: "Walks X-Forwarded-For right-to-left, stripping trusted proxies to find the first untrusted client IP." }
+        ],
+        takeaways: [
+          "Never trust <code>X-Forwarded-For</code> or <code>CF-Connecting-IP</code> from arbitrary IPs—only list verified edge/LB CIDRs in <code>set_real_ip_from</code>.",
+          "Once configured, <code>$binary_remote_addr</code> in <code>limit_req_zone</code> automatically keys on the real client IP."
+        ],
+        output: () => `<span class="t-ok">set_real_ip_from 173.245.48.0/20; real_ip_header CF-Connecting-IP; real_ip_recursive on; applied.</span>`
+      },
+      {
+        tier: 2, title: "Upstream Load Balancing: weighted, least_conn, ip_hash, hash", cmd: "upstream-sim app_backend least_conn 127.0.0.1:8001:w=3 127.0.0.1:8002:w=1",
+        body: "Inside <code>upstream name { ... }</code> (in <code>http</code> context), default balancing is weighted round-robin (<code>weight=N</code>). <code>least_conn;</code> sends requests to the server with fewest active weighted connections (great when request latencies vary); <code>ip_hash;</code> pins client subnets; <code>hash $request_uri consistent;</code> uses Ketama consistent hashing for cache nodes.",
+        whatToSee: "Upstream pool registered with weights and balancing algorithm.",
+        nextSteps: "Configure passive health checks with <code>max_fails</code> and <code>fail_timeout</code>.",
+        tokens: [
+          { tok: "least_conn", desc: "Routes to the backend with the lowest active connections divided by weight." },
+          { tok: "hash $key consistent", desc: "Ketama consistent hashing—minimizes key remapping when backends are added/removed." }
+        ],
+        takeaways: [
+          "Use <code>least_conn</code> when endpoints mix fast cached reads with slower dynamic queries so fast workers aren't stuck behind slow ones.",
+          "Use <code>hash $request_uri consistent</code> in front of caching tiers to maximize cache hit ratios."
+        ],
+        output: () =>
+          `<span class="t-ok">upstream app_backend { least_conn; server 127.0.0.1:8001 weight=3; server 127.0.0.1:8002 weight=1; }</span>`
+      },
+      {
+        tier: 2, title: "Passive Health Checks: max_fails, fail_timeout, backup, down", cmd: "upstream-sim app_backend health max_fails=3 fail_timeout=15s backup=127.0.0.1:8003",
+        body: "Open-source Nginx tracks backend health passively: if a server fails <code>max_fails</code> times within <code>fail_timeout</code> (default <code>max_fails=1 fail_timeout=10s</code>), Nginx marks it unavailable for <code>fail_timeout</code> seconds before sending a probe request. <code>backup</code> servers receive traffic only when all primary servers are down; <code>down</code> drains a node cleanly for maintenance.",
+        whatToSee: "Passive health-check thresholds and backup server configured.",
+        nextSteps: "Tune upstream keepalive connection pools (<code>keepalive</code>, <code>keepalive_requests</code>, <code>keepalive_timeout</code>).",
+        tokens: [
+          { tok: "max_fails=3 fail_timeout=15s", desc: "Marks backend down for 15s after 3 failed attempts within a 15s window." },
+          { tok: "backup / down", desc: "<code>backup</code> is standby-only; <code>down</code> permanently excludes a node until removed." }
+        ],
+        takeaways: [
+          "If an upstream has only <strong>one</strong> server, Nginx ignores <code>max_fails</code> and keeps trying it so traffic isn't blackholed unnecessarily.",
+          "Marking a server <code>down</code> and running <code>nginx -s reload</code> drains new traffic gracefully without changing consistent-hash ring positions."
+        ],
+        output: () =>
+          `<span class="t-ok">Upstream passive health checks: max_fails=3 fail_timeout=15s; standby backup 127.0.0.1:8003 active.</span>`
+      },
+      {
+        tier: 2, title: "Upstream Keepalive Pool Sizing (keepalive 32)", cmd: "cfg-sim upstream_keepalive=32 keepalive_requests=1000 keepalive_timeout=60s",
+        body: "<code>keepalive 32;</code> inside <code>upstream</code> caches up to 32 idle connections <strong>per Nginx worker</strong> (not a hard cap on total active connections—bursts still open extra connections and close excess ones when idle). Set <code>keepalive_timeout</code> lower than the backend's idle timeout so Nginx closes idle sockets before the backend sends a FIN.",
+        whatToSee: "Per-worker upstream idle connection pool configured.",
+        nextSteps: "Tune <code>proxy_connect_timeout</code>, <code>proxy_send_timeout</code>, and <code>proxy_read_timeout</code>.",
+        tokens: [
+          { tok: "keepalive 32", desc: "Retains up to 32 idle TCP connections per worker to upstream backends." },
+          { tok: "keepalive_timeout 60s", desc: "Closes idle upstream pool connections after 60s." }
+        ],
+        takeaways: [
+          "If Gunicorn/Uvicorn has a 5s keepalive timeout while Nginx has 60s, the backend may close an idle socket right as Nginx reuses it, causing intermittent <code>502</code> errors—keep Nginx's upstream <code>keepalive_timeout</code> shorter than the backend's.",
+          "Remember <code>keepalive N</code> is multiplied by <code>worker_processes</code>."
+        ],
+        output: () => `<span class="t-ok">upstream { keepalive 32; keepalive_requests 1000; keepalive_timeout 60s; } configured.</span>`
+      },
+      {
+        tier: 2, title: "Proxy Timeouts: connect, send & read", cmd: "cfg-sim proxy_connect_timeout=3s proxy_send_timeout=30s proxy_read_timeout=30s",
+        body: "<code>proxy_connect_timeout</code> caps TCP handshake time to the backend (keep short, e.g., 2s–5s, so dead backends fail over fast). <code>proxy_send_timeout</code> and <code>proxy_read_timeout</code> apply <strong>between two successive write or read operations</strong>—not to total transfer duration.",
+        whatToSee: "Connect, send, and read timeout thresholds configured.",
+        nextSteps: "Control automatic failover retries with <code>proxy_next_upstream</code>.",
+        tokens: [
+          { tok: "proxy_connect_timeout 3s", desc: "Max time to establish TCP connection with upstream (default 60s—far too long for fast failover)." },
+          { tok: "proxy_read_timeout 30s", desc: "Max silence between two consecutive reads from upstream before Nginx aborts with 504." }
+        ],
+        takeaways: [
+          "Leaving <code>proxy_connect_timeout</code> at its 60s default stalls clients for a full minute when a backend IP drops packets.",
+          "Because <code>proxy_read_timeout</code> resets on every chunk read, streaming endpoints only time out if the backend pauses longer than the threshold."
+        ],
+        output: () => `<span class="t-ok">proxy_connect_timeout 3s; proxy_send_timeout 30s; proxy_read_timeout 30s; applied.</span>`
+      },
+      {
+        tier: 2, title: "Failover Retries & Idempotency (proxy_next_upstream)", cmd: "cfg-sim proxy_next_upstream='error timeout http_502 http_503' proxy_next_upstream_tries=2",
+        body: "<code>proxy_next_upstream</code> defines when Nginx retries a failed request on the next upstream server (default: <code>error timeout</code>). By default, non-idempotent methods (<code>POST</code>, <code>LOCK</code>, <code>PATCH</code>) are <strong>not</strong> retried once sent unless <code>non_idempotent</code> is explicitly added.",
+        whatToSee: "Retry conditions and max retry count verified.",
+        nextSteps: "Tune upload limits with <code>client_max_body_size</code> and <code>client_body_buffer_size</code>.",
+        tokens: [
+          { tok: "proxy_next_upstream", desc: "Conditions triggering retry on another upstream server before sending headers to client." },
+          { tok: "proxy_next_upstream_tries 2", desc: "Caps total upstream attempts (including initial try) to prevent retry storms." }
+        ],
+        takeaways: [
+          "Do not enable <code>non_idempotent</code> on payment/mutation APIs—retrying a timed-out <code>POST</code> can duplicate side effects.",
+          "Always cap <code>proxy_next_upstream_tries</code> and <code>proxy_next_upstream_timeout</code> so retries don't amplify an outage."
+        ],
+        output: () => `<span class="t-ok">proxy_next_upstream error timeout http_502 http_503; proxy_next_upstream_tries 2; applied.</span>`
+      },
+      {
+        tier: 2, title: "Upload Size & Body Buffering (client_max_body_size)", cmd: "cfg-sim client_max_body_size=50m client_body_buffer_size=128k proxy_request_buffering=on",
+        body: "<code>client_max_body_size</code> defaults to <code>1m</code>—any upload larger than 1 MB immediately returns <code>413 Request Entity Too Large</code>. <code>client_body_buffer_size</code> sets the in-memory buffer before spilling request bodies to temporary disk files; <code>proxy_request_buffering off;</code> streams huge uploads directly to the backend without disk spooling.",
+        whatToSee: "Upload size ceiling and body buffering policy configured.",
+        nextSteps: "Disable response buffering (<code>proxy_buffering off</code>) for SSE and real-time streaming.",
+        tokens: [
+          { tok: "client_max_body_size 50m", desc: "Raises max allowed request body size from 1 MB default to 50 MB (0 disables limit)." },
+          { tok: "proxy_request_buffering off", desc: "Streams client upload body straight to upstream without writing temp files." }
+        ],
+        takeaways: [
+          "Set higher <code>client_max_body_size</code> only on specific upload locations (e.g., <code>location /api/upload</code>) while keeping tight limits elsewhere.",
+          "When <code>proxy_request_buffering on</code> is active (default), Nginx finishes receiving the full upload from slow mobile clients before tying up a backend worker."
+        ],
+        output: () => `<span class="t-ok">client_max_body_size 50m; client_body_buffer_size 128k; proxy_request_buffering on; applied.</span>`
+      },
+      {
+        tier: 2, title: "Response Buffering & SSE/LLM Streaming (proxy_buffering off)", cmd: "cfg-sim proxy_buffering=off proxy_cache=off chunked_transfer_encoding=on",
+        body: "By default, <code>proxy_buffering on;</code> buffers upstream responses so slow clients don't hold backend workers hostage. However, for Server-Sent Events (<code>text/event-stream</code>) or streaming LLM token responses, buffering delays chunks—set <code>proxy_buffering off;</code> (or return <code>X-Accel-Buffering: no</code> from the backend).",
+        whatToSee: "Streaming unbuffered mode configured.",
+        nextSteps: "Fix <code>upstream sent too big header</code> by tuning <code>proxy_buffer_size</code> and <code>proxy_buffers</code>.",
+        tokens: [
+          { tok: "proxy_buffering off", desc: "Sends response bytes from upstream synchronously to the client as they arrive." },
+          { tok: "X-Accel-Buffering: no", desc: "Per-response upstream header that disables Nginx buffering without changing config." }
+        ],
+        takeaways: [
+          "Leaving <code>proxy_buffering on</code> on an SSE or streaming endpoint makes tokens appear in big delayed bursts instead of smooth real-time chunks.",
+          "Keep <code>proxy_buffering on</code> for standard JSON/HTML responses to protect synchronous backend workers (like Gunicorn sync workers) from slow-loris/slow-client exhaustion."
+        ],
+        output: () => `<span class="t-ok">Streaming mode active: proxy_buffering off; proxy_cache off;</span>`
+      },
+      {
+        tier: 2, title: "Header Buffer Tuning (proxy_buffer_size & proxy_buffers)", cmd: "cfg-sim proxy_buffer_size=16k proxy_buffers='8 16k' proxy_busy_buffers_size=32k",
+        body: "<code>proxy_buffer_size</code> holds the <strong>first part</strong> of the upstream response (which contains all HTTP response headers). If an app sends large JWT cookies, CSP headers, or OAuth session cookies exceeding 4k/8k, Nginx logs <code>upstream sent too big header while reading response header from upstream</code> and returns <code>502</code>.",
+        whatToSee: "Response header and body buffer sizes configured.",
+        nextSteps: "Tune client request header buffers (<code>client_header_buffer_size</code> & <code>large_client_header_buffers</code>).",
+        tokens: [
+          { tok: "proxy_buffer_size 16k", desc: "Buffer allocated for reading upstream response headers (default 4k or 8k depending on page size)." },
+          { tok: "proxy_buffers 8 16k", desc: "Number and size of buffers used for reading the upstream response body per connection." }
+        ],
+        takeaways: [
+          "Raising <code>proxy_buffer_size</code> to <code>16k</code> or <code>32k</code> immediately resolves 502 errors caused by large upstream Set-Cookie/JWT headers.",
+          "Ensure <code>proxy_busy_buffers_size</code> is less than total <code>proxy_buffers</code> minus one buffer."
+        ],
+        output: () => `<span class="t-ok">proxy_buffer_size 16k; proxy_buffers 8 16k; proxy_busy_buffers_size 32k; applied.</span>`
+      },
+      {
+        tier: 2, title: "Client Request Header Buffers (414 / 431 / 400 Fixes)", cmd: "cfg-sim client_header_buffer_size=4k large_client_header_buffers='4 16k'",
+        body: "<code>client_header_buffer_size</code> reads normal client request lines and headers; if a request has a very long query string or huge cookies, Nginx allocates up to <code>large_client_header_buffers</code>—exceeding them returns <code>414 Request-URI Too Large</code> or <code>400 Request Header Or Cookie Too Large</code>.",
+        whatToSee: "Client request header buffer thresholds verified.",
+        nextSteps: "Rewrite response HTML/JSON strings in flight with <code>sub_filter</code>.",
+        tokens: [
+          { tok: "large_client_header_buffers 4 16k", desc: "Allows up to 4 buffers of 16 KB each for oversized request URIs or cookies." }
+        ],
+        takeaways: [
+          "Define <code>large_client_header_buffers</code> in the <code>http</code> or <code>default_server</code> context—setting it only in a non-default virtual host won't apply before Host header parsing completes.",
+          "Investigate oversized cookies in the app as well so mobile clients don't hit bandwidth penalties."
+        ],
+        output: () => `<span class="t-ok">client_header_buffer_size 4k; large_client_header_buffers 4 16k; configured.</span>`
+      },
+      {
+        tier: 2, title: "On-the-Fly Response Substitution (sub_filter)", cmd: "cfg-sim sub_filter_once=off sub_filter_types='text/html application/json'",
+        body: "<code>ngx_http_sub_module</code> replaces strings in proxied responses on the fly (e.g., rewriting internal hostnames or injecting config snippets). Set <code>proxy_set_header Accept-Encoding \"\";</code> upstream when using <code>sub_filter</code> so the backend doesn't return pre-compressed gzip bytes that <code>sub_filter</code> cannot parse.",
+        whatToSee: "<code>sub_filter</code> substitution flags configured.",
+        nextSteps: "Build clean lookup tables using <code>map</code> blocks.",
+        tokens: [
+          { tok: "sub_filter_once off", desc: "Replaces all occurrences in the response rather than stopping after the first match." },
+          { tok: "sub_filter_types", desc: "MIME types inspected in addition to <code>text/html</code>." }
+        ],
+        takeaways: [
+          "Always clear <code>Accept-Encoding</code> to the upstream when using <code>sub_filter</code>, then let Nginx compress the final response to the client.",
+          "Prefer clean application configuration over heavy regex/string rewriting at the proxy layer."
+        ],
+        output: () => `<span class="t-ok">sub_filter_once off; sub_filter_types text/html application/json; configured.</span>`
+      },
+      {
+        tier: 2, title: "Declarative Variable Mapping (map)", cmd: "cfg-sim map_upgrade=on map_bot_bypass=on",
+        body: "<code>map $source $target { default ...; pattern value; }</code> lives in the <code>http</code> block and evaluates lazily only when <code>$target</code> is read—making it fast and safe for WebSocket connection headers, rate-limit allowlists, CORS origins, and maintenance bypasses.",
+        whatToSee: "<code>map</code> lookup rules verified.",
+        nextSteps: "Move to Tier 3 Advanced: TLS 1.2/1.3, OCSP stapling, HSTS, HTTP/2 & HTTP/3 QUIC, caching, rate limits, and auth.",
+        tokens: [
+          { tok: "map $http_upgrade $connection_upgrade", desc: "Maps Upgrade header to <code>upgrade</code> when present, or <code>close</code>/empty otherwise." }
+        ],
+        takeaways: [
+          "<code>map</code> supports exact strings, hostnames (<code>hostnames;</code>), wildcards, and PCRE regexes (<code>~</code> / <code>~*</code>).",
+          "Because evaluation is cached per request, referencing a mapped variable multiple times incurs zero extra cost."
+        ],
+        output: () => `<span class="t-ok">http { map $http_upgrade $connection_upgrade { default upgrade; '' close; } } configured.</span>`
+      },
+      {
+        tier: 2, title: "CORS Preflight & Origin Whitelisting", cmd: "cfg-sim cors_origin_map=on cors_methods='GET, POST, OPTIONS'",
+        body: "Handle Cross-Origin Resource Sharing (CORS) cleanly at Nginx by validating <code>$http_origin</code> through a <code>map</code> whitelist, returning <code>204 No Content</code> on <code>OPTIONS</code> preflight requests, and adding <code>Access-Control-Allow-Origin</code> with <code>always</code> so error responses also include CORS headers.",
+        whatToSee: "CORS preflight and header policy verified.",
+        nextSteps: "Configure DNS resolver behavior for dynamic upstream variables.",
+        tokens: [
+          { tok: "add_header ... always", desc: "Ensures response headers are emitted on 4xx/5xx responses too, not just 200/201/204/301/302." }
+        ],
+        takeaways: [
+          "Without <code>always</code> on <code>add_header</code>, browsers hide 401/429/500 JSON errors behind a generic CORS network error.",
+          "Never reflect arbitrary <code>$http_origin</code> alongside <code>Access-Control-Allow-Credentials: true</code>."
+        ],
+        output: () => `<span class="t-ok">CORS origin map + OPTIONS 204 + add_header ... always configured.</span>`
+      },
+      {
+        tier: 2, title: "Dynamic Upstream DNS Resolution (resolver valid=30s)", cmd: "cfg-sim resolver='127.0.0.53 valid=30s' resolver_timeout=3s dynamic_proxy=on",
+        body: "By default, Nginx resolves upstream hostnames <strong>only once at startup/reload</strong> and caches the IP forever—breaking when cloud ALBs, Kubernetes services, or containers rotate IPs. Assigning the target to a variable (<code>set $upstream_host backend.internal; proxy_pass http://$upstream_host:8000;</code>) alongside <code>resolver 127.0.0.53 valid=30s;</code> forces periodic DNS re-resolution.",
+        whatToSee: "Dynamic DNS resolver and variable-based <code>proxy_pass</code> configured.",
+        nextSteps: "Configure per-location access/error logs and buffering overrides.",
+        tokens: [
+          { tok: "resolver 127.0.0.53 valid=30s", desc: "Sets DNS server(s) and overrides DNS TTL to re-resolve dynamic upstreams every 30s." },
+          { tok: "set $backend ...; proxy_pass http://$backend;", desc: "Forces runtime DNS resolution instead of startup-only resolution." }
+        ],
+        takeaways: [
+          "Stale startup DNS caching is a classic cause of sudden <code>502 Bad Gateway</code> or timeouts after an upstream ALB/container scales or replaces IPs.",
+          "Specify <code>ipv6=off</code> on <code>resolver</code> if your internal network is IPv4-only and AAAA lookups cause timeouts."
+        ],
+        output: () => `<span class="t-ok">resolver 127.0.0.53 valid=30s; resolver_timeout 3s; dynamic variable proxy_pass enabled.</span>`
+      },
+      {
+        tier: 2, title: "Zero-Downtime Maintenance Mode Toggle", cmd: "cfg-sim maintenance_flag=/var/run/nginx.maint status=503 retry_after=120",
+        body: "Use <code>if (-f /var/run/nginx.maint) { return 503; }</code> paired with <code>error_page 503 @maintenance;</code> and <code>add_header Retry-After 120 always;</code> to flip a site into maintenance mode instantly by touching a file—without editing configs or reloading Nginx, while still allowing internal SRE IPs via <code>geo</code>.",
+        whatToSee: "File-triggered 503 maintenance mode with <code>Retry-After</code> header.",
+        nextSteps: "Proceed to Tier 3 Advanced (Steps 41–60).",
+        tokens: [
+          { tok: "503 Service Unavailable + Retry-After", desc: "Signals temporary maintenance to clients and search crawlers without hurting SEO." }
+        ],
+        takeaways: [
+          "Returning <code>503</code> with <code>Retry-After</code> tells clients and crawlers the outage is temporary, unlike <code>404</code> or <code>200</code>.",
+          "Bypass maintenance mode for office/VPN CIDRs using a <code>geo $is_staff</code> variable."
+        ],
+        output: () => `<span class="t-ok">Maintenance toggle (-f /var/run/nginx.maint -> 503 + Retry-After: 120) configured.</span>`
+      },
+      {
+        tier: 2, title: "Request ID Tracing ($request_id)", cmd: "req-sim GET /api/checkout https://api.sretoolkit.com/api/checkout --request-id",
+        body: "Nginx automatically generates a unique 32-hex-character <code>$request_id</code> per request. Passing <code>proxy_set_header X-Request-ID $request_id;</code> and logging <code>$request_id</code> links edge Nginx logs directly to backend application traces.",
+        whatToSee: "Generated <code>X-Request-ID</code> header forwarded to upstream and returned to client.",
+        nextSteps: "Move to Tier 3 Advanced: TLS, caching, rate limiting, and authentication.",
+        tokens: [
+          { tok: "$request_id", desc: "Built-in random 16-byte (32 hex chars) unique identifier generated per HTTP request." }
+        ],
+        takeaways: [
+          "Returning <code>add_header X-Request-ID $request_id always;</code> lets API callers report the exact trace ID when reporting an error.",
+          "If an upstream CDN already sends <code>CF-Ray</code> or <code>X-Request-ID</code>, log both."
+        ],
+        output: () =>
+          `Generated $request_id: 9f8e7d6c5b4a39281726354433221100\nForwarded header: X-Request-ID: 9f8e7d6c5b4a39281726354433221100`
+      },
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  }
+      // ================= TIER 3: ADVANCED (41–60) =================
+      {
+        tier: 3, title: "TLS Certificates, Fullchain Order & Private Keys", cmd: "tls-sim cert=/etc/letsencrypt/live/sretoolkit.com/fullchain.pem key=privkey.pem",
+        body: "<code>ssl_certificate</code> must point to the <strong>full certificate chain</strong> (leaf certificate first, followed by intermediate CA certificates—never the root CA). <code>ssl_certificate_key</code> points to the matching private key (readable only by root, since master reads certs before dropping worker privileges).",
+        whatToSee: "Certificate chain order and key modulus match verified.",
+        nextSteps: "Harden TLS protocol versions and cipher suites (<code>TLSv1.2 TLSv1.3</code>).",
+        tokens: [
+          { tok: "ssl_certificate fullchain.pem", desc: "Leaf cert followed by intermediate CA chain (prevents mobile/Android chain errors)." },
+          { tok: "ssl_certificate_key privkey.pem", desc: "Private key matching the leaf certificate public key." }
+        ],
+        takeaways: [
+          "Serving only <code>cert.pem</code> without intermediates works in desktop browsers that cache intermediates, but fails in <code>curl</code>, Go/Python HTTP clients, and mobile apps.",
+          "After renewing certs with Certbot/acme.sh, run <code>nginx -t && nginx -s reload</code> so workers load the new certificate from disk."
+        ],
+        output: () =>
+          `<span class="t-ok">TLS Chain Verified: [0] CN=sretoolkit.com -> [1] CN=R11 (Let's Encrypt) · Key matches leaf public key.</span>`
+      },
+      {
+        tier: 3, title: "TLS 1.2 / 1.3 Protocols & Cipher Preference", cmd: "tls-sim protocols='TLSv1.2 TLSv1.3' prefer_server_ciphers=off",
+        body: "Disable legacy SSLv3, TLS 1.0, and TLS 1.1 with <code>ssl_protocols TLSv1.2 TLSv1.3;</code>. With modern AEAD ciphers (ECDHE-ECDSA/RSA with AES-GCM and ChaCha20-Poly1305), setting <code>ssl_prefer_server_ciphers off;</code> lets mobile clients without AES-NI hardware pick ChaCha20 while desktops pick AES-GCM.",
+        whatToSee: "Modern TLS 1.2/1.3 cipher posture verified.",
+        nextSteps: "Enable TLS session resumption (<code>ssl_session_cache</code> & <code>ssl_session_tickets</code>).",
+        tokens: [
+          { tok: "ssl_protocols TLSv1.2 TLSv1.3", desc: "Allows only modern TLS 1.2 and 1.3 handshakes." },
+          { tok: "ssl_prefer_server_ciphers off", desc: "Lets modern clients choose hardware-optimal AEAD ciphers (AES-GCM vs ChaCha20)." }
+        ],
+        takeaways: [
+          "TLS 1.3 ciphersuites are configured via <code>ssl_conf_command Ciphersuites ...</code> if needed, not <code>ssl_ciphers</code>.",
+          "Verify external TLS posture with <code>openssl s_client -connect host:443 -tls1_3 -servername host</code>."
+        ],
+        output: () => `<span class="t-ok">ssl_protocols TLSv1.2 TLSv1.3; modern AEAD ciphers active.</span>`
+      },
+      {
+        tier: 3, title: "TLS Session Resumption & OCSP Stapling", cmd: "tls-sim session_cache=shared:SSL:20m session_timeout=1d stapling=on",
+        body: "<code>ssl_session_cache shared:SSL:20m;</code> shares TLS session state across all worker processes (~4,000 sessions per MB), saving 1 RTT on reconnecting clients. <code>ssl_stapling on;</code> + <code>ssl_stapling_verify on;</code> attaches signed OCSP revocation responses directly to the TLS handshake.",
+        whatToSee: "Shared TLS session cache and OCSP stapling enabled.",
+        nextSteps: "Configure HSTS (<code>Strict-Transport-Security</code>) and browser security headers.",
+        tokens: [
+          { tok: "shared:SSL:20m", desc: "20 MB shared-memory TLS session cache accessible to all Nginx workers." },
+          { tok: "ssl_stapling on", desc: "Staples CA OCSP response into TLS handshake (requires <code>resolver</code> configured)." }
+        ],
+        takeaways: [
+          "Remember <code>ssl_stapling</code> requires a working <code>resolver</code> directive so Nginx can query the CA's OCSP responder.",
+          "Note that Let's Encrypt has deprecated OCSP in favor of short-lived certs/CRLs on newer profiles, so stapling warnings on newer LE certs are expected."
+        ],
+        output: () => `<span class="t-ok">ssl_session_cache shared:SSL:20m; ssl_session_timeout 1d; ssl_stapling on; configured.</span>`
+      },
+      {
+        tier: 3, title: "HSTS & Security Response Headers", cmd: "cfg-sim hsts='max-age=31536000; includeSubDomains' nosniff=on frame_options=SAMEORIGIN",
+        body: "Add <code>Strict-Transport-Security \"max-age=31536000; includeSubDomains\" always;</code> over HTTPS, plus <code>X-Content-Type-Options \"nosniff\" always;</code>, <code>X-Frame-Options \"SAMEORIGIN\" always;</code>, and <code>Referrer-Policy \"strict-origin-when-cross-origin\" always;</code>.",
+        whatToSee: "Hardened HTTPS security headers verified.",
+        nextSteps: "Enable HTTP/2 and HTTP/3 (QUIC) over UDP 443.",
+        tokens: [
+          { tok: "Strict-Transport-Security", desc: "Instructs browsers to enforce HTTPS strictly for <code>max-age</code> seconds." },
+          { tok: "always", desc: "Emits security headers on all status codes including 4xx/5xx." }
+        ],
+        takeaways: [
+          "Start HSTS with a short <code>max-age=300</code> while validating that all subdomains support HTTPS before raising to 1 year.",
+          "Remember that defining <code>add_header</code> inside a child <code>location</code> overrides all parent <code>add_header</code> directives—centralize shared headers in an include file."
+        ],
+        output: () => `<span class="t-ok">HSTS + X-Content-Type-Options + X-Frame-Options + Referrer-Policy (always) applied.</span>`
+      },
+      {
+        tier: 3, title: "HTTP/2 & HTTP/3 QUIC (listen 443 quic + Alt-Svc)", cmd: "cfg-sim http2=on quic_udp_443=on alt_svc='h3=\":443\"; ma=86400'",
+        body: "Enable HTTP/2 with <code>http2 on;</code> (modern Nginx 1.25.1+ directive replacing deprecated <code>listen 443 ssl http2</code>). For HTTP/3 over QUIC, add <code>listen 443 quic reuseport;</code> (open UDP 443 in your firewall!) and advertise <code>add_header Alt-Svc 'h3=\":443\"; ma=86400' always;</code>.",
+        whatToSee: "HTTP/2 and HTTP/3 QUIC UDP/443 advertisement configured.",
+        nextSteps: "Configure mutual TLS (mTLS) client certificate authentication.",
+        tokens: [
+          { tok: "http2 on", desc: "Enables HTTP/2 multiplexing on TLS listeners (Nginx 1.25.1+ syntax)." },
+          { tok: "listen 443 quic reuseport", desc: "Binds UDP port 443 for HTTP/3 QUIC connections." },
+          { tok: "Alt-Svc 'h3=\":443\"'", desc: "Signals browsers that HTTP/3 is available on UDP port 443." }
+        ],
+        takeaways: [
+          "HTTP/3 requires <strong>UDP port 443</strong> open in <code>iptables</code>/cloud security groups—TCP/443 alone is not enough.",
+          "<code>reuseport</code> is required on QUIC listeners so packets for a given QUIC Connection ID always route to the same worker process."
+        ],
+        output: () => `<span class="t-ok">http2 on; listen 443 quic reuseport; Alt-Svc h3=":443" configured.</span>`
+      },
+      {
+        tier: 3, title: "Mutual TLS (mTLS) Client Cert Verification", cmd: "tls-sim client_ca=/etc/nginx/certs/internal-ca.crt verify_client=on verify_depth=2",
+        body: "Protect internal admin/API endpoints with mutual TLS using <code>ssl_client_certificate /etc/nginx/certs/internal-ca.crt;</code> and <code>ssl_verify_client on;</code> (or <code>optional</code> when checking <code>$ssl_client_verify</code> per location).",
+        whatToSee: "mTLS client certificate verification active.",
+        nextSteps: "Configure disk/memory reverse-proxy caching with <code>proxy_cache_path</code>.",
+        tokens: [
+          { tok: "ssl_verify_client on", desc: "Requires clients to present a valid certificate signed by <code>ssl_client_certificate</code>." },
+          { tok: "$ssl_client_s_dn", desc: "Variable containing the verified client certificate's Subject Distinguished Name." }
+        ],
+        takeaways: [
+          "You can pass <code>proxy_set_header X-Client-DN $ssl_client_s_dn;</code> to your backend after Nginx verifies the client cert.",
+          "Use <code>ssl_crl</code> when you need certificate revocation list enforcement."
+        ],
+        output: () => `<span class="t-ok">mTLS enabled: ssl_verify_client on; ssl_verify_depth 2;</span>`
+      },
+      {
+        tier: 3, title: "Proxy Cache Path & Zone Allocation (proxy_cache_path)", cmd: "cache-sim setup path=/var/cache/nginx levels=1:2 keys_zone=edge_cache:50m max_size=5g inactive=60m",
+        body: "In the <code>http</code> context, <code>proxy_cache_path</code> defines where cached responses live on disk and allocates shared memory metadata (<code>keys_zone=edge_cache:50m</code> stores ~400,000 cache keys). <code>levels=1:2</code> creates a two-level directory hash so single directories don't hold millions of files; <code>use_temp_path=off</code> writes temp files straight to the cache filesystem avoiding cross-device copies.",
+        whatToSee: "Shared memory cache zone and directory hierarchy initialized.",
+        nextSteps: "Test cache HIT, MISS, BYPASS, and EXPIRED transitions.",
+        tokens: [
+          { tok: "keys_zone=edge_cache:50m", desc: "Allocates 50 MB shared memory for cache keys and metadata." },
+          { tok: "levels=1:2", desc: "Creates 2-level subdirectory hierarchy (e.g., <code>/c/29/b7f5...</code>) for fast filesystem lookups." },
+          { tok: "inactive=60m", desc: "Evicts cached items not accessed within 60 minutes regardless of Expires/Cache-Control." }
+        ],
+        takeaways: [
+          "Always set <code>use_temp_path=off</code> so Nginx writes temp files on the same mount point and renames them atomically.",
+          "The Nginx cache manager background process prunes oldest entries automatically when disk usage reaches <code>max_size</code>."
+        ],
+        output: () =>
+          `<span class="t-ok">proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=edge_cache:50m max_size=5g inactive=60m use_temp_path=off;</span>`
+      },
+      {
+        tier: 3, title: "Cache Status Lifecycle (MISS -> HIT -> BYPASS)", cmd: "cache-sim probe /static/bundle.js && cache-sim probe /static/bundle.js && cache-sim bypass /static/bundle.js",
+        body: "Expose cache behavior with <code>add_header X-Cache-Status $upstream_cache_status always;</code>. First request returns <code>MISS</code> (fetched from upstream and stored); subsequent request within <code>proxy_cache_valid</code> returns <code>HIT</code>; requests matching <code>proxy_cache_bypass $http_x_no_cache;</code> return <code>BYPASS</code>.",
+        whatToSee: "<code>X-Cache-Status</code> transitioning from <code>MISS</code> to <code>HIT</code> to <code>BYPASS</code>.",
+        nextSteps: "Protect against origin stampedes with <code>proxy_cache_lock</code> and <code>proxy_cache_use_stale</code>.",
+        tokens: [
+          { tok: "$upstream_cache_status", desc: "Reports MISS, HIT, EXPIRED, STALE, UPDATING, REVALIDATED, or BYPASS." },
+          { tok: "proxy_cache_bypass", desc: "Conditions under which response is fetched fresh from upstream instead of cache." }
+        ],
+        takeaways: [
+          "Note that if an upstream sets <code>Set-Cookie</code> or <code>Cache-Control: private/no-store</code>, Nginx refuses to cache the response unless explicitly overridden with <code>proxy_ignore_headers</code>.",
+          "Include <code>$scheme$request_method$host$request_uri</code> in <code>proxy_cache_key</code> so HTTP/HTTPS and different hosts never collide."
+        ],
+        output: () =>
+          `GET /static/bundle.js -> X-Cache-Status: MISS (stored in edge_cache)\n` +
+          `GET /static/bundle.js -> X-Cache-Status: HIT  (served from edge_cache in 0.4ms)\n` +
+          `GET /static/bundle.js [X-No-Cache: 1] -> X-Cache-Status: BYPASS`
+      },
+      {
+        tier: 3, title: "Stampede Protection: proxy_cache_lock & use_stale", cmd: "cache-sim resilience lock=on lock_timeout=5s use_stale='error timeout updating http_502 http_503 http_504' background_update=on",
+        body: "<code>proxy_cache_lock on;</code> coalesces concurrent cache misses for the exact same key so only <strong>one</strong> request goes to the backend while siblings wait. <code>proxy_cache_use_stale ... updating;</code> + <code>proxy_cache_background_update on;</code> serves stale cached data immediately while refreshing in the background—eliminating thundering-herd origin spikes.",
+        whatToSee: "Cache lock and stale-while-revalidate resilience enabled.",
+        nextSteps: "Configure rate limiting with <code>limit_req_zone</code> and <code>limit_req</code>.",
+        tokens: [
+          { tok: "proxy_cache_lock on", desc: "Allows only one request at a time to populate a missing cache key." },
+          { tok: "proxy_cache_use_stale", desc: "Serves expired cache entries when upstream errors, times out, or is updating." },
+          { tok: "proxy_cache_background_update on", desc: "Refreshes expired cache entries via background subrequest while serving stale immediately." }
+        ],
+        takeaways: [
+          "Combining <code>proxy_cache_lock</code> + <code>proxy_cache_use_stale</code> + <code>proxy_cache_background_update</code> turns Nginx into a resilient CDN-grade shield in front of dynamic apps.",
+          "Even a 1s–5s microcache with stale-while-revalidate can absorb massive traffic spikes."
+        ],
+        output: () => `<span class="t-ok">Cache stampede shield active: proxy_cache_lock on + stale-while-revalidate + background_update on.</span>`
+      },
+      {
+        tier: 3, title: "Rate Limiting: limit_req_zone, burst & nodelay", cmd: "ratelimit-sim zone=api_limit:10m rate=10r/s burst=20 nodelay status=429",
+        body: "<code>limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;</code> (in <code>http</code>) uses a leaky-bucket algorithm. In <code>location</code>, <code>limit_req zone=api_limit burst=20 nodelay;</code> allows an immediate burst of 20 requests without artificially sleeping burst packets, rejecting excess requests with <code>limit_req_status 429;</code> (default is 503).",
+        whatToSee: "Leaky-bucket rate zone configured with <code>429 Too Many Requests</code> on excess.",
+        nextSteps: "Cap concurrent connections per IP with <code>limit_conn_zone</code> and <code>limit_conn</code>.",
+        tokens: [
+          { tok: "rate=10r/s", desc: "Sustained average rate (1 request every 100ms)." },
+          { tok: "burst=20 nodelay", desc: "Queues up to 20 burst requests and forwards them immediately without artificial delay." },
+          { tok: "limit_req_status 429", desc: "Returns HTTP 429 Too Many Requests instead of Nginx's default 503." }
+        ],
+        takeaways: [
+          "Without <code>burst=... nodelay</code>, <code>rate=10r/s</code> rejects the 2nd request if two arrive within 100ms of each other (e.g., page + API call).",
+          "Use <code>limit_req_dry_run on;</code> first in production to log what would be throttled before enforcing blocks."
+        ],
+        output: () =>
+          `<span class="t-ok">limit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s; limit_req zone=api_limit burst=20 nodelay; status=429.</span>`
+      },
+      {
+        tier: 3, title: "Concurrent Connection Limits (limit_conn)", cmd: "cfg-sim limit_conn_zone='addr_conn:10m' limit_conn=25 limit_rate=2m",
+        body: "<code>limit_conn_zone $binary_remote_addr zone=addr_conn:10m;</code> + <code>limit_conn addr_conn 25;</code> caps active simultaneous connections per IP (useful against download accelerators or slow-connection floods), while <code>limit_rate 2m;</code> caps per-connection download bandwidth to 2 MB/s.",
+        whatToSee: "Per-IP connection cap and bandwidth shaping verified.",
+        nextSteps: "Combine IP ACLs (<code>allow</code>/<code>deny</code>) and Basic Auth using <code>satisfy any</code>.",
+        tokens: [
+          { tok: "limit_conn addr_conn 25", desc: "Allows at most 25 simultaneous active connections per client IP." },
+          { tok: "limit_rate 2m", desc: "Throttles response transfer rate per connection to 2 MB/s." }
+        ],
+        takeaways: [
+          "Only connections whose request headers have been read count toward <code>limit_conn</code>.",
+          "Pair <code>limit_conn</code> with <code>limit_req</code> for layered protection against both connection floods and high-QPS request floods."
+        ],
+        output: () => `<span class="t-ok">limit_conn addr_conn 25; limit_conn_status 429; limit_rate 2m; configured.</span>`
+      },
+      {
+        tier: 3, title: "IP ACLs, Basic Auth & satisfy any vs all", cmd: "cfg-sim allow=10.200.0.0/24 deny=all auth_basic='Admin Area' satisfy=any",
+        body: "Combine <code>allow 10.200.0.0/24; deny all;</code> with <code>auth_basic \"Admin Area\"; auth_basic_user_file /etc/nginx/.htpasswd;</code>. With <code>satisfy any;</code>, users on your WireGuard/office subnet enter seamlessly without a password prompt, while external IPs must pass HTTP Basic Auth.",
+        whatToSee: "Hybrid IP + Basic Auth policy with <code>satisfy any</code> verified.",
+        nextSteps: "Delegate authentication to an internal auth service with <code>auth_request</code>.",
+        tokens: [
+          { tok: "satisfy any", desc: "Grants access if EITHER IP allowlist OR auth_basic/auth_request succeeds (<code>all</code> requires both)." }
+        ],
+        takeaways: [
+          "<code>satisfy any</code> is great for staging/admin tools—frictionless from internal VPN IPs, password-protected from everywhere else.",
+          "Keep <code>.htpasswd</code> outside any web root directory."
+        ],
+        output: () => `<span class="t-ok">satisfy any: allow 10.200.0.0/24 + auth_basic configured.</span>`
+      },
+      {
+        tier: 3, title: "External Subrequest Authentication (auth_request)", cmd: "cfg-sim auth_request=/_auth auth_request_set='$auth_user $upstream_http_x_user'",
+        body: "<code>auth_request /_auth;</code> sends a lightweight subrequest to an internal auth microservice before proxying to the backend. If <code>/_auth</code> returns <code>2xx</code>, Nginx proceeds and copies response headers via <code>auth_request_set</code>; if <code>401</code> or <code>403</code>, Nginx rejects the client immediately.",
+        whatToSee: "Subrequest authentication pipeline verified.",
+        nextSteps: "Configure WebSocket proxying with <code>Upgrade</code> and <code>Connection</code> headers.",
+        tokens: [
+          { tok: "auth_request /_auth", desc: "Validates request via internal auth subrequest before forwarding upstream." },
+          { tok: "auth_request_set", desc: "Captures headers from the auth subrequest into variables to pass to the main upstream." }
+        ],
+        takeaways: [
+          "Use <code>auth_request</code> to enforce SSO/JWT/session auth across legacy apps or static sites without modifying backend code.",
+          "Mark <code>location = /_auth { internal; ... }</code> so clients cannot call the internal auth endpoint directly."
+        ],
+        output: () => `<span class="t-ok">auth_request /_auth + auth_request_set header forwarding configured.</span>`
+      },
+      {
+        tier: 3, title: "WebSocket Upgrade Proxying (101 Switching Protocols)", cmd: "req-sim GET /ws/stream wss://edge.sretoolkit.com/ws/stream --websocket",
+        body: "WebSockets upgrade an HTTP/1.1 connection using hop-by-hop headers <code>Upgrade: websocket</code> and <code>Connection: upgrade</code>. Set <code>proxy_http_version 1.1;</code>, <code>proxy_set_header Upgrade $http_upgrade;</code>, and <code>proxy_set_header Connection $connection_upgrade;</code>, and raise <code>proxy_read_timeout</code> (e.g., <code>3600s</code>) if your app doesn't send frequent ping frames.",
+        whatToSee: "<code>HTTP/1.1 101 Switching Protocols</code> upgrade handshake.",
+        nextSteps: "Configure Gzip/Brotli compression and immutable static caching.",
+        tokens: [
+          { tok: "101 Switching Protocols", desc: "HTTP status confirming upgrade from HTTP/1.1 to persistent bidirectional WebSocket." }
+        ],
+        takeaways: [
+          "If WebSocket connections drop every 60 seconds like clockwork, <code>proxy_read_timeout</code> (default 60s) is closing idle sockets—send periodic WebSocket ping frames or raise <code>proxy_read_timeout</code>.",
+          "Use a <code>map $http_upgrade $connection_upgrade</code> so regular HTTP requests on the same location still work normally."
+        ],
+        output: () =>
+          `<span class="t-ok">HTTP/1.1 101 Switching Protocols</span>\nUpgrade: websocket\nConnection: upgrade`
+      },
+      {
+        tier: 3, title: "Gzip Compression & Immutable Static Cache Headers", cmd: "cfg-sim gzip=on gzip_comp_level=5 gzip_min_length=1024 gzip_vary=on static_expires=1y",
+        body: "Enable <code>gzip on;</code> with <code>gzip_vary on;</code> (adds <code>Vary: Accept-Encoding</code> so shared caches don't serve gzipped bytes to non-gzip clients), <code>gzip_proxied any;</code>, <code>gzip_min_length 1024;</code>, and <code>gzip_types</code> for JSON/CSS/JS/SVG/XML. For fingerprinted static assets (<code>app.a8f9c2.js</code>), set <code>expires 1y; add_header Cache-Control \"public, immutable\";</code>.",
+        whatToSee: "Gzip compression and 1-year immutable asset caching configured.",
+        nextSteps: "Move to Tier 4 GOD / SRE: JSON structured logging, L4 stream/SNI passthrough, open_file_cache, and 502/504/499/413 triage.",
+        tokens: [
+          { tok: "gzip_vary on", desc: "Emits <code>Vary: Accept-Encoding</code> header for downstream CDN/proxy correctness." },
+          { tok: "Cache-Control: public, immutable", desc: "Tells browsers never to revalidate fingerprinted assets until max-age expires." }
+        ],
+        takeaways: [
+          "Never apply <code>immutable</code> or long <code>expires</code> to <code>index.html</code> or non-fingerprinted URLs—only to content-hashed filenames.",
+          "Skip gzipping files under ~1 KB (<code>gzip_min_length 1024</code>) where compression overhead outweighs byte savings."
+        ],
+        output: () => `<span class="t-ok">gzip on (level 5, min 1024B, vary on) + Cache-Control: public, immutable configured.</span>`
+      },
+      {
+        tier: 3, title: "X-Accel-Redirect Internal File Offloading", cmd: "cfg-sim internal_location=/protected_files/ alias=/srv/private_media/",
+        body: "When an app (Django/FastAPI/Go) authenticates a user and wants Nginx to serve a large private file at full zero-copy <code>sendfile</code> speed without tying up an app worker, the backend returns an empty response with <code>X-Accel-Redirect: /protected_files/report.pdf</code>. Nginx intercepts that header and serves the file from an <code>internal;</code> location.",
+        whatToSee: "Internal location configured for <code>X-Accel-Redirect</code> offloading.",
+        nextSteps: "Configure <code>geo</code> and <code>split_clients</code> for canary rollouts.",
+        tokens: [
+          { tok: "internal", desc: "Blocks direct external client access to a location (404), allowing only internal redirects/subrequests." },
+          { tok: "X-Accel-Redirect", desc: "Upstream response header instructing Nginx to serve an internal URI directly." }
+        ],
+        takeaways: [
+          "<code>X-Accel-Redirect</code> keeps authorization logic in Python/Go while offloading heavy file/video streaming and HTTP Range requests to Nginx.",
+          "Always mark the target location <code>internal;</code> so users cannot bypass auth by requesting <code>/protected_files/...</code> directly."
+        ],
+        output: () => `<span class="t-ok">location /protected_files/ { internal; alias /srv/private_media/; } configured.</span>`
+      },
+      {
+        tier: 3, title: "Canary & A/B Traffic Splitting (split_clients & geo)", cmd: "cfg-sim split_clients='5% canary 95% stable' geo_internal=10.0.0.0/8",
+        body: "<code>split_clients \"${remote_addr}${http_user_agent}\" $upstream_variant { 5% canary; * stable; }</code> hashes the key with MurmurHash2 to route 5% of traffic deterministically to a canary upstream without external dependencies, while <code>geo</code> maps client IP CIDRs into routing or rate-limit flags.",
+        whatToSee: "5% canary / 95% stable traffic split and <code>geo</code> CIDR map verified.",
+        nextSteps: "Configure <code>open_file_cache</code> to eliminate repetitive <code>stat()</code> syscalls.",
+        tokens: [
+          { tok: "split_clients", desc: "Deterministic percentage-based traffic splitter for canary releases and A/B tests." },
+          { tok: "geo", desc: "Fast radix-tree CIDR lookup mapping client IPs to variable values." }
+        ],
+        takeaways: [
+          "<code>geo</code> uses a radix tree in memory—matching against thousands of CIDR blocks has near-zero per-request latency.",
+          "Use <code>split_clients</code> to test new upstream versions on a small slice of live traffic before full rollout."
+        ],
+        output: () => `<span class="t-ok">split_clients (5% canary / 95% stable) + geo CIDR map configured.</span>`
+      },
+      {
+        tier: 3, title: "Metadata Caching with open_file_cache", cmd: "cfg-sim open_file_cache='max=10000 inactive=30s' open_file_cache_valid=60s open_file_cache_errors=on",
+        body: "On high-traffic static/SPA servers, <code>open_file_cache</code> caches open file descriptors, file sizes, modification times, directory lookups, and <code>open_file_cache_errors on;</code> (missing-file lookups)—dramatically cutting disk <code>stat()</code>/<code>open()</code> syscalls.",
+        whatToSee: "File descriptor and stat metadata cache configured.",
+        nextSteps: "Tune <code>worker_shutdown_timeout</code> for graceful container/systemd stops.",
+        tokens: [
+          { tok: "open_file_cache max=10000 inactive=30s", desc: "Caches up to 10,000 file descriptors and stat metadata entries." },
+          { tok: "open_file_cache_errors on", desc: "Caches negative file-not-found lookups so repeated 404 probes don't hit disk." }
+        ],
+        takeaways: [
+          "Be careful enabling <code>open_file_cache_errors on</code> if files are frequently created on the fly and must appear immediately before <code>open_file_cache_valid</code> expires.",
+          "Pairs well with <code>sendfile on</code> for high-QPS static asset servers."
+        ],
+        output: () => `<span class="t-ok">open_file_cache max=10000 inactive=30s; open_file_cache_valid 60s; open_file_cache_errors on;</span>`
+      },
+      {
+        tier: 3, title: "Graceful Worker Drain Timeout (worker_shutdown_timeout)", cmd: "cfg-sim worker_shutdown_timeout=30s",
+        body: "When <code>nginx -s reload</code> or <code>nginx -s quit</code> runs, shutting-down workers wait for active connections to finish. Setting <code>worker_shutdown_timeout 30s;</code> ensures long-lived SSE/WebSocket/stalled connections are closed cleanly after 30 seconds instead of leaving old worker processes lingering indefinitely.",
+        whatToSee: "Worker shutdown drain limit verified.",
+        nextSteps: "Proceed to Tier 4 GOD / SRE (Steps 61–80).",
+        tokens: [
+          { tok: "worker_shutdown_timeout 30s", desc: "Caps maximum grace period for retiring workers during reloads or graceful stops." }
+        ],
+        takeaways: [
+          "Without <code>worker_shutdown_timeout</code>, frequent reloads on servers with long-lived WebSockets can accumulate dozens of old <code>nginx: worker process is shutting down</code> processes in RAM.",
+          "Match <code>worker_shutdown_timeout</code> with your systemd <code>TimeoutStopSec</code> or Kubernetes <code>terminationGracePeriodSeconds</code>."
+        ],
+        output: () => `<span class="t-ok">worker_shutdown_timeout 30s; configured.</span>`
+      },
+      {
+        tier: 3, title: "Disable Version Leakage (server_tokens off)", cmd: "cfg-sim server_tokens=off",
+        body: "<code>server_tokens off;</code> suppresses the exact Nginx version number (e.g., <code>nginx/1.26.2</code> -> <code>nginx</code>) in the <code>Server</code> response header and built-in error pages.",
+        whatToSee: "<code>Server: nginx</code> without version disclosure.",
+        nextSteps: "Move to Tier 4 GOD / SRE: structured JSON logs, stub_status, L4 stream/SNI routing, and production incident runbooks.",
+        tokens: [
+          { tok: "server_tokens off", desc: "Hides Nginx version string in response headers and default error pages." }
+        ],
+        takeaways: [
+          "Set <code>server_tokens off;</code> in the <code>http</code> block so every virtual host inherits it automatically.",
+          "Treat version hiding as hygiene alongside regular security updates and strict TLS/ACL rules."
+        ],
+        output: () => `<span class="t-ok">server_tokens off; applied globally in http{}.</span>`
+      },
 
-  function printHost(host, html, cls = "") {
-    const outEl = document.getElementById(host === "server" ? "out-server" : "out-client");
-    const div = document.createElement("div");
-    if (cls) div.className = cls;
-    div.innerHTML = html;
-    outEl.appendChild(div);
-    outEl.scrollTop = outEl.scrollHeight;
-  }
+      // ================= TIER 4: GOD / SRE TIER (61–80) =================
+      {
+        tier: 4, title: "Structured JSON Access Logs & Latency Timing", cmd: "log-sim format=json status=200 req_time=0.045 up_connect=0.002 up_header=0.041 up_resp=0.042 up_addr=127.0.0.1:8001",
+        body: "Define a JSON <code>log_format json_combined escape=json ...</code> capturing <code>$request_time</code> (total client time), <code>$upstream_connect_time</code>, <code>$upstream_header_time</code> (TTFB from backend), <code>$upstream_response_time</code>, <code>$upstream_addr</code>, <code>$upstream_status</code>, and <code>$request_id</code>.",
+        whatToSee: "Structured JSON log line separating network/client time from upstream backend latency.",
+        nextSteps: "Filter noisy health-check logs using conditional logging (<code>access_log ... if=$loggable</code>).",
+        tokens: [
+          { tok: "$upstream_header_time", desc: "Time from connection to receiving first byte of response headers from upstream (backend TTFB)." },
+          { tok: "$request_time", desc: "Total elapsed time from first client byte read until last byte sent (includes slow clients)." }
+        ],
+        takeaways: [
+          "When <code>$request_time</code> is 5.0s while <code>$upstream_response_time</code> is 0.02s, the backend was fast and the client was on a slow/stalled network link.",
+          "Always use <code>escape=json</code> in Nginx 1.11.8+ so quotes or control chars in User-Agent/URI never corrupt JSON log parsers."
+        ],
+        output: () =>
+          `{"ts":"2026-12-11T17:25:01+05:30","req_id":"9f8e7d6c","status":200,"req_time":0.045,"up_connect":0.002,"up_header":0.041,"up_resp":0.042,"up_addr":"127.0.0.1:8001","up_status":"200"}`
+      },
+      {
+        tier: 4, title: "Conditional Access Logging & Buffered Writes", cmd: "cfg-sim access_log_if='$loggable' buffer=64k flush=5s",
+        body: "Suppress high-frequency 200 OK health checks using <code>map $status $loggable { ~^[23] 0; default 1; }</code> (or filtering <code>/healthz</code>) with <code>access_log /var/log/nginx/access.log json_combined buffer=64k flush=5s if=$loggable;</code>—reducing disk IOPS while still logging every 4xx/5xx error.",
+        whatToSee: "Buffered conditional logging policy verified.",
+        nextSteps: "Configure <code>error_log</code> severity levels for targeted debugging.",
+        tokens: [
+          { tok: "buffer=64k flush=5s", desc: "Buffers log writes in 64 KB chunks and flushes at least every 5 seconds." },
+          { tok: "if=$loggable", desc: "Skips writing access log lines when <code>$loggable</code> evaluates to <code>0</code> or empty." }
+        ],
+        takeaways: [
+          "Buffering access logs dramatically cuts write syscalls under high QPS.",
+          "Keep <code>error_log</code> unbuffered so critical errors hit disk immediately."
+        ],
+        output: () => `<span class="t-ok">access_log ... buffer=64k flush=5s if=$loggable; configured.</span>`
+      },
+      {
+        tier: 4, title: "error_log Levels (warn, error, crit, debug)", cmd: "cfg-sim error_log='/var/log/nginx/error.log warn'",
+        body: "<code>error_log</code> accepts severity levels from most verbose to least: <code>debug</code>, <code>info</code>, <code>notice</code>, <code>warn</code>, <code>error</code>, <code>crit</code>, <code>alert</code>, <code>emerg</code>. Production typically runs at <code>warn</code> or <code>error</code>; you can also enable per-IP debug logging via <code>events { debug_connection 198.51.100.24; }</code> without flooding logs for all users.",
+        whatToSee: "Error log path and severity level verified.",
+        nextSteps: "Inspect live worker metrics via <code>ngx_http_stub_status_module</code>.",
+        tokens: [
+          { tok: "debug_connection <ip>", desc: "Enables verbose debug logging exclusively for a single client IP/CIDR." }
+        ],
+        takeaways: [
+          "<code>debug_connection</code> lets you capture full TLS/rewrite/upstream debug traces for one test IP in production without impacting other traffic.",
+          "Remember <code>debug</code> requires Nginx compiled with <code>--with-debug</code>."
+        ],
+        output: () => `<span class="t-ok">error_log /var/log/nginx/error.log warn; configured.</span>`
+      },
+      {
+        tier: 4, title: "Live Metrics with stub_status", cmd: "stub-status-sim",
+        body: "<code>stub_status;</code> (bound strictly to <code>127.0.0.1</code> or VPN ACL) exposes real-time connection counters: <code>Active connections</code>, cumulative <code>accepts</code>, <code>handled</code> (if <code>handled &lt; accepts</code>, worker_connections or rlimit was exhausted!), <code>requests</code>, plus current sockets in <code>Reading</code>, <code>Writing</code>, and <code>Waiting</code> (idle keepalive).",
+        whatToSee: "Live stub_status counters and ratio analysis.",
+        nextSteps: "Configure Layer 4 TCP/UDP load balancing with the <code>stream</code> block.",
+        tokens: [
+          { tok: "accepts vs handled", desc: "If handled < accepts, Nginx dropped connections due to resource/worker_connections limits." },
+          { tok: "Reading / Writing / Waiting", desc: "Reading request headers / Writing response or waiting on upstream / Idle keepalive connections." }
+        ],
+        takeaways: [
+          "A sudden spike in <code>Writing</code> usually means upstream backends are slow and connections are piling up waiting for responses.",
+          "High <code>Waiting</code> is normal and healthy on sites with active HTTP keepalive."
+        ],
+        output: () =>
+          `Active connections: 142\n` +
+          `server accepts handled requests\n` +
+          ` 489210 489210 1948210\n` +
+          `Reading: 2 Writing: 18 Waiting: 122`
+      },
+      {
+        tier: 4, title: "Layer 4 TCP/UDP Load Balancing (stream Block)", cmd: "stream-sim proto=tcp listen=5432 upstream=10.200.0.10:5432,10.200.0.11:5432",
+        body: "At the top level of <code>nginx.conf</code> (alongside <code>http</code>, never inside it), <code>stream { ... }</code> proxies raw TCP or UDP connections (such as PostgreSQL, Redis, SSH bastions, or DNS UDP/53 with <code>listen 53 udp; proxy_responses 1;</code>).",
+        whatToSee: "Top-level L4 <code>stream</code> upstream and proxy config.",
+        nextSteps: "Route multiple HTTPS domains at Layer 4 without terminating TLS using <code>ssl_preread</code> SNI routing.",
+        tokens: [
+          { tok: "stream { ... }", desc: "Top-level L4 TCP/UDP proxy context." },
+          { tok: "proxy_responses 1", desc: "For UDP stream proxying, closes session after receiving 1 UDP reply datagram (ideal for DNS)." }
+        ],
+        takeaways: [
+          "Always place <code>stream</code> at the root level of <code>nginx.conf</code>—putting it inside <code>http</code> throws a syntax error.",
+          "For UDP DNS load balancing in <code>stream</code>, set <code>proxy_responses 1;</code> and a short <code>proxy_timeout 5s;</code> so UDP sessions don't linger in memory."
+        ],
+        output: () =>
+          `<span class="t-ok">stream { upstream pg_pool { server 10.200.0.10:5432; server 10.200.0.11:5432; } server { listen 5432; proxy_pass pg_pool; } }</span>`
+      },
+      {
+        tier: 4, title: "L4 TLS SNI Passthrough Routing (ssl_preread on)", cmd: "stream-sim sni_passthrough=on map_sni='app.example.com->10.200.0.10:443 internal.example.com->10.200.0.20:443'",
+        body: "In <code>stream</code>, <code>ssl_preread on;</code> peeks at the unencrypted TLS ClientHello SNI hostname (<code>$ssl_preread_server_name</code>) without terminating TLS, allowing a <code>map</code> to route encrypted TCP streams directly to distinct backend TLS endpoints.",
+        whatToSee: "SNI-based L4 TLS passthrough map verified.",
+        nextSteps: "Preserve client IP across L4 proxies using <code>proxy_protocol</code>.",
+        tokens: [
+          { tok: "ssl_preread on", desc: "Extracts SNI and ALPN from TLS ClientHello at Layer 4 without decrypting traffic." },
+          { tok: "$ssl_preread_server_name", desc: "Hostname extracted from TLS SNI extension." }
+        ],
+        takeaways: [
+          "<code>ssl_preread</code> lets a single public IPv4 address multiplex end-to-end encrypted TLS services (including mTLS backends) based on SNI.",
+          "Combine with <code>proxy_protocol on;</code> if the downstream backend also needs the original client IP."
+        ],
+        output: () => `<span class="t-ok">stream { ssl_preread on; map $ssl_preread_server_name $target { ... } proxy_pass $target; }</span>`
+      },
+      {
+        tier: 4, title: "PROXY Protocol Ingestion & Emission (proxy_protocol)", cmd: "cfg-sim listen='443 ssl proxy_protocol' set_real_ip_from=10.0.0.0/8 real_ip_header=proxy_protocol",
+        body: "When sitting behind an L4 load balancer (AWS NLB, HAProxy, or Nginx <code>stream</code> with <code>proxy_protocol on;</code>), add <code>proxy_protocol</code> to <code>listen</code> and set <code>real_ip_header proxy_protocol;</code> with <code>set_real_ip_from</code> to recover the original client IP/port cleanly.",
+        whatToSee: "PROXY protocol listener and real IP extraction verified.",
+        nextSteps: "Diagnose <code>502 Bad Gateway</code> errors systematically.",
+        tokens: [
+          { tok: "listen 443 ssl proxy_protocol", desc: "Expects HAProxy PROXY protocol v1/v2 header before TLS/HTTP bytes." },
+          { tok: "real_ip_header proxy_protocol", desc: "Extracts real client IP from the parsed PROXY protocol header." }
+        ],
+        takeaways: [
+          "If a client connects directly to a port configured with <code>proxy_protocol</code> without sending a PROXY header, Nginx drops the connection with a <code>broken header while reading PROXY protocol</code> error.",
+          "Keep PROXY-protocol ports firewalled exclusively to trusted load balancer IPs."
+        ],
+        output: () => `<span class="t-ok">listen 443 ssl proxy_protocol; real_ip_header proxy_protocol; configured.</span>`
+      },
+      {
+        tier: 4, title: "Incident Triage: 502 Bad Gateway", cmd: "diag-sim 502",
+        body: "<code>502 Bad Gateway</code> means Nginx could not get a valid HTTP response from the upstream. Inspect <code>/var/log/nginx/error.log</code> for the exact cause: <code>connect() failed (111: Connection refused)</code> (backend down/wrong port), <code>(13: Permission denied)</code> (SELinux/socket permissions on Unix socket), <code>upstream prematurely closed connection</code> (OOM kill/worker crash), or <code>upstream sent too big header</code>.",
+        whatToSee: "Exact <code>error.log</code> signatures and remediation steps for 502.",
+        nextSteps: "Diagnose <code>504 Gateway Timeout</code> next.",
+        tokens: [
+          { tok: "errno 111 Connection refused", desc: "Nothing listening on upstream IP:port or socket listen backlog overflowed." },
+          { tok: "prematurely closed connection", desc: "Upstream process crashed, OOM-killed, or restarted mid-request." }
+        ],
+        takeaways: [
+          "Check <code>ss -tlpn</code> to verify the upstream port/Unix socket is listening and check <code>dmesg -T | grep -i oom</code> for OOM kills.",
+          "If using Unix domain sockets (<code>unix:/run/gunicorn.sock</code>), check socket file ownership/permissions."
+        ],
+        output: () =>
+          `<span class="t-err">[502 Bad Gateway Triage Matrix]</span>\n` +
+          `  1. connect() failed (111: Connection refused) -> Backend service stopped or wrong IP/port (check ss -tlpn)\n` +
+          `  2. connect() to unix:... failed (13: Permission denied) -> Socket user/group mismatch\n` +
+          `  3. upstream prematurely closed connection -> Backend OOM/SIGKILL or keepalive race\n` +
+          `  4. upstream sent too big header -> Increase proxy_buffer_size to 16k/32k`
+      },
+      {
+        tier: 4, title: "Incident Triage: 504 Gateway Timeout", cmd: "diag-sim 504",
+        body: "<code>504 Gateway Timeout</code> occurs when the upstream fails to respond within <code>proxy_read_timeout</code> (or fails to complete TCP SYN within <code>proxy_connect_timeout</code>—common when packets are blackholed by a firewall).",
+        whatToSee: "504 error log breakdown (connect timeout vs read timeout).",
+        nextSteps: "Diagnose <code>499 Client Closed Request</code> next.",
+        tokens: [
+          { tok: "upstream timed out (110: Connection timed out)", desc: "Either TCP connect stalled (firewall drop) or backend took longer than proxy_read_timeout." }
+        ],
+        takeaways: [
+          "Look at <code>$upstream_connect_time</code> vs <code>$upstream_header_time</code> in access logs: if connect time equals <code>proxy_connect_timeout</code>, packets are dropped at L3/L4; if connect was 1ms and header time hit <code>proxy_read_timeout</code>, the backend app/DB is slow.",
+          "Fix slow database queries or worker starvation rather than blindly setting 10-minute timeouts."
+        ],
+        output: () =>
+          `<span class="t-warn">[504 Gateway Timeout Triage Matrix]</span>\n` +
+          `  1. $upstream_connect_time == proxy_connect_timeout -> Firewall DROP / security group / dead route\n` +
+          `  2. $upstream_header_time == proxy_read_timeout -> Backend worker pool saturated or slow SQL/external API`
+      },
+      {
+        tier: 4, title: "Incident Triage: 499 Client Closed Request", cmd: "diag-sim 499",
+        body: "<code>499</code> is an Nginx-specific access log status meaning the client closed the TCP connection while Nginx was still waiting on the upstream response or transmitting bytes.",
+        whatToSee: "499 diagnostic breakdown comparing upstream latency vs client timeout.",
+        nextSteps: "Diagnose <code>413</code>, <code>414</code>, and <code>431</code> payload/header overflow codes.",
+        tokens: [
+          { tok: "499 Client Closed Request", desc: "Client disconnected before Nginx completed sending the HTTP response." }
+        ],
+        takeaways: [
+          "When 499s spike alongside rising <code>$upstream_response_time</code>, an upstream CDN/ALB or mobile client has a shorter timeout than your backend.",
+          "<code>proxy_ignore_client_abort off;</code> (default) cancels the upstream request when the client disconnects, saving backend CPU."
+        ],
+        output: () =>
+          `<span class="t-info">[499 Client Closed Request Triage]</span>\n` +
+          `  1. High $upstream_response_time + 499 -> Upstream LB/CDN timed out waiting for slow backend\n` +
+          `  2. Low $upstream_response_time + 499 -> Mobile client dropped connection or user navigated away`
+      },
+      {
+        tier: 4, title: "Incident Triage: 413, 414 & 431 Overflow Errors", cmd: "diag-sim 413",
+        body: "<code>413 Request Entity Too Large</code> means body size exceeded <code>client_max_body_size</code>; <code>414 Request-URI Too Large</code> means the URL/query string exceeded <code>large_client_header_buffers</code>; <code>400/431</code> means total request headers/cookies exceeded buffer limits.",
+        whatToSee: "Exact directive mapping for 413, 414, and header size errors.",
+        nextSteps: "Diagnose <code>503 Service Temporarily Unavailable</code> (rate-limit vs upstream pool down).",
+        tokens: [
+          { tok: "413 / 414 / 400", desc: "Body too large (client_max_body_size) vs URI/header too large (large_client_header_buffers)." }
+        ],
+        takeaways: [
+          "Check <code>error.log</code> for <code>client intended to send too large body</code> to confirm 413 came from Nginx rather than the backend app.",
+          "Raise <code>client_max_body_size</code> on the specific upload route."
+        ],
+        output: () =>
+          `<span class="t-warn">[413 / 414 / Header Overflow Triage]</span>\n` +
+          `  413 -> Raise client_max_body_size on upload location\n` +
+          `  414 / 400 (Header too large) -> Raise large_client_header_buffers in http{} / default_server`
+      },
+      {
+        tier: 4, title: "Incident Triage: 503 Rate-Limit vs All Upstreams Down", cmd: "diag-sim 503",
+        body: "By default, Nginx returns <code>503</code> both when <code>limit_req</code>/<code>limit_conn</code> throttles a client AND when all servers in an <code>upstream</code> pool are marked down (<code>no live upstreams while connecting to upstream</code>). Setting <code>limit_req_status 429;</code> separates rate limiting from genuine backend outages.",
+        whatToSee: "How separating <code>429</code> from <code>503</code> eliminates alert ambiguity.",
+        nextSteps: "Practice zero-downtime live binary upgrades (<code>USR2</code> -> <code>WINCH</code> -> <code>QUIT</code>).",
+        tokens: [
+          { tok: "no live upstreams", desc: "All servers in the upstream block exceeded <code>max_fails</code> within <code>fail_timeout</code>." }
+        ],
+        takeaways: [
+          "Always configure <code>limit_req_status 429;</code> and <code>limit_conn_status 429;</code> so 503 alerts strictly indicate backend unavailability.",
+          "Inspect <code>error.log</code> for <code>limiting requests, excess:</code> vs <code>no live upstreams</code>."
+        ],
+        output: () =>
+          `<span class="t-err">[503 Disambiguation]</span>\n` +
+          `  error.log 'limiting requests, excess:' -> Rate limiter (set limit_req_status 429)\n` +
+          `  error.log 'no live upstreams' -> All backends failed max_fails health checks`
+      },
+      {
+        tier: 4, title: "Zero-Downtime Binary Upgrade (USR2 -> WINCH -> QUIT)", cmd: "upgrade-sim",
+        body: "To upgrade the Nginx binary on disk without dropping listening sockets: (1) send <code>USR2</code> to old master PID (spawns new master inheriting listening FDs, renames old PID file to <code>nginx.pid.oldbin</code>), (2) send <code>WINCH</code> to old master (gracefully shuts down old workers while keeping old master ready for rollback), (3) verify health and send <code>QUIT</code> to old master (or <code>HUP</code> to old master + <code>QUIT</code> to new master to roll back).",
+        whatToSee: "Step-by-step PID/signal state transition during live binary replacement.",
+        nextSteps: "Review multi-tenant isolation & per-vhost buffer/limit scoping.",
+        tokens: [
+          { tok: "SIGUSR2 / SIGWINCH / SIGQUIT", desc: "Signal sequence for zero-downtime in-place Nginx binary upgrade with instant rollback." }
+        ],
+        takeaways: [
+          "Because listening file descriptors are passed across <code>execve()</code> via <code>NGINX</code> environment variable, zero incoming SYNs are dropped during binary replacement.",
+          "Keep the old master alive via <code>WINCH</code> until smoke tests pass so rollback is instantaneous."
+        ],
+        output: () =>
+          `1. kill -USR2 <old_master>   -> New master spawned; old PID saved as /run/nginx.pid.oldbin\n` +
+          `2. kill -WINCH <old_master>  -> Old workers drained gracefully; new workers serve traffic\n` +
+          `3. kill -QUIT <old_master>   -> Old master exits cleanly after verification`
+      },
+      {
+        tier: 4, title: "UNIX Domain Socket Upstreams vs TCP Loopback", cmd: "cfg-sim upstream_socket='unix:/run/gunicorn/app.sock fail_timeout=0'",
+        body: "Proxying to local backends via UNIX domain sockets (<code>server unix:/run/gunicorn/app.sock;</code>) skips TCP/IP loopback encapsulation and ephemeral port allocation. Always verify socket file permissions (<code>0660</code> owned by app user and <code>www-data</code> group) so Nginx workers can connect.",
+        whatToSee: "UNIX socket upstream syntax and permission rules.",
+        nextSteps: "Configure IPv6 dual-stack listeners and happy-eyeballs upstream behavior.",
+        tokens: [
+          { tok: "unix:/run/gunicorn/app.sock", desc: "Local IPC stream socket path for same-host WSGI/ASGI/FastCGI upstreams." }
+        ],
+        takeaways: [
+          "If Nginx logs <code>connect() to unix:/run/app.sock failed (13: Permission denied)</code>, check permissions on both the socket file and every parent directory.",
+          "For multi-node pools or container networks, TCP <code>127.0.0.1:port</code> or private overlay IPs scale across hosts."
+        ],
+        output: () => `<span class="t-ok">upstream app_unix { server unix:/run/gunicorn/app.sock fail_timeout=0; } configured.</span>`
+      },
+      {
+        tier: 4, title: "FastCGI / uWSGI / gRPC Upstream Protocols", cmd: "cfg-sim grpc_pass='grpcs://127.0.0.1:50051' fastcgi_pass='unix:/run/php/php-fpm.sock'",
+        body: "Beyond HTTP <code>proxy_pass</code>, Nginx natively speaks <code>grpc_pass</code> (HTTP/2 gRPC with <code>grpc_set_header</code> and <code>grpc_read_timeout</code>), <code>fastcgi_pass</code> (PHP-FPM with <code>SCRIPT_FILENAME</code>), and <code>uwsgi_pass</code>.",
+        whatToSee: "gRPC and FastCGI upstream directive patterns.",
+        nextSteps: "Configure GeoIP / custom header routing and anti-hotlink / referer checks.",
+        tokens: [
+          { tok: "grpc_pass grpc://backend:50051", desc: "Proxies HTTP/2 gRPC unary and bidirectional streaming RPCs natively." },
+          { tok: "fastcgi_pass", desc: "Proxies requests to FastCGI application servers such as PHP-FPM." }
+        ],
+        takeaways: [
+          "gRPC requires <code>http2 on;</code> on the frontend <code>listen 443 ssl;</code> server block.",
+          "Use <code>grpc_next_upstream</code> to control retry behavior on gRPC status codes."
+        ],
+        output: () => `<span class="t-ok">grpc_pass and fastcgi_pass protocol handlers verified.</span>`
+      },
+      {
+        tier: 4, title: "Per-Location Bandwidth & Burst Shaping", cmd: "cfg-sim limit_rate_after=5m limit_rate=500k",
+        body: "<code>limit_rate_after 5m; limit_rate 500k;</code> lets clients download the first 5 MB at full line speed (so video seeking or small files feel instantaneous) before throttling sustained downloads to 500 KB/s per connection.",
+        whatToSee: "Initial burst allowance followed by steady bandwidth cap.",
+        nextSteps: "Inspect ephemeral port exhaustion & TCP <code>TIME_WAIT</code> tuning on proxy nodes.",
+        tokens: [
+          { tok: "limit_rate_after 5m", desc: "Transfers the first 5 MB unthrottled before applying <code>limit_rate</code>." }
+        ],
+        takeaways: [
+          "<code>limit_rate_after</code> protects outbound egress bandwidth on media/archive endpoints without degrading initial page/player startup.",
+          "Both <code>limit_rate</code> and <code>limit_rate_after</code> accept variables, enabling tier-based limits via <code>map</code>."
+        ],
+        output: () => `<span class="t-ok">limit_rate_after 5m; limit_rate 500k; configured.</span>`
+      },
+      {
+        tier: 4, title: "Ephemeral Port Exhaustion & Proxy Socket Hygiene", cmd: "cfg-sim proxy_bind_audit=on upstream_keepalive_check=on",
+        body: "When Nginx proxies tens of thousands of short-lived requests per second to a single upstream IP:port without keepalive, local ephemeral ports (<code>ip_local_port_range</code>) can fill with <code>TIME_WAIT</code> sockets, causing <code>connect() failed (99: Cannot assign requested address)</code>. Fix by enabling <code>keepalive</code> pools, widening <code>net.ipv4.ip_local_port_range</code>, or binding multiple source IPs with <code>proxy_bind</code>.",
+        whatToSee: "Ephemeral port exhaustion diagnosis and mitigation checklist.",
+        nextSteps: "Audit security isolation between multiple server blocks on a shared host.",
+        tokens: [
+          { tok: "errno 99 Cannot assign requested address", desc: "Indicates ephemeral source port exhaustion when opening outbound upstream connections." }
+        ],
+        takeaways: [
+          "Enabling HTTP/1.1 upstream <code>keepalive</code> is the primary cure for outbound <code>TIME_WAIT</code> port exhaustion.",
+          "Check <code>ss -tan state time-wait | wc -l</code> during high-QPS load tests."
+        ],
+        output: () => `<span class="t-ok">Socket hygiene verified: upstream keepalive enabled + ip_local_port_range checked.</span>`
+      },
+      {
+        tier: 4, title: "Multi-Tenant Server Block Isolation & Host Spoofing Defense", cmd: "cfg-sim strict_host_check=on default_server_444=on ssl_reject_handshake=on",
+        body: "On TLS virtual hosts, Nginx 1.19.4+ supports <code>ssl_reject_handshake on;</code> inside the <code>default_server</code> block—terminating TLS handshakes for unrecognized SNI hostnames immediately without leaking any default certificate.",
+        whatToSee: "<code>ssl_reject_handshake on;</code> active on default TLS server block.",
+        nextSteps: "Run a complete pre-deploy CI/CD validation pipeline check.",
+        tokens: [
+          { tok: "ssl_reject_handshake on", desc: "Rejects TLS ClientHello handshakes whose SNI matches no configured server_name." }
+        ],
+        takeaways: [
+          "<code>ssl_reject_handshake on;</code> prevents IP scanners from discovering your domain name by probing port 443 with no SNI.",
+          "Ensure older non-SNI clients (virtually extinct today) are not required before enabling it."
+        ],
+        output: () => `<span class="t-ok">default_server TLS hardening: ssl_reject_handshake on; configured.</span>`
+      },
+      {
+        tier: 4, title: "Pre-Deploy Config & Security Audit Pipeline", cmd: "nginx -t && nginx -T | grep -E 'server_tokens|ssl_protocols|limit_req_zone'",
+        body: "Combine <code>nginx -t</code> with automated checks against <code>nginx -T</code> in CI/CD or SaltStack/Ansible deployments to guarantee every edge node enforces <code>server_tokens off</code>, modern <code>ssl_protocols</code>, and active rate-limit zones before reloading.",
+        whatToSee: "Audit grep confirming hardened directives in the merged configuration.",
+        nextSteps: "Complete Step 80 for the End-to-End Nginx SRE Production Runbook.",
+        tokens: [
+          { tok: "nginx -T | grep -E ...", desc: "Audits the full merged runtime configuration across all included files." }
+        ],
+        takeaways: [
+          "Auditing <code>nginx -T</code> catches accidental overrides buried in nested <code>conf.d/</code> or <code>sites-enabled/</code> files.",
+          "Automate <code>nginx -t</code> as a pre-reload gate in configuration management (SaltStack/Ansible/systemd ExecReload)."
+        ],
+        output: () =>
+          `server_tokens off;\nssl_protocols TLSv1.2 TLSv1.3;\nlimit_req_zone $binary_remote_addr zone=api_limit:10m rate=10r/s;`
+      },
+      {
+        tier: 4, title: "End-to-End Nginx SRE Production Runbook", cmd: "nginx-runbook",
+        body: "Execute the complete SRE production runbook reviewing config validation, graceful reloads, upstream keepalive/timeouts, rate limits, caching, L4 stream/SNI routing, and 502/504/499/413/503 incident triage.",
+        whatToSee: "Complete Nginx SRE production checklist printed in the terminal.",
+        nextSteps: "All 80 distinct Nginx steps completed—explore any step via search or tier filters anytime.",
+        tokens: [
+          { tok: "nginx-runbook", desc: "Prints the end-to-end Nginx SRE operational checklist." }
+        ],
+        takeaways: [
+          "1. Always gate reloads on <code>nginx -t</code> -> 2. Track <code>$request_time</code> vs <code>$upstream_header_time</code> -> 3. Separate <code>429</code> rate limits from <code>503</code> upstream outages -> 4. Correlate with <code>ss -tinp</code> and <code>tcpdump -nn</code>.",
+          "Every step in this 80-step lab covers a distinct directive, flag, protocol behavior, or incident scenario."
+        ],
+        output: () =>
+          `<span class="t-ok">Master Nginx SRE Production Runbook:</span>\n` +
+          `  1. Validate with nginx -t &amp; audit merged tree via nginx -T before nginx -s reload\n` +
+          `  2. Keep proxy_http_version 1.1 + Connection "" + upstream keepalive + short proxy_connect_timeout\n` +
+          `  3. Use proxy_buffering off for SSE/streaming; raise proxy_buffer_size for large upstream headers\n` +
+          `  4. Separate limit_req_status 429 from 503; compare $request_time vs $upstream_header_time in JSON logs\n` +
+          `  5. Triage 502 (refused/closed/header), 504 (connect vs read timeout), 499 (client abort), 413 (body limit)`
+      }
+    ];
 
-  function updateStats() {
-    document.getElementById("st-srv-wg").textContent = state.serverUp ? "UP (:51820)" : "DOWN";
-    document.getElementById("st-cli-wg").textContent = state.clientUp ? "UP" : "DOWN";
-    document.getElementById("st-fwd").textContent = String(state.ipForward);
-    document.getElementById("st-hs").textContent = state.handshakeDone ? "active" : "none";
-
-    const pct = Math.round((completed.size / LESSONS.length) * 100);
-    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
-    document.getElementById("prog-fill").style.width = `${pct}%`;
-  }
-
-  function renderSidebar() {
-    const groups = [];
-    LESSONS.forEach((l, idx) => {
-      let g = groups.find(x => x.name === l.group);
-      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
-      g.items.push({ ...l, idx });
+    STEPS.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `n${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      // Strict per-step check: marks ONLY the step whose exact command was executed
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
     });
 
-    const navEl = document.getElementById("nav-groups");
-    navEl.innerHTML = groups.map(g => `
-      <h2>${g.name}</h2>
-      <div class="l">
-        ${g.items.map(item => {
-          const isDone = completed.has(item.id);
-          const isOn = item.idx === activeLessonIdx;
-          return `
-            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
-              <span>${item.title}</span>
-              <span class="cnt">${isDone ? "✓" : item.badge}</span>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    `).join("");
+    let labState = { configValid: true, workers: "auto (4)", reloads: 0, lastStatus: "200" };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
 
-    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
-      btn.onclick = () => {
-        activeLessonIdx = Number(btn.dataset.idx);
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("nginx_80_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("nginx_80_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-valid").textContent = labState.configValid ? "OK" : "ERR";
+      document.getElementById("st-workers").textContent = labState.workers;
+      document.getElementById("st-reloads").textContent = String(labState.reloads);
+      document.getElementById("st-status").textContent = labState.lastStatus;
+
+      const pct = Math.round((completed.size / STEPS.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${STEPS.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = STEPS.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = STEPS[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${STEPS.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === STEPS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < STEPS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleCommandLine(fullLine) {
+      const trimmed = fullLine.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">80-Step Master Nginx Simulator:</span>\n` +
+          `  Run any step command on the left or type custom <code>nginx -t</code>, <code>nginx -T</code>, <code>nginx -V</code>, <code>nginx -s reload</code>,\n` +
+          `  <code>cfg-sim</code>, <code>req-sim</code>, <code>loc-sim</code>, <code>path-sim</code>, <code>upstream-sim</code>, <code>tls-sim</code>, <code>cache-sim</code>, <code>ratelimit-sim</code>, <code>diag-sim 502|504|499|413|503</code>, or <code>nginx-runbook</code>.`
+        );
+        return;
+      }
+
+      if (trimmed.includes("reload")) labState.reloads += 1;
+      if (trimmed.includes("502")) labState.lastStatus = "502";
+      else if (trimmed.includes("504")) labState.lastStatus = "504";
+      else if (trimmed.includes("499")) labState.lastStatus = "499";
+      else if (trimmed.includes("413")) labState.lastStatus = "413";
+      else if (trimmed.includes("503")) labState.lastStatus = "503";
+      else if (trimmed.includes("308")) labState.lastStatus = "308";
+      else if (trimmed.includes("--websocket")) labState.lastStatus = "101";
+      else labState.lastStatus = "200";
+
+      const exactStep = STEPS.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (status=${esc(labState.lastStatus)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@nginx:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      handleCommandLine(line);
+
+      STEPS.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = STEPS[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
         renderSidebar();
-        renderLesson();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
       };
     });
-  }
 
-  function renderLesson() {
-    const l = LESSONS[activeLessonIdx];
-    const isDone = completed.has(l.id);
-    const pane = document.getElementById("lesson-pane");
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
 
-    pane.innerHTML = `
-      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
-      <h2>${l.heading}</h2>
-      <p>${l.body}</p>
-
-      <div class="path-box">
-        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
-        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
-      </div>
-
-      <div class="task-box ${isDone ? "completed" : ""}">
-        <div class="task-hdr">
-          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
-          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
-        </div>
-        <div style="font-size:13.5px">${l.task}</div>
-        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
-        <div class="task-cmd">
-          <code>${esc(l.sampleCmd)}</code>
-          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
-        </div>
-      </div>
-
-      <div class="concept-card">
-        <h4>SRE Key Takeaways</h4>
-        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
-      </div>
-
-      <div class="nav-footer">
-        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
-        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
-      </div>
-    `;
-
-    document.getElementById("hint-toggle").onclick = () => {
-      const hb = document.getElementById("hint-box");
-      hb.hidden = !hb.hidden;
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { configValid: true, workers: "auto (4)", reloads: 0, lastStatus: "200" };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">80-step Nginx lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
     };
-    document.getElementById("run-sample").onclick = () => {
-      executeOnHost(l.targetHost, l.sampleCmd);
-    };
-    document.getElementById("prev-step").onclick = () => {
-      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
-    };
-    document.getElementById("next-step").onclick = () => {
-      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
-    };
-  }
 
-  function handleSingleOnHost(host, raw) {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-
-    if (trimmed === "clear") {
-      document.getElementById(host === "server" ? "out-server" : "out-client").innerHTML = "";
-      return;
-    }
-
-    if (trimmed === "help") {
-      printHost(host,
-        `<span class="t-info">Supported WireGuard lab commands:</span>\n` +
-        `  wg genkey | wg pubkey | wg genpsk | wg show | wg showconf wg0\n` +
-        `  wg-quick up wg0 | wg-quick down wg0 | wg-quick strip wg0\n` +
-        `  sysctl -w net.ipv4.ip_forward=1 | sysctl net.ipv4.ip_forward\n` +
-        `  ping [-c N] &lt;10.200.0.1|10.200.0.2&gt; | ip -br addr\n` +
-        `  clear | help`
-      );
-      return;
-    }
-
-    const parts = trimmed.split(/\s+/);
-
-    if (parts[0] === "wg") {
-      const sub = parts[1] || "";
-      if (sub === "genkey") {
-        state.keysGenerated = true;
-        printHost(host, `<span class="t-ok">${host === "server" ? state.serverPriv : state.clientPriv}</span>`);
-        return;
-      }
-      if (sub === "pubkey") {
-        state.keysGenerated = true;
-        printHost(host, `<span class="t-ok">${host === "server" ? state.serverPub : state.clientPub}</span>`);
-        return;
-      }
-      if (sub === "genpsk") {
-        state.keysGenerated = true;
-        printHost(host, `<span class="t-ok">${state.psk}</span>`);
-        return;
-      }
-      if (sub === "show") {
-        const up = host === "server" ? state.serverUp : state.clientUp;
-        if (!up) {
-          printHost(host, `<span class="t-dim">(no active WireGuard interfaces — run 'wg-quick up wg0')</span>`);
-          return;
-        }
-        const peerPub = host === "server" ? state.clientPub : state.serverPub;
-        const allowed = host === "server" ? state.serverAllowedIps : state.clientAllowedIps;
-        const epLine = host === "client" ? `\n  endpoint: ${state.endpoint}` : "";
-        const hsLine = state.handshakeDone ? `\n  latest handshake: 4 seconds ago\n  transfer: ${state.rxBytes} B received, ${state.txBytes} B sent` : "";
-        printHost(host,
-          `<span class="t-ok">interface: wg0</span>\n` +
-          `  public key: ${host === "server" ? state.serverPub : state.clientPub}\n` +
-          `  private key: (hidden)\n` +
-          `  listening port: ${host === "server" ? state.listenPort : 48219}\n\n` +
-          `peer: ${peerPub}${epLine}\n` +
-          `  allowed ips: ${allowed}${hsLine}`
-        );
-        return;
-      }
-      if (sub === "showconf") {
-        const addr = host === "server" ? "10.200.0.1/24" : "10.200.0.2/24";
-        const peerPub = host === "server" ? state.clientPub : state.serverPub;
-        const allowed = host === "server" ? state.serverAllowedIps : state.clientAllowedIps;
-        const ep = host === "client" ? `\nEndpoint = ${state.endpoint}\nPersistentKeepalive = ${state.keepalive}` : "";
-        printHost(host,
-          `[Interface]\nAddress = ${addr}\nMTU = ${state.mtu}\nPrivateKey = (hidden)\n\n[Peer]\nPublicKey = ${peerPub}\nPresharedKey = (hidden)\nAllowedIPs = ${allowed}${ep}`
-        );
-        return;
-      }
-    }
-
-    if (parts[0] === "wg-quick") {
-      const op = parts[1] || "";
-      if (op === "up") {
-        if (host === "server") state.serverUp = true;
-        else state.clientUp = true;
-        printHost(host, `<span class="t-ok">[#] ip link add wg0 type wireguard\n[#] wg setconf wg0 /dev/fd/63\n[#] ip address add ${host === "server" ? "10.200.0.1/24" : "10.200.0.2/24"} dev wg0\n[#] ip link set mtu ${state.mtu} up dev wg0</span>`);
-        return;
-      }
-      if (op === "down") {
-        if (host === "server") state.serverUp = false;
-        else { state.clientUp = false; state.clientDownTested = true; }
-        printHost(host, `<span class="t-warn">[#] ip link delete dev wg0</span>`);
-        return;
-      }
-      if (op === "strip") {
-        const peerPub = host === "server" ? state.clientPub : state.serverPub;
-        const allowed = host === "server" ? state.serverAllowedIps : state.clientAllowedIps;
-        printHost(host, `[Interface]\nListenPort = ${host === "server" ? state.listenPort : 48219}\nPrivateKey = (hidden)\n\n[Peer]\nPublicKey = ${peerPub}\nAllowedIPs = ${allowed}`);
-        return;
-      }
-    }
-
-    if (parts[0] === "sysctl") {
-      if (trimmed.includes("net.ipv4.ip_forward=1") || trimmed.includes("net.ipv4.ip_forward = 1")) {
-        state.ipForward = 1;
-        printHost(host, `<span class="t-ok">net.ipv4.ip_forward = 1</span>`);
-        return;
-      }
-      printHost(host, `net.ipv4.ip_forward = ${state.ipForward}`);
-      return;
-    }
-
-    if (parts[0] === "ping") {
-      const target = parts[parts.length - 1] || "10.200.0.1";
-      if (!state.serverUp || !state.clientUp) {
-        printHost(host, `<span class="t-err">ping: connect: Network is unreachable (ensure wg0 is UP on both server and client)</span>`);
-        return;
-      }
-      state.handshakeDone = true;
-      state.txBytes += 252;
-      state.rxBytes += 252;
-      printHost(host,
-        `PING ${esc(target)} (${esc(target)}) 56(84) bytes of data.\n` +
-        `<span class="t-ok">64 bytes from ${esc(target)}: icmp_seq=1 ttl=64 time=14.2 ms\n` +
-        `64 bytes from ${esc(target)}: icmp_seq=2 ttl=64 time=13.8 ms\n` +
-        `64 bytes from ${esc(target)}: icmp_seq=3 ttl=64 time=14.0 ms</span>\n` +
-        `--- ${esc(target)} ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss`
-      );
-      return;
-    }
-
-    if (parts[0] === "ip") {
-      const wgState = (host === "server" ? state.serverUp : state.clientUp) ? "UP" : "DOWN";
-      const ipStr = host === "server" ? "10.200.0.1/24" : "10.200.0.2/24";
-      printHost(host, `lo               UNKNOWN        127.0.0.1/8\neth0             UP             ${host === "server" ? "203.0.113.10/24" : "192.168.1.45/24"}\nwg0              ${wgState}           ${ipStr}`);
-      return;
-    }
-
-    printHost(host, `<span class="t-warn">Simulated ${esc(host)}: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
-  }
-
-  function executeOnHost(host, raw) {
-    const line = raw.trim();
-    if (!line) return;
-    hostHistory[host].unshift(line);
-    hostHistIdx[host] = -1;
-
-    const promptLabel = host === "server" ? "sre@wg-hub:~$" : "sre@wg-peer:~$";
-    printHost(host, `<span class="t-prompt">${promptLabel}</span> <span class="t-cmd">${esc(line)}</span>`);
-
-    line.split(/\s*&&\s*/).forEach(part => handleSingleOnHost(host, part));
-
-    LESSONS.forEach(l => {
-      if (!completed.has(l.id) && l.check(state, line)) {
-        completed.add(l.id);
-        printHost(host, `<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
-      }
-    });
-
+    printLine(`<span class="t-info">Welcome to the 80-Step Master Nginx Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Covers CLI &amp; signals, worker/epoll math, server_name &amp; location precedence, root vs alias, proxy_pass URI rules, upstreams &amp; keepalive, buffering &amp; SSE streaming, TLS 1.3 &amp; QUIC, proxy_cache, limit_req, L4 stream/SNI, and 502/504/499/413/503 triage.</span>\n`);
     updateStats();
     renderSidebar();
     renderLesson();
   }
 
-  function wireTerminal(host, inputId, submitId) {
-    const inp = document.getElementById(inputId);
-    const sub = document.getElementById(submitId);
-    const go = () => {
-      const v = inp.value;
-      inp.value = "";
-      executeOnHost(host, v);
-      inp.focus();
-    };
-    sub.onclick = go;
-    inp.addEventListener("keydown", ev => {
-      if (ev.key === "Enter") { ev.preventDefault(); go(); }
-      else if (ev.key === "ArrowUp") {
-        if (hostHistIdx[host] + 1 < hostHistory[host].length) {
-          hostHistIdx[host]++; inp.value = hostHistory[host][hostHistIdx[host]]; ev.preventDefault();
-        }
-      } else if (ev.key === "ArrowDown") {
-        if (hostHistIdx[host] > 0) {
-          hostHistIdx[host]--; inp.value = hostHistory[host][hostHistIdx[host]];
-        } else { hostHistIdx[host] = -1; inp.value = ""; }
-        ev.preventDefault();
-      } else if (ev.key === "Tab") {
-        ev.preventDefault();
-        const l = LESSONS[activeLessonIdx];
-        if (l.targetHost === host && l.sampleCmd.startsWith(inp.value) && inp.value.length > 0) {
-          inp.value = l.sampleCmd;
-        }
-      }
-    });
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
   }
-
-  wireTerminal("server", "in-server", "sub-server");
-  wireTerminal("client", "in-client", "sub-client");
-
-  // Split mode switcher
-  const termArea = document.getElementById("terminals-area");
-  const boxSrv = document.getElementById("box-server");
-  const boxCli = document.getElementById("box-client");
-
-  document.querySelectorAll(".mode-sw button").forEach(btn => {
-    btn.onclick = () => {
-      document.querySelectorAll(".mode-sw button").forEach(b => b.classList.toggle("active", b === btn));
-      const mode = btn.dataset.mode;
-      termArea.className = `terminals-area mode-${mode}`;
-      boxSrv.classList.toggle("hidden-host", mode === "client");
-      boxCli.classList.toggle("hidden-host", mode === "server");
-    };
-  });
-
-  document.getElementById("btn-help").onclick = () => executeOnHost("server", "help");
-  document.getElementById("btn-clear").onclick = () => {
-    document.getElementById("out-server").innerHTML = "";
-    document.getElementById("out-client").innerHTML = "";
-  };
-  document.getElementById("btn-reset-lab").onclick = () => {
-    state = initialState();
-    completed.clear();
-    activeLessonIdx = 0;
-    document.getElementById("out-server").innerHTML = "";
-    document.getElementById("out-client").innerHTML = "";
-    printHost("server", `<span class="t-info">Server (wg-hub) reset.</span>`);
-    printHost("client", `<span class="t-info">Client (wg-peer) reset.</span>`);
-    updateStats();
-    renderSidebar();
-    renderLesson();
-  };
-
-  printHost("server", `<span class="t-info">SERVER (wg-hub · 10.200.0.1/24 · UDP :51820) ready.</span>\n<span class="t-dim">Run commands here or click Run ▶ on any step.</span>\n`);
-  printHost("client", `<span class="t-info">CLIENT (wg-peer · 10.200.0.2/24) ready.</span>\n<span class="t-dim">Run commands here or click Run ▶ on any step.</span>\n`);
-  updateStats();
-  renderSidebar();
-  renderLesson();
 })();
 </script>
 </body>
