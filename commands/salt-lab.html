@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive SaltStack Lab — Master &amp; Minion Split Terminal</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:250px minmax(340px, 445px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.split-toolbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.mode-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-wrap:wrap}
+.mode-sw button{
+  border:0;background:none;color:var(--mut);padding:5px 9px;
+  font:600 11.5px system-ui;cursor:pointer;
+}
+.mode-sw button.active{background:var(--acc);color:#fff}
+.util-btns{display:flex;gap:6px;flex-wrap:wrap}
+.util-btns button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;
+}
+.util-btns button:hover{border-color:var(--acc);color:var(--acc)}
+
+.terminals-area{
+  flex:1;display:grid;gap:10px;padding:10px 12px 12px;
+  min-height:0;overflow:auto;
+}
+.terminals-area.mode-both-v{grid-template-columns:1fr 1fr}
+.terminals-area.mode-both-h{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.terminals-area.mode-master{grid-template-columns:1fr}
+.terminals-area.mode-minion{grid-template-columns:1fr}
+
+.term-box{
+  display:flex;flex-direction:column;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;min-height:220px;box-shadow:0 8px 22px rgba(0,0,0,.2);
+}
+.term-box.hidden-host{display:none}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 11px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 11.5px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:5px;align-items:center}
+.dot{width:9px;height:9px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-out{
+  flex:1;padding:10px 12px;overflow-y:auto;
+  font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 10px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 12.5px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+.term-submit{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:5px 10px;font:600 12px system-ui;cursor:pointer;flex-shrink:0;
+}
+.term-submit:hover{filter:brightness(1.1)}
+
+@media (max-width:1120px){
+  .app{grid-template-columns:225px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+  .terminals-area.mode-both-v{grid-template-columns:1fr}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="SaltStack lab steps">
+    <div class="hdr">
+      <h1>salt lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 14</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="SaltStack lesson steps"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated SaltStack state">
+      <div class="stat-pill"><span>Accepted Keys</span><strong id="st-keys">0</strong></div>
+      <div class="stat-pill"><span>Pending Keys</span><strong id="st-pend">1</strong></div>
+      <div class="stat-pill"><span>Applied States</span><strong id="st-states">0</strong></div>
+      <div class="stat-pill"><span>Minion Role</span><strong id="st-role">cdn-edge</strong></div>
+    </div>
+
+    <div class="split-toolbar">
+      <div class="mode-sw" role="group" aria-label="Terminal split layout">
+        <button type="button" class="active" data-mode="both-v">Split Side-by-Side</button>
+        <button type="button" data-mode="both-h">Split Horizontal</button>
+        <button type="button" data-mode="master">Master Only</button>
+        <button type="button" data-mode="minion">Minion Only</button>
+      </div>
+      <div class="util-btns">
+        <button type="button" id="btn-help">help</button>
+        <button type="button" id="btn-clear">clear both</button>
+        <button type="button" id="btn-reset-lab">reset lab</button>
+      </div>
+    </div>
+
+    <div class="terminals-area mode-both-v" id="terminals-area">
+      <div class="term-box" id="box-master">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:6px">SALT-MASTER · /srv/salt &amp; /srv/pillar</span>
+          </div>
+          <span style="font-size:11px;color:#93c5fd">MASTER</span>
+        </div>
+        <div class="term-out" id="out-master"></div>
+        <div class="term-in-row">
+          <label for="in-master">master#</label>
+          <input type="text" id="in-master" autocomplete="off" spellcheck="false" placeholder="salt-key -L, salt-key -a cdn-edge, salt '*' test.ping...">
+          <button type="button" class="term-submit" id="sub-master">Submit</button>
+        </div>
+      </div>
+
+      <div class="term-box" id="box-minion">
+        <div class="term-bar">
+          <div class="dots">
+            <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+            <span style="margin-left:6px">MINION · cdn-edge (Ubuntu 24.04)</span>
+          </div>
+          <span style="font-size:11px;color:#2dd4bf">MINION</span>
+        </div>
+        <div class="term-out" id="out-minion"></div>
+        <div class="term-in-row">
+          <label for="in-minion">cdn-edge#</label>
+          <input type="text" id="in-minion" autocomplete="off" spellcheck="false" placeholder="salt-call --local grains.items, salt-call test.ping...">
+          <button type="button" class="term-submit" id="sub-minion">Submit</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    // --- BEGINNER ---
+    {
+      group: "1. Beginner: Keys & Ping",
+      id: "s1",
+      title: "1. List & Accept Minion Keys",
+      badge: "Step 1",
+      heading: "Beginner: Inspect & Accept Minion Keys (salt-key)",
+      body: "SaltStack authenticates minions using cryptographic keys. List unaccepted/accepted keys with <code>salt-key -L</code> and accept <code>cdn-edge</code> with <code>salt-key -a cdn-edge</code>.",
+      whatToSee: "<code>cdn-edge</code> moves from <code>Unaccepted Keys</code> to <code>Accepted Keys</code>, and Accepted Keys counter increments.",
+      nextSteps: "Verify ZeroMQ/TCP reachability with <code>salt '*' test.ping</code>.",
+      targetHost: "master",
+      task: "Run <code>salt-key -L && salt-key -a cdn-edge && salt-key -L</code> on <strong>Master</strong>.",
+      sampleCmd: "salt-key -L && salt-key -a cdn-edge && salt-key -L",
+      hint: "Run <code>salt-key -L && salt-key -a cdn-edge && salt-key -L</code> on Master.",
+      tokens: [
+        { tok: "salt-key -L", desc: "Lists Accepted Keys, Denied Keys, and Unaccepted (Pending) Keys on the Salt Master." },
+        { tok: "salt-key -a <id>", desc: "Accepts a pending minion key so the master can communicate with that minion." }
+      ],
+      concepts: [
+        "Verify key fingerprints out-of-band before accepting keys in production.",
+        "Rejected or unaccepted minions cannot pull pillars or execute remote commands from the master."
+      ],
+      check: (state) => state.acceptedKeys.includes("cdn-edge")
+    },
+    {
+      group: "1. Beginner: Keys & Ping",
+      id: "s2",
+      title: "2. Remote Ping (test.ping)",
+      badge: "Step 2",
+      heading: "Beginner: Test Minion Connectivity with test.ping",
+      body: "Use <code>salt '&lt;target&gt;' test.ping</code> to verify that targeted minions are online and responding to the Salt Master.",
+      whatToSee: "<code>cdn-edge: True</code> returned by the execution module.",
+      nextSteps: "Inspect system facts collected by <strong>Grains</strong> (OS, kernel, CPU, IP, custom grains).",
+      targetHost: "master",
+      task: "Run <code>salt '*' test.ping</code> on <strong>Master</strong>.",
+      sampleCmd: "salt '*' test.ping",
+      hint: "Run <code>salt '*' test.ping</code> on Master.",
+      tokens: [
+        { tok: "test.ping", desc: "Built-in Salt execution module returning True when the minion responds." },
+        { tok: "'*'", desc: "Glob target expression matching all accepted minions." }
+      ],
+      concepts: [
+        "<code>test.ping</code> tests Salt minion responsiveness—not necessarily SSH or application health.",
+        "Always quote target globs (<code>'*'</code>) in shells so globbing doesn't expand against local filenames."
+      ],
+      check: (state, lastCmd) => /test\.ping/.test(lastCmd)
+    },
+
+    // --- INTERMEDIATE ---
+    {
+      group: "2. Intermediate: Grains & Targeting",
+      id: "s3",
+      title: "3. Grains & Grain Targeting",
+      badge: "Step 3",
+      heading: "Intermediate: Inspect Grains & Target by Grain (-G)",
+      body: "<strong>Grains</strong> are static/semi-static facts collected from the minion (OS, kernel, architecture, IP, custom grains). Query them with <code>grains.items</code> and target minions using <code>salt -G 'key:val'</code>.",
+      whatToSee: "Grain dictionary keys (<code>os</code>, <code>os_family</code>, <code>role</code>) and matched minion output.",
+      nextSteps: "Sync custom grains via <code>saltutil.sync_grains</code> when adding custom grain modules under <code>_grains</code>.",
+      targetHost: "master",
+      task: "Run <code>salt 'cdn-edge' grains.items && salt -G 'role:edge' test.ping</code> on <strong>Master</strong>.",
+      sampleCmd: "salt 'cdn-edge' grains.items && salt -G 'role:edge' test.ping",
+      hint: "Run <code>salt 'cdn-edge' grains.items && salt -G 'role:edge' test.ping</code> on Master.",
+      tokens: [
+        { tok: "grains.items", desc: "Returns all grain key/value pairs known for the targeted minion." },
+        { tok: "-G 'os:Ubuntu'", desc: "Targets minions matching a Grain value instead of minion ID glob." }
+      ],
+      concepts: [
+        "Grains originate on the minion—treat grain values as untrusted for access control decisions.",
+        "Use <code>saltutil.refresh_grains</code> or <code>saltutil.sync_grains</code> after updating grain definitions."
+      ],
+      check: (state, lastCmd) => /grains\.items/.test(lastCmd)
+    },
+    {
+      group: "2. Intermediate: Grains & Targeting",
+      id: "s4",
+      title: "4. Pillar Data & Refresh",
+      badge: "Step 4",
+      heading: "Intermediate: Master-Generated Pillar Data & saltutil.refresh_pillar",
+      body: "<strong>Pillars</strong> are compiled on the Salt Master (<code>/srv/pillar</code>) and delivered exclusively to matching minions—ideal for secrets, tokens, and per-node config. Refresh in-memory pillar data with <code>saltutil.refresh_pillar</code> and inspect with <code>pillar.items</code>.",
+      whatToSee: "Refreshed pillar output containing node/role configuration values.",
+      nextSteps: "Run a dry-run state check with <code>state.apply ... test=True</code>.",
+      targetHost: "master",
+      task: "Run <code>salt '*' saltutil.refresh_pillar && salt 'cdn-edge' pillar.items</code> on <strong>Master</strong>.",
+      sampleCmd: "salt '*' saltutil.refresh_pillar && salt 'cdn-edge' pillar.items",
+      hint: "Run <code>salt '*' saltutil.refresh_pillar && salt 'cdn-edge' pillar.items</code> on Master.",
+      tokens: [
+        { tok: "pillar.items", desc: "Compiles and displays pillar data targeted to the minion." },
+        { tok: "saltutil.refresh_pillar", desc: "Instructs minions to reload/refresh their pillar dictionary from the master." }
+      ],
+      concepts: [
+        "Never place <code>/srv/pillar</code> inside <code>/srv/salt</code> (<code>file_roots</code>)—keep pillar roots separate.",
+        "Use <code>pillar.get('key', 'default')</code> in Jinja templates so missing keys fail safely or fall back cleanly."
+      ],
+      check: (state, lastCmd) => /pillar\.items/.test(lastCmd)
+    },
+
+    // --- ADVANCED ---
+    {
+      group: "3. Advanced: SLS States & Dry Run",
+      id: "s5",
+      title: "5. State Dry Run (test=True)",
+      badge: "Step 5",
+      heading: "Advanced: Preview State Changes with test=True",
+      body: "Before applying states to live infrastructure, run <code>state.apply &lt;sls&gt; test=True</code> to preview which resources would change or fail without modifying the system.",
+      whatToSee: "Planned changes summary with <code>test=True</code> mode.",
+      nextSteps: "Apply the state for real with <code>state.apply nginx.edge</code>.",
+      targetHost: "master",
+      task: "Run <code>salt 'cdn-edge' state.apply nginx.edge test=True</code> on <strong>Master</strong>.",
+      sampleCmd: "salt 'cdn-edge' state.apply nginx.edge test=True",
+      hint: "Run <code>salt 'cdn-edge' state.apply nginx.edge test=True</code> on Master.",
+      tokens: [
+        { tok: "state.apply <sls>", desc: "Executes a state module/SLS file against targeted minions." },
+        { tok: "test=True", desc: "Runs a dry-run simulation reporting intended changes without mutating state." }
+      ],
+      concepts: [
+        "Idempotency means running <code>state.apply</code> a second time after convergence makes zero changes.",
+        "Always check <code>test=True</code> output before rolling out firewall, network, or service config changes."
+      ],
+      check: (state, lastCmd) => /state\.apply/.test(lastCmd) && /test=True/.test(lastCmd)
+    },
+    {
+      group: "3. Advanced: SLS States & Dry Run",
+      id: "s6",
+      title: "6. Apply State & Highstate",
+      badge: "Step 6",
+      heading: "Advanced: Enforce SLS States & state.highstate",
+      body: "Apply a specific SLS state (<code>state.apply nginx.edge</code>) or run the full top-file state tree (<code>state.highstate</code>) to enforce packages, files, and services.",
+      whatToSee: "<code>Succeeded:</code> state count increases, Applied States counter increments, and changes report cleanly.",
+      nextSteps: "Run local minion diagnostics directly on the minion using <code>salt-call</code>.",
+      targetHost: "master",
+      task: "Run <code>salt 'cdn-edge' state.apply nginx.edge && salt 'cdn-edge' state.highstate</code> on <strong>Master</strong>.",
+      sampleCmd: "salt 'cdn-edge' state.apply nginx.edge && salt 'cdn-edge' state.highstate",
+      hint: "Run <code>salt 'cdn-edge' state.apply nginx.edge && salt 'cdn-edge' state.highstate</code> on Master.",
+      tokens: [
+        { tok: "state.highstate", desc: "Evaluates top.sls and applies all mapped states for matching minions." },
+        { tok: "Succeeded / Failed", desc: "State execution summary counters indicating whether declarations converged." }
+      ],
+      concepts: [
+        "Use <code>require</code>, <code>watch</code>, and <code>listen</code> requisites in SLS files to order dependencies and restart services only when configs change.",
+        "Keep formulas modular by role (e.g., <code>nginx.edge</code>, <code>wireguard.mesh</code>, <code>sys.sysctl</code>)."
+      ],
+      check: (state) => state.appliedStates.length > 0
+    },
+    {
+      group: "3. Advanced: SLS States & Dry Run",
+      id: "s7",
+      title: "7. Minion salt-call --local",
+      badge: "Step 7",
+      heading: "Advanced: Local Execution & Debugging with salt-call",
+      body: "On a minion host, run <code>salt-call</code> to execute modules or states locally—useful when debugging a minion or testing standalone with <code>salt-call --local grains.items</code>.",
+      whatToSee: "Local execution output directly on the <code>cdn-edge</code> minion terminal.",
+      nextSteps: "Move to GOD-level Salt runners, orchestration, and cluster operations.",
+      targetHost: "minion",
+      task: "Run <code>salt-call --local grains.items && salt-call test.ping</code> on <strong>Minion</strong>.",
+      sampleCmd: "salt-call --local grains.items && salt-call test.ping",
+      hint: "Run <code>salt-call --local grains.items && salt-call test.ping</code> on Minion.",
+      tokens: [
+        { tok: "salt-call", desc: "Runs Salt execution/state modules locally on a minion host." },
+        { tok: "--local", desc: "Skips contacting the Salt Master and evaluates local grains/files directly." }
+      ],
+      concepts: [
+        "<code>salt-call -l debug state.apply ...</code> is invaluable when troubleshooting Jinja rendering or state failures on a specific node.",
+        "Pair <code>salt-call</code> with <code>journalctl -u salt-minion</code> when a minion service fails to start."
+      ],
+      check: (state, lastCmd) => /salt-call/.test(lastCmd)
+    },
+
+    // --- GOD LEVEL ---
+    {
+      group: "4. GOD Level: Runners & Orchestration",
+      id: "s8",
+      title: "8. Runners & Orchestrate",
+      badge: "Step 8",
+      heading: "GOD Level: Master Runners (salt-run) & state.orchestrate",
+      body: "<strong>Runners</strong> (<code>salt-run</code>) execute master-side jobs—such as checking minion status (<code>salt-run manage.status</code>) or coordinating multi-stage deployments across minion groups via <code>salt-run state.orchestrate</code>.",
+      whatToSee: "Online/offline minion status from <code>manage.status</code> and orchestrated stage execution.",
+      nextSteps: "Practice batching/targeting and key cleanup/hygiene.",
+      targetHost: "master",
+      task: "Run <code>salt-run manage.status && salt-run state.orchestrate deploy.cdn</code> on <strong>Master</strong>.",
+      sampleCmd: "salt-run manage.status && salt-run state.orchestrate deploy.cdn",
+      hint: "Run <code>salt-run manage.status && salt-run state.orchestrate deploy.cdn</code> on Master.",
+      tokens: [
+        { tok: "salt-run", desc: "Executes Salt Runner modules on the Salt Master rather than on minions." },
+        { tok: "manage.status", desc: "Reports which minions are currently up/online versus down/unresponsive." },
+        { tok: "state.orchestrate", desc: "Coordinates multi-step workflows across multiple targeted minion groups in order." }
+      ],
+      concepts: [
+        "Use orchestration when rolling updates across a fleet require ordered stages (e.g., drain/update batch A, verify health, then update batch B).",
+        "Use <code>--batch-size</code> or <code>-b 25%</code> on <code>salt</code> commands to limit blast radius during fleet-wide operations."
+      ],
+      check: (state, lastCmd) => /salt-run/.test(lastCmd)
+    }
+  ];
+
+  function initialState() {
+    return {
+      acceptedKeys: [],
+      pendingKeys: ["cdn-edge"],
+      appliedStates: [],
+      grains: { os: "Ubuntu", osrelease: "24.04", role: "edge", region: "ap-south-1" },
+      pillars: { env: "prod", edge_tier: "l4-l7", dns_resolver: "1.1.1.1" }
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  const hist = { master: [], minion: [] };
+  const hIdx = { master: -1, minion: -1 };
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("salt_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("salt_lab_theme") || "auto");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function printHost(host, html) {
+    const el = document.getElementById(host === "master" ? "out-master" : "out-minion");
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    el.appendChild(div);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function updateStats() {
+    document.getElementById("st-keys").textContent = String(state.acceptedKeys.length);
+    document.getElementById("st-pend").textContent = String(state.pendingKeys.length);
+    document.getElementById("st-states").textContent = String(state.appliedStates.length);
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeOnHost(l.targetHost, l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function handleSingleOnHost(host, raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") {
+      document.getElementById(host === "master" ? "out-master" : "out-minion").innerHTML = "";
+      return;
+    }
+    if (trimmed === "help") {
+      printHost(host,
+        `<span class="t-info">Supported SaltStack lab commands:</span>\n` +
+        `  salt-key -L | salt-key -a &lt;id&gt;\n` +
+        `  salt '*' test.ping | salt -G 'role:edge' test.ping\n` +
+        `  salt '&lt;id&gt;' grains.items | salt '*' saltutil.refresh_pillar | salt '&lt;id&gt;' pillar.items\n` +
+        `  salt '&lt;id&gt;' state.apply &lt;sls&gt; [test=True] | salt '&lt;id&gt;' state.highstate\n` +
+        `  salt-call --local grains.items | salt-call test.ping\n` +
+        `  salt-run manage.status | salt-run state.orchestrate &lt;sls&gt; | clear | help`
+      );
+      return;
+    }
+
+    const parts = trimmed.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+    const unq = s => s.replace(/^["']|["']$/g, "");
+    const bin = parts[0];
+
+    if (bin === "salt-key") {
+      if (parts.includes("-L")) {
+        printHost(host,
+          `<span class="t-info">Accepted Keys:</span>\n${state.acceptedKeys.map(k => `  <span class="t-ok">${esc(k)}</span>`).join("\n") || "  (none)"}\n` +
+          `<span class="t-warn">Unaccepted Keys:</span>\n${state.pendingKeys.map(k => `  <span class="t-warn">${esc(k)}</span>`).join("\n") || "  (none)"}`
+        );
+        return;
+      }
+      const aIdx = parts.indexOf("-a");
+      if (aIdx !== -1 && parts[aIdx + 1]) {
+        const kid = unq(parts[aIdx + 1]);
+        state.pendingKeys = state.pendingKeys.filter(k => k !== kid);
+        if (!state.acceptedKeys.includes(kid)) state.acceptedKeys.push(kid);
+        printHost(host, `<span class="t-ok">The key for minion ${esc(kid)} gets accepted.</span>`);
+        return;
+      }
+    }
+
+    if (bin === "salt-call") {
+      if (trimmed.includes("grains.items")) {
+        printHost(host, `local:\n    ----------\n    os: ${state.grains.os}\n    osrelease: ${state.grains.osrelease}\n    role: ${state.grains.role}\n    region: ${state.grains.region}`);
+        return;
+      }
+      printHost(host, `local:\n    <span class="t-ok">True</span>`);
+      return;
+    }
+
+    if (bin === "salt-run") {
+      const fn = parts[1] || "manage.status";
+      if (fn.startsWith("manage.status")) {
+        printHost(host, `minions:\n    up:\n        - cdn-edge\n    down: []`);
+        return;
+      }
+      printHost(host, `<span class="t-ok">Orchestration '${esc(parts.slice(2).join(" ") || "deploy.cdn")}' completed: Succeeded=2, Failed=0</span>`);
+      return;
+    }
+
+    if (bin === "salt") {
+      if (!state.acceptedKeys.includes("cdn-edge")) {
+        printHost(host, `<span class="t-warn">No minions matched or key for 'cdn-edge' not yet accepted (run 'salt-key -a cdn-edge').</span>`);
+        return;
+      }
+      const fn = parts.find(p => p.includes(".")) || "test.ping";
+      if (fn === "test.ping") {
+        printHost(host, `cdn-edge:\n    <span class="t-ok">True</span>`);
+        return;
+      }
+      if (fn === "grains.items") {
+        printHost(host, `cdn-edge:\n    ----------\n    os: ${state.grains.os}\n    osrelease: ${state.grains.osrelease}\n    role: ${state.grains.role}\n    region: ${state.grains.region}`);
+        return;
+      }
+      if (fn === "saltutil.refresh_pillar") {
+        printHost(host, `cdn-edge:\n    <span class="t-ok">None</span> <span class="t-dim">(pillar refresh triggered)</span>`);
+        return;
+      }
+      if (fn === "pillar.items") {
+        printHost(host, `cdn-edge:\n    ----------\n    env: ${state.pillars.env}\n    edge_tier: ${state.pillars.edge_tier}\n    dns_resolver: ${state.pillars.dns_resolver}`);
+        return;
+      }
+      if (fn === "state.apply" || fn === "state.highstate") {
+        const dry = trimmed.includes("test=True");
+        const sls = parts[3] || "highstate";
+        if (!dry && !state.appliedStates.includes(sls)) state.appliedStates.push(sls);
+        printHost(host,
+          `cdn-edge:\n` +
+          `----------\n` +
+          `          ID: pkg_nginx\n` +
+          `    Function: pkg.installed\n` +
+          `      Result: <span class="t-ok">True</span>\n` +
+          `     Comment: ${dry ? "Would install/verify nginx (test=True)" : "Package nginx is installed and current"}\n\n` +
+          `Summary for cdn-edge\n------------\nSucceeded: 1${dry ? " (unchanged=1)" : ""}\nFailed:    0`
+        );
+        return;
+      }
+      printHost(host, `cdn-edge:\n    <span class="t-ok">Executed ${esc(fn)}</span>`);
+      return;
+    }
+
+    printHost(host, `<span class="t-warn">Simulated ${esc(host)}: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
+  }
+
+  function executeOnHost(host, raw) {
+    const line = raw.trim();
+    if (!line) return;
+    hist[host].unshift(line);
+    hIdx[host] = -1;
+
+    const pLabel = host === "master" ? "master#" : "cdn-edge#";
+    printHost(host, `<span class="t-prompt">${pLabel}</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleOnHost(host, part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printHost(host, `<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function wirePane(host, inId, subId) {
+    const inp = document.getElementById(inId);
+    const sub = document.getElementById(subId);
+    const go = () => {
+      const v = inp.value;
+      inp.value = "";
+      executeOnHost(host, v);
+      inp.focus();
+    };
+    sub.onclick = go;
+    inp.addEventListener("keydown", ev => {
+      if (ev.key === "Enter") { ev.preventDefault(); go(); }
+      else if (ev.key === "ArrowUp") {
+        if (hIdx[host] + 1 < hist[host].length) { hIdx[host]++; inp.value = hist[host][hIdx[host]]; ev.preventDefault(); }
+      } else if (ev.key === "ArrowDown") {
+        if (hIdx[host] > 0) { hIdx[host]--; inp.value = hist[host][hIdx[host]]; }
+        else { hIdx[host] = -1; inp.value = ""; }
+        ev.preventDefault();
+      } else if (ev.key === "Tab") {
+        ev.preventDefault();
+        const l = LESSONS[activeLessonIdx];
+        if (l.targetHost === host && l.sampleCmd.startsWith(inp.value) && inp.value.length > 0) inp.value = l.sampleCmd;
+      }
+    });
+  }
+
+  wirePane("master", "in-master", "sub-master");
+  wirePane("minion", "in-minion", "sub-minion");
+
+  const area = document.getElementById("terminals-area");
+  const bMaster = document.getElementById("box-master");
+  const bMinion = document.getElementById("box-minion");
+
+  document.querySelectorAll(".mode-sw button").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".mode-sw button").forEach(b => b.classList.toggle("active", b === btn));
+      const mode = btn.dataset.mode;
+      area.className = `terminals-area mode-${mode}`;
+      bMaster.classList.toggle("hidden-host", mode === "minion");
+      bMinion.classList.toggle("hidden-host", mode === "master");
+    };
+  });
+
+  document.getElementById("btn-help").onclick = () => executeOnHost("master", "help");
+  document.getElementById("btn-clear").onclick = () => {
+    document.getElementById("out-master").innerHTML = "";
+    document.getElementById("out-minion").innerHTML = "";
+  };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    document.getElementById("out-master").innerHTML = "";
+    document.getElementById("out-minion").innerHTML = "";
+    printHost("master", `<span class="t-info">SALT-MASTER reset.</span>`);
+    printHost("minion", `<span class="t-info">MINION (cdn-edge) reset.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printHost("master", `<span class="t-info">SALT-MASTER ready.</span>\n<span class="t-dim">Try: salt-key -L, salt-key -a cdn-edge, salt '*' test.ping, salt 'cdn-edge' grains.items</span>\n`);
+  printHost("minion", `<span class="t-info">MINION (cdn-edge) ready.</span>\n<span class="t-dim">Try: salt-call --local grains.items, salt-call test.ping</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
