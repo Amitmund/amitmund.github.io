@@ -1302,7 +1302,7 @@ window.REF_DOCS = [];
     l.sampleCmd = l.cmd;
     l.task = `Run <code>${l.cmd}</code>.`;
     l.hint = `Run <code>${l.cmd}</code>.`;
-    l.check = (state, lastCmd) => lastCmd.includes(l.cmd) || /tcpdump\b/.test(lastCmd);
+    l.check = (state, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
   });
 
   let state = { caps: 0, pcaps: [], defaultIface: "eth0", lastFilter: "none" };
