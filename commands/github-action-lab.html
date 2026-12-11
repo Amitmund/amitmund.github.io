@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive GitHub Actions Lab — Beginner to GOD Level CI/CD</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:230px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="GitHub Actions lab lessons">
+    <div class="hdr">
+      <h1>gha lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 12</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated GitHub Actions state">
+      <div class="stat-pill"><span>Workflows</span><strong id="st-wf">1</strong></div>
+      <div class="stat-pill"><span>Runs</span><strong id="st-runs">0</strong></div>
+      <div class="stat-pill"><span>Cache Hit</span><strong id="st-cache">MISS</strong></div>
+      <div class="stat-pill"><span>Runner</span><strong id="st-runner">ubuntu-24.04</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">runner@gha-lab:~/.github/workflows (beginner -&gt; god gha sim)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">gha@ci:~$</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type workflow / gh / act-sim command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    // --- BEGINNER ---
+    {
+      group: "1. Beginner: Workflows & Runners",
+      id: "a1",
+      title: "1. Workflow Structure & Runs",
+      badge: "Step 1",
+      heading: "Beginner: Workflow YAML Anatomy (on, jobs, runs-on, steps)",
+      body: "GitHub Actions workflows live in <code>.github/workflows/*.yml</code>. Each workflow defines event triggers (<code>on</code>), one or more <code>jobs</code> running on a runner (<code>runs-on</code>), and sequential <code>steps</code> (<code>uses</code> an action or <code>run</code> a shell command).",
+      whatToSee: "Workflow YAML structure with <code>on</code>, <code>jobs</code>, <code>runs-on: ubuntu-24.04</code>, and step execution status.",
+      nextSteps: "Pin actions to version tags or immutable commit SHAs and pass step outputs via <code>$GITHUB_OUTPUT</code>.",
+      task: "Run <code>wf-show ci.yml && wf-run ci.yml</code>.",
+      sampleCmd: "wf-show ci.yml && wf-run ci.yml",
+      hint: "Run <code>wf-show ci.yml && wf-run ci.yml</code>.",
+      tokens: [
+        { tok: "runs-on", desc: "Specifies the runner label/image (e.g., ubuntu-24.04 or self-hosted) executing the job." },
+        { tok: "uses vs run", desc: "<code>uses</code> invokes a reusable action; <code>run</code> executes shell commands on the runner." }
+      ],
+      concepts: [
+        "Each job runs in a fresh VM/container environment unless state is passed via artifacts, caches, or job outputs.",
+        "Pin third-party actions to a full commit SHA (with a version comment) in security-sensitive repositories."
+      ],
+      check: (state) => state.runs >= 1
+    },
+    {
+      group: "1. Beginner: Workflows & Runners",
+      id: "a2",
+      title: "2. Contexts, Env & Outputs",
+      badge: "Step 2",
+      heading: "Beginner: Contexts (github.*, secrets.*, env) & $GITHUB_OUTPUT",
+      body: "Workflows expose runtime contexts such as <code>github.ref_name</code>, <code>github.sha</code>, <code>secrets.*</code>, and <code>vars.*</code>. Steps export dynamic values to later steps by writing <code>name=value</code> to <code>$GITHUB_OUTPUT</code>.",
+      whatToSee: "Resolved context expressions and step output variable assignment.",
+      nextSteps: "Configure branch/path/event triggers (`push`, `pull_request`, `workflow_dispatch`, `schedule`).",
+      task: "Run <code>ctx-eval 'github.ref_name @ ${{ github.sha }}' && out-set deploy_tag v2026.12.11</code>.",
+      sampleCmd: "ctx-eval 'github.ref_name @ ${{ github.sha }}' && out-set deploy_tag v2026.12.11",
+      hint: "Run <code>ctx-eval 'github.ref_name @ ${{ github.sha }}' && out-set deploy_tag v2026.12.11</code>.",
+      tokens: [
+        { tok: "$GITHUB_OUTPUT", desc: "File path used inside a step (<code>echo \"k=v\" &gt;&gt; \"$GITHUB_OUTPUT\"</code>) to pass outputs downstream." },
+        { tok: "secrets.*", desc: "Encrypted repository/environment secrets masked automatically in logs when referenced." }
+      ],
+      concepts: [
+        "Never echo raw secret values into unmasked encoding or base64 tricks that bypass log redaction.",
+        "Use repository/environment variables (<code>vars.*</code>) for non-secret config like regions, ports, or feature flags."
+      ],
+      check: (state) => Boolean(state.outputs.deploy_tag)
+    },
+    {
+      group: "1. Beginner: Workflows & Runners",
+      id: "a3",
+      title: "3. Triggers & Path Filters",
+      badge: "Step 3",
+      heading: "Beginner: Event Triggers, Paths & workflow_dispatch",
+      body: "Scope CI runs with <code>branches</code> / <code>paths</code> filters on <code>push</code> and <code>pull_request</code>, and enable manual or API triggers with <code>workflow_dispatch</code>.",
+      whatToSee: "Trigger configuration and simulated dispatch run.",
+      nextSteps: "Move to Intermediate orchestration: <code>needs</code> job dependencies and <code>if:</code> conditionals.",
+      task: "Run <code>wf-dispatch ci.yml --ref main</code>.",
+      sampleCmd: "wf-dispatch ci.yml --ref main",
+      hint: "Run <code>wf-dispatch ci.yml --ref main</code>.",
+      tokens: [
+        { tok: "workflow_dispatch", desc: "Allows manual triggering from the GitHub UI, gh CLI, or REST API." },
+        { tok: "paths-ignore / paths", desc: "Skips or restricts workflows based on changed file paths in a push/PR." }
+      ],
+      concepts: [
+        "Use <code>pull_request</code> for untrusted fork PR checks; be careful with <code>pull_request_target</code>, which runs with base-repo secrets.",
+        "Cron <code>schedule</code> triggers run in UTC and can experience slight jitter under high load."
+      ],
+      check: (state) => state.runs >= 2
+    },
+
+    // --- INTERMEDIATE ---
+    {
+      group: "2. Intermediate: Graph & Matrix",
+      id: "a4",
+      title: "4. Job Needs & Conditionals",
+      badge: "Step 4",
+      heading: "Intermediate: Job Dependencies (needs) & Status Functions (if:)",
+      body: "Use <code>needs: [build, test]</code> to sequence jobs into a DAG (Directed Acyclic Graph). Control execution with status functions like <code>success()</code>, <code>failure()</code>, <code>cancelled()</code>, and <code>always()</code>.",
+      whatToSee: "Dependent job running only after upstream prerequisites succeed.",
+      nextSteps: "Run multi-version/multi-OS test matrices with <code>strategy.matrix</code>.",
+      task: "Run <code>job-run deploy --needs test --if 'success()'</code>.",
+      sampleCmd: "job-run deploy --needs test --if 'success()'",
+      hint: "Run <code>job-run deploy --needs test --if 'success()'</code>.",
+      tokens: [
+        { tok: "needs:", desc: "Declares upstream job(s) that must finish before this job starts." },
+        { tok: "always() / failure()", desc: "Expression functions allowing cleanup or alert steps to run even if earlier steps fail." }
+      ],
+      concepts: [
+        "If an upstream job is skipped because its <code>if:</code> condition evaluated false, downstream jobs with default <code>success()</code> are also skipped.",
+        "Expose job outputs across dependent jobs via <code>needs.&lt;job_id&gt;.outputs.&lt;name&gt;</code>."
+      ],
+      check: (state) => state.sawNeeds
+    },
+    {
+      group: "2. Intermediate: Graph & Matrix",
+      id: "a5",
+      title: "5. Matrix Builds & fail-fast",
+      badge: "Step 5",
+      heading: "Intermediate: Matrixfan-Out (strategy.matrix) & fail-fast",
+      body: "<code>strategy.matrix</code> expands one job definition across combinations (e.g., Python/Node versions or OSes), with <code>fail-fast: false</code> to let sibling matrix legs finish for full test visibility.",
+      whatToSee: "Matrix combinations expanded and executed cleanly.",
+      nextSteps: "Speed up builds with <code>actions/cache</code>.",
+      task: "Run <code>matrix-run python='3.11,3.12' os='ubuntu-24.04' --fail-fast false</code>.",
+      sampleCmd: "matrix-run python='3.11,3.12' os='ubuntu-24.04' --fail-fast false",
+      hint: "Run <code>matrix-run python='3.11,3.12' os='ubuntu-24.04' --fail-fast false</code>.",
+      tokens: [
+        { tok: "strategy.matrix", desc: "Generates parallel job instances across combinations of matrix variables." },
+        { tok: "fail-fast: false", desc: "Prevents cancelling remaining matrix jobs when one leg fails." }
+      ],
+      concepts: [
+        "Use <code>matrix.include</code> and <code>matrix.exclude</code> for targeted exceptions rather than duplicating entire jobs.",
+        "Set <code>max-parallel</code> to protect shared registries, databases, or self-hosted runners from stampedes."
+      ],
+      check: (state) => state.sawMatrix
+    },
+    {
+      group: "2. Intermediate: Graph & Matrix",
+      id: "a6",
+      title: "6. Caching (actions/cache)",
+      badge: "Step 6",
+      heading: "Intermediate: Cache Keys, Restore Keys & Cache Hits",
+      body: "Cache dependencies or build artifacts across runs using a deterministic <code>key</code> (such as lockfile hash) and fallback <code>restore-keys</code> prefixes.",
+      whatToSee: "Cache Hit status transitions from <code>MISS</code> to <code>HIT</code> on subsequent matching runs.",
+      nextSteps: "Move to Advanced concurrency control, permissions, and reusable workflows.",
+      task: "Run <code>cache-sim --key 'pip-v1-${{ hashFiles(\"requirements.txt\") }}' && cache-sim --key 'pip-v1-${{ hashFiles(\"requirements.txt\") }}'</code>.",
+      sampleCmd: 'cache-sim --key "pip-v1-abc123" && cache-sim --key "pip-v1-abc123"',
+      hint: 'Run <code>cache-sim --key "pip-v1-abc123" && cache-sim --key "pip-v1-abc123"</code>.',
+      tokens: [
+        { tok: "cache-hit", desc: "Boolean output indicating an exact key match was restored (false on miss or partial restore-key hit)." },
+        { tok: "restore-keys", desc: "Ordered fallback prefixes used when no exact cache key match exists." }
+      ],
+      concepts: [
+        "Version your cache key prefix (e.g., <code>v1-</code>, <code>v2-</code>) so you can bust stale caches cleanly when needed.",
+        "Caches are scoped by branch/default-branch fallback rules—keep cache sizes reasonable so saves/restores stay fast."
+      ],
+      check: (state) => state.cacheHit
+    },
+
+    // --- ADVANCED ---
+    {
+      group: "3. Advanced: Concurrency & Security",
+      id: "a7",
+      title: "7. Concurrency & Cancel",
+      badge: "Step 7",
+      heading: "Advanced: Concurrency Groups & cancel-in-progress",
+      body: "Use <code>concurrency.group</code> with <code>cancel-in-progress: true</code> on PR/branch workflows to cancel outdated runs when a newer commit is pushed—saving runner minutes and queue backlog.",
+      whatToSee: "Concurrency group and cancellation policy applied.",
+      nextSteps: "Lock down token scopes with least-privilege <code>permissions</code> and OIDC.",
+      task: "Run <code>conc-set --group 'pr-${{ github.ref }}' --cancel-in-progress true</code>.",
+      sampleCmd: 'conc-set --group "pr-refs/heads/main" --cancel-in-progress true',
+      hint: 'Run <code>conc-set --group "pr-refs/heads/main" --cancel-in-progress true</code>.',
+      tokens: [
+        { tok: "concurrency.group", desc: "Serializes runs sharing the same group key across the repository/environment." },
+        { tok: "cancel-in-progress", desc: "Cancels an active earlier run in the same group when a newer run starts." }
+      ],
+      concepts: [
+        "Be cautious setting <code>cancel-in-progress: true</code> on production <code>deploy</code> concurrency groups—you generally do not want to abort an in-flight deployment mid-way.",
+        "Scope concurrency groups per branch/PR so unrelated branches don't block each other."
+      ],
+      check: (state) => state.sawConcurrency
+    },
+    {
+      group: "3. Advanced: Concurrency & Security",
+      id: "a8",
+      title: "8. Permissions & OIDC",
+      badge: "Step 8",
+      heading: "Advanced: Least-Privilege permissions & OIDC Cloud Auth",
+      body: "Set explicit <code>permissions:</code> at workflow or job level (e.g., <code>contents: read</code>, <code>id-token: write</code>) to avoid overly broad default tokens, and use OpenID Connect (<code>id-token: write</code>) to assume short-lived cloud/registry credentials instead of static long-lived secrets.",
+      whatToSee: "Least-privilege permission scope and OIDC token claim check.",
+      nextSteps: "Structure reusable workflows (<code>workflow_call</code>) and composite actions.",
+      task: "Run <code>perms-check contents=read id-token=write</code>.",
+      sampleCmd: "perms-check contents=read id-token=write",
+      hint: "Run <code>perms-check contents=read id-token=write</code>.",
+      tokens: [
+        { tok: "permissions:", desc: "Explicitly grants GITHUB_TOKEN scopes (read/write/none) per category." },
+        { tok: "id-token: write", desc: "Allows requesting an OIDC JWT token for short-lived cloud/registry authentication." }
+      ],
+      concepts: [
+        "Defaulting to minimal <code>permissions</code> reduces blast radius if a step or third-party action is compromised.",
+        "OIDC eliminates static cloud keys stored in GitHub secrets and supports environment/branch/repo claim conditions."
+      ],
+      check: (state) => state.sawPerms
+    },
+    {
+      group: "3. Advanced: Concurrency & Security",
+      id: "a9",
+      title: "9. Reusable Workflows",
+      badge: "Step 9",
+      heading: "Advanced: Reusable Workflows (workflow_call) & DRY Pipelines",
+      body: "Define a reusable workflow triggered by <code>on: workflow_call</code> with typed <code>inputs</code> and <code>secrets</code>, then call it from other workflows using <code>uses: ./.github/workflows/reusable.yml</code>.",
+      whatToSee: "Reusable workflow call validated with inputs/secrets.",
+      nextSteps: "Move to GOD-level SRE operations: self-hosted runners, artifacts, and failure triage.",
+      task: "Run <code>wf-call ./.github/workflows/deploy.yml env=staging</code>.",
+      sampleCmd: "wf-call ./.github/workflows/deploy.yml env=staging",
+      hint: "Run <code>wf-call ./.github/workflows/deploy.yml env=staging</code>.",
+      tokens: [
+        { tok: "workflow_call", desc: "Enables a workflow to be invoked as a job by another workflow." }
+      ],
+      concepts: [
+        "Centralize standard lint/test/build/deploy logic in reusable workflows to keep dozens of repos consistent.",
+        "<code>secrets: inherit</code> passes all caller secrets—explicitly passing required secrets is often cleaner and safer."
+      ],
+      check: (state) => state.sawReusable
+    },
+
+    // --- GOD LEVEL ---
+    {
+      group: "4. GOD Level: Runners & SRE Triage",
+      id: "a10",
+      title: "10. Self-Hosted Runners",
+      badge: "Step 10",
+      heading: "GOD Level: Self-Hosted Runner Labels & Ephemeral Safety",
+      body: "Self-hosted runners (<code>runs-on: [self-hosted, linux, x64, edge-lab]</code>) give direct access to private networks or local hardware, but reuse state across jobs unless ephemeral/cleaned.",
+      whatToSee: "Runner label set updated and verified.",
+      nextSteps: "Upload/download build & test artifacts (`actions/upload-artifact` / `download-artifact`).",
+      task: "Run <code>runner-set self-hosted,linux,x64,edge-lab</code>.",
+      sampleCmd: "runner-set self-hosted,linux,x64,edge-lab",
+      hint: "Run <code>runner-set self-hosted,linux,x64,edge-lab</code>.",
+      tokens: [
+        { tok: "self-hosted", desc: "Runner label matching machines registered to your org/repo rather than GitHub-hosted VMs." }
+      ],
+      concepts: [
+        "Do not run self-hosted runners on public repositories accepting untrusted external PRs due to code-execution risk on the host.",
+        "Use ephemeral runners or clean workspaces/caches between runs to prevent state bleed."
+      ],
+      check: (state) => state.runnerLabel.includes("self-hosted")
+    },
+    {
+      group: "4. GOD Level: Runners & SRE Triage",
+      id: "a11",
+      title: "11. Artifacts & Retention",
+      badge: "Step 11",
+      heading: "GOD Level: Job Artifacts & Retention Policies",
+      body: "Artifacts pass build binaries, coverage reports, or diagnostic bundles between jobs or keep them after a workflow completes, with configurable <code>retention-days</code>.",
+      whatToSee: "Artifact recorded with name and retention window.",
+      nextSteps: "Complete final SRE failure & timeout triage checklist.",
+      task: "Run <code>artifact-put dist-bundle --retention 7</code>.",
+      sampleCmd: "artifact-put dist-bundle --retention 7",
+      hint: "Run <code>artifact-put dist-bundle --retention 7</code>.",
+      tokens: [
+        { tok: "retention-days", desc: "Number of days (up to org/repo max) GitHub retains uploaded artifacts before expiry." }
+      ],
+      concepts: [
+        "Use <strong>cache</strong> for dependency/build speedups across runs; use <strong>artifacts</strong> for outputs/reports/binaries tied to a specific workflow run.",
+        "Set short retention on large debug/log artifacts to control storage usage."
+      ],
+      check: (state) => state.artifacts.length > 0
+    },
+    {
+      group: "4. GOD Level: Runners & SRE Triage",
+      id: "a12",
+      title: "12. SRE Failure & Timeout Triage",
+      badge: "Step 12",
+      heading: "GOD Level: Diagnosing Failed, Timed-Out & Cancelled Runs",
+      body: "Set explicit <code>timeout-minutes</code> on jobs/steps so hung network calls or builds fail fast instead of burning 6-hour default timeouts, and inspect exit codes/logs to distinguish flaky network errors from real regressions.",
+      whatToSee: "SRE triage summary for exit codes, timeouts, and retries.",
+      nextSteps: "Continue to <code>tcpdump-lab.html</code> next for packet-level network capture and inspection.",
+      task: "Run <code>triage-check</code>.",
+      sampleCmd: "triage-check",
+      hint: "Run <code>triage-check</code>.",
+      tokens: [
+        { tok: "timeout-minutes", desc: "Caps job or step runtime so hung commands terminate predictably." },
+        { tok: "exit code 1 / 124 / 137", desc: "Non-zero command failure (1), timeout (124), or SIGKILL/OOM (137)." }
+      ],
+      concepts: [
+        "Always set <code>timeout-minutes</code> on deployment and integration-test jobs.",
+        "Pair CI checks with deterministic lockfiles, pinned tool versions, and clear error messages."
+      ],
+      check: (state) => state.sawTriage
+    }
+  ];
+
+  function initialState() {
+    return {
+      workflows: ["ci.yml"],
+      runs: 0,
+      cacheKeys: new Set(),
+      cacheHit: false,
+      outputs: {},
+      runnerLabel: "ubuntu-24.04",
+      artifacts: [],
+      sawNeeds: false,
+      sawMatrix: false,
+      sawConcurrency: false,
+      sawPerms: false,
+      sawReusable: false,
+      sawTriage: false
+    };
+  }
+
+  let state = initialState();
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  let history = [];
+  let histIdx = -1;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("gha_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("gha_lab_theme") || "auto");
+
+  const termOut = document.getElementById("term-out");
+  const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
+
+  function printLine(html) {
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateStats() {
+    document.getElementById("st-wf").textContent = String(state.workflows.length);
+    document.getElementById("st-runs").textContent = String(state.runs);
+    document.getElementById("st-cache").textContent = state.cacheHit ? "HIT" : "MISS";
+    document.getElementById("st-runner").textContent = state.runnerLabel;
+
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeLine(l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+    if (trimmed === "help") {
+      printLine(
+        `<span class="t-info">Supported GitHub Actions lab commands:</span>\n` +
+        `  wf-show &lt;file&gt; | wf-run &lt;file&gt; | wf-dispatch &lt;file&gt; [--ref branch]\n` +
+        `  ctx-eval '&lt;expr&gt;' | out-set &lt;key&gt; &lt;val&gt;\n` +
+        `  job-run &lt;job&gt; --needs &lt;deps&gt; --if '&lt;cond&gt;' | matrix-run ... | cache-sim --key &lt;k&gt;\n` +
+        `  conc-set ... | perms-check ... | wf-call ... | runner-set &lt;labels&gt; | artifact-put ... | triage-check`
+      );
+      return;
+    }
+
+    const parts = trimmed.match(/"[^"]*"|'[^']*'|\S+/g) || [];
+    const unq = s => s.replace(/^["']|["']$/g, "");
+    const cmd = parts[0];
+
+    if (cmd === "wf-show") {
+      printLine(
+        `name: CI Pipeline\non:\n  push:\n    branches: [main]\n  pull_request:\n  workflow_dispatch:\njobs:\n  build-test:\n    runs-on: ${esc(state.runnerLabel)}\n    steps:\n      - uses: actions/checkout@v4\n      - run: pytest -q`
+      );
+      return;
+    }
+    if (cmd === "wf-run" || cmd === "wf-dispatch") {
+      state.runs += 1;
+      printLine(`<span class="t-ok">✓ Workflow '${esc(parts[1] || "ci.yml")}' run #${state.runs} completed (status: success)</span>`);
+      return;
+    }
+    if (cmd === "ctx-eval") {
+      const expr = unq(parts.slice(1).join(" "));
+      const resolved = expr.replace(/\$\{\{\s*github\.sha\s*\}\}/g, "9f8e7d6c5b4a");
+      printLine(`<span class="t-ok">Context evaluated: ${esc(resolved)}</span>`);
+      return;
+    }
+    if (cmd === "out-set") {
+      const k = parts[1] || "out";
+      const v = parts[2] || "val";
+      state.outputs[k] = v;
+      printLine(`<span class="t-ok">Exported step output: ${esc(k)}=${esc(v)}</span>`);
+      return;
+    }
+    if (cmd === "job-run") {
+      state.sawNeeds = true;
+      printLine(`<span class="t-ok">Job '${esc(parts[1] || "deploy")}' passed DAG check and condition evaluation -> success</span>`);
+      return;
+    }
+    if (cmd === "matrix-run") {
+      state.sawMatrix = true;
+      printLine(`<span class="t-ok">Matrix expanded (2 legs) and executed -> all legs succeeded</span>`);
+      return;
+    }
+    if (cmd === "cache-sim") {
+      const kIdx = parts.indexOf("--key");
+      const key = unq(kIdx !== -1 && parts[kIdx + 1] ? parts[kIdx + 1] : "default-key");
+      if (state.cacheKeys.has(key)) {
+        state.cacheHit = true;
+        printLine(`<span class="t-ok">Cache HIT for key '${esc(key)}' (restored in 140ms)</span>`);
+      } else {
+        state.cacheKeys.add(key);
+        printLine(`<span class="t-warn">Cache MISS for key '${esc(key)}' (will save on post-job)</span>`);
+      }
+      return;
+    }
+    if (cmd === "conc-set") {
+      state.sawConcurrency = true;
+      printLine(`<span class="t-ok">Concurrency policy configured: ${esc(parts.slice(1).join(" "))}</span>`);
+      return;
+    }
+    if (cmd === "perms-check") {
+      state.sawPerms = true;
+      printLine(`<span class="t-ok">Least-privilege permissions verified: ${esc(parts.slice(1).join(", "))}</span>`);
+      return;
+    }
+    if (cmd === "wf-call") {
+      state.sawReusable = true;
+      printLine(`<span class="t-ok">Reusable workflow invoked: ${esc(parts.slice(1).join(" "))}</span>`);
+      return;
+    }
+    if (cmd === "runner-set") {
+      state.runnerLabel = unq(parts[1] || "self-hosted");
+      printLine(`<span class="t-ok">Runner labels set to: ${esc(state.runnerLabel)}</span>`);
+      return;
+    }
+    if (cmd === "artifact-put") {
+      state.artifacts.push(parts[1] || "artifact");
+      printLine(`<span class="t-ok">Uploaded artifact '${esc(parts[1] || "artifact")}' (${esc(parts.slice(2).join(" ") || "--retention 7")})</span>`);
+      return;
+    }
+    if (cmd === "triage-check") {
+      state.sawTriage = true;
+      printLine(`<span class="t-info">SRE CI Triage: check timeout-minutes, exit codes (1/124/137), runner logs, and lockfile determinism.</span>`);
+      return;
+    }
+
+    printLine(`<span class="t-warn">Simulated GHA shell: '${esc(trimmed)}' executed (type 'help' for commands).</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">gha@ci:~$</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check(state, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+    else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+    else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+    else if (ev.key === "Tab") { ev.preventDefault(); const v = termInput.value; const sample = LESSONS[activeLessonIdx].sampleCmd; if (sample.startsWith(v) && v.length > 0) termInput.value = sample; }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => { if (!ev.target.closest("button")) termInput.focus(); });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    state = initialState();
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">GitHub Actions interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive GitHub Actions Lab!</span>`);
+  printLine(`<span class="t-dim">12 progressive steps covering workflows, contexts &amp; outputs, triggers, needs &amp; conditionals, matrix builds, caching, concurrency, permissions/OIDC, reusable workflows, self-hosted runners, artifacts, and SRE triage.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
