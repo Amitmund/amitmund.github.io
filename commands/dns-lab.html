@@ -296,608 +296,601 @@ window.REF_DOCS = window.REF_DOCS || [];
 <script>
 (function () {
   function initLab() {
-    try {
-      const TIER_META = {
-        1: { group: "1. Beginner: Records & Basic Queries (1–16)", name: "Beginner" },
-        2: { group: "2. Intermediate: dig Flags, Servers & PTR (17–32)", name: "Intermediate" },
-        3: { group: "3. Advanced: Trace, DNSSEC, TCP & EDNS (33–48)", name: "Advanced" },
-        4: { group: "4. GOD / SRE: DoT, DoH, DNSCrypt & Triage (49–64)", name: "GOD / SRE" }
-      };
+    const TIER_META = {
+      1: { group: "1. Beginner: Records & Basic Queries (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: dig Flags, Servers & PTR (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: Trace, DNSSEC, TCP & EDNS (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: DoT, DoH, DNSCrypt & Triage (49–64)", name: "GOD / SRE" }
+    };
 
-      const CORE_STEPS = [
-        {
-          tier: 1, title: "Basic A Record Query (dig A)", cmd: "dig A sretoolkit.com",
-          body: "Query an IPv4 <code>A</code> record with <code>dig</code>. It outputs the DNS header (status, flags, counts), question section, answer section with remaining TTL in seconds, and resolver/timing stats.",
-          whatToSee: "<code>status: NOERROR</code>, <code>ANSWER SECTION</code> showing IPv4 address + TTL, and <code>SERVER:</code> in the footer.",
-          nextSteps: "Query IPv6 <code>AAAA</code> records next.",
-          tokens: [
-            { tok: "dig A <domain>", desc: "Queries IPv4 address (type A) records for <code><domain></code>." },
-            { tok: "status: NOERROR", desc: "Response code 0 indicating a valid response without error." },
-            { tok: "TTL", desc: "Time-To-Live in seconds remaining before caches re-fetch the record." }
-          ],
-          takeaways: [
-            "Check <code>SERVER:</code> in <code>dig</code> output to confirm which resolver answered.",
-            "TTL caps positive caching; negative caching uses the zone's SOA minimum/negative TTL."
-          ],
-          output: () =>
-            `; &lt;&lt;&gt;&gt; DiG 9.18.28 &lt;&lt;&gt;&gt; A sretoolkit.com\n;; - &gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 41892\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; ANSWER SECTION:\nsretoolkit.com.\t\t299\tIN\tA\t104.21.48.12\n\n;; Query time: 11 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "IPv6 AAAA Record Query (dig AAAA)", cmd: "dig AAAA sretoolkit.com",
-          body: "Query 128-bit IPv6 address records using type <code>AAAA</code> to verify dual-stack and IPv6 resolution.",
-          whatToSee: "<code>AAAA</code> answer lines with IPv6 addresses.",
-          nextSteps: "Inspect authoritative name servers using <code>NS</code> records.",
-          tokens: [
-            { tok: "dig AAAA <domain>", desc: "Queries IPv6 address (type AAAA) records for <code><domain></code>." }
-          ],
-          takeaways: [
-            "<code>NOERROR</code> with 0 answers (NODATA) means the name exists but has no record of that type.",
-            "Broken AAAA resolution or blackholed IPv6 routes can delay dual-stack clients."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t299\tIN\tAAAA\t2606:4700:3034::6815:300c\n\n;; Query time: 13 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "Authoritative Name Servers (dig NS)", cmd: "dig NS sretoolkit.com",
-          body: "Query <code>NS</code> records to see which authoritative name servers serve the zone.",
-          whatToSee: "<code>NS</code> records listing authoritative hostnames.",
-          nextSteps: "Inspect canonical aliases with <code>CNAME</code>.",
-          tokens: [
-            { tok: "dig NS <domain>", desc: "Queries Name Server (NS) records for <code><domain></code>." }
-          ],
-          takeaways: [
-            "Keep parent delegation NS records aligned with zone NS records.",
-            "Use redundant name servers across separate networks/providers."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t3600\tIN\tNS\tada.ns.cloudflare.com.\nsretoolkit.com.\t\t3600\tIN\tNS\tbeau.ns.cloudflare.com.\n\n;; Query time: 9 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "Canonical Alias Record (dig CNAME)", cmd: "dig CNAME cdn.sretoolkit.com",
-          body: "A <code>CNAME</code> points a domain alias to another canonical domain name, which then resolves to its target <code>A</code>/<code>AAAA</code> record.",
-          whatToSee: "<code>CNAME</code> record followed by the resolved target's <code>A</code> record.",
-          nextSteps: "Query mail exchange records with <code>MX</code>.",
-          tokens: [
-            { tok: "dig CNAME <name>", desc: "Queries Canonical Name alias mapping for <code><name></code>." }
-          ],
-          takeaways: [
-            "CNAMEs point to domain names, never directly to raw IP addresses.",
-            "Avoid unnecessary CNAME chains that add lookup latency."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\ncdn.sretoolkit.com.\t300\tIN\tCNAME\tstatic-assets.pages.dev.\nstatic-assets.pages.dev.\t300\tIN\tA\t172.66.44.88\n\n;; Query time: 12 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "Mail Exchange Records (dig MX)", cmd: "dig MX sretoolkit.com",
-          body: "Query <code>MX</code> records to inspect mail servers and priority numbers (lower numeric priority is tried first).",
-          whatToSee: "<code>MX</code> priority + target mail exchanger hostnames.",
-          nextSteps: "Inspect <code>TXT</code> records for SPF, verification, and policies.",
-          tokens: [
-            { tok: "dig MX <domain>", desc: "Queries Mail Exchange priority and target mail hostnames." }
-          ],
-          takeaways: [
-            "MX targets should resolve to <code>A</code>/<code>AAAA</code> records rather than CNAMEs.",
-            "Equal-priority MX entries distribute inbound mail across multiple hosts."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tMX\t10 route1.mx.cloudflare.net.\n\n;; Query time: 14 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "Text Records (dig TXT)", cmd: "dig TXT sretoolkit.com",
-          body: "Query <code>TXT</code> records used for SPF sender policy, domain verification, and metadata.",
-          whatToSee: "Quoted <code>TXT</code> strings in the answer section.",
-          nextSteps: "Inspect zone <code>SOA</code> metadata next.",
-          tokens: [
-            { tok: "dig TXT <domain>", desc: "Queries Text (TXT) records for <code><domain></code>." }
-          ],
-          takeaways: [
-            "Keep SPF/TXT lookups concise so UDP responses avoid truncation.",
-            "Multi-chunk TXT records are concatenated in order by resolvers/clients."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tTXT\t"v=spf1 include:_spf.mx.cloudflare.net ~all"\n\n;; Query time: 10 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "Start of Authority (dig SOA)", cmd: "dig SOA sretoolkit.com",
-          body: "Inspect the zone's <code>SOA</code> record containing MNAME, RNAME, serial, refresh, retry, expire, and negative-cache minimum TTL.",
-          whatToSee: "<code>SOA</code> serial and timer values.",
-          nextSteps: "Perform a reverse IP lookup with <code>dig -x</code>.",
-          tokens: [
-            { tok: "dig SOA <domain>", desc: "Queries Start of Authority zone parameters and serial number." }
-          ],
-          takeaways: [
-            "Increment the SOA serial whenever updating zone data.",
-            "The last integer in SOA sets negative-cache TTL for NXDOMAIN/NODATA."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t1800\tIN\tSOA\tada.ns.cloudflare.com. dns.cloudflare.com. 2384102201 10000 2400 604800 1800\n\n;; Query time: 11 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 1, title: "Reverse DNS PTR Lookup (dig -x)", cmd: "dig -x 1.1.1.1",
-          body: "Query reverse <code>PTR</code> records with <code>dig -x 1.1.1.1</code> (<code>1.1.1.1.in-addr.arpa.</code>).",
-          whatToSee: "Reverse query name and <code>PTR</code> answer <code>one.one.one.one.</code>.",
-          nextSteps: "Move to Tier 2 Intermediate flags and resolver tools.",
-          tokens: [
-            { tok: "dig -x 1.1.1.1", desc: "Performs a reverse PTR lookup for IP <code>1.1.1.1</code>." }
-          ],
-          takeaways: [
-            "Forward (<code>A</code>) and reverse (<code>PTR</code>) records are managed independently.",
-            "Forward-confirmed reverse DNS is often checked by mail and security systems."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\n1.1.1.1.in-addr.arpa.\t\t300\tIN\tPTR\tone.one.one.one.\n\n;; Query time: 10 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
-        },
-        {
-          tier: 2, title: "Compact Output (+short)", cmd: "dig +short A sretoolkit.com",
-          body: "Use <code>+short</code> to print bare answer values only for scripts and quick checks.",
-          whatToSee: "<code>104.21.48.12</code> printed cleanly.",
-          nextSteps: "Query a specific DNS server with <code>@&lt;ip&gt;</code>.",
-          tokens: [
-            { tok: "+short", desc: "Prints concise answer values without headers or statistics." }
-          ],
-          takeaways: [
-            "Pair <code>+short</code> with <code>+time=2 +tries=1</code> in scripts for predictable timeouts.",
-            "CNAME chains show each alias hop before the final IP."
-          ],
-          output: () => `104.21.48.12`
-        },
-        {
-          tier: 2, title: "Target Custom Server (@9.9.9.9)", cmd: "dig @9.9.9.9 A sretoolkit.com",
-          body: "Use <code>@9.9.9.9</code> to send the query directly to a specific resolver.",
-          whatToSee: "<code>SERVER: 9.9.9.9#53(9.9.9.9)</code>.",
-          nextSteps: "Force TCP with <code>+tcp</code>.",
-          tokens: [
-            { tok: "@9.9.9.9", desc: "Sends query directly to DNS server <code>9.9.9.9</code>." }
-          ],
-          takeaways: [
-            "Querying multiple resolvers side by side isolates local/ISP cache issues from authoritative problems.",
-            "Timeouts to external resolvers with working local DNS can indicate outbound port 53 filtering."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t284\tIN\tA\t104.21.48.12\n\n;; Query time: 16 msec\n;; SERVER: 9.9.9.9#53(9.9.9.9) (UDP)`
-        },
-        {
-          tier: 2, title: "Force TCP Transport (+tcp)", cmd: "dig +tcp A sretoolkit.com",
-          body: "Use <code>+tcp</code> to send DNS over TCP port 53 instead of UDP.",
-          whatToSee: "<code>(TCP)</code> in the <code>SERVER:</code> footer.",
-          nextSteps: "Move to Tier 3 Advanced trace, DNSSEC, and error codes.",
-          tokens: [
-            { tok: "+tcp", desc: "Forces TCP transport on port 53." }
-          ],
-          takeaways: [
-            "Truncated UDP responses (<code>TC=1</code>) fall back to TCP—ensure TCP/53 is open on firewalls.",
-            "Zone transfers (<code>AXFR</code>) and large DNSSEC/TXT payloads commonly use TCP."
-          ],
-          output: () =>
-            `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tA\t104.21.48.12\n\n;; Query time: 18 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (TCP)`
-        },
-        {
-          tier: 3, title: "Delegation Trace (+trace)", cmd: "dig +trace A sretoolkit.com",
-          body: "Trace from root (<code>.</code>) through TLD (<code>com.</code>) to authoritative name servers using <code>+trace</code>.",
-          whatToSee: "Delegation path and final answer.",
-          nextSteps: "Check DNSSEC validation with <code>+dnssec</code>.",
-          tokens: [
-            { tok: "+trace", desc: "Traces iterative delegation from root servers to authoritative NS." }
-          ],
-          takeaways: [
-            "<code>+trace</code> helps pinpoint bad NS delegations or broken authoritative servers.",
-            "Bypasses local recursive cache for direct delegation checks."
-          ],
-          output: () =>
-            `.                       518400  IN      NS      a.root-servers.net.\ncom.                    172800  IN      NS      a.gtld-servers.net.\nsretoolkit.com.         3600    IN      NS      ada.ns.cloudflare.com.\nsretoolkit.com.         300     IN      A       104.21.48.12`
-        },
-        {
-          tier: 3, title: "DNSSEC Validation (+dnssec)", cmd: "dig +dnssec A cloudflare.com",
-          body: "Request DNSSEC records and check the <code>ad</code> (Authenticated Data) validation flag with <code>+dnssec</code>.",
-          whatToSee: "<code>ad</code> flag and <code>RRSIG</code> records.",
-          nextSteps: "Move to Tier 4 GOD / SRE encrypted DNS and triage.",
-          tokens: [
-            { tok: "+dnssec", desc: "Requests DNSSEC RRSIG records via EDNS0 DO bit." },
-            { tok: "ad", desc: "Indicates DNSSEC validation succeeded." }
-          ],
-          takeaways: [
-            "DNSSEC signing without matching parent <code>DS</code> records can cause <code>SERVFAIL</code> on validating resolvers.",
-            "Keep host clocks synchronized via NTP so signature validity windows hold."
-          ],
-          output: () =>
-            `;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; ANSWER SECTION:\ncloudflare.com.\t\t299\tIN\tA\t104.16.132.229\ncloudflare.com.\t\t299\tIN\tRRSIG\tA 13 2 300 ...`
-        },
-        {
-          tier: 4, title: "DNS over TLS (DoT) with kdig", cmd: "kdig -d @1.1.1.1 +tls A sretoolkit.com",
-          body: "Encrypt DNS queries/responses over TLS on TCP port <code>853</code> using <code>kdig +tls</code>.",
-          whatToSee: "TLS session and answer over port <code>853</code>.",
-          nextSteps: "Run the end-to-end DNS SRE runbook.",
-          tokens: [
-            { tok: "+tls", desc: "Uses DNS-over-TLS (DoT) on port 853." },
-            { tok: "-d", desc: "Enables debug/verbose output in <code>kdig</code>." }
-          ],
-          takeaways: [
-            "DoT protects DNS queries from passive snooping and on-path tampering over port 853.",
-            "Pair with <code>tcpdump -nn port 853</code> when debugging DoT handshakes."
-          ],
-          output: () =>
-            `;; TLS session (TLS1.3)\n;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tA\t104.21.48.12\n;; Received 56 B from 1.1.1.1@853(TLS) in 15.2 ms`
-        },
-        {
-          tier: 4, title: "DNS SRE Incident Runbook", cmd: "dns-runbook",
-          body: "Review the structured SRE checklist across <code>/etc/resolv.conf</code>, <code>resolvectl</code>, RCODEs, <code>+trace</code>, <code>+dnssec</code>, and packet captures.",
-          whatToSee: "DNS SRE triage checklist.",
-          nextSteps: "Browse all 64 steps using search or tier filters on the left.",
-          tokens: [
-            { tok: "dns-runbook", desc: "Displays DNS incident troubleshooting steps." }
-          ],
-          takeaways: [
-            "Check <code>NOERROR</code> vs <code>NXDOMAIN</code> vs <code>SERVFAIL</code> vs <code>REFUSED</code> first.",
-            "Combine resolver queries with <code>tcpdump -nn port 53</code> when packets time out."
-          ],
-          output: () =>
-            `<span class="t-ok">Master DNS SRE Runbook:</span>\n  1. Check /etc/resolv.conf &amp; resolvectl status\n  2. Identify RCODE (NOERROR / NXDOMAIN / SERVFAIL / REFUSED)\n  3. Run dig +trace &amp; dig +dnssec against authoritative NS\n  4. Capture port 53 / 853 with tcpdump -nn if needed`
-        }
+    const CORE_STEPS = [
+      {
+        tier: 1, title: "Basic A Record Query (dig A)", cmd: "dig A sretoolkit.com",
+        body: "Query an IPv4 <code>A</code> record with <code>dig</code>. It outputs the DNS header (status, flags, counts), question section, answer section with remaining TTL in seconds, and resolver/timing stats.",
+        whatToSee: "<code>status: NOERROR</code>, <code>ANSWER SECTION</code> showing IPv4 address + TTL, and <code>SERVER:</code> in the footer.",
+        nextSteps: "Query IPv6 <code>AAAA</code> records next.",
+        tokens: [
+          { tok: "dig A <domain>", desc: "Queries IPv4 address (type A) records for <code><domain></code>." },
+          { tok: "status: NOERROR", desc: "Response code 0 indicating a valid response without error." },
+          { tok: "TTL", desc: "Time-To-Live in seconds remaining before caches re-fetch the record." }
+        ],
+        takeaways: [
+          "Check <code>SERVER:</code> in <code>dig</code> output to confirm which resolver answered.",
+          "TTL caps positive caching; negative caching uses the zone's SOA minimum/negative TTL."
+        ],
+        output: () =>
+          `; &lt;&lt;&gt;&gt; DiG 9.18.28 &lt;&lt;&gt;&gt; A sretoolkit.com\n;; - &gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: NOERROR, id: 41892\n;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n\n;; QUESTION SECTION:\n;sretoolkit.com.\t\t\tIN\tA\n\n;; ANSWER SECTION:\nsretoolkit.com.\t\t299\tIN\tA\t104.21.48.12\n\n;; Query time: 11 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "IPv6 AAAA Record Query (dig AAAA)", cmd: "dig AAAA sretoolkit.com",
+        body: "Query 128-bit IPv6 address records using type <code>AAAA</code> to verify dual-stack and IPv6 resolution.",
+        whatToSee: "<code>AAAA</code> answer lines with IPv6 addresses.",
+        nextSteps: "Inspect authoritative name servers using <code>NS</code> records.",
+        tokens: [
+          { tok: "dig AAAA <domain>", desc: "Queries IPv6 address (type AAAA) records for <code><domain></code>." }
+        ],
+        takeaways: [
+          "<code>NOERROR</code> with 0 answers (NODATA) means the name exists but has no record of that type.",
+          "Broken AAAA resolution or blackholed IPv6 routes can delay dual-stack clients."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t299\tIN\tAAAA\t2606:4700:3034::6815:300c\n\n;; Query time: 13 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "Authoritative Name Servers (dig NS)", cmd: "dig NS sretoolkit.com",
+        body: "Query <code>NS</code> records to see which authoritative name servers serve the zone.",
+        whatToSee: "<code>NS</code> records listing authoritative hostnames.",
+        nextSteps: "Inspect canonical aliases with <code>CNAME</code>.",
+        tokens: [
+          { tok: "dig NS <domain>", desc: "Queries Name Server (NS) records for <code><domain></code>." }
+        ],
+        takeaways: [
+          "Keep parent delegation NS records aligned with zone NS records.",
+          "Use redundant name servers across separate networks/providers."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t3600\tIN\tNS\tada.ns.cloudflare.com.\nsretoolkit.com.\t\t3600\tIN\tNS\tbeau.ns.cloudflare.com.\n\n;; Query time: 9 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "Canonical Alias Record (dig CNAME)", cmd: "dig CNAME cdn.sretoolkit.com",
+        body: "A <code>CNAME</code> points a domain alias to another canonical domain name, which then resolves to its target <code>A</code>/<code>AAAA</code> record.",
+        whatToSee: "<code>CNAME</code> record followed by the resolved target's <code>A</code> record.",
+        nextSteps: "Query mail exchange records with <code>MX</code>.",
+        tokens: [
+          { tok: "dig CNAME <name>", desc: "Queries Canonical Name alias mapping for <code><name></code>." }
+        ],
+        takeaways: [
+          "CNAMEs point to domain names, never directly to raw IP addresses.",
+          "Avoid unnecessary CNAME chains that add lookup latency."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\ncdn.sretoolkit.com.\t300\tIN\tCNAME\tstatic-assets.pages.dev.\nstatic-assets.pages.dev.\t300\tIN\tA\t172.66.44.88\n\n;; Query time: 12 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "Mail Exchange Records (dig MX)", cmd: "dig MX sretoolkit.com",
+        body: "Query <code>MX</code> records to inspect mail servers and priority numbers (lower numeric priority is tried first).",
+        whatToSee: "<code>MX</code> priority + target mail exchanger hostnames.",
+        nextSteps: "Inspect <code>TXT</code> records for SPF, verification, and policies.",
+        tokens: [
+          { tok: "dig MX <domain>", desc: "Queries Mail Exchange priority and target mail hostnames." }
+        ],
+        takeaways: [
+          "MX targets should resolve to <code>A</code>/<code>AAAA</code> records rather than CNAMEs.",
+          "Equal-priority MX entries distribute inbound mail across multiple hosts."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tMX\t10 route1.mx.cloudflare.net.\n\n;; Query time: 14 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "Text Records (dig TXT)", cmd: "dig TXT sretoolkit.com",
+        body: "Query <code>TXT</code> records used for SPF sender policy, domain verification, and metadata.",
+        whatToSee: "Quoted <code>TXT</code> strings in the answer section.",
+        nextSteps: "Inspect zone <code>SOA</code> metadata next.",
+        tokens: [
+          { tok: "dig TXT <domain>", desc: "Queries Text (TXT) records for <code><domain></code>." }
+        ],
+        takeaways: [
+          "Keep SPF/TXT lookups concise so UDP responses avoid truncation.",
+          "Multi-chunk TXT records are concatenated in order by resolvers/clients."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tTXT\t"v=spf1 include:_spf.mx.cloudflare.net ~all"\n\n;; Query time: 10 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "Start of Authority (dig SOA)", cmd: "dig SOA sretoolkit.com",
+        body: "Inspect the zone's <code>SOA</code> record containing MNAME, RNAME, serial, refresh, retry, expire, and negative-cache minimum TTL.",
+        whatToSee: "<code>SOA</code> serial and timer values.",
+        nextSteps: "Perform a reverse IP lookup with <code>dig -x</code>.",
+        tokens: [
+          { tok: "dig SOA <domain>", desc: "Queries Start of Authority zone parameters and serial number." }
+        ],
+        takeaways: [
+          "Increment the SOA serial whenever updating zone data.",
+          "The last integer in SOA sets negative-cache TTL for NXDOMAIN/NODATA."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t1800\tIN\tSOA\tada.ns.cloudflare.com. dns.cloudflare.com. 2384102201 10000 2400 604800 1800\n\n;; Query time: 11 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 1, title: "Reverse DNS PTR Lookup (dig -x)", cmd: "dig -x 1.1.1.1",
+        body: "Query reverse <code>PTR</code> records with <code>dig -x 1.1.1.1</code> (<code>1.1.1.1.in-addr.arpa.</code>).",
+        whatToSee: "Reverse query name and <code>PTR</code> answer <code>one.one.one.one.</code>.",
+        nextSteps: "Move to Tier 2 Intermediate flags and resolver tools.",
+        tokens: [
+          { tok: "dig -x 1.1.1.1", desc: "Performs a reverse PTR lookup for IP <code>1.1.1.1</code>." }
+        ],
+        takeaways: [
+          "Forward (<code>A</code>) and reverse (<code>PTR</code>) records are managed independently.",
+          "Forward-confirmed reverse DNS is often checked by mail and security systems."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\n1.1.1.1.in-addr.arpa.\t\t300\tIN\tPTR\tone.one.one.one.\n\n;; Query time: 10 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (UDP)`
+      },
+      {
+        tier: 2, title: "Compact Output (+short)", cmd: "dig +short A sretoolkit.com",
+        body: "Use <code>+short</code> to print bare answer values only for scripts and quick checks.",
+        whatToSee: "<code>104.21.48.12</code> printed cleanly.",
+        nextSteps: "Query a specific DNS server with <code>@&lt;ip&gt;</code>.",
+        tokens: [
+          { tok: "+short", desc: "Prints concise answer values without headers or statistics." }
+        ],
+        takeaways: [
+          "Pair <code>+short</code> with <code>+time=2 +tries=1</code> in scripts for predictable timeouts.",
+          "CNAME chains show each alias hop before the final IP."
+        ],
+        output: () => `104.21.48.12`
+      },
+      {
+        tier: 2, title: "Target Custom Server (@9.9.9.9)", cmd: "dig @9.9.9.9 A sretoolkit.com",
+        body: "Use <code>@9.9.9.9</code> to send the query directly to a specific resolver.",
+        whatToSee: "<code>SERVER: 9.9.9.9#53(9.9.9.9)</code>.",
+        nextSteps: "Force TCP with <code>+tcp</code>.",
+        tokens: [
+          { tok: "@9.9.9.9", desc: "Sends query directly to DNS server <code>9.9.9.9</code>." }
+        ],
+        takeaways: [
+          "Querying multiple resolvers side by side isolates local/ISP cache issues from authoritative problems.",
+          "Timeouts to external resolvers with working local DNS can indicate outbound port 53 filtering."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t284\tIN\tA\t104.21.48.12\n\n;; Query time: 16 msec\n;; SERVER: 9.9.9.9#53(9.9.9.9) (UDP)`
+      },
+      {
+        tier: 2, title: "Force TCP Transport (+tcp)", cmd: "dig +tcp A sretoolkit.com",
+        body: "Use <code>+tcp</code> to send DNS over TCP port 53 instead of UDP.",
+        whatToSee: "<code>(TCP)</code> in the <code>SERVER:</code> footer.",
+        nextSteps: "Move to Tier 3 Advanced trace, DNSSEC, and error codes.",
+        tokens: [
+          { tok: "+tcp", desc: "Forces TCP transport on port 53." }
+        ],
+        takeaways: [
+          "Truncated UDP responses (<code>TC=1</code>) fall back to TCP—ensure TCP/53 is open on firewalls.",
+          "Zone transfers (<code>AXFR</code>) and large DNSSEC/TXT payloads commonly use TCP."
+        ],
+        output: () =>
+          `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tA\t104.21.48.12\n\n;; Query time: 18 msec\n;; SERVER: 1.1.1.1#53(1.1.1.1) (TCP)`
+      },
+      {
+        tier: 3, title: "Delegation Trace (+trace)", cmd: "dig +trace A sretoolkit.com",
+        body: "Trace from root (<code>.</code>) through TLD (<code>com.</code>) to authoritative name servers using <code>+trace</code>.",
+        whatToSee: "Delegation path and final answer.",
+        nextSteps: "Check DNSSEC validation with <code>+dnssec</code>.",
+        tokens: [
+          { tok: "+trace", desc: "Traces iterative delegation from root servers to authoritative NS." }
+        ],
+        takeaways: [
+          "<code>+trace</code> helps pinpoint bad NS delegations or broken authoritative servers.",
+          "Bypasses local recursive cache for direct delegation checks."
+        ],
+        output: () =>
+          `.                       518400  IN      NS      a.root-servers.net.\ncom.                    172800  IN      NS      a.gtld-servers.net.\nsretoolkit.com.         3600    IN      NS      ada.ns.cloudflare.com.\nsretoolkit.com.         300     IN      A       104.21.48.12`
+      },
+      {
+        tier: 3, title: "DNSSEC Validation (+dnssec)", cmd: "dig +dnssec A cloudflare.com",
+        body: "Request DNSSEC records and check the <code>ad</code> (Authenticated Data) validation flag with <code>+dnssec</code>.",
+        whatToSee: "<code>ad</code> flag and <code>RRSIG</code> records.",
+        nextSteps: "Move to Tier 4 GOD / SRE encrypted DNS and triage.",
+        tokens: [
+          { tok: "+dnssec", desc: "Requests DNSSEC RRSIG records via EDNS0 DO bit." },
+          { tok: "ad", desc: "Indicates DNSSEC validation succeeded." }
+        ],
+        takeaways: [
+          "DNSSEC signing without matching parent <code>DS</code> records can cause <code>SERVFAIL</code> on validating resolvers.",
+          "Keep host clocks synchronized via NTP so signature validity windows hold."
+        ],
+        output: () =>
+          `;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1\n\n;; ANSWER SECTION:\ncloudflare.com.\t\t299\tIN\tA\t104.16.132.229\ncloudflare.com.\t\t299\tIN\tRRSIG\tA 13 2 300 ...`
+      },
+      {
+        tier: 4, title: "DNS over TLS (DoT) with kdig", cmd: "kdig -d @1.1.1.1 +tls A sretoolkit.com",
+        body: "Encrypt DNS queries/responses over TLS on TCP port <code>853</code> using <code>kdig +tls</code>.",
+        whatToSee: "TLS session and answer over port <code>853</code>.",
+        nextSteps: "Run the end-to-end DNS SRE runbook.",
+        tokens: [
+          { tok: "+tls", desc: "Uses DNS-over-TLS (DoT) on port 853." },
+          { tok: "-d", desc: "Enables debug/verbose output in <code>kdig</code>." }
+        ],
+        takeaways: [
+          "DoT protects DNS queries from passive snooping and on-path tampering over port 853.",
+          "Pair with <code>tcpdump -nn port 853</code> when debugging DoT handshakes."
+        ],
+        output: () =>
+          `;; TLS session (TLS1.3)\n;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tA\t104.21.48.12\n;; Received 56 B from 1.1.1.1@853(TLS) in 15.2 ms`
+      },
+      {
+        tier: 4, title: "DNS SRE Incident Runbook", cmd: "dns-runbook",
+        body: "Review the structured SRE checklist across <code>/etc/resolv.conf</code>, <code>resolvectl</code>, RCODEs, <code>+trace</code>, <code>+dnssec</code>, and packet captures.",
+        whatToSee: "DNS SRE triage checklist.",
+        nextSteps: "Browse all 64 steps using search or tier filters on the left.",
+        tokens: [
+          { tok: "dns-runbook", desc: "Displays DNS incident troubleshooting steps." }
+        ],
+        takeaways: [
+          "Check <code>NOERROR</code> vs <code>NXDOMAIN</code> vs <code>SERVFAIL</code> vs <code>REFUSED</code> first.",
+          "Combine resolver queries with <code>tcpdump -nn port 53</code> when packets time out."
+        ],
+        output: () =>
+          `<span class="t-ok">Master DNS SRE Runbook:</span>\n  1. Check /etc/resolv.conf &amp; resolvectl status\n  2. Identify RCODE (NOERROR / NXDOMAIN / SERVFAIL / REFUSED)\n  3. Run dig +trace &amp; dig +dnssec against authoritative NS\n  4. Capture port 53 / 853 with tcpdump -nn if needed`
+      }
+    ];
+
+    const EXTRA_STEPS = [
+      { tier: 1, title: "Query Explicit IN Class", cmd: "dig IN A sretoolkit.com", body: "Specify explicit <code>IN</code> class with <code>dig IN A</code>.", whatToSee: "<code>IN A</code> answer line.", nextSteps: "Query AAAA on one.one.one.one." },
+      { tier: 1, title: "AAAA on one.one.one.one", cmd: "dig @1.1.1.1 AAAA one.one.one.one", body: "Query IPv6 <code>AAAA</code> for <code>one.one.one.one</code> via <code>1.1.1.1</code>.", whatToSee: "IPv6 AAAA records.", nextSteps: "Query A on one.one.one.one." },
+      { tier: 1, title: "A on one.one.one.one", cmd: "dig @1.1.1.1 A one.one.one.one", body: "Query IPv4 <code>A</code> for <code>one.one.one.one</code> via <code>1.1.1.1</code>.", whatToSee: "<code>1.1.1.1</code> and <code>1.0.0.1</code>.", nextSteps: "Query NS for example.com." },
+      { tier: 1, title: "NS for example.com", cmd: "dig NS example.com", body: "Query <code>NS</code> records for <code>example.com</code>.", whatToSee: "NS delegation records.", nextSteps: "Query SOA for example.com." },
+      { tier: 1, title: "SOA for example.com", cmd: "dig SOA example.com", body: "Query <code>SOA</code> record for <code>example.com</code>.", whatToSee: "SOA serial and timers.", nextSteps: "Query TXT for example.com." },
+      { tier: 1, title: "TXT for example.com", cmd: "dig TXT example.com", body: "Query <code>TXT</code> records for <code>example.com</code>.", whatToSee: "TXT records returned.", nextSteps: "Query MX for example.com." },
+      { tier: 1, title: "MX for example.com", cmd: "dig MX example.com", body: "Query <code>MX</code> records for <code>example.com</code>.", whatToSee: "MX records returned.", nextSteps: "Query CAA for example.com." },
+      { tier: 1, title: "CAA for example.com", cmd: "dig CAA example.com", body: "Query <code>CAA</code> records for <code>example.com</code>.", whatToSee: "CAA records or empty answer.", nextSteps: "Reverse PTR for 8.8.8.8." },
+      { tier: 1, title: "PTR for 8.8.8.8", cmd: "dig -x 8.8.8.8", body: "Reverse PTR lookup for <code>8.8.8.8</code>.", whatToSee: "<code>dns.google.</code>", nextSteps: "Check /etc/resolv.conf." },
+      { tier: 1, title: "Inspect /etc/resolv.conf", cmd: "cat /etc/resolv.conf", body: "Inspect <code>/etc/resolv.conf</code> nameservers and options.", whatToSee: "<code>nameserver</code> and <code>options</code> lines.", nextSteps: "Check resolvectl status." },
+      { tier: 1, title: "Check resolvectl status", cmd: "resolvectl status", body: "Inspect per-link DNS configuration in <code>systemd-resolved</code>.", whatToSee: "Link DNS servers and protocols.", nextSteps: "Flush caches with resolvectl." },
+      { tier: 1, title: "Flush Cache via resolvectl", cmd: "resolvectl flush-caches", body: "Flush cached entries in <code>systemd-resolved</code>.", whatToSee: "Cache flush confirmation.", nextSteps: "Query with host." },
+      { tier: 1, title: "host -t A Check", cmd: "host -t A sretoolkit.com 1.1.1.1", body: "Query A record using <code>host -t A</code>.", whatToSee: "Address line from <code>host</code>.", nextSteps: "Query with nslookup." },
+      { tier: 1, title: "nslookup -type=MX Check", cmd: "nslookup -type=MX sretoolkit.com 1.1.1.1", body: "Query MX record using <code>nslookup -type=MX</code>.", whatToSee: "Mail exchanger output.", nextSteps: "Query SRV record." },
+      { tier: 1, title: "Query SRV Record", cmd: "dig SRV _xmpp-server._tcp.jabber.org", body: "Query an <code>SRV</code> service discovery record.", whatToSee: "Priority, weight, port, and target.", nextSteps: "Query ANY record." },
+      { tier: 1, title: "Query ANY Record", cmd: "dig ANY sretoolkit.com", body: "Query <code>ANY</code> record type.", whatToSee: "Response or RFC8482 minimal answer.", nextSteps: "Move to Tier 2 Intermediate." },
+
+      { tier: 2, title: "Short AAAA Output", cmd: "dig +short AAAA sretoolkit.com", body: "Short IPv6 AAAA output with <code>+short</code>.", whatToSee: "IPv6 address only.", nextSteps: "Short MX output." },
+      { tier: 2, title: "Short MX Output", cmd: "dig +short MX sretoolkit.com", body: "Short MX output with <code>+short</code>.", whatToSee: "Priority and mail server.", nextSteps: "Short TXT output." },
+      { tier: 2, title: "Short TXT Output", cmd: "dig +short TXT sretoolkit.com", body: "Short TXT output with <code>+short</code>.", whatToSee: "Quoted TXT string.", nextSteps: "Short NS output." },
+      { tier: 2, title: "Short NS Output", cmd: "dig +short NS sretoolkit.com", body: "Short NS output with <code>+short</code>.", whatToSee: "Authoritative NS names.", nextSteps: "Short PTR output." },
+      { tier: 2, title: "Short Reverse PTR", cmd: "dig +short -x 1.1.1.1", body: "Short PTR hostname with <code>+short -x</code>.", whatToSee: "<code>one.one.one.one.</code>", nextSteps: "Query @8.8.8.8." },
+      { tier: 2, title: "Query @8.8.8.8", cmd: "dig @8.8.8.8 A sretoolkit.com", body: "Query <code>8.8.8.8</code> directly.", whatToSee: "<code>SERVER: 8.8.8.8#53</code>.", nextSteps: "Show outgoing packet (+qr)." },
+      { tier: 2, title: "Outgoing Query (+qr)", cmd: "dig +qr A sretoolkit.com", body: "Print outgoing query packet with <code>+qr</code>.", whatToSee: "Query + answer sections.", nextSteps: "Stats only (+noall +stats)." },
+      { tier: 2, title: "Stats Only (+noall +stats)", cmd: "dig +noall +stats A sretoolkit.com", body: "Show timing/server/size stats only.", whatToSee: "<code>Query time:</code> and <code>SERVER:</code>.", nextSteps: "Move to Tier 3 Advanced." },
+
+      { tier: 3, title: "Trace AAAA Delegation", cmd: "dig +trace AAAA sretoolkit.com", body: "Trace AAAA delegation from root.", whatToSee: "Delegation hops and AAAA.", nextSteps: "Test SERVFAIL domain." },
+      { tier: 3, title: "SERVFAIL Simulation", cmd: "dig @1.1.1.1 A dnssec-failed.org", body: "Observe <code>SERVFAIL</code> on DNSSEC validation failure.", whatToSee: "<code>status: SERVFAIL</code>.", nextSteps: "Test +cd flag." },
+      { tier: 3, title: "Checking Disabled (+cd)", cmd: "dig +cd +dnssec A dnssec-failed.org", body: "Set Checking Disabled (<code>+cd</code>) flag.", whatToSee: "<code>cd</code> flag in header.", nextSteps: "Test +tcp +dnssec." },
+      { tier: 3, title: "TCP + DNSSEC Query", cmd: "dig +tcp +dnssec DNSKEY cloudflare.com", body: "Query DNSKEY over TCP with DNSSEC.", whatToSee: "<code>(TCP)</code> with DNSKEY.", nextSteps: "Test +bufsize=1232." },
+      { tier: 3, title: "EDNS Buffer Size (+bufsize=1232)", cmd: "dig +bufsize=1232 +dnssec A cloudflare.com", body: "Advertise 1232-byte EDNS0 UDP buffer.", whatToSee: "<code>udp: 1232</code> in OPT section.", nextSteps: "Test NXDOMAIN." },
+      { tier: 3, title: "NXDOMAIN Simulation", cmd: "dig A nonexistent-host-check.sretoolkit.com", body: "Observe <code>NXDOMAIN</code> for non-existent name.", whatToSee: "<code>status: NXDOMAIN</code>.", nextSteps: "Test REFUSED." },
+      { tier: 3, title: "REFUSED Simulation", cmd: "dig @192.168.1.45 A external.example.com", body: "Observe <code>REFUSED</code> policy response.", whatToSee: "<code>status: REFUSED</code>.", nextSteps: "Test AXFR." },
+      { tier: 3, title: "AXFR Zone Transfer Check", cmd: "dig @ada.ns.cloudflare.com AXFR sretoolkit.com", body: "Test zone transfer (<code>AXFR</code>).", whatToSee: "Zone transfer or transfer failure.", nextSteps: "Move to Tier 4 GOD / SRE." },
+
+      { tier: 4, title: "DoH Query with kdig", cmd: "kdig -d @1.1.1.1 +https A sretoolkit.com", body: "Query over HTTPS (DoH) using <code>kdig +https</code>.", whatToSee: "HTTPS DoH answer.", nextSteps: "Check DNSCrypt info." },
+      { tier: 4, title: "DNSCrypt Overview", cmd: "dnscrypt-info", body: "Review DNSCrypt, DoT, and DoH transports.", whatToSee: "Encrypted DNS transport summary.", nextSteps: "Test split DNS." },
+      { tier: 4, title: "Split DNS Internal Query", cmd: "dig @10.200.0.1 A internal.edge.lan", body: "Resolve internal domain via VPN/internal DNS.", whatToSee: "Private overlay IP returned.", nextSteps: "Query local stub 127.0.0.53." },
+      { tier: 4, title: "Query Stub 127.0.0.53", cmd: "dig @127.0.0.53 A sretoolkit.com", body: "Query local stub resolver directly.", whatToSee: "<code>SERVER: 127.0.0.53#53</code>.", nextSteps: "Query via resolvectl." },
+      { tier: 4, title: "resolvectl query Check", cmd: "resolvectl query sretoolkit.com", body: "Resolve via <code>resolvectl query</code>.", whatToSee: "Resolved addresses and link.", nextSteps: "Check resolvectl stats." },
+      { tier: 4, title: "resolvectl statistics", cmd: "resolvectl statistics", body: "Inspect <code>resolvectl statistics</code>.", whatToSee: "Cache and transaction stats.", nextSteps: "DoT AAAA check." },
+      { tier: 4, title: "DoT AAAA Check", cmd: "kdig -d @1.1.1.1 -p 853 +tls AAAA sretoolkit.com", body: "Query AAAA over DoT port 853.", whatToSee: "AAAA answer over TLS.", nextSteps: "DoH AAAA check." },
+      { tier: 4, title: "DoH AAAA Check", cmd: "kdig -d @1.1.1.1 +https AAAA sretoolkit.com", body: "Query AAAA over DoH.", whatToSee: "AAAA answer over HTTPS.", nextSteps: "VPN peer split DNS." },
+      { tier: 4, title: "VPN Peer Split DNS", cmd: "dig @10.200.0.1 A peer1.wg.internal", body: "Resolve VPN peer hostname.", whatToSee: "Peer IP from internal DNS.", nextSteps: "Complete final runbook." }
+    ];
+
+    const ALL_STEPS = [...CORE_STEPS, ...EXTRA_STEPS].slice(0, 64);
+
+    ALL_STEPS.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `d${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      l.whatToSee = l.whatToSee || "DNS query header, answer/authority records, and resolver status.";
+      l.nextSteps = l.nextSteps || "Continue to the next DNS step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/)[0], desc: "DNS query/resolver command executed in this step." },
+        { tok: "NOERROR / TTL", desc: "Response status and cache TTL in seconds." }
       ];
-
-      const EXTRA_STEPS = [
-        { tier: 1, title: "Query Explicit IN Class", cmd: "dig IN A sretoolkit.com", body: "Specify explicit <code>IN</code> class with <code>dig IN A</code>.", whatToSee: "<code>IN A</code> answer line.", nextSteps: "Query AAAA on one.one.one.one." },
-        { tier: 1, title: "AAAA on one.one.one.one", cmd: "dig @1.1.1.1 AAAA one.one.one.one", body: "Query IPv6 <code>AAAA</code> for <code>one.one.one.one</code> via <code>1.1.1.1</code>.", whatToSee: "IPv6 AAAA records.", nextSteps: "Query A on one.one.one.one." },
-        { tier: 1, title: "A on one.one.one.one", cmd: "dig @1.1.1.1 A one.one.one.one", body: "Query IPv4 <code>A</code> for <code>one.one.one.one</code> via <code>1.1.1.1</code>.", whatToSee: "<code>1.1.1.1</code> and <code>1.0.0.1</code>.", nextSteps: "Query NS for example.com." },
-        { tier: 1, title: "NS for example.com", cmd: "dig NS example.com", body: "Query <code>NS</code> records for <code>example.com</code>.", whatToSee: "NS delegation records.", nextSteps: "Query SOA for example.com." },
-        { tier: 1, title: "SOA for example.com", cmd: "dig SOA example.com", body: "Query <code>SOA</code> record for <code>example.com</code>.", whatToSee: "SOA serial and timers.", nextSteps: "Query TXT for example.com." },
-        { tier: 1, title: "TXT for example.com", cmd: "dig TXT example.com", body: "Query <code>TXT</code> records for <code>example.com</code>.", whatToSee: "TXT records returned.", nextSteps: "Query MX for example.com." },
-        { tier: 1, title: "MX for example.com", cmd: "dig MX example.com", body: "Query <code>MX</code> records for <code>example.com</code>.", whatToSee: "MX records returned.", nextSteps: "Query CAA for example.com." },
-        { tier: 1, title: "CAA for example.com", cmd: "dig CAA example.com", body: "Query <code>CAA</code> records for <code>example.com</code>.", whatToSee: "CAA records or empty answer.", nextSteps: "Reverse PTR for 8.8.8.8." },
-        { tier: 1, title: "PTR for 8.8.8.8", cmd: "dig -x 8.8.8.8", body: "Reverse PTR lookup for <code>8.8.8.8</code>.", whatToSee: "<code>dns.google.</code>", nextSteps: "Check /etc/resolv.conf." },
-        { tier: 1, title: "Inspect /etc/resolv.conf", cmd: "cat /etc/resolv.conf", body: "Inspect <code>/etc/resolv.conf</code> nameservers and options.", whatToSee: "<code>nameserver</code> and <code>options</code> lines.", nextSteps: "Check resolvectl status." },
-        { tier: 1, title: "Check resolvectl status", cmd: "resolvectl status", body: "Inspect per-link DNS configuration in <code>systemd-resolved</code>.", whatToSee: "Link DNS servers and protocols.", nextSteps: "Flush caches with resolvectl." },
-        { tier: 1, title: "Flush Cache via resolvectl", cmd: "resolvectl flush-caches", body: "Flush cached entries in <code>systemd-resolved</code>.", whatToSee: "Cache flush confirmation.", nextSteps: "Query with host." },
-        { tier: 1, title: "host -t A Check", cmd: "host -t A sretoolkit.com 1.1.1.1", body: "Query A record using <code>host -t A</code>.", whatToSee: "Address line from <code>host</code>.", nextSteps: "Query with nslookup." },
-        { tier: 1, title: "nslookup -type=MX Check", cmd: "nslookup -type=MX sretoolkit.com 1.1.1.1", body: "Query MX record using <code>nslookup -type=MX</code>.", whatToSee: "Mail exchanger output.", nextSteps: "Query SRV record." },
-        { tier: 1, title: "Query SRV Record", cmd: "dig SRV _xmpp-server._tcp.jabber.org", body: "Query an <code>SRV</code> service discovery record.", whatToSee: "Priority, weight, port, and target.", nextSteps: "Query ANY record." },
-        { tier: 1, title: "Query ANY Record", cmd: "dig ANY sretoolkit.com", body: "Query <code>ANY</code> record type.", whatToSee: "Response or RFC8482 minimal answer.", nextSteps: "Move to Tier 2 Intermediate." },
-
-        { tier: 2, title: "Short AAAA Output", cmd: "dig +short AAAA sretoolkit.com", body: "Short IPv6 AAAA output with <code>+short</code>.", whatToSee: "IPv6 address only.", nextSteps: "Short MX output." },
-        { tier: 2, title: "Short MX Output", cmd: "dig +short MX sretoolkit.com", body: "Short MX output with <code>+short</code>.", whatToSee: "Priority and mail server.", nextSteps: "Short TXT output." },
-        { tier: 2, title: "Short TXT Output", cmd: "dig +short TXT sretoolkit.com", body: "Short TXT output with <code>+short</code>.", whatToSee: "Quoted TXT string.", nextSteps: "Short NS output." },
-        { tier: 2, title: "Short NS Output", cmd: "dig +short NS sretoolkit.com", body: "Short NS output with <code>+short</code>.", whatToSee: "Authoritative NS names.", nextSteps: "Short PTR output." },
-        { tier: 2, title: "Short Reverse PTR", cmd: "dig +short -x 1.1.1.1", body: "Short PTR hostname with <code>+short -x</code>.", whatToSee: "<code>one.one.one.one.</code>", nextSteps: "Query @8.8.8.8." },
-        { tier: 2, title: "Query @8.8.8.8", cmd: "dig @8.8.8.8 A sretoolkit.com", body: "Query <code>8.8.8.8</code> directly.", whatToSee: "<code>SERVER: 8.8.8.8#53</code>.", nextSteps: "Show outgoing packet (+qr)." },
-        { tier: 2, title: "Outgoing Query (+qr)", cmd: "dig +qr A sretoolkit.com", body: "Print outgoing query packet with <code>+qr</code>.", whatToSee: "Query + answer sections.", nextSteps: "Stats only (+noall +stats)." },
-        { tier: 2, title: "Stats Only (+noall +stats)", cmd: "dig +noall +stats A sretoolkit.com", body: "Show timing/server/size stats only.", whatToSee: "<code>Query time:</code> and <code>SERVER:</code>.", nextSteps: "Move to Tier 3 Advanced." },
-
-        { tier: 3, title: "Trace AAAA Delegation", cmd: "dig +trace AAAA sretoolkit.com", body: "Trace AAAA delegation from root.", whatToSee: "Delegation hops and AAAA.", nextSteps: "Test SERVFAIL domain." },
-        { tier: 3, title: "SERVFAIL Simulation", cmd: "dig @1.1.1.1 A dnssec-failed.org", body: "Observe <code>SERVFAIL</code> on DNSSEC validation failure.", whatToSee: "<code>status: SERVFAIL</code>.", nextSteps: "Test +cd flag." },
-        { tier: 3, title: "Checking Disabled (+cd)", cmd: "dig +cd +dnssec A dnssec-failed.org", body: "Set Checking Disabled (<code>+cd</code>) flag.", whatToSee: "<code>cd</code> flag in header.", nextSteps: "Test +tcp +dnssec." },
-        { tier: 3, title: "TCP + DNSSEC Query", cmd: "dig +tcp +dnssec DNSKEY cloudflare.com", body: "Query DNSKEY over TCP with DNSSEC.", whatToSee: "<code>(TCP)</code> with DNSKEY.", nextSteps: "Test +bufsize=1232." },
-        { tier: 3, title: "EDNS Buffer Size (+bufsize=1232)", cmd: "dig +bufsize=1232 +dnssec A cloudflare.com", body: "Advertise 1232-byte EDNS0 UDP buffer.", whatToSee: "<code>udp: 1232</code> in OPT section.", nextSteps: "Test NXDOMAIN." },
-        { tier: 3, title: "NXDOMAIN Simulation", cmd: "dig A nonexistent-host-check.sretoolkit.com", body: "Observe <code>NXDOMAIN</code> for non-existent name.", whatToSee: "<code>status: NXDOMAIN</code>.", nextSteps: "Test REFUSED." },
-        { tier: 3, title: "REFUSED Simulation", cmd: "dig @192.168.1.45 A external.example.com", body: "Observe <code>REFUSED</code> policy response.", whatToSee: "<code>status: REFUSED</code>.", nextSteps: "Test AXFR." },
-        { tier: 3, title: "AXFR Zone Transfer Check", cmd: "dig @ada.ns.cloudflare.com AXFR sretoolkit.com", body: "Test zone transfer (<code>AXFR</code>).", whatToSee: "Zone transfer or transfer failure.", nextSteps: "Move to Tier 4 GOD / SRE." },
-
-        { tier: 4, title: "DoH Query with kdig", cmd: "kdig -d @1.1.1.1 +https A sretoolkit.com", body: "Query over HTTPS (DoH) using <code>kdig +https</code>.", whatToSee: "HTTPS DoH answer.", nextSteps: "Check DNSCrypt info." },
-        { tier: 4, title: "DNSCrypt Overview", cmd: "dnscrypt-info", body: "Review DNSCrypt, DoT, and DoH transports.", whatToSee: "Encrypted DNS transport summary.", nextSteps: "Test split DNS." },
-        { tier: 4, title: "Split DNS Internal Query", cmd: "dig @10.200.0.1 A internal.edge.lan", body: "Resolve internal domain via VPN/internal DNS.", whatToSee: "Private overlay IP returned.", nextSteps: "Query local stub 127.0.0.53." },
-        { tier: 4, title: "Query Stub 127.0.0.53", cmd: "dig @127.0.0.53 A sretoolkit.com", body: "Query local stub resolver directly.", whatToSee: "<code>SERVER: 127.0.0.53#53</code>.", nextSteps: "Query via resolvectl." },
-        { tier: 4, title: "resolvectl query Check", cmd: "resolvectl query sretoolkit.com", body: "Resolve via <code>resolvectl query</code>.", whatToSee: "Resolved addresses and link.", nextSteps: "Check resolvectl stats." },
-        { tier: 4, title: "resolvectl statistics", cmd: "resolvectl statistics", body: "Inspect <code>resolvectl statistics</code>.", whatToSee: "Cache and transaction stats.", nextSteps: "DoT AAAA check." },
-        { tier: 4, title: "DoT AAAA Check", cmd: "kdig -d @1.1.1.1 -p 853 +tls AAAA sretoolkit.com", body: "Query AAAA over DoT port 853.", whatToSee: "AAAA answer over TLS.", nextSteps: "DoH AAAA check." },
-        { tier: 4, title: "DoH AAAA Check", cmd: "kdig -d @1.1.1.1 +https AAAA sretoolkit.com", body: "Query AAAA over DoH.", whatToSee: "AAAA answer over HTTPS.", nextSteps: "VPN peer split DNS." },
-        { tier: 4, title: "VPN Peer Split DNS", cmd: "dig @10.200.0.1 A peer1.wg.internal", body: "Resolve VPN peer hostname.", whatToSee: "Peer IP from internal DNS.", nextSteps: "Complete final runbook." }
+      l.takeaways = l.takeaways || [
+        "Always verify RCODE (<code>NOERROR</code>, <code>NXDOMAIN</code>, <code>SERVFAIL</code>, <code>REFUSED</code>) and TTLs during DNS debugging.",
+        "Compare authoritative and recursive resolver responses when troubleshooting propagation or caching."
       ];
+      // Strict per-step check: only marks THIS specific step completed when its command runs
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
+    });
 
-      const ALL_STEPS = [...CORE_STEPS, ...EXTRA_STEPS].slice(0, 64);
+    let labState = { queries: 0, resolver: "1.1.1.1", dnssec: false, lastStatus: "NOERROR" };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
 
-      ALL_STEPS.forEach((l, i) => {
-        const stepNum = i + 1;
-        const meta = TIER_META[l.tier];
-        l.id = `d${stepNum}`;
-        l.group = meta.group;
-        l.badge = `#${stepNum}`;
-        l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
-        l.sampleCmd = l.cmd;
-        l.task = `Run <code>${l.cmd}</code>.`;
-        l.hint = `Run <code>${l.cmd}</code>.`;
-        l.whatToSee = l.whatToSee || "DNS query header, answer/authority records, and resolver status.";
-        l.nextSteps = l.nextSteps || "Continue to the next DNS step.";
-        l.tokens = l.tokens || [
-          { tok: l.cmd.split(/\s+/)[0], desc: "DNS query/resolver command executed in this step." },
-          { tok: "NOERROR / TTL", desc: "Response status and cache TTL in seconds." }
-        ];
-        l.takeaways = l.takeaways || [
-          "Always verify RCODE (<code>NOERROR</code>, <code>NXDOMAIN</code>, <code>SERVFAIL</code>, <code>REFUSED</code>) and TTLs during DNS debugging.",
-          "Compare authoritative and recursive resolver responses when troubleshooting propagation or caching."
-        ];
-        l.check = (st, lastCmd) => lastCmd.includes(l.cmd) || /\b(dig|kdig|host|nslookup|resolvectl|dnscrypt-info|dns-runbook)\b/.test(lastCmd);
-      });
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("dns_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
 
-      let labState = { queries: 0, resolver: "1.1.1.1", dnssec: false, lastStatus: "NOERROR" };
-      let activeLessonIdx = 0;
-      let completed = new Set();
-      let searchQuery = "";
-      let tierFilter = "ALL";
-      let history = [];
-      let histIdx = -1;
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
 
-      function setTheme(t) {
-        if (t === "auto") delete document.documentElement.dataset.theme;
-        else document.documentElement.dataset.theme = t;
-        try { localStorage.setItem("dns_64_theme", t); } catch (e) {}
-        document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
-      }
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("dns_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
 
-      document.querySelectorAll(".theme-sw button").forEach(b => {
-        b.onclick = () => setTheme(b.dataset.th);
-      });
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
 
-      let savedTheme = "auto";
-      try { savedTheme = localStorage.getItem("dns_64_theme") || "auto"; } catch (e) {}
-      setTheme(savedTheme);
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
 
-      const termOut = document.getElementById("term-out");
-      const termInput = document.getElementById("term-input");
-      const submitBtn = document.getElementById("term-submit-btn");
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
 
-      function printLine(html) {
-        if (!termOut) return;
-        const div = document.createElement("div");
-        div.innerHTML = html;
-        termOut.appendChild(div);
-        termOut.scrollTop = termOut.scrollHeight;
-      }
+    function updateStats() {
+      document.getElementById("st-q").textContent = String(labState.queries);
+      document.getElementById("st-res").textContent = labState.resolver;
+      document.getElementById("st-sec").textContent = labState.dnssec ? "ON" : "OFF";
+      document.getElementById("st-status").textContent = labState.lastStatus;
 
-      function esc(s) {
-        return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-      }
+      const pct = Math.round((completed.size / ALL_STEPS.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_STEPS.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
 
-      function updateStats() {
-        document.getElementById("st-q").textContent = String(labState.queries);
-        document.getElementById("st-res").textContent = labState.resolver;
-        document.getElementById("st-sec").textContent = labState.dnssec ? "ON" : "OFF";
-        document.getElementById("st-status").textContent = labState.lastStatus;
-
-        const pct = Math.round((completed.size / ALL_STEPS.length) * 100);
-        document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_STEPS.length}`;
-        document.getElementById("prog-fill").style.width = `${pct}%`;
-      }
-
-      function renderSidebar() {
-        const q = searchQuery.trim().toLowerCase();
-        const filtered = ALL_STEPS.map((l, idx) => ({ ...l, idx })).filter(item => {
-          if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
-          if (!q) return true;
-          return (
-            item.title.toLowerCase().includes(q) ||
-            item.cmd.toLowerCase().includes(q) ||
-            item.badge.toLowerCase().includes(q)
-          );
-        });
-
-        const groups = [];
-        filtered.forEach(item => {
-          let g = groups.find(x => x.name === item.group);
-          if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
-          g.items.push(item);
-        });
-
-        const navEl = document.getElementById("nav-groups");
-        if (!navEl) return;
-        if (!groups.length) {
-          navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
-          return;
-        }
-
-        navEl.innerHTML = groups.map(g => `
-          <h2>${esc(g.name)}</h2>
-          <div class="l">
-            ${g.items.map(item => {
-              const isDone = completed.has(item.id);
-              const isOn = item.idx === activeLessonIdx;
-              return `
-                <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
-                  <span>${esc(item.title)}</span>
-                  <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
-                </button>
-              `;
-            }).join("")}
-          </div>
-        `).join("");
-
-        navEl.querySelectorAll(".cmd-btn").forEach(btn => {
-          btn.onclick = () => {
-            activeLessonIdx = Number(btn.dataset.idx);
-            renderSidebar();
-            renderLesson();
-          };
-        });
-      }
-
-      function renderLesson() {
-        const l = ALL_STEPS[activeLessonIdx];
-        const isDone = completed.has(l.id);
-        const pane = document.getElementById("lesson-pane");
-        if (!pane || !l) return;
-
-        const tokensHtml = (l.tokens || []).map(t =>
-          `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
-        ).join("");
-
-        pane.innerHTML = `
-          <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_STEPS.length} ${isDone ? "· Completed ✓" : ""}</div>
-          <h2>${l.heading}</h2>
-          <p>${l.body}</p>
-
-          <div class="path-box">
-            <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
-            <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
-          </div>
-
-          <div class="task-box ${isDone ? "completed" : ""}">
-            <div class="task-hdr">
-              <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
-              <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
-            </div>
-            <div style="font-size:13.5px">${l.task}</div>
-            <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
-            <div class="task-cmd">
-              <code>${esc(l.sampleCmd)}</code>
-              <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
-            </div>
-          </div>
-
-          ${tokensHtml ? `
-          <div class="concept-card">
-            <h4>Output Flags &amp; Tokens Explained</h4>
-            <div class="tok-grid">${tokensHtml}</div>
-          </div>` : ""}
-
-          <div class="concept-card">
-            <h4>SRE Key Takeaways</h4>
-            <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
-          </div>
-
-          <div class="nav-footer">
-            <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
-            <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_STEPS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
-          </div>
-        `;
-
-        document.getElementById("hint-toggle").onclick = () => {
-          const hb = document.getElementById("hint-box");
-          hb.hidden = !hb.hidden;
-        };
-        document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
-        document.getElementById("prev-step").onclick = () => {
-          if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
-        };
-        document.getElementById("next-step").onclick = () => {
-          if (activeLessonIdx < ALL_STEPS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
-        };
-      }
-
-      function handleSingleCommand(raw) {
-        const trimmed = raw.trim();
-        if (!trimmed) return;
-        if (trimmed === "clear") { termOut.innerHTML = ""; return; }
-        if (trimmed === "help") {
-          printLine(`<span class="t-info">64-Step Master DNS Simulator:</span> run any step command on the left or type <code>dig</code>, <code>kdig</code>, <code>host</code>, <code>nslookup</code>, <code>resolvectl</code>, <code>cat /etc/resolv.conf</code>, <code>dnscrypt-info</code>, or <code>dns-runbook</code>.`);
-          return;
-        }
-
-        labState.queries += 1;
-        const atMatch = trimmed.match(/@(\S+)/);
-        if (atMatch) labState.resolver = atMatch[1];
-        if (trimmed.includes("+dnssec")) labState.dnssec = true;
-
-        if (trimmed.includes("NXDOMAIN") || trimmed.includes("nonexistent") || trimmed.includes("192.168.1.1")) {
-          labState.lastStatus = "NXDOMAIN";
-        } else if (trimmed.includes("SERVFAIL") || trimmed.includes("dnssec-failed") || trimmed.includes("broken-dnssec")) {
-          labState.lastStatus = "SERVFAIL";
-        } else if (trimmed.includes("REFUSED") || trimmed.includes("192.168.1.45")) {
-          labState.lastStatus = "REFUSED";
-        } else {
-          labState.lastStatus = "NOERROR";
-        }
-
-        const exactStep = ALL_STEPS.find(s => s.cmd === trimmed);
-        if (exactStep && typeof exactStep.output === "function") {
-          printLine(exactStep.output());
-          return;
-        }
-
-        printLine(
-          `<span class="t-ok">; &lt;&lt;&gt;&gt; DNS Sim &lt;&lt;&gt;&gt; ${esc(trimmed)}</span>\n` +
-          `;; - &gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: ${esc(labState.lastStatus)}, id: ${10000 + (labState.queries % 50000)}\n` +
-          `;; flags: qr rd ra${labState.dnssec ? " ad" : ""}; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n` +
-          `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tA\t104.21.48.12\n` +
-          `;; SERVER: ${esc(labState.resolver)}#53(${esc(labState.resolver)})`
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_STEPS.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
         );
-      }
-
-      function executeLine(raw) {
-        const line = raw.trim();
-        if (!line) return;
-        history.unshift(line);
-        histIdx = -1;
-
-        printLine(`<span class="t-prompt">root@dns:~#</span> <span class="t-cmd">${esc(line)}</span>`);
-        line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
-
-        ALL_STEPS.forEach(l => {
-          if (!completed.has(l.id) && l.check(labState, line)) {
-            completed.add(l.id);
-          }
-        });
-
-        updateStats();
-        renderSidebar();
-        renderLesson();
-      }
-
-      function submitCurrentInput() {
-        const val = termInput.value;
-        termInput.value = "";
-        executeLine(val);
-        termInput.focus();
-      }
-
-      if (submitBtn) submitBtn.onclick = submitCurrentInput;
-
-      if (termInput) {
-        termInput.addEventListener("keydown", ev => {
-          if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
-          else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
-          else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
-          else if (ev.key === "Tab") {
-            ev.preventDefault();
-            const v = termInput.value;
-            const sample = ALL_STEPS[activeLessonIdx].sampleCmd;
-            if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
-          }
-        });
-      }
-
-      const searchEl = document.getElementById("step-search");
-      if (searchEl) {
-        searchEl.addEventListener("input", ev => {
-          searchQuery = ev.target.value;
-          renderSidebar();
-        });
-      }
-
-      document.querySelectorAll(".tier-btn").forEach(btn => {
-        btn.onclick = () => {
-          document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
-          tierFilter = btn.dataset.tier;
-          renderSidebar();
-        };
       });
 
-      const termWrap = document.getElementById("term-wrap");
-      if (termWrap) {
-        termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
       }
 
-      document.getElementById("btn-help").onclick = () => executeLine("help");
-      document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
-      document.getElementById("btn-reset-lab").onclick = () => {
-        labState = { queries: 0, resolver: "1.1.1.1", dnssec: false, lastStatus: "NOERROR" };
-        completed.clear();
-        activeLessonIdx = 0;
-        if (termOut) termOut.innerHTML = "";
-        printLine(`<span class="t-info">64-step DNS lab reset.</span>`);
-        updateStats();
-        renderSidebar();
-        renderLesson();
-      };
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
 
-      printLine(`<span class="t-info">Welcome to the 64-Step Master DNS Lab!</span>\n<span class="t-dim">Covers A, AAAA, NS, CNAME, MX, TXT, SOA, PTR (-x), CAA, SRV, dig flags, RCODEs, DoT, DoH, DNSCrypt, split DNS, and SRE runbooks.</span>\n`);
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_STEPS[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_STEPS.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_STEPS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_STEPS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(`<span class="t-info">64-Step Master DNS Simulator:</span> run any step command on the left or type <code>dig</code>, <code>kdig</code>, <code>host</code>, <code>nslookup</code>, <code>resolvectl</code>, <code>cat /etc/resolv.conf</code>, <code>dnscrypt-info</code>, or <code>dns-runbook</code>.`);
+        return;
+      }
+
+      labState.queries += 1;
+      const atMatch = trimmed.match(/@(\S+)/);
+      if (atMatch) labState.resolver = atMatch[1];
+      if (trimmed.includes("+dnssec")) labState.dnssec = true;
+
+      if (trimmed.includes("NXDOMAIN") || trimmed.includes("nonexistent") || trimmed.includes("192.168.1.1")) {
+        labState.lastStatus = "NXDOMAIN";
+      } else if (trimmed.includes("SERVFAIL") || trimmed.includes("dnssec-failed") || trimmed.includes("broken-dnssec")) {
+        labState.lastStatus = "SERVFAIL";
+      } else if (trimmed.includes("REFUSED") || trimmed.includes("192.168.1.45")) {
+        labState.lastStatus = "REFUSED";
+      } else {
+        labState.lastStatus = "NOERROR";
+      }
+
+      const exactStep = ALL_STEPS.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
+        return;
+      }
+
+      printLine(
+        `<span class="t-ok">; &lt;&lt;&gt;&gt; DNS Sim &lt;&lt;&gt;&gt; ${esc(trimmed)}</span>\n` +
+        `;; - &gt;&gt;HEADER&lt;&lt;- opcode: QUERY, status: ${esc(labState.lastStatus)}, id: ${10000 + (labState.queries % 50000)}\n` +
+        `;; flags: qr rd ra${labState.dnssec ? " ad" : ""}; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1\n` +
+        `;; ANSWER SECTION:\nsretoolkit.com.\t\t300\tIN\tA\t104.21.48.12\n` +
+        `;; SERVER: ${esc(labState.resolver)}#53(${esc(labState.resolver)})`
+      );
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@dns:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
+
+      ALL_STEPS.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
       updateStats();
       renderSidebar();
       renderLesson();
-    } catch (err) {
-      console.error("DNS lab render error:", err);
-      const pane = document.getElementById("lesson-pane");
-      if (pane) {
-        pane.innerHTML = `<div class="step-pill">Recovery</div><h2>Lab Render Error</h2><p>${String(err && err.message || err)}</p>`;
-      }
     }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_STEPS[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { queries: 0, resolver: "1.1.1.1", dnssec: false, lastStatus: "NOERROR" };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">64-step DNS lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master DNS Lab!</span>\n<span class="t-dim">Each step only completes when you run that step's command.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
   }
 
   if (document.readyState === "loading") {
