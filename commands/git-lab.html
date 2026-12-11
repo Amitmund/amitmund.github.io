@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive Git Lab — Learning Path &amp; Hands-On Terminal</title>
+<title>Interactive Git Lab — Beginner to GOD Level</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:255px minmax(330px, 445px) 1fr;
+  grid-template-columns:260px minmax(345px, 465px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
@@ -55,11 +55,11 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
 .lesson-pane{
@@ -111,9 +111,16 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   background:var(--bg);border:1px solid var(--line);border-radius:8px;
   padding:11px 13px;margin:12px 0;font-size:13.5px;
 }
-.concept-card h4{margin:0 0 5px;font:700 12.5px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .concept-card ul{margin:4px 0 0;padding-left:18px}
 .concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
 
 .nav-footer{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -219,7 +226,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 10</span>
+        <span id="prog-text">0 / 15</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
@@ -240,7 +247,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">sre@ubuntu-lab:~/repo (simulated git)</span>
+          <span style="margin-left:6px">sre@ubuntu-lab:~/repo (beginner -&gt; god git sim)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -266,183 +273,340 @@ window.REF_DOCS = [];
 <script>
 (function () {
   const LESSONS = [
+    // --- TIER 1: BEGINNER ---
     {
-      group: "1. Status, Staging & Commits",
+      group: "1. Beginner: Setup & Trees",
       id: "g1",
-      title: "1. Status & Branch State",
+      title: "1. Init, Config & Status",
       badge: "Step 1",
-      heading: "Start Here: Check Working Tree, Branch & Remotes",
-      body: "Before staging or committing, inspect repository status, active branch, and configured remotes.",
-      whatToSee: "Current branch (<code>main</code>), staged/modified/untracked file lists in <code>git status</code>, and <code>origin</code> URLs in <code>git remote -v</code>.",
-      nextSteps: "<code>git add &lt;file&gt;</code> / <code>git add -A</code>, <code>git diff</code>, <code>git diff --staged</code>",
-      task: "Run <code>git status</code> to inspect the repository state.",
-      sampleCmd: "git status",
-      hint: "Run <code>git status</code>.",
+      heading: "Beginner: Repository Config, Remotes & git status",
+      body: "Start by checking author identity (<code>git config --list</code>), remotes (<code>git remote -v</code>), and working-tree vs. index state (<code>git status</code> / <code>git status -s</code>).",
+      whatToSee: "Active branch (<code>main</code>), staged vs. unstaged file states, and short status codes (<code>M </code>, <code> M</code>, <code>??</code>).",
+      nextSteps: "Stage changes with <code>git add</code> and inspect diffs with <code>git diff</code> / <code>git diff --staged</code>.",
+      task: "Run <code>git status</code> and <code>git status -s</code>.",
+      sampleCmd: "git status && git status -s",
+      hint: "Run <code>git status && git status -s</code>.",
+      tokens: [
+        { tok: "M  (col 1)", desc: "Modified in Staging Area (Index) relative to HEAD." },
+        { tok: " M (col 2)", desc: "Modified in Working Tree relative to Staging Area." },
+        { tok: "??", desc: "Untracked file not yet added to the Git index." }
+      ],
       concepts: [
-        "Git tracks three main areas: <strong>Working Directory</strong>, <strong>Staging Area (Index)</strong>, and <strong>Repository (Commits)</strong>.",
-        "<code>git status -s</code> gives a compact two-column status summary."
+        "Git separates <strong>Working Tree</strong>, <strong>Staging Index</strong>, and <strong>Commit History</strong>.",
+        "Configure <code>user.name</code> and <code>user.email</code> so every commit has clear authorship."
       ],
       check: (state, lastCmd) => /^git\s+status\b/.test(lastCmd)
     },
     {
-      group: "1. Status, Staging & Commits",
+      group: "1. Beginner: Setup & Trees",
       id: "g2",
-      title: "2. Stage & Commit",
+      title: "2. Diff Working & Staged",
       badge: "Step 2",
-      heading: "Stage Changes & Record a Commit",
-      body: "Move modified/new files into the staging area with <code>git add</code>, then record a snapshot with <code>git commit -m \"...\"</code>.",
-      whatToSee: "Staged Files counter updates after <code>git add</code>, and Commits counter increments with a new short SHA after <code>git commit</code>.",
-      nextSteps: "<code>git add -p</code>, <code>git commit --amend</code>, <code>git restore --staged &lt;file&gt;</code>",
-      task: "Stage changes with <code>git add .</code> and commit with <code>git commit -m \"feat: add tcp reference\"</code>.",
-      sampleCmd: 'git add . && git commit -m "feat: add tcp reference"',
-      hint: "Run <code>git add . && git commit -m \"feat: add tcp reference\"</code>.",
+      heading: "Beginner: Inspect Changes with git diff & --staged",
+      body: "<code>git diff</code> shows unstaged changes between the working tree and index; <code>git diff --staged</code> (or <code>--cached</code>) shows what is queued for the next commit.",
+      whatToSee: "Unified diff hunks or staged diff summary for files in the repository.",
+      nextSteps: "Stage files with <code>git add</code> and commit with <code>git commit -m</code>.",
+      task: "Run <code>git diff && git diff --staged</code>.",
+      sampleCmd: "git diff && git diff --staged",
+      hint: "Run <code>git diff && git diff --staged</code>.",
+      tokens: [
+        { tok: "--staged", desc: "Compares the Staging Index against the current HEAD commit." },
+        { tok: "a/ b/", desc: "Represents the before ('a/') and after ('b/') file paths in a unified diff." }
+      ],
       concepts: [
-        "Only staged changes in the index go into the next commit—unstaged edits remain in your working tree.",
-        "Use clear, imperative commit messages so history stays readable during code review and incident audits."
+        "Always review <code>git diff --staged</code> before committing to catch unintended debug lines or secrets.",
+        "Use <code>git add -p</code> in real terminals to stage hunk by hunk."
+      ],
+      check: (state, lastCmd) => /^git\s+diff\b/.test(lastCmd)
+    },
+    {
+      group: "1. Beginner: Setup & Trees",
+      id: "g3",
+      title: "3. Stage & Commit",
+      badge: "Step 3",
+      heading: "Beginner: Stage with git add & Record with git commit",
+      body: "Use <code>git add</code> to move changes into the staging area, then <code>git commit -m \"...\"</code> to create a permanent commit object.",
+      whatToSee: "Staged Files counter increases on <code>git add</code>, then resets to <code>0</code> as Commits increments with a new 7-char SHA.",
+      nextSteps: "Create a feature branch with <code>git switch -c</code> and inspect history with <code>git log</code>.",
+      task: 'Run <code>git add . && git commit -m "feat: add wireguard lab notes"</code>.',
+      sampleCmd: 'git add . && git commit -m "feat: add wireguard lab notes"',
+      hint: 'Run <code>git add . && git commit -m "feat: add wireguard lab notes"</code>.',
+      tokens: [
+        { tok: "[main <sha>]", desc: "Branch name and short commit SHA recorded in the object database." },
+        { tok: "--amend", desc: "Replaces the tip commit with a new commit incorporating staged changes and/or updated message." }
+      ],
+      concepts: [
+        "A commit records a full tree snapshot plus parent SHA(s), author, timestamp, and message.",
+        "Never <code>--amend</code> commits that have already been pushed to a shared branch unless coordinated."
       ],
       check: (state) => state.commits.length >= 3 && state.staged.length === 0
     },
+
+    // --- TIER 2: INTERMEDIATE ---
     {
-      group: "2. Branching & History",
-      id: "g3",
-      title: "3. Create & Switch Branch",
-      badge: "Step 3",
-      heading: "Create a Feature Branch with git switch -c",
-      body: "Isolate new work on a dedicated branch instead of committing directly to <code>main</code>.",
-      whatToSee: "Current Branch indicator switches from <code>main</code> to your new branch name (e.g., <code>feat/git-lab</code>).",
-      nextSteps: "<code>git switch &lt;branch&gt;</code>, <code>git branch -a</code>, <code>git merge &lt;branch&gt;</code>, <code>git rebase</code>",
-      task: "Create and switch to branch <code>feat/git-lab</code> using <code>git switch -c feat/git-lab</code>.",
-      sampleCmd: "git switch -c feat/git-lab",
-      hint: "Run <code>git switch -c feat/git-lab</code>.",
+      group: "2. Intermediate: Branches & Log",
+      id: "g4",
+      title: "4. Branch & Switch",
+      badge: "Step 4",
+      heading: "Intermediate: Create & Switch Branches (git switch / branch)",
+      body: "Branches in Git are lightweight pointers to commits. Use <code>git switch -c &lt;branch&gt;</code> to create and switch to a new branch, and <code>git branch</code> to list or manage branches.",
+      whatToSee: "Current Branch updates to <code>feat/git-lab</code> and <code>* feat/git-lab</code> appears in <code>git branch</code>.",
+      nextSteps: "Inspect commit graphs and individual commits using <code>git log</code> and <code>git show</code>.",
+      task: "Run <code>git switch -c feat/git-lab && git branch</code>.",
+      sampleCmd: "git switch -c feat/git-lab && git branch",
+      hint: "Run <code>git switch -c feat/git-lab && git branch</code>.",
+      tokens: [
+        { tok: "HEAD -> <branch>", desc: "HEAD points to the current branch ref, which advances as new commits are made." },
+        { tok: "Detached HEAD", desc: "HEAD points directly to a commit SHA rather than a branch name." }
+      ],
       concepts: [
-        "A Git branch is simply a movable pointer to a commit.",
-        "<code>git switch</code> is dedicated to switching branches, while <code>git restore</code> handles file contents."
+        "Keep <code>main</code> clean and do feature or lab experiments on named branches.",
+        "<code>git switch</code> and <code>git restore</code> separate branch navigation from file restoration."
       ],
       check: (state) => state.branch === "feat/git-lab"
     },
     {
-      group: "2. Branching & History",
-      id: "g4",
-      title: "4. Log & Diff Inspection",
-      badge: "Step 4",
-      heading: "Inspect Commit Graph, History & Diffs",
-      body: "Use <code>git log --oneline --graph</code> to trace commit topology and <code>git diff</code> to inspect line changes.",
-      whatToSee: "Compact commit SHAs, branch/HEAD decorations, and commit messages.",
-      nextSteps: "<code>git log -n 10</code>, <code>git show &lt;sha&gt;</code>, <code>git blame &lt;file&gt;</code>, <code>git bisect</code>",
-      task: "Run <code>git log --oneline --graph</code> to view commit history.",
-      sampleCmd: "git log --oneline --graph",
-      hint: "Run <code>git log --oneline --graph</code>.",
+      group: "2. Intermediate: Branches & Log",
+      id: "g5",
+      title: "5. Log Graph & Show",
+      badge: "Step 5",
+      heading: "Intermediate: Commit Graph (git log --graph) & git show",
+      body: "Use <code>git log --oneline --graph --decorate</code> to visualize branch ancestry and <code>git show &lt;sha&gt;</code> to inspect a commit's metadata and diff.",
+      whatToSee: "Graph markers (<code>*</code> / <code>|</code>), short SHAs, <code>(HEAD -&gt; feat/git-lab)</code> decoration, and commit messages.",
+      nextSteps: "Combine branches with <code>git merge</code> or replay history with <code>git rebase</code>.",
+      task: "Run <code>git log --oneline --graph && git show HEAD</code>.",
+      sampleCmd: "git log --oneline --graph && git show HEAD",
+      hint: "Run <code>git log --oneline --graph && git show HEAD</code>.",
+      tokens: [
+        { tok: "--oneline", desc: "Condenses each commit to one line showing short SHA and subject." },
+        { tok: "--graph", desc: "Draws ASCII branch/merge topology lines beside commits." }
+      ],
       concepts: [
-        "<code>git bisect</code> binary-searches commit history to pinpoint which commit introduced a regression.",
-        "<code>git show &lt;sha&gt;</code> displays both the commit metadata and its patch."
+        "<code>git log -n 5</code> limits output to the most recent 5 commits.",
+        "<code>git show HEAD~1</code> inspects the parent commit before <code>HEAD</code>."
       ],
       check: (state, lastCmd) => /^git\s+log\b/.test(lastCmd)
     },
     {
-      group: "3. Stash, Restore & Reset",
-      id: "g5",
-      title: "5. Stash & Pop/Apply",
-      badge: "Step 5",
-      heading: "Shelve Work-in-Progress with git stash",
-      body: "Use <code>git stash push</code> to save uncommitted local changes when switching branches or pulling hotfixes, and <code>git stash list</code> / <code>pop</code> / <code>apply</code> to restore them.",
-      whatToSee: "Stash Entries counter increments on <code>git stash push</code> and shows entries in <code>git stash list</code>.",
-      nextSteps: "<code>git stash pop</code>, <code>git stash apply stash@{0}</code>, <code>git stash drop</code>, <code>git restore</code>",
-      task: "Save changes to the stash stack using <code>git stash push -m \"wip notes\"</code>.",
-      sampleCmd: 'git stash push -m "wip notes"',
-      hint: "Run <code>git stash push -m \"wip notes\"</code>.",
+      group: "2. Intermediate: Branches & Log",
+      id: "g6",
+      title: "6. Merge & Rebase",
+      badge: "Step 6",
+      heading: "Intermediate: Integrate Branches with git merge & git rebase",
+      body: "Switch back to <code>main</code> and merge <code>feat/git-lab</code> (or test <code>git rebase</code>). Merging preserves branch history; rebasing replays commits onto a new base for a linear history.",
+      whatToSee: "Branch switches to <code>main</code> and records the merge commit or replayed history.",
+      nextSteps: "Practice shelving work with <code>git stash</code> and undoing safely with <code>git restore</code> / <code>git revert</code>.",
+      task: "Run <code>git switch main && git merge feat/git-lab</code>.",
+      sampleCmd: "git switch main && git merge feat/git-lab",
+      hint: "Run <code>git switch main && git merge feat/git-lab</code>.",
+      tokens: [
+        { tok: "--no-ff", desc: "Forces a real merge commit even when a fast-forward merge is possible." },
+        { tok: "--ff-only", desc: "Fails unless the target branch can fast-forward cleanly without a merge commit." }
+      ],
       concepts: [
-        "Pass <code>-u</code> (<code>--include-untracked</code>) to <code>git stash push</code> if you also want untracked files stashed.",
-        "<code>git stash apply</code> keeps the entry on the stack; <code>git stash pop</code> applies and removes it."
+        "Never <code>git rebase</code> commits that have already been shared with others on a public branch.",
+        "Use <code>git merge --abort</code> or <code>git rebase --abort</code> if a conflict needs to be abandoned."
+      ],
+      check: (state) => state.branch === "main" && state.mergedBranches.includes("feat/git-lab")
+    },
+
+    // --- TIER 3: ADVANCED ---
+    {
+      group: "3. Advanced: Stash & Undo",
+      id: "g7",
+      title: "7. Stash Stack",
+      badge: "Step 7",
+      heading: "Advanced: Shelve & Restore Work with git stash",
+      body: "<code>git stash push -m \"...\"</code> saves uncommitted changes onto a stack so you can switch context cleanly; <code>git stash list</code>, <code>apply</code>, <code>pop</code>, and <code>drop</code> manage entries.",
+      whatToSee: "Stash Entries counter increases and <code>git stash list</code> displays <code>stash@{0}</code>.",
+      nextSteps: "Practice <code>git restore</code>, <code>git revert</code>, and <code>git reset</code>.",
+      task: 'Run <code>git stash push -m "wip config" && git stash list</code>.',
+      sampleCmd: 'git stash push -m "wip config" && git stash list',
+      hint: 'Run <code>git stash push -m "wip config" && git stash list</code>.',
+      tokens: [
+        { tok: "stash@{0}", desc: "Top entry on the stash stack (index 0 is most recent)." },
+        { tok: "pop vs apply", desc: "<code>pop</code> applies and deletes the stash entry; <code>apply</code> applies while keeping it in the list." }
+      ],
+      concepts: [
+        "Include untracked files with <code>git stash push -u</code> when switching branches with new files.",
+        "Name your stashes with <code>-m</code> so you know what each <code>stash@{n}</code> contains later."
       ],
       check: (state) => state.stash.length > 0
     },
     {
-      group: "3. Stash, Restore & Reset",
-      id: "g6",
-      title: "6. Restore & Revert",
-      badge: "Step 6",
-      heading: "Discard Edits, Unstage & Revert Safely",
-      body: "Practice <code>git restore</code> to discard working-tree changes or unstage files, and <code>git revert &lt;sha&gt;</code> to undo a commit via a new inverse commit.",
-      whatToSee: "Clean working/staged status or a new revert commit added to history without rewriting shared history.",
-      nextSteps: "<code>git restore --staged &lt;file&gt;</code>, <code>git revert &lt;sha&gt;</code>, <code>git reset --soft|--mixed|--hard</code>",
-      task: "Run <code>git restore README.md</code> (or <code>git revert HEAD</code>).",
-      sampleCmd: "git restore README.md",
-      hint: "Run <code>git restore README.md</code>.",
-      concepts: [
-        "Prefer <code>git revert</code> on shared/published branches because it adds a new commit instead of rewriting history.",
-        "Be careful with <code>git reset --hard</code>—it discards uncommitted changes in the working tree."
-      ],
-      check: (state, lastCmd) => /^git\s+(restore|revert|reset)\b/.test(lastCmd)
-    },
-    {
-      group: "4. Merge & Rebase",
-      id: "g7",
-      title: "7. Merge & Rebase",
-      badge: "Step 7",
-      heading: "Integrate Changes with git merge or git rebase",
-      body: "Switch back to <code>main</code> and integrate your branch using <code>git merge</code> or replay commits with <code>git rebase</code>.",
-      whatToSee: "Merged or replayed commits reflected on <code>main</code>.",
-      nextSteps: "<code>git merge --no-ff</code>, <code>git rebase --autostash</code>, <code>git cherry-pick &lt;sha&gt;</code>",
-      task: "Switch to <code>main</code> (<code>git switch main</code>) and run <code>git merge feat/git-lab</code>.",
-      sampleCmd: "git switch main && git merge feat/git-lab",
-      hint: "Run <code>git switch main && git merge feat/git-lab</code>.",
-      concepts: [
-        "<code>git rebase</code> rewrites commit bases for a linear log; never rebase public/shared branches that teammates have already based work on.",
-        "<code>git cherry-pick &lt;sha&gt;</code> copies a specific commit onto your current branch."
-      ],
-      check: (state) => state.branch === "main" && state.mergedBranches.includes("feat/git-lab")
-    },
-    {
-      group: "5. Remotes & Sync",
+      group: "3. Advanced: Stash & Undo",
       id: "g8",
-      title: "8. Fetch, Pull & Push",
+      title: "8. Restore & Revert",
       badge: "Step 8",
-      heading: "Sync with Remotes Using fetch, pull & push",
-      body: "Fetch remote updates, pull changes, and push branches—using <code>--force-with-lease</code> instead of raw <code>--force</code> if overwriting a rebased branch.",
-      whatToSee: "Remote sync confirmation and pushed branch/ref tracking output.",
-      nextSteps: "<code>git fetch --prune origin</code>, <code>git pull --rebase</code>, <code>git push -u origin &lt;branch&gt;</code>, <code>git push --force-with-lease</code>",
-      task: "Run <code>git fetch origin && git push -u origin main</code>.",
-      sampleCmd: "git fetch origin && git push -u origin main",
-      hint: "Run <code>git fetch origin && git push -u origin main</code>.",
-      concepts: [
-        "<code>git fetch</code> downloads remote refs and objects without modifying your local working branch.",
-        "<code>--force-with-lease</code> protects against clobbering new commits pushed by others."
+      heading: "Advanced: Discard Edits (git restore) & Undo Commits (git revert)",
+      body: "<code>git restore &lt;file&gt;</code> discards working-tree edits (or with <code>--staged</code>, unstages). <code>git revert &lt;ref&gt;</code> creates a new commit that inversely applies a prior commit—safe for shared branches.",
+      whatToSee: "File restoration or a new revert commit added to history.",
+      nextSteps: "Learn <code>git reset</code> (<code>--soft</code>, <code>--mixed</code>, <code>--hard</code>) and understand its impact on index and working tree.",
+      task: "Run <code>git restore README.md && git revert HEAD</code>.",
+      sampleCmd: "git restore README.md && git revert HEAD",
+      hint: "Run <code>git restore README.md && git revert HEAD</code>.",
+      tokens: [
+        { tok: "git restore --staged", desc: "Unstages a file from the index while keeping working-tree changes." },
+        { tok: "git revert", desc: "Adds a new commit that reverses changes from an existing commit without rewriting history." }
       ],
-      check: (state, lastCmd) => /^git\s+(fetch|pull|push)\b/.test(lastCmd) && /push/.test(lastCmd)
+      concepts: [
+        "Use <code>git revert</code> on branches others pull from; reserve history rewrites for local/unshared branches.",
+        "For reverting a merge commit, pass <code>-m 1</code> to select the mainline parent."
+      ],
+      check: (state, lastCmd) => /^git\s+revert\b/.test(lastCmd)
     },
     {
-      group: "6. Tags & Worktrees",
+      group: "3. Advanced: Stash & Undo",
       id: "g9",
-      title: "9. Tags & Worktrees",
+      title: "9. Reset (--soft/mixed/hard)",
       badge: "Step 9",
-      heading: "Create Release Tags & Linked Worktrees",
-      body: "Use <code>git tag -a</code> for release versions and <code>git worktree add</code> to check out another branch in a separate directory.",
-      whatToSee: "Tag listed in <code>git tag</code> and worktree entry listed in <code>git worktree list</code>.",
-      nextSteps: "<code>git tag -l</code>, <code>git push origin &lt;tag&gt;</code>, <code>git worktree list</code>, <code>git worktree remove</code>",
-      task: 'Create annotated tag <code>v1.0.0</code> with <code>git tag -a v1.0.0 -m "Release v1.0.0"</code>.',
-      sampleCmd: 'git tag -a v1.0.0 -m "Release v1.0.0"',
-      hint: 'Run <code>git tag -a v1.0.0 -m "Release v1.0.0"</code>.',
+      heading: "Advanced: Move Branch Pointer with git reset",
+      body: "<code>git reset</code> moves the current branch pointer to a target commit: <code>--soft</code> keeps index and working tree; <code>--mixed</code> (default) resets index but keeps working tree; <code>--hard</code> resets both index and working tree.",
+      whatToSee: "Branch/commit pointer updates according to the selected reset mode.",
+      nextSteps: "Move to GOD-level remote ops (`fetch`, `pull --rebase`, `push --force-with-lease`).",
+      task: "Run <code>git reset --soft HEAD~1</code>.",
+      sampleCmd: "git reset --soft HEAD~1",
+      hint: "Run <code>git reset --soft HEAD~1</code>.",
+      tokens: [
+        { tok: "--soft", desc: "Moves HEAD only; staged index and working tree changes stay intact." },
+        { tok: "--mixed", desc: "Moves HEAD and resets staging index; working tree changes remain unstaged." },
+        { tok: "--hard", desc: "Moves HEAD and overwrites both index and working tree to match target commit." }
+      ],
       concepts: [
-        "Annotated tags store tagger name, email, date, and message as a full Git object.",
-        "Linked worktrees share the same <code>.git</code> object store—great for hotfixes without stashing active work."
+        "<code>git reset --hard</code> discards uncommitted working-tree changes—double check before running.",
+        "If you reset too far locally, <code>git reflog</code> lets you find the previous commit SHA and recover."
+      ],
+      check: (state, lastCmd) => /^git\s+reset\b/.test(lastCmd)
+    },
+
+    // --- TIER 4: GOD LEVEL / SRE ---
+    {
+      group: "4. GOD Level: Remotes & Recovery",
+      id: "g10",
+      title: "10. Fetch, Pull & Force-With-Lease",
+      badge: "Step 10",
+      heading: "GOD Level: Remote Sync (fetch, pull --rebase, --force-with-lease)",
+      body: "<code>git fetch</code> retrieves remote commits/refs without touching your working branch; <code>git pull --rebase</code> rebases local commits onto upstream; <code>git push --force-with-lease</code> safely updates a rebased remote branch only if your remote-tracking expectation still matches.",
+      whatToSee: "Remote fetch/push output and branch tracking confirmation.",
+      nextSteps: "Create annotated release tags (<code>git tag -a</code>) and inspect <code>git describe</code>.",
+      task: "Run <code>git fetch origin && git push -u origin main --force-with-lease</code>.",
+      sampleCmd: "git fetch origin && git push -u origin main --force-with-lease",
+      hint: "Run <code>git fetch origin && git push -u origin main --force-with-lease</code>.",
+      tokens: [
+        { tok: "git fetch", desc: "Downloads remote objects and updates remote-tracking branches (e.g., origin/main) without merging." },
+        { tok: "--force-with-lease", desc: "Safer force push that refuses to overwrite remote changes you haven't seen yet." }
+      ],
+      concepts: [
+        "Prefer <code>--force-with-lease</code> over blind <code>--force</code> when updating rebased feature branches.",
+        "Use <code>git fetch --prune</code> to clean up stale remote-tracking branches deleted on the remote."
+      ],
+      check: (state, lastCmd) => /^git\s+push\b/.test(lastCmd)
+    },
+    {
+      group: "4. GOD Level: Remotes & Recovery",
+      id: "g11",
+      title: "11. Annotated Tags & Describe",
+      badge: "Step 11",
+      heading: "GOD Level: Release Tags (git tag -a) & git describe",
+      body: "Use annotated tags (<code>git tag -a v1.0.0 -m \"...\"</code>) to mark releases with metadata, and <code>git describe --tags</code> to generate human-readable version strings from nearest tags.",
+      whatToSee: "Tag created in <code>git tag</code> and description output from <code>git describe</code>.",
+      nextSteps: "Practice <code>git cherry-pick</code> to selectively port a commit across branches.",
+      task: 'Run <code>git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags</code>.',
+      sampleCmd: 'git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags',
+      hint: 'Run <code>git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags</code>.',
+      tokens: [
+        { tok: "git tag -a", desc: "Creates an annotated tag object storing tagger info, date, and message." },
+        { tok: "git describe", desc: "Finds the most recent tag reachable from a commit plus commit count/SHA offset." }
+      ],
+      concepts: [
+        "Push tags explicitly with <code>git push origin v1.0.0</code> or <code>git push origin --tags</code>.",
+        "Use immutable semantic tags (<code>v1.2.3</code>) for release tracking and rollbacks."
       ],
       check: (state) => state.tags.includes("v1.0.0")
     },
     {
-      group: "6. Tags & Worktrees",
-      id: "g10",
-      title: "10. Reflog & Repo Hygiene",
-      badge: "Step 10",
-      heading: "Recover with git reflog & Audit Repository State",
-      body: "Use <code>git reflog</code> to inspect recent <code>HEAD</code> movements (your safety net for recovery) and check <code>git branch -a</code>.",
-      whatToSee: "Timestamped <code>HEAD@{n}</code> reflog entries showing recent checkouts, commits, and merges.",
-      nextSteps: "<code>git reflog show</code>, <code>git clean -fd</code> (careful: deletes untracked files), <code>git gc</code>",
-      task: "Run <code>git reflog</code> to inspect <code>HEAD</code> movement history.",
-      sampleCmd: "git reflog",
-      hint: "Run <code>git reflog</code>.",
+      group: "4. GOD Level: Remotes & Recovery",
+      id: "g12",
+      title: "12. Cherry-Pick",
+      badge: "Step 12",
+      heading: "GOD Level: Port Specific Commits with git cherry-pick",
+      body: "<code>git cherry-pick &lt;sha&gt;</code> applies the diff of a specific commit onto your current branch as a new commit—useful for hotfixing a release branch without merging an entire feature branch.",
+      whatToSee: "A new commit created on the current branch with the cherry-picked change.",
+      nextSteps: "Work on multiple branches concurrently using <code>git worktree</code>.",
+      task: "Run <code>git cherry-pick e4f5g6h</code>.",
+      sampleCmd: "git cherry-pick e4f5g6h",
+      hint: "Run <code>git cherry-pick e4f5g6h</code>.",
+      tokens: [
+        { tok: "cherry-pick <sha>", desc: "Copies a single commit's patch onto HEAD as a distinct new commit with a new SHA." }
+      ],
       concepts: [
-        "<code>git reflog</code> records local <code>HEAD</code> updates even after resets or branch rewinds.",
-        "Always check <code>git clean -n</code> (dry run) before <code>git clean -fd</code> so you don't delete untracked build/config files."
+        "Cherry-picking creates duplicate changes with different SHAs—document why when backporting hotfixes.",
+        "Use <code>git cherry-pick --abort</code> if a conflict arises and you want to back out."
+      ],
+      check: (state, lastCmd) => /^git\s+cherry-pick\b/.test(lastCmd)
+    },
+    {
+      group: "4. GOD Level: Remotes & Recovery",
+      id: "g13",
+      title: "13. Git Worktrees",
+      badge: "Step 13",
+      heading: "GOD Level: Parallel Checkouts with git worktree",
+      body: "<code>git worktree add &lt;path&gt; &lt;branch&gt;</code> checks out another branch in a separate directory linked to the same repository—ideal for urgent hotfixes or test runs without stashing or losing build artifacts.",
+      whatToSee: "Worktree added and listed in <code>git worktree list</code>.",
+      nextSteps: "Binary-search regressions with <code>git bisect</code>.",
+      task: "Run <code>git worktree add ../repo-hotfix main && git worktree list</code>.",
+      sampleCmd: "git worktree add ../repo-hotfix main && git worktree list",
+      hint: "Run <code>git worktree add ../repo-hotfix main && git worktree list</code>.",
+      tokens: [
+        { tok: "git worktree list", desc: "Lists the main worktree and all linked worktrees with paths and branches." }
+      ],
+      concepts: [
+        "The same branch cannot be checked out simultaneously in two linked worktrees unless detached.",
+        "Clean up finished worktrees with <code>git worktree remove &lt;path&gt;</code>."
+      ],
+      check: (state) => state.worktrees.length >= 2
+    },
+    {
+      group: "4. GOD Level: Remotes & Recovery",
+      id: "g14",
+      title: "14. Git Bisect",
+      badge: "Step 14",
+      heading: "GOD Level: Binary Search Regressions with git bisect",
+      body: "<code>git bisect</code> performs a binary search between a known <code>good</code> commit and a known <code>bad</code> commit to isolate the exact commit that introduced a bug in $O(\log_2 N)$ steps.",
+      whatToSee: "Bisect session starts, marks bad/good commits, and narrows down the offending commit.",
+      nextSteps: "Use <code>git reflog</code> and <code>git clean</code> for final repository recovery and hygiene.",
+      task: "Run <code>git bisect start && git bisect bad HEAD && git bisect good a1b2c3d</code>.",
+      sampleCmd: "git bisect start && git bisect bad HEAD && git bisect good a1b2c3d",
+      hint: "Run <code>git bisect start && git bisect bad HEAD && git bisect good a1b2c3d</code>.",
+      tokens: [
+        { tok: "bisect bad / good", desc: "Marks the current test commit as buggy (bad) or clean (good) to halve the search range." },
+        { tok: "git bisect reset", desc: "Exits bisect mode and returns HEAD to where bisect started." }
+      ],
+      concepts: [
+        "Always run <code>git bisect reset</code> when finished so you don't stay in a detached bisect state.",
+        "You can even automate with <code>git bisect run ./test.sh</code>."
+      ],
+      check: (state) => state.bisectActive
+    },
+    {
+      group: "4. GOD Level: Remotes & Recovery",
+      id: "g15",
+      title: "15. Reflog & Clean",
+      badge: "Step 15",
+      heading: "GOD Level: Recovery with git reflog & Hygiene with git clean",
+      body: "<code>git reflog</code> tracks local <code>HEAD</code> movements so you can recover from accidental resets or branch rewinds. <code>git clean -n</code> previews untracked files before <code>git clean -fd</code> removes them.",
+      whatToSee: "<code>HEAD@{n}</code> reflog entries and dry-run/clean output.",
+      nextSteps: "Apply these workflows across your Docker, DNS, WireGuard, and Redis Sentinel labs.",
+      task: "Run <code>git reflog && git clean -n</code>.",
+      sampleCmd: "git reflog && git clean -n",
+      hint: "Run <code>git reflog && git clean -n</code>.",
+      tokens: [
+        { tok: "HEAD@{n}", desc: "Reflog entry index showing previous local HEAD positions (n=0 is latest)." },
+        { tok: "git clean -n", desc: "Dry-run mode listing untracked files/dirs that would be removed without deleting them." }
+      ],
+      concepts: [
+        "Always run <code>git clean -n</code> (dry run) before <code>git clean -fd</code> so you never wipe untracked local configs or build outputs.",
+        "Reflog is local to your repository clone and expires over time (default ~90 days for reachable, ~30 days for unreachable)."
       ],
       check: (state, lastCmd) => /^git\s+reflog\b/.test(lastCmd)
     }
@@ -462,6 +626,7 @@ window.REF_DOCS = [];
       stash: [],
       tags: [],
       worktrees: ["/home/sre/repo (main)"],
+      bisectActive: false,
       reflog: [
         "e4f5g6h HEAD@{0}: commit: feat: add command builder nav",
         "a1b2c3d HEAD@{1}: commit (initial): chore: init sre toolkit repo"
@@ -557,6 +722,10 @@ window.REF_DOCS = [];
     const isDone = completed.has(l.id);
     const pane = document.getElementById("lesson-pane");
 
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
     pane.innerHTML = `
       <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
       <h2>${l.heading}</h2>
@@ -579,6 +748,12 @@ window.REF_DOCS = [];
           <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
         </div>
       </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
 
       <div class="concept-card">
         <h4>SRE Key Takeaways</h4>
@@ -628,14 +803,15 @@ window.REF_DOCS = [];
     if (trimmed === "help") {
       printLine(
         `<span class="t-info">Supported simulated git commands:</span>\n` +
-        `  git status | git add &lt;path|.|-A&gt; | git commit -m "..." [--amend]\n` +
+        `  git status [-s] | git add &lt;path|.|-A&gt; | git commit -m "..." [--amend]\n` +
         `  git switch [-c] &lt;branch&gt; | git branch [-a|-d &lt;b&gt;] | git checkout [-b] &lt;branch&gt;\n` +
         `  git log [--oneline] [--graph] [-n N] | git diff [--staged] | git show &lt;ref&gt;\n` +
         `  git stash [push [-u] [-m "..."] | list | apply | pop | drop]\n` +
         `  git restore [--staged] &lt;file&gt; | git revert &lt;ref&gt; | git reset [--soft|--mixed|--hard] &lt;ref&gt;\n` +
         `  git merge &lt;branch&gt; | git rebase &lt;upstream&gt; | git cherry-pick &lt;sha&gt;\n` +
-        `  git remote [-v] | git fetch [remote] | git pull [remote] [branch] | git push [-u] [--force-with-lease] [remote] [branch]\n` +
-        `  git tag [-a &lt;name&gt; -m "..." | -l] | git worktree [add|list|remove] | git reflog`
+        `  git remote [-v] | git fetch [remote] | git pull [remote] [branch] | git push [-u] [--force-with-lease]\n` +
+        `  git tag [-a &lt;name&gt; -m "..." | -l] | git describe [--tags] | git worktree [add|list|remove]\n` +
+        `  git bisect [start|good|bad|reset] | git reflog | git clean [-n|-fd]`
       );
       return;
     }
@@ -649,6 +825,13 @@ window.REF_DOCS = [];
     const sub = args[1] || "";
 
     if (sub === "status") {
+      const shortMode = args.includes("-s") || args.includes("--short");
+      if (shortMode) {
+        const sLines = state.staged.map(f => `<span class="t-ok">M </span> ${esc(f)}`);
+        const uLines = state.workingFiles.filter(f => !state.staged.includes(f)).map(f => `<span class="t-warn"> M</span> ${esc(f)}`);
+        printLine([...sLines, ...uLines].join("\n") || `<span class="t-dim">(clean working tree)</span>`);
+        return;
+      }
       const stagedLines = state.staged.map(f => `  <span class="t-ok">modified:   ${esc(f)}</span>`);
       const unstagedLines = state.workingFiles.filter(f => !state.staged.includes(f)).map(f => `  <span class="t-warn">modified:   ${esc(f)}</span>`);
       printLine(
@@ -667,7 +850,7 @@ window.REF_DOCS = [];
       } else if (!state.staged.includes(target)) {
         state.staged.push(target);
       }
-      printLine(`<span class="t-ok">Staged (${esc(target)}) -> ${state.staged.length} file(s) in index.</span>`);
+      printLine(`<span class="t-ok">Staged (${esc(target)}) -&gt; ${state.staged.length} file(s) in index.</span>`);
       return;
     }
 
@@ -724,7 +907,7 @@ window.REF_DOCS = [];
       const graph = args.includes("--graph");
       const lines = [...state.commits].reverse().map((c, idx) => {
         const prefix = graph ? (idx === 0 ? "* " : "| ") : "";
-        const headTag = idx === 0 ? ` <span class="t-ok">(HEAD -> ${esc(state.branch)})</span>` : "";
+        const headTag = idx === 0 ? ` <span class="t-ok">(HEAD -&gt; ${esc(state.branch)})</span>` : "";
         return oneline
           ? `${prefix}<span class="t-warn">${c.sha}</span>${headTag} ${esc(c.msg)}`
           : `${prefix}commit ${c.sha}${headTag}\n${prefix}    ${esc(c.msg)}`;
@@ -742,7 +925,7 @@ window.REF_DOCS = [];
 
     if (sub === "show") {
       const top = state.commits[state.commits.length - 1];
-      printLine(`commit ${top.sha}\nAuthor: Amit Mund <amit@example.com>\n\n    ${esc(top.msg)}\n\n<span class="t-dim">+ simulated commit patch</span>`);
+      printLine(`commit ${top.sha}\nAuthor: Amit Mund &lt;amit@example.com&gt;\n\n    ${esc(top.msg)}\n\n<span class="t-dim">+ simulated commit patch</span>`);
       return;
     }
 
@@ -823,7 +1006,7 @@ window.REF_DOCS = [];
     }
 
     if (sub === "fetch") {
-      printLine(`From https://github.com/Amitmund/amitmund.github.io\n   e4f5g6h..${state.commits[state.commits.length - 1].sha}  main       -> origin/main`);
+      printLine(`From https://github.com/Amitmund/amitmund.github.io\n   e4f5g6h..${state.commits[state.commits.length - 1].sha}  main       -&gt; origin/main`);
       return;
     }
 
@@ -836,7 +1019,7 @@ window.REF_DOCS = [];
       const lease = args.includes("--force-with-lease");
       const pos = args.slice(2).filter(a => !a.startsWith("-"));
       const br = pos[1] || state.branch;
-      printLine(`<span class="t-ok">To https://github.com/Amitmund/amitmund.github.io.git${lease ? " (forced with lease)" : ""}\n   ${esc(br)} -> ${esc(br)}</span>`);
+      printLine(`<span class="t-ok">To https://github.com/Amitmund/amitmund.github.io.git${lease ? " (forced with lease)" : ""}\n   ${esc(br)} -&gt; ${esc(br)}</span>`);
       return;
     }
 
@@ -854,6 +1037,13 @@ window.REF_DOCS = [];
       return;
     }
 
+    if (sub === "describe") {
+      const latestTag = state.tags[state.tags.length - 1] || "v0.9.0";
+      const topSha = state.commits[state.commits.length - 1]?.sha || "e4f5g6h";
+      printLine(`${esc(latestTag)}-1-g${esc(topSha)}`);
+      return;
+    }
+
     if (sub === "worktree") {
       const op = args[2] || "list";
       if (op === "add") {
@@ -866,8 +1056,30 @@ window.REF_DOCS = [];
       return;
     }
 
+    if (sub === "bisect") {
+      const op = args[2] || "start";
+      if (op === "start") {
+        state.bisectActive = true;
+        printLine(`<span class="t-info">Bisecting: 2 revisions left to test after this (roughly 1 step)</span>`);
+        return;
+      }
+      if (op === "reset") {
+        state.bisectActive = false;
+        printLine(`<span class="t-ok">We are back on branch '${esc(state.branch)}'.</span>`);
+        return;
+      }
+      printLine(`<span class="t-ok">git bisect ${esc(op)} recorded (simulated).</span>`);
+      return;
+    }
+
     if (sub === "reflog") {
       printLine(state.reflog.map(r => esc(r)).join("\n"));
+      return;
+    }
+
+    if (sub === "clean") {
+      const dryRun = args.includes("-n") || args.includes("--dry-run");
+      printLine(dryRun ? `<span class="t-dim">Would remove build-temp/ (dry run)</span>` : `<span class="t-ok">Removing build-temp/</span>`);
       return;
     }
 
@@ -950,8 +1162,8 @@ window.REF_DOCS = [];
     renderLesson();
   };
 
-  printLine(`<span class="t-info">Welcome to the Interactive Git SRE Lab!</span>`);
-  printLine(`<span class="t-dim">Follow the 10-step learning path on the left: see what to start with, what output to look for, and which commands or flags to try next.</span>\n`);
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive Git SRE Lab!</span>`);
+  printLine(`<span class="t-dim">15 progressive steps covering status/diff/commit, branches/log/merge/rebase, stash/restore/revert/reset, remotes (--force-with-lease), tags/describe, cherry-pick, worktree, bisect, reflog, and clean.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
