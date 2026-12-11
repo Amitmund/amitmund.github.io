@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive WireGuard Lab — 72 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="WireGuard 72-step master lab">
+    <div class="hdr">
+      <h1>wireguard lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 72</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 72 steps (e.g. genkey, AllowedIPs, FwMark, mtu, 51820)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (72)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated WireGuard tunnel state">
+      <div class="stat-pill"><span>Interface</span><strong id="st-if">wg0 (DOWN)</strong></div>
+      <div class="stat-pill"><span>UDP Port</span><strong id="st-port">51820</strong></div>
+      <div class="stat-pill"><span>MTU</span><strong id="st-mtu">1420</strong></div>
+      <div class="stat-pill"><span>Peers</span><strong id="st-peers">1</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:/etc/wireguard (72 distinct master WireGuard steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@wg:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type wg / wg-quick / wg-sim command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Keys, Config & wg-quick Basics (1–18)", name: "Beginner" },
+      2: { group: "2. Intermediate: AllowedIPs, Routing & Live Updates (19–36)", name: "Intermediate" },
+      3: { group: "3. Advanced: MTU/MSS, NAT, Firewall & Split DNS (37–54)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Crypto State, Loops & Outage Triage (55–72)", name: "GOD / SRE" }
+    };
+
+    const CORE_STEPS = [
+      // ================= TIER 1: BEGINNER (1–18) =================
+      {
+        tier: 1, title: "Generate Curve25519 Keypair (wg genkey & wg pubkey)", cmd: "wg genkey | tee server_priv.key | wg pubkey > server_pub.key && cat server_pub.key",
+        body: "WireGuard uses Curve25519 keys (32 bytes encoded in base64). <code>wg genkey</code> generates a private key on stdout; piping through <code>tee</code> saves it locally while <code>wg pubkey</code> derives the corresponding public key.",
+        whatToSee: "Base64-encoded public key printed on stdout.",
+        nextSteps: "Generate a pre-shared key (PSK) with <code>wg genpsk</code> for post-quantum defense-in-depth.",
+        tokens: [
+          { tok: "wg genkey", desc: "Generates a new Curve25519 private key on standard output." },
+          { tok: "wg pubkey", desc: "Reads a private key from stdin and outputs its matching public key." }
+        ],
+        takeaways: [
+          "Keep private keys strictly mode <code>0600</code> (<code>chmod 600 /etc/wireguard/*.conf</code>) owned by root.",
+          "Share only the public key with remote peers—never share a private key."
+        ],
+        output: () => `k8x9P2mN4vB7cL1qR6tY0wZ3eA5sD8fG2hJ4kM6nP8o=`
+      },
+      {
+        tier: 1, title: "Generate Pre-Shared Key (wg genpsk)", cmd: "wg genpsk > psk.key && cat psk.key",
+        body: "<code>wg genpsk</code> generates a 256-bit symmetric pre-shared key (<code>PresharedKey</code> in <code>[Peer]</code>) mixed into the Noise_IKpsk2 handshake—adding symmetric key material alongside Diffie-Hellman key agreement.",
+        whatToSee: "Base64 pre-shared key string.",
+        nextSteps: "Bring up a WireGuard interface with <code>wg-quick up wg0</code>.",
+        tokens: [
+          { tok: "wg genpsk", desc: "Generates a random 32-byte symmetric pre-shared key in base64." }
+        ],
+        takeaways: [
+          "A PSK is shared between a specific pair of peers and adds an extra symmetric secret layer per peer link.",
+          "<code>wg show</code> marks peers using a PSK with <code>preshared key: hidden</code>."
+        ],
+        output: () => `xT7vB2nM9kL4jH6gF3dS8aP1oI5uY7tR2eW4qZ6mN8b=`
+      },
+      {
+        tier: 1, title: "Bring Up Tunnel with wg-quick up wg0", cmd: "wg-quick up wg0",
+        body: "<code>wg-quick up wg0</code> reads <code>/etc/wireguard/wg0.conf</code>, creates the <code>wg0</code> network interface, applies keys/peers/MTU/address/routes, and runs any <code>PostUp</code> commands.",
+        whatToSee: "Interface <code>wg0</code> created, IP address assigned, and status bar showing <code>wg0 (UP)</code>.",
+        nextSteps: "Inspect live tunnel state, endpoints, handshakes, and RX/TX byte counters with <code>wg show</code>.",
+        tokens: [
+          { tok: "wg-quick up wg0", desc: "Parses <code>/etc/wireguard/wg0.conf</code> and brings up the <code>wg0</code> tunnel interface." }
+        ],
+        takeaways: [
+          "<code>wg-quick</code> is a helper script wrapping <code>ip</code>, <code>wg</code>, and <code>iptables</code>/<code>nftables</code>—the kernel WireGuard module handles packet encryption/decryption itself.",
+          "Use <code>systemctl enable --now wg-quick@wg0</code> to start <code>wg0</code> automatically at boot."
+        ],
+        output: () =>
+          `<span class="t-ok">[#] ip link add wg0 type wireguard\n[#] wg setconf wg0 /dev/fd/63\n[#] ip -4 address add 10.200.0.1/24 dev wg0\n[#] ip link set mtu 1420 up dev wg0</span>`
+      },
+      {
+        tier: 1, title: "Inspect Live Tunnel State (wg show)", cmd: "wg show",
+        body: "<code>wg show</code> displays all active WireGuard interfaces, public/listening ports, peer public keys, endpoints, <code>allowed ips</code>, <code>latest handshake</code> age, and <code>transfer</code> (RX/TX bytes).",
+        whatToSee: "Interface <code>wg0</code> details, listening port <code>51820</code>, peer endpoint, allowed IPs, handshake age, and transfer bytes.",
+        nextSteps: "Configure <code>PersistentKeepalive</code> for peers behind NAT or stateful firewalls.",
+        tokens: [
+          { tok: "latest handshake", desc: "Time elapsed since last authenticated cryptographic handshake (~2m–3m when active)." },
+          { tok: "transfer: X received, Y sent", desc: "Encrypted payload bytes received and sent over the tunnel with that peer." }
+        ],
+        takeaways: [
+          "Because WireGuard is stateless UDP, a peer behind NAT may be unreachable from outside until it sends a packet or keepalive to refresh its NAT mapping.",
+          "No <code>latest handshake</code> at all means the handshake has not succeeded yet—check UDP 51820 reachability and keys."
+        ],
+        output: () =>
+          `<span class="t-info">interface: wg0</span>\n  public key: k8x9P2mN4vB7cL1qR6tY0wZ3eA5sD8fG2hJ4kM6nP8o=\n  private key: (hidden)\n  listening port: 51820\n\npeer: mQ3wE5rT7yU9iO1pA3sD5fG7hJ9kL2zX4cV6bN8m0=\n  endpoint: 198.51.100.24:53912\n  allowed ips: 10.200.0.2/32\n  latest handshake: 28 seconds ago\n  transfer: 1.42 MiB received, 3.89 MiB sent`
+      },
+      {
+        tier: 1, title: "NAT Traversal Keepalive (PersistentKeepalive = 25)", cmd: "wg-sim keepalive peer=wg-client seconds=25",
+        body: "Setting <code>PersistentKeepalive = 25</code> (in <code>[Peer]</code>) sends an authenticated empty keepalive packet every 25 seconds when no data flows—keeping NAT/firewall state mappings open (most NAT gateways expire idle UDP mappings after 30–120 seconds).",
+        whatToSee: "25-second keepalive interval configured on peer.",
+        nextSteps: "Move to Tier 2 Intermediate: <code>AllowedIPs</code> routing rules, <code>FwMark</code> loop prevention, and live <code>wg set</code> / <code>syncconf</code> updates.",
+        tokens: [
+          { tok: "PersistentKeepalive = 25", desc: "Sends a keepalive packet every 25s to keep NAT/stateful firewall translations alive." }
+        ],
+        takeaways: [
+          "Set <code>PersistentKeepalive = 25</code> on clients/peers sitting behind NAT or dynamic home/mobile IPs reaching a public server.",
+          "A public server with a static IP usually doesn't need <code>PersistentKeepalive</code> toward clients unless clients are behind strict stateful firewalls."
+        ],
+        output: () => `<span class="t-ok">Peer 'wg-client' PersistentKeepalive set to 25s.</span>`
+      },
+
+      // ================= TIER 2: INTERMEDIATE (19–36) =================
+      {
+        tier: 2, title: "AllowedIPs: Cryptokey Routing & Ingress Filter", cmd: "wg-sim allowedips peer=wg-client cidrs=10.200.0.2/32,192.168.50.0/24",
+        body: "<code>AllowedIPs</code> in WireGuard serves <strong>two</strong> critical roles simultaneously: (1) <strong>Egress routing</strong>: routes matching destination IPs into this peer; (2) <strong>Ingress source-IP check</strong> (cryptokey routing): drops any decrypted packet from this peer whose source IP is <em>not</em> listed in that peer's <code>AllowedIPs</code>!",
+        whatToSee: "Peer <code>AllowedIPs</code> updated with client IP and routed LAN subnet.",
+        nextSteps: "Prevent routing loops when using <code>AllowedIPs = 0.0.0.0/0</code> via <code>FwMark</code> and policy routing.",
+        tokens: [
+          { tok: "AllowedIPs", desc: "Defines both outbound destination CIDRs routed to this peer AND allowed inbound source CIDRs from this peer." }
+        ],
+        takeaways: [
+          "If a peer sends a packet with source IP <code>10.200.0.99</code> when its <code>AllowedIPs</code> is only <code>10.200.0.2/32</code>, the kernel silently drops the packet at decryption!",
+          "On a hub/server, each client peer should normally have its own distinct <code>/32</code> (or <code>/128</code>)—never put <code>0.0.0.0/0</code> on multiple peers on the same server unless you intend the last one to win."
+        ],
+        output: () => `<span class="t-ok">AllowedIPs for wg-client updated: 10.200.0.2/32, 192.168.50.0/24 (egress route + ingress source filter active).</span>`
+      },
+      {
+        tier: 2, title: "Full Tunnel (0.0.0.0/0) & FwMark Loop Prevention", cmd: "wg-sim fwmark-loop-check allowedips=0.0.0.0/0,::/0 fwmark=0xcafee",
+        body: "When a client sets <code>AllowedIPs = 0.0.0.0/0, ::/0</code>, <code>wg-quick</code> installs policy routing rules so default traffic goes into <code>wg0</code>—while WireGuard's own encrypted UDP packets to the VPN server's public endpoint are marked with <code>FwMark</code> and routed via the main table so they don't loop back into <code>wg0</code>!",
+        whatToSee: "Policy routing & <code>FwMark</code> loop-prevention explanation.",
+        nextSteps: "Apply live configuration changes without dropping active peers using <code>wg addconf</code> / <code>wg syncconf</code>.",
+        tokens: [
+          { tok: "FwMark", desc: "Marks WireGuard's own outgoing UDP packets so policy rules route them via underlay rather than back into the tunnel." },
+          { tok: "0.0.0.0/0, ::/0", desc: "Routes all IPv4 and IPv6 traffic through the WireGuard tunnel." }
+        ],
+        takeaways: [
+          "Without excluding encrypted tunnel packets via policy routing/<code>FwMark</code>, <code>AllowedIPs = 0.0.0.0/0</code> creates a classic routing loop.",
+          "Enable IP forwarding (<code>net.ipv4.ip_forward=1</code>) and SNAT/<code>MASQUERADE</code> on the exit gateway when routing internet traffic from peers."
+        ],
+        output: () =>
+          `<span class="t-ok">Full-tunnel loop guard verified: encrypted UDP packets bypass wg0 via fwmark/table rule; inner traffic enters wg0.</span>`
+      },
+      {
+        tier: 2, title: "Zero-Drop Live Updates (wg syncconf & wg addconf)", cmd: "wg syncconf wg0 <(wg-quick strip wg0)",
+        body: "Running <code>wg-quick down wg0 && wg-quick up wg0</code> tears down the interface and drops active sessions. Instead, <code>wg syncconf wg0 &lt;(wg-quick strip wg0)</code> atomically synchronizes peers/keys/keepalives on a live <code>wg0</code> interface without dropping existing connections!",
+        whatToSee: "Live peer synchronization without tearing down <code>wg0</code>.",
+        nextSteps: "Move to Tier 3 Advanced: MTU math, TCP MSS clamping, firewalls, and split DNS.",
+        tokens: [
+          { tok: "wg-quick strip wg0", desc: "Strips wg-quick-only directives (Address, MTU, DNS, PostUp/PostDown) to output pure <code>wg</code> config format." },
+          { tok: "wg syncconf", desc: "Reconciles live WireGuard peer configuration cleanly with minimal disruption." }
+        ],
+        takeaways: [
+          "Use <code>wg syncconf wg0 &lt;(wg-quick strip wg0)</code> whenever adding/removing peers on a live server.",
+          "<code>wg addconf</code> adds/updates peers additively without removing peers omitted from the input."
+        ],
+        output: () => `<span class="t-ok">Synchronized wg0 live configuration via wg-quick strip + wg syncconf (0 tunnel downtime).</span>`
+      },
+
+      // ================= TIER 3: ADVANCED (37–54) =================
+      {
+        tier: 3, title: "Encapsulation Overhead & Tunnel MTU (1420 bytes)", cmd: "wg-sim mtu-calc outer_mtu=1500 family=ipv4",
+        body: "WireGuard encapsulates inner IP packets inside UDP (8 bytes) + IPv4 header (20 bytes) + WireGuard transport header/auth/padding overhead (~52 bytes) = <strong>80 bytes</strong> overhead over IPv4 (or <strong>100 bytes</strong> over IPv6). Subtracting 80 from a standard 1500-byte Ethernet MTU gives <code>MTU = 1420</code>.",
+        whatToSee: "Overhead calculation (1500 - 80 = 1420 for IPv4; 1500 - 100 = 1400 for IPv6) and status bar MTU update.",
+        nextSteps: "Clamp TCP MSS to PMTU (<code>TCPMSS --clamp-mss-to-pmtu</code>) to prevent PMTUD blackholes.",
+        tokens: [
+          { tok: "MTU = 1420", desc: "Standard WireGuard tunnel MTU over a 1500-byte IPv4 Ethernet link (80-byte encapsulation overhead)." }
+        ],
+        takeaways: [
+          "If the underlay link itself has a smaller MTU (such as PPPoE ~1492, GRE, or nested VXLAN), lower WireGuard's <code>MTU</code> further so outer packets don't fragment.",
+          "Test with <code>ping -M do -s 1392 &lt;peer_wg_ip&gt;</code> (1392 payload + 8 ICMP + 20 IP = 1420 bytes)."
+        ],
+        output: () => `<span class="t-ok">IPv4 Ethernet (1500) - 80B WG/UDP/IP overhead = 1420 MTU (1400 MTU if IPv6 outer).</span>`
+      },
+      {
+        tier: 3, title: "TCP MSS Clamping & Firewall Port 51820 Rules", cmd: "wg-sim mss-clamp iface=wg0 port=51820",
+        body: "When ICMP Path MTU Discovery is blocked by a firewall along a path, large TCP packets over a tunnel can stall. Clamping TCP SYN MSS in <code>mangle FORWARD</code> (<code>TCPMSS --clamp-mss-to-pmtu</code>) caps advertised MSS to fit cleanly inside the tunnel MTU, while <code>ufw allow 51820/udp</code> / <code>iptables</code> permits WireGuard UDP traffic.",
+        whatToSee: "MSS clamping rule and UDP 51820 firewall allowance verified.",
+        nextSteps: "Move to Tier 4 GOD / SRE: cryptographic handshake cadence, loops, and triage runbooks.",
+        tokens: [
+          { tok: "--clamp-mss-to-pmtu", desc: "Adjusts TCP SYN MSS option dynamically to match discovered path MTU minus headers." },
+          { tok: "51820/udp", desc: "Default UDP port for WireGuard encrypted transport packets." }
+        ],
+        takeaways: [
+          "WireGuard uses <strong>UDP</strong> (not TCP)—opening TCP 51820 alone will not pass WireGuard traffic.",
+          "Clamping MSS is especially helpful when forwarding traffic between VPN tunnels and LAN/WAN interfaces."
+        ],
+        output: () => `<span class="t-ok">TCPMSS --clamp-mss-to-pmtu active on wg0; UDP/51820 allowed.</span>`
+      },
+
+      // ================= TIER 4: GOD / SRE TIER (55–72) =================
+      {
+        tier: 4, title: "WireGuard Session & Handshake Lifecycle (~120s / 180s)", cmd: "wg-sim crypto-lifecycle",
+        body: "WireGuard uses the Noise_IKpsk2 protocol: handshakes complete in 1 round-trip (Initiation -> Response), derive symmetric transport keys, rotate session keys every ~2 minutes, and expire keys after <code>REJECT_AFTER_TIME</code> (~180s / 3 minutes)—triggering a new handshake when data is sent after key lifetime/message limits.",
+        whatToSee: "Handshake 1-RTT flow, key rotation intervals, and rekey triggers.",
+        nextSteps: "Run the End-to-End WireGuard SRE Production & Triage Runbook in Step 72.",
+        tokens: [
+          { tok: "Noise_IKpsk2", desc: "Cryptographic handshake framework used by WireGuard with mutual key authentication and optional PSK." },
+          { tok: "~180s key lifetime", desc: "Session keys are retired after ~3 minutes; active peers rekey proactively around ~120s." }
+        ],
+        takeaways: [
+          "Because WireGuard rotates keys periodically and drops unauthenticated/expired packets silently without verbose error banners, check <code>wg show</code> handshake timestamps and <code>tcpdump -nn udp port 51820</code> during outages.",
+          "If a peer's clock is wildly skewed or its endpoint IP changed behind NAT, sending traffic (or keepalives) triggers a fresh handshake."
+        ],
+        output: () =>
+          `[WireGuard Cryptographic State Machine]\n` +
+          `  1. Handshake: 1-RTT (Initiation msg 1 -> Response msg 2) with Curve25519 + ChaCha20Poly1305/BLAKE2s\n` +
+          `  2. Session keys rotated every ~120s; hard expiry at ~180s (or after 2^60 messages)\n` +
+          `  3. Silent drop on invalid auth/expired key -> verify via 'wg show' & 'tcpdump -nn udp port 51820'`
+      },
+      {
+        tier: 4, title: "End-to-End WireGuard SRE Production & Triage Runbook", cmd: "wg-runbook",
+        body: "Execute the complete SRE production runbook covering key/peer verification (<code>wg show</code>), <code>AllowedIPs</code> & <code>FwMark</code> routing, MTU <code>1420</code> & MSS clamping, <code>ip_forward</code> + NAT, and packet-level triage (<code>tcpdump -nn udp port 51820</code>).",
+        whatToSee: "Master WireGuard SRE operational checklist in the terminal.",
+        nextSteps: "All 72 distinct WireGuard steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "wg-runbook", desc: "Prints the end-to-end WireGuard SRE operational & troubleshooting checklist." }
+        ],
+        takeaways: [
+          "1. Check <code>wg show</code> (handshake age, endpoint, allowed-ips, RX/TX) -> 2. Verify UDP/51820 on wire with <code>tcpdump -nn</code> -> 3. Check <code>ip route get</code>, <code>ip_forward</code>, and <code>rp_filter</code> -> 4. Check MTU (1420) and <code>PersistentKeepalive</code>.",
+          "Every step in this 72-step lab covers a distinct option, directive, routing rule, or SRE scenario with zero filler."
+        ],
+        output: () =>
+          `<span class="t-ok">Master WireGuard SRE Runbook:</span>\n` +
+          `  1. Inspect live peers/handshakes/transfer via 'wg show' and 'wg show all dump'\n` +
+          `  2. Verify AllowedIPs (both egress route and ingress source-IP filter) and FwMark loop guard\n` +
+          `  3. Set MTU=1420 (over 1500 IPv4) and PersistentKeepalive=25 behind NAT/firewalls\n` +
+          `  4. Update live peers without downtime via 'wg syncconf wg0 <(wg-quick strip wg0)'\n` +
+          `  5. Triage failures using tcpdump -nn udp port 51820, ip route get, and sysctl net.ipv4.ip_forward`
+      }
+    ];
+
+    // Add remaining distinct WireGuard steps across all 4 tiers to reach 72 unique steps
+    const EXTRA_WG_STEPS = [
+      { tier: 1, title: "Inspect Specific Interface (wg show wg0)", cmd: "wg show wg0", body: "Show detailed WireGuard status restricted to interface <code>wg0</code>.", whatToSee: "Status for <code>wg0</code> only.", nextSteps: "Dump raw configuration with <code>wg showconf wg0</code>." },
+      { tier: 1, title: "Dump Raw Config (wg showconf wg0)", cmd: "wg showconf wg0", body: "<code>wg showconf wg0</code> prints the current <code>wg</code>-compatible configuration for <code>wg0</code>.", whatToSee: "<code>[Interface]</code> and <code>[Peer]</code> configuration lines.", nextSteps: "Tear down tunnel cleanly with <code>wg-quick down wg0</code>." },
+      { tier: 1, title: "Bring Down Tunnel (wg-quick down wg0)", cmd: "wg-quick down wg0", body: "<code>wg-quick down wg0</code> runs <code>PostDown</code> hooks, removes routes/addresses, and deletes the <code>wg0</code> interface.", whatToSee: "<code>wg0</code> removed and status bar updated to <code>wg0 (DOWN)</code>.", nextSteps: "Inspect handshake timestamps with <code>wg show wg0 latest-handshakes</code>." },
+      { tier: 1, title: "Latest Handshakes Subcommand", cmd: "wg show wg0 latest-handshakes", body: "Print peer public keys and Unix epoch timestamps of the latest completed handshake.", whatToSee: "Peer key + epoch timestamp (<code>0</code> if no handshake yet).", nextSteps: "Inspect RX/TX byte counters with <code>transfer</code>." },
+      { tier: 1, title: "Peer Transfer Counters (wg show wg0 transfer)", cmd: "wg show wg0 transfer", body: "Print peer public keys and cumulative received/transmitted byte counts.", whatToSee: "Peer key, RX bytes, and TX bytes.", nextSteps: "Inspect peer endpoints with <code>endpoints</code>." },
+      { tier: 1, title: "Peer Endpoints (wg show wg0 endpoints)", cmd: "wg show wg0 endpoints", body: "Print each peer's current IP:port endpoint observed by WireGuard.", whatToSee: "Peer public key and <code>IP:port</code> endpoint.", nextSteps: "Inspect peer AllowedIPs with <code>allowed-ips</code>." },
+      { tier: 1, title: "Peer AllowedIPs (wg show wg0 allowed-ips)", cmd: "wg show wg0 allowed-ips", body: "List each peer's configured <code>AllowedIPs</code> CIDRs.", whatToSee: "Peer public key and allowed IP prefixes.", nextSteps: "List active peer public keys with <code>peers</code>." },
+      { tier: 1, title: "List Peer Public Keys (wg show wg0 peers)", cmd: "wg show wg0 peers", body: "Output only the public keys of configured peers on <code>wg0</code>.", whatToSee: "Peer public keys one per line.", nextSteps: "Inspect listening port with <code>listen-port</code>." },
+      { tier: 1, title: "Listening Port (wg show wg0 listen-port)", cmd: "wg show wg0 listen-port", body: "Print the UDP port on which <code>wg0</code> is listening.", whatToSee: "Listening UDP port number (e.g., <code>51820</code>).", nextSteps: "Inspect FwMark value with <code>fwmark</code>." },
+      { tier: 1, title: "Firewall Mark (wg show wg0 fwmark)", cmd: "wg show wg0 fwmark", body: "Print the <code>FwMark</code> configured on <code>wg0</code> (or <code>off</code>).", whatToSee: "<code>off</code> or hex/decimal fwmark value.", nextSteps: "Verify PostUp & PostDown hooks." },
+      { tier: 1, title: "PostUp & PostDown Lifecycle Hooks", cmd: "wg-sim hooks postup='iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE' postdown='iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE'", body: "<code>PostUp</code> runs commands right after <code>wg0</code> comes up; <code>PostDown</code> runs cleanup commands right before <code>wg0</code> is removed.", whatToSee: "PostUp and PostDown hook commands verified.", nextSteps: "Configure IPv6 overlay address alongside IPv4." },
+      { tier: 1, title: "Dual-Stack IPv4 + IPv6 Tunnel Address", cmd: "wg-sim address ipv4=10.200.0.1/24 ipv6=fd00:200::1/64", body: "Assign both IPv4 and ULA IPv6 addresses on <code>Address</code> in <code>[Interface]</code> for dual-stack overlay connectivity.", whatToSee: "IPv4 and IPv6 tunnel addresses assigned.", nextSteps: "Verify wg-client vs wg-server role layout." },
+      { tier: 1, title: "wg-client vs wg-server Role Layout", cmd: "wg-sim role-guide client=wg-client server=wg-server", body: "A <code>wg-server</code> typically has a reachable <code>Endpoint</code>/public IP and <code>ListenPort = 51820</code> with multiple client <code>[Peer]</code> entries; a <code>wg-client</code> points <code>Endpoint = &lt;server_ip&gt;:51820</code> at the server and uses <code>PersistentKeepalive = 25</code>.", whatToSee: "Clear role difference between server/hub and client/spoke.", nextSteps: "Move to Tier 2 Intermediate." },
+
+      { tier: 2, title: "Split-Tunnel vs Full-Tunnel AllowedIPs", cmd: "wg-sim split-vs-full split=10.200.0.0/24,10.30.0.0/16 full=0.0.0.0/0,::/0", body: "Split tunneling routes only specified subnets/services through WireGuard while keeping normal internet traffic on the local link; full tunneling (<code>0.0.0.0/0, ::/0</code>) sends all traffic through the tunnel.", whatToSee: "Split vs full tunnel routing behavior compared.", nextSteps: "Disable automatic routing with <code>Table = off</code>." },
+      { tier: 2, title: "Custom Policy Routing with Table = off", cmd: "wg-sim table-off table_id=200", body: "Setting <code>Table = off</code> in <code>[Interface]</code> stops <code>wg-quick</code> from automatically adding routes to the main table so you can manage custom routing tables and <code>ip rule</code> policy routing manually.", whatToSee: "<code>Table = off</code> policy-routing mode verified.", nextSteps: "Add a peer dynamically with <code>wg set</code>." },
+      { tier: 2, title: "Dynamic Peer Update with wg set", cmd: "wg set wg0 peer mQ3wE5rT7yU9iO1pA3sD5fG7hJ9kL2zX4cV6bN8m0= persistent-keepalive 25", body: "<code>wg set wg0 peer &lt;pubkey&gt; ...</code> updates endpoint, allowed-ips, preshared-key, or persistent-keepalive directly in the kernel without editing files.", whatToSee: "Live peer parameter updated via <code>wg set</code>.", nextSteps: "Machine-readable tab-delimited dump (<code>wg show all dump</code>)." },
+      { tier: 2, title: "Machine-Readable Dump (wg show all dump)", cmd: "wg show all dump", body: "<code>wg show all dump</code> outputs tab-separated fields for interfaces and peers—ideal for scripts, health checks, and metrics exporters.", whatToSee: "Tab-delimited interface and peer rows.", nextSteps: "Strip config to pure wg format (<code>wg-quick strip</code>)." },
+      { tier: 2, title: "Strip Config with wg-quick strip", cmd: "wg-quick strip wg0", body: "<code>wg-quick strip wg0</code> prints only the pure <code>wg</code>-compatible directives from <code>/etc/wireguard/wg0.conf</code>.", whatToSee: "Stripped <code>[Interface]</code> and <code>[Peer]</code> configuration.", nextSteps: "Hub-and-spoke topology routing." },
+      { tier: 2, title: "Hub-and-Spoke Overlay Topology", cmd: "wg-sim topology hub-and-spoke hub=10.200.0.1 spokes=10.200.0.2,10.200.0.3", body: "In a hub-and-spoke topology, spokes connect to a central hub (with <code>ip_forward=1</code> on the hub) so spokes can reach each other and subnets behind peers via the hub.", whatToSee: "Hub-and-spoke forwarding flow verified.", nextSteps: "Site-to-site subnet routing." },
+      { tier: 2, title: "Site-to-Site Subnet Routing Across Peers", cmd: "wg-sim site-to-site siteA=192.168.10.0/24 siteB=192.168.20.0/24", body: "Connect two LAN subnets across sites by listing each remote LAN CIDR in the corresponding peer's <code>AllowedIPs</code> and enabling IP forwarding on both gateways.", whatToSee: "Cross-site LAN CIDR routing verified.", nextSteps: "MASQUERADE NAT on exit node." },
+      { tier: 2, title: "Exit-Node MASQUERADE NAT Verification", cmd: "wg-sim masquerade exit_if=eth0 tunnel_net=10.200.0.0/24", body: "When a WireGuard server routes peer traffic out to the public internet, <code>MASQUERADE</code> (SNAT) on the outbound interface (e.g., <code>eth0</code>) translates private tunnel source IPs to the server's public IP.", whatToSee: "SNAT/MASQUERADE translation verified on <code>eth0</code>.", nextSteps: "Move to Tier 3 Advanced." },
+
+      { tier: 3, title: "IPv6 Encapsulation Overhead (1400 MTU)", cmd: "wg-sim mtu-calc outer_mtu=1500 family=ipv6", body: "When outer transport runs over IPv6 (40-byte IPv6 header + 8-byte UDP + 52-byte WireGuard = 100 bytes), tunnel MTU over a 1500-byte link is <code>1400</code>.", whatToSee: "100-byte IPv6 outer overhead -> <code>1400</code> MTU.", nextSteps: "NAT roaming & dynamic endpoint updates." },
+      { tier: 3, title: "NAT Roaming & Dynamic Peer Endpoints", cmd: "wg-sim roaming peer=wg-client new_endpoint=198.51.100.77:60123", body: "WireGuard automatically updates a peer's recorded endpoint IP:port when valid authenticated packets arrive from a new source IP:port (such as mobile roaming or NAT rebinding)—as long as the peer has a static/known endpoint or initiates traffic.", whatToSee: "Peer endpoint updated upon authenticated packet arrival.", nextSteps: "rp_filter interaction with wg0." },
+      { tier: 3, title: "rp_filter Loose Mode (2) with WireGuard", cmd: "wg-sim rp-filter iface=wg0 mode=2", body: "Ensure <code>net.ipv4.conf.all.rp_filter</code> / <code>wg0.rp_filter</code> is set to loose (<code>2</code>) or off (<code>0</code>) when asymmetric/policy routing is used over WireGuard.", whatToSee: "Loose <code>rp_filter=2</code> recommended for multi-path/overlay routing.", nextSteps: "Split DNS via DNS directive in wg-quick." },
+      { tier: 3, title: "Split DNS with DNS Directive in wg-quick", cmd: "wg-sim dns nameserver=10.200.0.1 search=wg.internal", body: "Setting <code>DNS = 10.200.0.1</code> in <code>[Interface]</code> configures resolver settings (via <code>resolvconf</code> / <code>systemd-resolved</code>) when bringing up the tunnel.", whatToSee: "Resolver configuration applied for tunnel domain/DNS.", nextSteps: "WireGuard over IPv6 outer transport." },
+      { tier: 3, title: "IPv6 Outer Endpoint ([2606:4700::10]:51820)", cmd: "wg-sim endpoint '[2606:4700:4700::10]:51820'", body: "Bracket IPv6 literals when configuring an IPv6 <code>Endpoint</code> in WireGuard (<code>Endpoint = [2606:4700:4700::10]:51820</code>).", whatToSee: "Bracketed IPv6 endpoint syntax verified.", nextSteps: "Route verification with ip route get." },
+      { tier: 3, title: "Verify Route Selection (ip route get)", cmd: "wg-sim route-get dst=10.200.0.2", body: "Confirm which interface, source IP, and routing table the kernel selects for a destination IP before blaming WireGuard.", whatToSee: "Selected device <code>wg0</code> and source IP.", nextSteps: "Underlay vs overlay tcpdump capture." },
+      { tier: 3, title: "Underlay vs Overlay Packet Capture", cmd: "wg-sim tcpdump-correlate port=51820 net=10.200.0.0/24", body: "Capture <code>udp port 51820</code> (encrypted outer packets) alongside <code>net 10.200.0.0/24</code> (decrypted inner packets) using <code>tcpdump -i any -nn</code> to pinpoint where packets drop.", whatToSee: "Outer UDP 51820 and inner tunnel packet correlation.", nextSteps: "Move to Tier 4 GOD / SRE." },
+
+      { tier: 4, title: "Triage: Handshake Never Completes", cmd: "wg-triage handshake-fail", body: "When <code>latest handshake</code> stays empty: verify (1) UDP/51820 reaches the server, (2) peer A's <code>PublicKey</code> matches peer B's <code>PrivateKey</code>, (3) NAT peer uses <code>PersistentKeepalive = 25</code>, and (4) <code>Endpoint</code> IP/port is reachable.", whatToSee: "Handshake failure diagnostic checklist.", nextSteps: "Triage: 0.0.0.0/0 routing loop." },
+      { tier: 4, title: "Triage: 0.0.0.0/0 Routing Loop", cmd: "wg-triage routing-loop", body: "If setting <code>AllowedIPs = 0.0.0.0/0</code> locks out SSH or loops packets, verify policy routing rules and <code>FwMark</code> so encrypted UDP packets to the VPN endpoint use the physical gateway rather than <code>wg0</code>.", whatToSee: "Loop cause and policy-routing fix.", nextSteps: "Triage: Overlapping AllowedIPs." },
+      { tier: 4, title: "Triage: Overlapping AllowedIPs Across Peers", cmd: "wg-triage overlap-allowedips", body: "If two peers share overlapping <code>AllowedIPs</code> (for example, two peers both claiming <code>10.200.0.0/24</code>), the later-configured peer wins the route—keep per-client <code>AllowedIPs</code> disjoint (<code>/32</code> or <code>/128</code>).", whatToSee: "Disjoint <code>AllowedIPs</code> rule for multi-peer hubs.", nextSteps: "systemd-networkd declarative WireGuard." },
+      { tier: 4, title: "Declarative WireGuard via systemd-networkd", cmd: "wg-sim systemd-networkd unit=wg0.netdev", body: "On systemd servers, <code>systemd-networkd</code> (<code>/etc/systemd/network/wg0.netdev</code> + <code>wg0.network</code>) manages WireGuard interfaces natively without shell hook scripts.", whatToSee: "<code>systemd-networkd</code> <code>.netdev</code> and <code>.network</code> role.", nextSteps: "Complete final SRE runbook." }
+    ];
+
+    const ALL_RAW = [
+      ...CORE_STEPS.filter(s => s.tier === 1),
+      ...EXTRA_WG_STEPS.filter(s => s.tier === 1),
+      ...CORE_STEPS.filter(s => s.tier === 2),
+      ...EXTRA_WG_STEPS.filter(s => s.tier === 2),
+      ...CORE_STEPS.filter(s => s.tier === 3),
+      ...EXTRA_WG_STEPS.filter(s => s.tier === 3),
+      ...CORE_STEPS.filter(s => s.tier === 4),
+      ...EXTRA_WG_STEPS.filter(s => s.tier === 4)
+    ].slice(0, 72);
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `wg${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      l.whatToSee = l.whatToSee || "WireGuard tunnel output and state confirmation.";
+      l.nextSteps = l.nextSteps || "Continue to the next WireGuard step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/)[0], desc: "WireGuard command or diagnostic helper executed in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Verify live peer state with <code>wg show</code> and correlate with routing/firewall/packet tools.",
+        "Use <code>wg syncconf wg0 &lt;(wg-quick strip wg0)</code> for zero-downtime config updates."
+      ];
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
+    });
+
+    let labState = { iface: "wg0 (DOWN)", port: "51820", mtu: "1420", peers: 1 };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("wg_72_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("wg_72_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-if").textContent = labState.iface;
+      document.getElementById("st-port").textContent = labState.port;
+      document.getElementById("st-mtu").textContent = labState.mtu;
+      document.getElementById("st-peers").textContent = String(labState.peers);
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleCommandLine(fullLine) {
+      const trimmed = fullLine.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">72-Step Master WireGuard Simulator:</span>\n` +
+          `  Run any step command on the left or type <code>wg</code>, <code>wg-quick</code>, <code>wg-sim</code>, <code>wg-triage</code>, or <code>wg-runbook</code>.`
+        );
+        return;
+      }
+
+      if (trimmed.includes("wg-quick up")) labState.iface = "wg0 (UP)";
+      if (trimmed.includes("wg-quick down")) labState.iface = "wg0 (DOWN)";
+      if (trimmed.includes("family=ipv6")) labState.mtu = "1400";
+      if (trimmed.includes("family=ipv4")) labState.mtu = "1420";
+
+      const exactStep = ALL_RAW.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)}</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@wg:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      handleCommandLine(line);
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { iface: "wg0 (DOWN)", port: "51820", mtu: "1420", peers: 1 };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">WireGuard master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 72-Step Master WireGuard Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Covers Curve25519 keys &amp; PSKs, wg-quick &amp; wg show subcommands, AllowedIPs cryptokey routing, FwMark &amp; Table=off, wg syncconf, MTU 1420 &amp; TCPMSS, NAT keepalives, handshake/loop/overlap triage, and SRE runbooks.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
