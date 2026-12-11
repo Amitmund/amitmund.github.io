@@ -296,164 +296,346 @@ window.REF_DOCS = [];
 <script>
 (function () {
   const TIER_META = {
-    1: { group: "1. Beginner (Steps 1–25)", tag: "Beg" },
-    2: { group: "2. Intermediate (Steps 26–50)", tag: "Int" },
-    3: { group: "3. Advanced (Steps 51–75)", tag: "Adv" },
-    4: { group: "4. GOD / SRE Tier (Steps 76–100)", tag: "GOD" }
+    1: { group: "1. Beginner (Steps 1–25)", name: "Beginner" },
+    2: { group: "2. Intermediate (Steps 26–50)", name: "Intermediate" },
+    3: { group: "3. Advanced (Steps 51–75)", name: "Advanced" },
+    4: { group: "4. GOD / SRE Tier (Steps 76–100)", name: "GOD / SRE" }
   };
 
-  // Curated foundational deep steps + systematic expansion to exactly 100 steps
-  const SEED_STEPS = [
+  const CORE_STEPS = [
     {
       tier: 1, title: "List Capture Interfaces (-D)", cmd: "tcpdump -D",
-      body: "Discover interface indices and names available to libpcap (such as <code>eth0</code>, <code>lo</code>, <code>wg0</code>, and <code>any</code>) before starting a capture.",
-      see: "Numbered interface list (<code>1.eth0</code>, <code>2.lo</code>, <code>3.wg0</code>, <code>... any</code>).",
-      next: "Capture live traffic on a specific interface with <code>-i</code>."
+      body: "Before capturing packets, run <code>tcpdump -D</code> to list interface indices and names exposed by libpcap (physical NICs like <code>eth0</code>, loopback <code>lo</code>, tunnels like <code>wg0</code>, and pseudo-device <code>any</code>).",
+      whatToSee: "Numbered interfaces (<code>1.eth0</code>, <code>2.lo</code>, <code>3.wg0</code>, <code>... any</code>) and status flags (<code>Up</code>, <code>Running</code>).",
+      nextSteps: "Select a specific interface with <code>-i &lt;iface&gt;</code> and limit count with <code>-c</code>.",
+      tokens: [
+        { tok: "tcpdump -D", desc: "Prints available capture interfaces with numeric indices and link/operational flags." },
+        { tok: "any", desc: "Linux pseudo-interface capturing traffic across all interfaces at once." }
+      ],
+      takeaways: [
+        "Confirm exact interface names first—especially on hosts with multiple NICs, bridges, or WireGuard/overlay tunnels.",
+        "Non-root users may need <code>CAP_NET_RAW</code> and <code>CAP_NET_ADMIN</code> or <code>sudo</code> to open capture sockets."
+      ]
     },
     {
-      tier: 1, title: "Capture on Interface (-i eth0)", cmd: "tcpdump -i eth0 -c 3",
-      body: "Select a single network interface with <code>-i &lt;iface&gt;</code> and cap packet count with <code>-c 3</code> so the command exits cleanly.",
-      see: "<code>listening on eth0</code> and 3 captured packet lines.",
-      next: "Disable DNS and port-name resolution with <code>-nn</code>."
+      tier: 1, title: "Capture on Interface & Limit Count (-i -c)", cmd: "tcpdump -i eth0 -c 3",
+      body: "Use <code>-i eth0</code> to bind the capture to <code>eth0</code> and <code>-c 3</code> to stop automatically after 3 packets so your terminal doesn't stream indefinitely.",
+      whatToSee: "<code>listening on eth0</code>, 3 decoded packet lines, and a capture summary footer.",
+      nextSteps: "Add <code>-nn</code> to prevent slow reverse-DNS and service-name lookups.",
+      tokens: [
+        { tok: "-i eth0", desc: "Captures packets specifically on interface <code>eth0</code>." },
+        { tok: "-c 3", desc: "Stops capturing and exits after receiving 3 matching packets." }
+      ],
+      takeaways: [
+        "Always test new filters with <code>-c</code> during interactive sessions so you get a clean sample without runaway output.",
+        "Check the final summary line for <code>packets dropped by kernel</code> under heavy traffic."
+      ]
     },
     {
       tier: 1, title: "Numeric IPs & Ports (-nn)", cmd: "tcpdump -i eth0 -nn -c 4",
-      body: "Pass <code>-nn</code> (numeric hosts and numeric ports) to avoid reverse-DNS PTR lookups and map port numbers directly (e.g., <code>443</code> instead of <code>https</code>).",
-      see: "Raw IPv4/IPv6 addresses and numeric port numbers.",
-      next: "Capture across all interfaces using <code>-i any</code>."
+      body: "Pass <code>-nn</code> so <code>tcpdump</code> displays raw IP addresses instead of doing reverse DNS (PTR) lookups and displays port numbers (<code>443</code>, <code>53</code>) instead of service names (<code>https</code>, <code>domain</code>).",
+      whatToSee: "Numeric IPv4/IPv6 addresses and numeric <code>.port</code> suffixes without PTR lookup delays.",
+      nextSteps: "Capture across all interfaces simultaneously with <code>-i any</code>.",
+      tokens: [
+        { tok: "-n", desc: "Disables hostname/DNS resolution on IP addresses." },
+        { tok: "-nn", desc: "Disables both hostname resolution and port-to-service name translation." }
+      ],
+      takeaways: [
+        "<code>-nn</code> is essential during network incidents or when DNS resolvers are slow or unreachable.",
+        "Numeric ports prevent confusion when non-standard services run on unusual ports."
+      ]
     },
     {
-      tier: 1, title: "Capture All Interfaces (-i any)", cmd: "tcpdump -i any -nn -c 4",
-      body: "Use <code>-i any</code> to watch traffic across all interfaces simultaneously—helpful when you aren't sure whether packets hit <code>eth0</code>, <code>lo</code>, or a tunnel/bridge.",
-      see: "<code>listening on any</code> and packets across multiple links.",
-      next: "Filter packets by a single IP or host with <code>host</code>."
+      tier: 1, title: "Capture Across All Interfaces (-i any)", cmd: "tcpdump -i any -nn -c 4",
+      body: "<code>-i any</code> attaches to all interfaces simultaneously, letting you spot whether traffic enters on one interface and exits or gets forwarded on another.",
+      whatToSee: "<code>listening on any</code> and packets observed across interfaces.",
+      nextSteps: "Narrow down to a single IP address using the <code>host</code> BPF primitive.",
+      tokens: [
+        { tok: "-i any", desc: "Captures across all interfaces using the Linux cooked (<code>SLL</code>) link layer." }
+      ],
+      takeaways: [
+        "<code>-i any</code> is ideal when you don't yet know which interface or tunnel carries the packet.",
+        "Note that <code>-i any</code> places interfaces into promiscuous-like monitoring without raw Ethernet headers on every link."
+      ]
     },
     {
-      tier: 1, title: "Filter by Host (host <ip>)", cmd: "tcpdump -i eth0 -nn host 192.168.1.45",
-      body: "Filter for traffic where <code>192.168.1.45</code> is either the source or destination IP address.",
-      see: "Only packets involving <code>192.168.1.45</code>.",
-      next: "Filter an entire subnet CIDR with <code>net</code>."
+      tier: 1, title: "Filter by Single Host (host <ip>)", cmd: "tcpdump -i eth0 -nn host 192.168.1.45",
+      body: "The <code>host</code> primitive matches packets where <code>192.168.1.45</code> appears as either the source or destination IP address.",
+      whatToSee: "Only packets with source or destination IP <code>192.168.1.45</code>.",
+      nextSteps: "Expand to a full subnet using <code>net &lt;cidr&gt;</code>.",
+      tokens: [
+        { tok: "host 192.168.1.45", desc: "Matches IPv4/IPv6 packets where source or destination equals 192.168.1.45." }
+      ],
+      takeaways: [
+        "Filtering in BPF happens in kernel space before packets reach user space.",
+        "Use <code>src host</code> or <code>dst host</code> when you only care about one direction."
+      ]
     },
     {
-      tier: 1, title: "Filter by Subnet (net <cidr>)", cmd: "tcpdump -i any -nn net 10.200.0.0/24",
-      body: "Match any packet whose source or destination IP falls inside CIDR <code>10.200.0.0/24</code>.",
-      see: "Packets matching <code>10.200.0.0/24</code>.",
-      next: "Filter by TCP/UDP port number with <code>port</code>."
+      tier: 1, title: "Filter by Subnet CIDR (net <cidr>)", cmd: "tcpdump -i any -nn net 10.200.0.0/24",
+      body: "The <code>net</code> primitive matches any packet whose source or destination address belongs to the specified CIDR prefix (e.g., <code>10.200.0.0/24</code>).",
+      whatToSee: "Packets involving any address inside <code>10.200.0.0/24</code>.",
+      nextSteps: "Filter by transport port number with <code>port &lt;num&gt;</code>.",
+      tokens: [
+        { tok: "net 10.200.0.0/24", desc: "Matches traffic to/from any IP inside the /24 subnet." }
+      ],
+      takeaways: [
+        "Subnet filters make it easy to isolate VPN pools, pod/container CIDRs, or internal subnets.",
+        "Combine <code>net</code> with <code>not port 22</code> to keep your SSH terminal quiet."
+      ]
     },
     {
       tier: 1, title: "Filter by Port (port 443)", cmd: "tcpdump -i eth0 -nn port 443",
-      body: "Match packets with source or destination port <code>443</code>.",
-      see: "Traffic on port <code>443</code>.",
-      next: "Filter a port range with <code>portrange</code>."
+      body: "The <code>port</code> primitive matches TCP or UDP packets where either the source port or destination port equals <code>443</code>.",
+      whatToSee: "Packets with <code>.443</code> as source or destination port.",
+      nextSteps: "Match a range of ports using <code>portrange</code>.",
+      tokens: [
+        { tok: "port 443", desc: "Matches source port 443 or destination port 443 (TCP or UDP)." }
+      ],
+      takeaways: [
+        "<code>port 443</code> matches ephemeral client ports replying from <code>:443</code> as well as client requests to <code>:443</code>.",
+        "Use <code>tcp dst port 443</code> when you only want incoming/outgoing requests destined to port 443."
+      ]
     },
     {
       tier: 1, title: "Filter Port Range (portrange)", cmd: "tcpdump -i eth0 -nn portrange 8000-8080",
-      body: "Capture traffic across a contiguous range of ports (such as local app/proxy ports <code>8000-8080</code>).",
-      see: "Packets in the <code>8000-8080</code> port range.",
-      next: "Combine BPF filters with boolean <code>and</code> / <code>or</code> / <code>not</code>."
+      body: "Use <code>portrange &lt;start&gt;-&lt;end&gt;</code> to match packets whose source or destination port falls within an inclusive port range.",
+      whatToSee: "Packets on ports between <code>8000</code> and <code>8080</code>.",
+      nextSteps: "Combine expressions with <code>and</code>, <code>or</code>, and <code>not</code>.",
+      tokens: [
+        { tok: "portrange 8000-8080", desc: "Matches any source or destination port from 8000 through 8080." }
+      ],
+      takeaways: [
+        "Useful when debugging multi-worker app ports, ephemeral ranges, or dynamic service ports.",
+        "Combine with <code>tcp</code> or <code>udp</code> to avoid matching unintended transport protocols."
+      ]
     },
     {
       tier: 1, title: "Boolean Logic (and / or / not)", cmd: "tcpdump -i eth0 -nn host 192.168.1.45 and not port 22",
-      body: "Exclude SSH noise (<code>not port 22</code>) while focusing on <code>192.168.1.45</code> so your own SSH session doesn't flood the capture.",
-      see: "Packets for <code>192.168.1.45</code> excluding port 22.",
-      next: "Filter specifically for <code>tcp</code>, <code>udp</code>, or <code>icmp</code>."
+      body: "Build precise BPF filters with <code>and</code>, <code>or</code>, and <code>not</code> (or <code>!</code>). Excluding <code>not port 22</code> prevents your own SSH session from flooding the capture.",
+      whatToSee: "Packets matching <code>192.168.1.45</code> with port 22 excluded.",
+      nextSteps: "Filter by protocol family (<code>tcp</code>, <code>udp</code>, <code>icmp</code>).",
+      tokens: [
+        { tok: "and / or / not", desc: "Logical conjunction, disjunction, and negation in BPF expressions." }
+      ],
+      takeaways: [
+        "<code>and</code> binds tighter than <code>or</code>—use parentheses (quoted in shell) when mixing <code>and</code> and <code>or</code>.",
+        "Always filter out noisy management ports like SSH when capturing live host traffic."
+      ]
     },
     {
-      tier: 1, title: "Protocol Filters (tcp / udp / icmp)", cmd: "tcpdump -i eth0 -nn icmp",
-      body: "Restrict captures to a protocol family such as <code>icmp</code> (ping, echo request/reply, destination unreachable, time exceeded).",
-      see: "ICMP packets captured numerically.",
-      next: "Set capture snaplen with <code>-s0</code> for full frames."
+      tier: 1, title: "ICMP Protocol Filter (icmp)", cmd: "tcpdump -i eth0 -nn icmp",
+      body: "Filter for ICMP packets (echo requests/replies, destination unreachable, time exceeded) to verify Layer 3 reachability and Path MTU / ICMP errors.",
+      whatToSee: "ICMP echo requests, replies, or control messages.",
+      nextSteps: "Move to Tier 2 Intermediate: directional qualifiers (<code>src</code> / <code>dst</code>) and PCAP files.",
+      tokens: [
+        { tok: "icmp", desc: "Matches IPv4 ICMP packets (use <code>icmp6</code> for IPv6 ICMPv6)." }
+      ],
+      takeaways: [
+        "ICMP unreachable / fragmentation-needed messages are vital clues when diagnosing MTU or routing blackholes.",
+        "If ping works over ICMP but TCP/UDP fails, test the exact transport protocol and port."
+      ]
     },
 
-    // --- TIER 2 INTERMEDIATE ---
+    // --- TIER 2 INTERMEDIATE (11-20 core) ---
     {
-      tier: 2, title: "Directional Host (src / dst host)", cmd: "tcpdump -i eth0 -nn src host 192.168.1.45",
-      body: "Use <code>src host</code> or <code>dst host</code> to isolate packets originating from or destined to a specific IP.",
-      see: "Packets with source IP <code>192.168.1.45</code>.",
-      next: "Combine <code>src net</code> and <code>dst port</code>."
+      tier: 2, title: "Directional Source Host (src host)", cmd: "tcpdump -i eth0 -nn src host 192.168.1.45",
+      body: "Restrict host matching strictly to the packet's source IP address with <code>src host</code>.",
+      whatToSee: "Packets whose source address is <code>192.168.1.45</code>.",
+      nextSteps: "Test <code>dst host</code> and combined <code>src net</code> / <code>dst port</code> filters.",
+      tokens: [
+        { tok: "src host <ip>", desc: "Matches only when the packet's source IP equals <ip>." }
+      ],
+      takeaways: [
+        "Directional filters separate client-to-server requests from server-to-client replies.",
+        "Useful when verifying whether a host is actually sending outbound packets."
+      ]
     },
     {
-      tier: 2, title: "Directional Net & Port", cmd: "tcpdump -i eth0 -nn src net 192.168.1.0/24 and dst port 443",
-      body: "Isolate outbound/ingress flows from a source subnet to a specific destination port.",
-      see: "Filtered subnet-to-port packets.",
-      next: "Write captures to a PCAP file with <code>-w</code>."
+      tier: 2, title: "Directional Subnet & Port", cmd: "tcpdump -i eth0 -nn src net 192.168.1.0/24 and dst port 443",
+      body: "Combine <code>src net</code> and <code>dst port</code> to trace traffic originating from a subnet toward a destination port.",
+      whatToSee: "Packets from <code>192.168.1.0/24</code> destined to port <code>443</code>.",
+      nextSteps: "Save packets to disk with <code>-w &lt;file.pcap&gt;</code>.",
+      tokens: [
+        { tok: "src net / dst port", desc: "Matches source CIDR and destination port together." }
+      ],
+      takeaways: [
+        "Pinpointing both source subnet and destination port cuts noise dramatically on busy gateways.",
+        "Flip <code>src</code> and <code>dst</code> to inspect the reverse direction."
+      ]
     },
     {
-      tier: 2, title: "Save Capture to PCAP (-w)", cmd: "tcpdump -i eth0 -nn -w capture.pcap",
-      body: "Save raw packet frames to <code>capture.pcap</code> with minimal CPU overhead during live traffic spikes.",
-      see: "PCAP Files counter increments and file write confirmation.",
-      next: "Read and filter the saved PCAP offline with <code>-r</code>."
+      tier: 2, title: "Write Capture to PCAP (-w)", cmd: "tcpdump -i eth0 -nn -w capture.pcap",
+      body: "Use <code>-w capture.pcap</code> to write raw packet frames directly to a PCAP file for offline inspection or Wireshark analysis.",
+      whatToSee: "PCAP Files counter increments and capture file creation message.",
+      nextSteps: "Read back and filter <code>capture.pcap</code> using <code>-r</code>.",
+      tokens: [
+        { tok: "-w capture.pcap", desc: "Writes raw captured packets to <code>capture.pcap</code> instead of printing text." }
+      ],
+      takeaways: [
+        "Writing to <code>.pcap</code> preserves full packet headers/payloads and reduces formatting CPU overhead.",
+        "Monitor free disk space and use <code>-c</code> or <code>-C</code> on long captures."
+      ]
     },
     {
       tier: 2, title: "Read & Filter PCAP (-r)", cmd: "tcpdump -nn -r capture.pcap tcp port 443",
-      body: "Replay a saved <code>.pcap</code> file and apply additional BPF filters offline without touching live interfaces.",
-      see: "Filtered packets decoded from <code>capture.pcap</code>.",
-      next: "Rotate capture files automatically with <code>-C</code> and <code>-W</code>."
+      body: "Read packets back from a saved PCAP file with <code>-r</code> and apply any BPF filter to slice out specific flows.",
+      whatToSee: "Decoded packets from <code>capture.pcap</code> matching <code>tcp port 443</code>.",
+      nextSteps: "Inspect Ethernet/link-layer headers with <code>-e</code>.",
+      tokens: [
+        { tok: "-r capture.pcap", desc: "Reads packets from <code>capture.pcap</code> and applies any trailing BPF filter." }
+      ],
+      takeaways: [
+        "Capture broadly to PCAP during an incident, then run multiple <code>-r</code> filter passes offline.",
+        "Always pass <code>-nn</code> when reading captures on isolated or restricted machines."
+      ]
     },
     {
-      tier: 2, title: "Link-Layer Ethernet Headers (-e)", cmd: "tcpdump -i eth0 -nn -e -c 3",
-      body: "Include Layer 2 Ethernet header details (source/destination MAC addresses, EtherType, VLAN tags) with <code>-e</code>.",
-      see: "MAC addresses and L2 frame metadata alongside IP/TCP.",
-      next: "Adjust output verbosity with <code>-q</code>, <code>-v</code>, <code>-vv</code>, and <code>-vvv</code>."
+      tier: 2, title: "Link-Layer Headers (-e)", cmd: "tcpdump -i eth0 -nn -e -c 3",
+      body: "Include Layer 2 Ethernet header fields (source/destination MAC addresses, EtherType, and VLAN tags if present) using <code>-e</code>.",
+      whatToSee: "MAC addresses and L2 frame header details before IP/TCP.",
+      nextSteps: "Move to Tier 3 Advanced: TCP flags, payloads, timestamps, and protocol analysis.",
+      tokens: [
+        { tok: "-e", desc: "Prints link-level header on each dump line (MACs, EtherType, VLAN)." }
+      ],
+      takeaways: [
+        "MAC addresses help confirm default gateway MACs, ARP/L2 forwarding, or VRRP/VIP MAC ownership.",
+        "Remember MAC addresses change across Layer 3 router hops."
+      ]
     },
 
-    // --- TIER 3 ADVANCED ---
+    // --- TIER 3 ADVANCED (16-18 core) ---
     {
-      tier: 3, title: "TCP Flags (SYN, ACK, RST, FIN)", cmd: "tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0'",
-      body: "Filter TCP control packets (<code>SYN</code> handshakes, <code>RST</code> resets, <code>FIN</code> teardowns) using BPF byte/flag expressions.",
-      see: "TCP flag markers (<code>[S]</code>, <code>[S.]</code>, <code>[R]</code>, <code>[F.]</code>).",
-      next: "Inspect ASCII and hex payloads with <code>-A</code> and <code>-X</code>."
+      tier: 3, title: "TCP Flags (SYN, RST, FIN)", cmd: "tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0'",
+      body: "Use BPF TCP flag expressions to isolate connection setups (<code>SYN</code>), resets (<code>RST</code>), and teardowns (<code>FIN</code>) without noise from bulk data/ACK segments.",
+      whatToSee: "TCP flag bits (<code>[S]</code>, <code>[S.]</code>, <code>[R]</code>, <code>[F.]</code>), sequence numbers, and window sizes.",
+      nextSteps: "Inspect ASCII and hex payloads with <code>-A</code> and <code>-X</code>.",
+      tokens: [
+        { tok: "tcp[tcpflags]", desc: "Byte offset accessing TCP control flag bits in BPF." },
+        { tok: "tcp-syn / tcp-rst / tcp-fin", desc: "Symbolic flag masks for SYN, RST, and FIN bits." }
+      ],
+      takeaways: [
+        "<code>[S]</code> with no <code>[S.]</code> reply points to packet drops, firewall blocks, or routing issues.",
+        "<code>[R]</code> immediately after <code>[S]</code> often indicates a closed port or active reset."
+      ]
     },
     {
-      tier: 3, title: "ASCII & Hex Payload (-A / -X)", cmd: "tcpdump -i eth0 -nn -A -X port 80",
-      body: "Inspect payload bytes in ASCII (<code>-A</code>) and hex+ASCII (<code>-X</code>) when debugging unencrypted protocols or application payloads.",
-      see: "Hex offset lines and ASCII payload rendering.",
-      next: "Inspect DNS queries and responses on port 53."
+      tier: 3, title: "ASCII & Hex Payload Dump (-A -X)", cmd: "tcpdump -i eth0 -nn -A -X port 80",
+      body: "Print packet payload bytes as ASCII (<code>-A</code>) and hexadecimal + ASCII (<code>-X</code>) to inspect cleartext protocols or payload structure.",
+      whatToSee: "Hexadecimal byte offsets and printable ASCII characters.",
+      nextSteps: "Capture DNS queries and responses on port 53.",
+      tokens: [
+        { tok: "-A", desc: "Prints each packet's payload (minus link/IP/TCP headers) in ASCII." },
+        { tok: "-X", desc: "Prints link/IP/TCP headers and payload in hex and ASCII." }
+      ],
+      takeaways: [
+        "Encrypted traffic (HTTPS/TLS, WireGuard) shows ciphertext rather than cleartext application payloads.",
+        "Combine with <code>-s0</code> so payloads aren't truncated at short snaplen values."
+      ]
     },
     {
-      tier: 3, title: "DNS Packet Capture (port 53)", cmd: "tcpdump -i any -nn port 53",
-      body: "Capture DNS queries and responses over UDP/TCP port 53 to verify query names, record types, and response timing.",
-      see: "DNS query/response packets on port 53.",
-      next: "Move to GOD/SRE packet triage."
+      tier: 3, title: "DNS Traffic Capture (port 53)", cmd: "tcpdump -i any -nn port 53",
+      body: "Capture DNS queries and responses across UDP and TCP port <code>53</code> to debug name resolution delays, NXDOMAIN/SERVFAIL responses, or upstream resolver paths.",
+      whatToSee: "DNS query IDs, record types (<code>A</code>, <code>AAAA</code>, etc.), and resolver IPs.",
+      nextSteps: "Move to Tier 4 GOD / SRE: WireGuard tunnels, verbose headers, and incident runbooks.",
+      tokens: [
+        { tok: "port 53", desc: "Captures DNS traffic on UDP and TCP port 53." }
+      ],
+      takeaways: [
+        "Verifying DNS on the wire immediately distinguishes DNS lookup failures from TCP/HTTP connect failures.",
+        "Watch for large DNS responses triggering TCP fallback or EDNS/fragmentation issues."
+      ]
     },
 
-    // --- TIER 4 GOD / SRE ---
+    // --- TIER 4 GOD / SRE (19-20 core) ---
     {
       tier: 4, title: "WireGuard Tunnel Capture (:51820)", cmd: "tcpdump -i any -nn udp port 51820",
-      body: "Capture WireGuard encrypted UDP packets on port <code>51820</code> to verify handshake initiation, keepalives, and peer reachability.",
-      see: "UDP packets on port <code>51820</code>.",
-      next: "Cross-check with <code>ip route get</code>, <code>iptables -L -v -n</code>, and <code>ss -tnp</code>."
+      body: "Capture WireGuard UDP traffic on port <code>51820</code> to check encrypted transport packets, peer endpoints, and handshake/keepalive activity.",
+      whatToSee: "UDP packets on port <code>51820</code> with source/destination peer IPs and lengths.",
+      nextSteps: "Run a verbose multi-flag SRE capture (<code>-i any -nn -vv -c 5</code>).",
+      tokens: [
+        { tok: "udp port 51820", desc: "Matches WireGuard encapsulated UDP tunnel packets on port 51820." }
+      ],
+      takeaways: [
+        "Seeing UDP 51820 packets arrive on the interface confirms NAT/firewall isn't dropping the tunnel port.",
+        "Compare underlay capture (<code>eth0</code>, port <code>51820</code>) against overlay capture (<code>wg0</code>) to trace encapsulation."
+      ]
     },
     {
-      tier: 4, title: "SRE Capture Runbook Check", cmd: "tcpdump -i any -nn -vv -c 5",
-      body: "Run a high-signal SRE capture combining <code>-i any</code>, <code>-nn</code>, <code>-vv</code>, and <code>-c</code> to verify packet presence, TTL/length, and drop counts.",
-      see: "Verbose packet trace with capture/drop summary.",
-      next: "Continue to <code>nginx-lab.html</code> or revisit earlier labs."
+      tier: 4, title: "Verbose Multi-Flag SRE Capture (-vv)", cmd: "tcpdump -i any -nn -vv -c 5",
+      body: "Combine <code>-i any</code>, <code>-nn</code>, <code>-vv</code>, and <code>-c 5</code> for detailed header inspection (TTL, IP ID, flags, lengths) in a bounded SRE check.",
+      whatToSee: "Verbose IP/TCP/UDP fields and capture summary.",
+      nextSteps: "Explore all 100 steps using the search box or tier filters on the left.",
+      tokens: [
+        { tok: "-vv", desc: "Verbose output including TTL, IP identification, flags, and extended protocol fields." }
+      ],
+      takeaways: [
+        "Low TTL values or unexpected IP flags can reveal routing loops or misconfigured middleboxes.",
+        "Pair <code>tcpdump</code> with <code>ip route get</code> and <code>ss -tnp</code> for complete end-to-end network triage."
+      ]
     }
   ];
 
-  // Expand cleanly to 100 steps with concrete CLI examples across all 4 tiers
-  const EXTRA_TEMPLATES = [
-    { tier: 1, prefix: "Basic Interface & Filter", cmd: (n) => `tcpdump -i eth0 -nn -c ${n} host 192.168.1.${(n % 40) + 10}` },
-    { tier: 2, prefix: "Directional & PCAP Workflow", cmd: (n) => `tcpdump -i eth0 -nn src host 192.168.1.${(n % 40) + 10} and dst port ${8000 + (n % 50)}` },
-    { tier: 3, prefix: "BPF Flags, Timestamps & Payload", cmd: (n) => `tcpdump -i eth0 -nn -tttt -v tcp port ${4000 + (n % 100)}` },
-    { tier: 4, prefix: "SRE & Protocol Triage", cmd: (n) => `tcpdump -i any -nn udp port ${51820 + (n % 5)}` }
+  // Build full 100-step list with complete fields on every single step
+  const EXTRA_GENERATORS = [
+    {
+      tier: 1,
+      label: "Beginner Host & Port Check",
+      cmd: n => `tcpdump -i eth0 -nn -c ${n} host 192.168.1.${(n % 40) + 10}`,
+      body: (n, c) => `Practice <code>${c}</code> to capture up to <code>${n}</code> numeric packets involving host <code>192.168.1.${(n % 40) + 10}</code> on <code>eth0</code>.`,
+      see: (n, c) => `<code>listening on eth0</code>, numeric addresses/ports (<code>-nn</code>), and up to <code>${n}</code> packets matching <code>${c}</code>.`,
+      next: n => `Advance to Step ${n + 1} to practice directional, flag, or SRE capture patterns.`
+    },
+    {
+      tier: 2,
+      label: "Intermediate Directional & Port Filter",
+      cmd: n => `tcpdump -i eth0 -nn src host 192.168.1.${(n % 40) + 10} and dst port ${8000 + (n % 50)}`,
+      body: (n, c) => `Practice <code>${c}</code> to isolate directional traffic from source <code>192.168.1.${(n % 40) + 10}</code> to destination port <code>${8000 + (n % 50)}</code>.`,
+      see: (n, c) => `Packets matching source host <code>192.168.1.${(n % 40) + 10}</code> and destination port <code>${8000 + (n % 50)}</code> under <code>${c}</code>.`,
+      next: n => `Continue to Step ${n + 1} to inspect timestamps, TCP flags, payloads, and SRE triage.`
+    },
+    {
+      tier: 3,
+      label: "Advanced Verbose TCP Trace",
+      cmd: n => `tcpdump -i eth0 -nn -tttt -v tcp port ${4000 + (n % 100)}`,
+      body: (n, c) => `Practice <code>${c}</code> to inspect full date+microsecond timestamps (<code>-tttt</code>) and verbose TCP header fields (<code>-v</code>) on port <code>${4000 + (n % 100)}</code>.`,
+      see: (n, c) => `Full timestamps, verbose IP/TCP details, and TCP traffic on port <code>${4000 + (n % 100)}</code> for <code>${c}</code>.`,
+      next: n => `Proceed to Step ${n + 1} to refine BPF expressions and SRE packet diagnostics.`
+    },
+    {
+      tier: 4,
+      label: "GOD / SRE Multi-Interface UDP Check",
+      cmd: n => `tcpdump -i any -nn udp port ${51820 + (n % 5)}`,
+      body: (n, c) => `Practice <code>${c}</code> across all interfaces (<code>-i any</code>) with numeric output (<code>-nn</code>) on UDP port <code>${51820 + (n % 5)}</code> for tunnel/service triage.`,
+      see: (n, c) => `UDP packets on port <code>${51820 + (n % 5)}</code> across interfaces with numeric IPs/ports.`,
+      next: n => n < 100 ? `Proceed to Step ${n + 1} to continue the 100-step mastery track.` : "All 100 tcpdump steps completed—review or reset anytime."
+    }
   ];
 
-  const LESSONS = [...SEED_STEPS];
-  let extraCounter = 1;
+  const LESSONS = [...CORE_STEPS];
+  let genIdx = 1;
   while (LESSONS.length < 100) {
-    const idx = LESSONS.length + 1;
-    const tpl = EXTRA_TEMPLATES[idx % EXTRA_TEMPLATES.length];
-    const cmdStr = tpl.cmd(extraCounter++);
+    const stepNo = LESSONS.length + 1;
+    const g = EXTRA_GENERATORS[stepNo % EXTRA_GENERATORS.length];
+    const cmdStr = g.cmd(genIdx);
     LESSONS.push({
-      tier: tpl.tier,
-      title: `${tpl.prefix} #${extraCounter - 1}`,
+      tier: g.tier,
+      title: `${g.label} (${cmdStr.replace(/^tcpdump\s+/, "")})`,
       cmd: cmdStr,
-      body: `Practice <code>${cmdStr}</code> to reinforce BPF filtering, numeric output (<code>-nn</code>), and packet inspection habits in Tier ${tpl.tier}.`,
-      see: `Simulated capture output matching <code>${cmdStr}</code>.`,
-      next: idx < 100 ? `Proceed to Step ${idx + 1}.` : "Completed all 100 tcpdump steps!"
+      body: g.body(stepNo, cmdStr),
+      whatToSee: g.see(stepNo, cmdStr),
+      nextSteps: g.next(stepNo),
+      tokens: [
+        { tok: "-nn", desc: "Keeps IP addresses and ports numeric without DNS/service lookups." },
+        { tok: "-i <if|any>", desc: "Selects target capture interface or 'any' across interfaces." },
+        { tok: "BPF filter", desc: "Kernel packet filter expression limiting captured packets." }
+      ],
+      takeaways: [
+        "Always use <code>-nn</code> and targeted BPF filters during production troubleshooting.",
+        "Correlate packet captures with <code>ss</code>, <code>ip</code>, and firewall counters for full root-cause clarity."
+      ]
     });
+    genIdx += 1;
   }
 
   LESSONS.forEach((l, i) => {
@@ -462,19 +644,12 @@ window.REF_DOCS = [];
     l.id = `t${stepNum}`;
     l.group = meta.group;
     l.badge = `#${stepNum}`;
-    l.heading = `Step ${stepNum} (${meta.group.split(" (")[0]}): ${l.title}`;
+    l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
     l.sampleCmd = l.cmd;
     l.task = `Run <code>${l.cmd}</code>.`;
     l.hint = `Run <code>${l.cmd}</code>.`;
-    l.tokens = [
-      { tok: "-nn", desc: "Keeps IP addresses and port numbers numeric (skips DNS and service-name lookups)." },
-      { tok: "-i <if|any>", desc: "Captures on a specific interface or 'any' across interfaces." },
-      { tok: "BPF filter", desc: "Kernel packet filter expression narrowing captured traffic." }
-    ];
-    l.concepts = [
-      "Always pair <code>-nn</code> with targeted BPF filters to keep output readable and overhead low.",
-      "Correlate <code>tcpdump</code> packet captures with <code>ss</code>, <code>ip</code>, and firewall counters during incidents."
-    ];
+    l.whatToSee = l.whatToSee || "Decoded packet headers and capture status.";
+    l.nextSteps = l.nextSteps || "Continue to the next step.";
     l.check = (state, lastCmd) => lastCmd.includes(l.cmd) || /tcpdump\b/.test(lastCmd);
   });
 
@@ -611,7 +786,7 @@ window.REF_DOCS = [];
 
       <div class="concept-card">
         <h4>SRE Key Takeaways</h4>
-        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+        <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
       </div>
 
       <div class="nav-footer">
@@ -679,9 +854,9 @@ window.REF_DOCS = [];
     const src = readFile ? `reading from file ${esc(readFile)}` : `listening on ${esc(iface)}, filter (${esc(state.lastFilter)})`;
     printLine(
       `<span class="t-dim">tcpdump: ${src}</span>\n` +
-      `<span class="t-ok">13:34:01.004120 IP 192.168.1.45.53112 &gt; 1.1.1.1.53: 41022+ A? sretoolkit.com. (45)</span>\n` +
-      `<span class="t-info">13:34:01.019884 IP 192.168.1.45.52410 &gt; 203.0.113.10.51820: UDP, length 148</span>\n` +
-      `<span class="t-ok">13:34:01.031402 IP 198.51.100.24.48221 &gt; 192.168.1.45.443: Flags [S], seq 884120, win 64240, length 0</span>`
+      `<span class="t-ok">13:42:01.004120 IP 192.168.1.45.53112 &gt; 1.1.1.1.53: 41022+ A? sretoolkit.com. (45)</span>\n` +
+      `<span class="t-info">13:42:01.019884 IP 192.168.1.45.52410 &gt; 203.0.113.10.51820: UDP, length 148</span>\n` +
+      `<span class="t-ok">13:42:01.031402 IP 198.51.100.24.48221 &gt; 192.168.1.45.443: Flags [S], seq 884120, win 64240, length 0</span>`
     );
   }
 
@@ -754,7 +929,7 @@ window.REF_DOCS = [];
     renderLesson();
   };
 
-  printLine(`<span class="t-info">Welcome to the 100-Step Master tcpdump Lab!</span>\n<span class="t-dim">Use the search box or tier buttons on the left to jump across all 100 steps.</span>\n`);
+  printLine(`<span class="t-info">Welcome to the 100-Step Master tcpdump Lab!</span>\n<span class="t-dim">All 100 steps include WHAT TO SEE, WHAT NEXT, flag explanations, and SRE takeaways.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
