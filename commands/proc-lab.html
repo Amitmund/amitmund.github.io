@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive /proc Lab — 72 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="/proc 72-step master lab">
+    <div class="hdr">
+      <h1>/proc lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 72</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 72 steps (e.g. meminfo, loadavg, /proc/self, sysctl, conntrack)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (72)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux /proc kernel state">
+      <div class="stat-pill"><span>Inspections</span><strong id="st-ins">0</strong></div>
+      <div class="stat-pill"><span>ip_forward</span><strong id="st-fwd">0</strong></div>
+      <div class="stat-pill"><span>swappiness</span><strong id="st-swap">60</strong></div>
+      <div class="stat-pill"><span>conntrack</span><strong id="st-ct">412/65536</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:/proc (72 distinct master /proc &amp; procfs steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@proc:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type cat /proc/... or sysctl command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: System & Network Virtual Files (1–18)", name: "Beginner" },
+      2: { group: "2. Intermediate: Per-PID & Thread Internals (19–36)", name: "Intermediate" },
+      3: { group: "3. Advanced: /proc/sys Kernel Tunables (37–54)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: VM, PSI, Conntrack & Triage (55–72)", name: "GOD / SRE" }
+    };
+
+    const STEPS = [
+      // ================= TIER 1: BEGINNER (1–18) =================
+      {
+        tier: 1, title: "What procfs Is: /proc/version & Kernel Info", cmd: "cat /proc/version",
+        body: "<code>/proc</code> (<code>procfs</code>) is a <strong>virtual pseudo-filesystem</strong> generated dynamically by the Linux kernel in memory—files under <code>/proc</code> occupy 0 bytes on disk and expose live kernel data structures, tunables, and process state.",
+        whatToSee: "Kernel release version, build host/GCC version, and distribution build string.",
+        nextSteps: "Inspect CPU topology, clock speeds, and CPU feature flags in <code>/proc/cpuinfo</code>.",
+        tokens: [
+          { tok: "/proc/version", desc: "Virtual file reporting Linux kernel version, compiler string, and build date." }
+        ],
+        takeaways: [
+          "Reading a file in <code>/proc</code> invokes kernel read callbacks on the fly rather than reading disk blocks.",
+          "<code>uname -r</code> extracts just the kernel release string from the same kernel data."
+        ],
+        output: () => `Linux version 6.8.0-49-generic (buildd@lcy02-amd64-045) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.2.0-23ubuntu4) 13.2.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #49-Ubuntu SMP PREEMPT_DYNAMIC`
+      },
+      {
+        tier: 1, title: "CPU Cores, Models & Flags (/proc/cpuinfo)", cmd: "grep -E 'processor|model name|cpu MHz|flags' /proc/cpuinfo | head -n 12",
+        body: "<code>/proc/cpuinfo</code> lists every logical CPU thread (<code>processor</code> 0..N-1), vendor/model name, core/sibling topology, and CPU feature flags (such as <code>avx2</code>, <code>aes</code>, <code>vmx</code>/<code>svm</code> hardware virtualization).",
+        whatToSee: "Logical processor index, model name, and CPU instruction set flags.",
+        nextSteps: "Inspect system RAM, page cache, slab memory, and <code>MemAvailable</code> in <code>/proc/meminfo</code>.",
+        tokens: [
+          { tok: "/proc/cpuinfo", desc: "Per-logical-CPU hardware/feature descriptor exposed by the kernel." },
+          { tok: "flags", desc: "CPU instruction extensions (e.g., <code>aes</code> for hardware crypto, <code>vmx</code>/<code>svm</code> for KVM)." }
+        ],
+        takeaways: [
+          "Count <code>^processor</code> entries in <code>/proc/cpuinfo</code> (or run <code>nproc</code>) to see logical CPUs visible to the kernel/cgroup.",
+          "Presence of <code>aes</code> and <code>avx2</code> significantly accelerates TLS and vectorized workloads."
+        ],
+        output: () =>
+          `processor\t: 0\nmodel name\t: AMD EPYC 7763 64-Core Processor\ncpu MHz\t\t: 2445.312\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx mmxext fxsr_opt pdpe1gb rdtscp lm constant_tsc rep_good nopl nonstop_tsc cpuid extd_apicid aperfmperf rapl pni pclmulqdq monitor ssse3 fma cx16 sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm cmp_legacy svm cr8_legacy abm sse4a misalignsse 3dnowprefetch osvw skinit wdt tce topoext perfctr_core`
+      },
+      {
+        tier: 1, title: "Memory Accounting: MemTotal, MemAvailable & Slab (/proc/meminfo)", cmd: "grep -E 'MemTotal|MemFree|MemAvailable|Buffers|Cached|SwapTotal|SwapFree|SReclaimable|SUnreclaim' /proc/meminfo",
+        body: "<code>/proc/meminfo</code> reports kernel memory counters in KiB (<code>kB</code> in output actually means KiB = 1024 bytes). <code>MemAvailable</code> estimates how much memory is available for starting new applications <strong>without swapping</strong> (accounting for reclaimable page cache and slab—far more accurate than <code>MemFree</code> alone!).",
+        whatToSee: "<code>MemTotal</code>, <code>MemAvailable</code>, <code>Buffers</code>, <code>Cached</code>, <code>SwapFree</code>, and slab reclaimable/unreclaimable counts.",
+        nextSteps: "Check 1m/5m/15m load averages and runnable/total task counts in <code>/proc/loadavg</code>.",
+        tokens: [
+          { tok: "MemAvailable", desc: "Estimated memory available for new allocations without triggering swap." },
+          { tok: "SReclaimable / SUnreclaim", desc: "Kernel slab allocator memory that can (dentries/inodes) vs cannot easily be reclaimed." }
+        ],
+        takeaways: [
+          "Low <code>MemFree</code> is normal on healthy Linux hosts because the kernel uses spare RAM for <code>Cached</code> page cache—watch <code>MemAvailable</code> and swap activity instead.",
+          "Rising <code>SUnreclaim</code> points to a kernel object/dentry/slab leak."
+        ],
+        output: () =>
+          `MemTotal:        8154320 kB\nMemFree:          612480 kB\nMemAvailable:    6418920 kB\nBuffers:          210440 kB\nCached:          5594112 kB\nSwapTotal:             0 kB\nSwapFree:              0 kB\nSReclaimable:     348120 kB\nSUnreclaim:      192040 kB`
+      },
+      {
+        tier: 1, title: "Load Average & Task Queue (/proc/loadavg)", cmd: "cat /proc/loadavg",
+        body: "<code>/proc/loadavg</code> shows 1-minute, 5-minute, and 15-minute exponentially damped load averages (counting threads in <code>TASK_RUNNING</code> <code>R</code> state plus <code>TASK_UNINTERRUPTIBLE</code> <code>D</code> state—such as disk/NFS/lock I/O wait), followed by <code>runnable_threads/total_kernel_threads</code> and the most recently created PID.",
+        whatToSee: "Three load floats, <code>active/total</code> thread count, and last PID.",
+        nextSteps: "Inspect system uptime and cumulative idle time in <code>/proc/uptime</code>.",
+        tokens: [
+          { tok: "1.42 1.28 1.15", desc: "1m, 5m, and 15m load averages across runnable (R) + uninterruptible sleep (D) tasks." },
+          { tok: "2/318", desc: "2 currently runnable kernel threads out of 318 total threads." },
+          { tok: "18492", desc: "PID of the most recently created process." }
+        ],
+        takeaways: [
+          "Unlike many Unixes that count only runnable CPU threads, Linux load average includes uninterruptible <code>D</code>-state I/O waits—so high load can come from slow storage/NFS even at low CPU utilization.",
+          "Compare load against CPU core count to gauge saturation."
+        ],
+        output: () => `1.42 1.28 1.15 2/318 18492`
+      },
+      {
+        tier: 1, title: "Uptime & Cumulative Idle Time (/proc/uptime)", cmd: "cat /proc/uptime",
+        body: "<code>/proc/uptime</code> prints two space-separated numbers in seconds: total elapsed wall-clock uptime since boot, and the sum of idle time across all logical CPUs.",
+        whatToSee: "Uptime seconds and aggregate idle CPU-seconds.",
+        nextSteps: "Inspect kernel boot parameters passed by GRUB/bootloader in <code>/proc/cmdline</code>.",
+        tokens: [
+          { tok: "first number", desc: "Seconds elapsed since system boot." },
+          { tok: "second number", desc: "Sum of idle time across all CPUs (can exceed uptime on multi-core systems)." }
+        ],
+        takeaways: [
+          "Comparing total idle CPU-seconds against <code>uptime * nproc</code> gives a quick sense of historical CPU utilization since boot.",
+          "Use <code>uptime -p</code> for human-readable formatted uptime."
+        ],
+        output: () => `1482920.44 11684912.81`
+      },
+      {
+        tier: 1, title: "Kernel Boot Command Line (/proc/cmdline)", cmd: "cat /proc/cmdline",
+        body: "<code>/proc/cmdline</code> shows the exact arguments passed to the kernel at boot (<code>BOOT_IMAGE</code>, <code>root=</code>, <code>cgroup_no_v1=</code>, <code>systemd.unified_cgroup_hierarchy=1</code>, <code>mitigations=</code>, <code>console=</code>).",
+        whatToSee: "Boot-time kernel parameters active on the running kernel.",
+        nextSteps: "Check supported filesystems and pseudo-filesystems in <code>/proc/filesystems</code>.",
+        tokens: [
+          { tok: "/proc/cmdline", desc: "Read-only view of boot-time arguments passed to the kernel." }
+        ],
+        takeaways: [
+          "Verify whether cgroups v2, AppArmor/SELinux, or hugepage/mitigation flags were enabled at boot.",
+          "Changes to <code>/proc/cmdline</code> require updating bootloader config (e.g., <code>/etc/default/grub</code> + <code>update-grub</code>) and rebooting."
+        ],
+        output: () => `BOOT_IMAGE=/boot/vmlinuz-6.8.0-49-generic root=UUID=8f4c12a0-3b11-4e90-9a11-001122334455 ro net.ifnames=0 console=ttyS0,115200`
+      },
+      {
+        tier: 1, title: "Supported Filesystems (/proc/filesystems)", cmd: "cat /proc/filesystems",
+        body: "<code>/proc/filesystems</code> lists filesystems currently registered with the kernel VFS layer; <code>nodev</code> marks virtual/pseudo filesystems that don't back onto a block device (like <code>proc</code>, <code>sysfs</code>, <code>tmpfs</code>, <code>overlay</code>, <code>cgroup2</code>).",
+        whatToSee: "<code>nodev</code> pseudo-filesystems and block filesystems (<code>ext4</code>, <code>xfs</code>, <code>btrfs</code>).",
+        nextSteps: "Inspect active mount points and mount options in <code>/proc/mounts</code>.",
+        tokens: [
+          { tok: "nodev", desc: "Indicates a virtual/in-memory filesystem not tied to a physical block device." }
+        ],
+        takeaways: [
+          "If a filesystem type isn't listed in <code>/proc/filesystems</code>, its kernel module may not be loaded yet.",
+          "<code>overlay</code> must appear here for <code>overlay2</code> container storage to work."
+        ],
+        output: () => `nodev\tsysfs\nnodev\ttmpfs\nnodev\tproc\nnodev\tcgroup2\nnodev\toverlay\n\text4\n\txfs`
+      },
+      {
+        tier: 1, title: "Active Mounts & Options (/proc/mounts)", cmd: "cat /proc/mounts",
+        body: "<code>/proc/mounts</code> (a symlink to <code>/proc/self/mounts</code>) displays live mount entries from the kernel's mount table—showing device, mount point, filesystem type, and mount flags (<code>rw</code>/<code>ro</code>, <code>nosuid</code>, <code>nodev</code>, <code>noexec</code>, <code>relatime</code>).",
+        whatToSee: "Live mount points and per-mount security/performance options.",
+        nextSteps: "Inspect block device partitions and I/O counters in <code>/proc/partitions</code> and <code>/proc/diskstats</code>.",
+        tokens: [
+          { tok: "rw / ro", desc: "Read-write vs read-only mount state (filesystems sometimes remount <code>ro</code> on severe I/O errors)." },
+          { tok: "noexec / nosuid", desc: "Security flags blocking binary execution or setuid privilege escalation on that mount." }
+        ],
+        takeaways: [
+          "Unlike <code>/etc/fstab</code> (which is static config), <code>/proc/mounts</code> reflects what is actually mounted right now in the caller's mount namespace.",
+          "If a filesystem suddenly shows <code>ro</code> in <code>/proc/mounts</code>, inspect <code>dmesg</code> immediately for disk or filesystem corruption errors."
+        ],
+        output: () =>
+          `/dev/vda1 / ext4 rw,relatime,errors=remount-ro 0 0\n` +
+          `proc /proc proc rw,nosuid,nodev,noexec,relatime 0 0\n` +
+          `tmpfs /run tmpfs rw,nosuid,nodev,noexec,size=815432k,mode=755 0 0`
+      },
+      {
+        tier: 1, title: "Block Partitions & Disk I/O Stats (/proc/partitions & diskstats)", cmd: "cat /proc/partitions && head -n 6 /proc/diskstats",
+        body: "<code>/proc/partitions</code> shows major/minor device numbers, 1-KiB block counts, and device names. <code>/proc/diskstats</code> exposes per-device read/write I/O completions, merged I/Os, sectors read/written, I/O time in ms, and weighted I/O time.",
+        whatToSee: "Major/minor numbers, block counts, and raw disk I/O counters.",
+        nextSteps: "Inspect loaded kernel modules (<code>/proc/modules</code>) and hardware interrupts (<code>/proc/interrupts</code>).",
+        tokens: [
+          { tok: "major / minor", desc: "Kernel device numbers identifying driver family (major) and specific device/partition (minor)." },
+          { tok: "/proc/diskstats", desc: "Raw per-block-device read/write counts, sectors, and queue/wait milliseconds." }
+        ],
+        takeaways: [
+          "Tools like <code>iostat</code> and <code>sar -d</code> read from <code>/proc/diskstats</code> and compute rates across time deltas.",
+          "Each sector in <code>/proc/diskstats</code> is 512 bytes."
+        ],
+        output: () =>
+          `major minor  #blocks  name\n\n 252        0  83886080 vda\n 252        1  83884032 vda1\n 252       0 83886080 vda 41920 1120 1849200 19420 98410 3410 4920110 88410 0 41200 107830`
+      },
+      {
+        tier: 1, title: "Loaded Kernel Modules & Hardware Interrupts", cmd: "head -n 8 /proc/modules && head -n 6 /proc/interrupts",
+        body: "<code>/proc/modules</code> lists loaded kernel modules, memory footprint, reference count, and load state (<code>Live</code>). <code>/proc/interrupts</code> shows per-CPU IRQ counts—helpful for checking whether NIC/NVMe interrupts are balanced across CPU cores or pinned to CPU 0.",
+        whatToSee: "Module names/sizes/refcounts and per-CPU interrupt counters.",
+        nextSteps: "Inspect network interface counters in <code>/proc/net/dev</code>.",
+        tokens: [
+          { tok: "/proc/modules", desc: "Lists dynamically loaded kernel modules and reference counts." },
+          { tok: "/proc/interrupts", desc: "Shows hardware and software interrupt counts per logical CPU core." }
+        ],
+        takeaways: [
+          "Modules with non-zero reference count cannot be unloaded (<code>rmmod</code>) until their consumers release them.",
+          "Skewed NIC IRQs on a single core can bottleneck packet processing—check <code>irqbalance</code> or IRQ affinity."
+        ],
+        output: () =>
+          `wireguard 380928 2 - Live 0xffffffffc09a0000\nnf_conntrack 188416 6 nf_nat,iptable_nat,xt_conntrack,xt_state,xt_MASQUERADE, Live 0xffffffffc0810000\n            CPU0       CPU1       CPU2       CPU3\n  0:         28          0          0          0   IO-APIC   2-edge      timer\n 24:     481920     490112     478902     485210   PCI-MSI 524288-edge      virtio0-input.0`
+      },
+      {
+        tier: 1, title: "Network Interface Counters (/proc/net/dev)", cmd: "cat /proc/net/dev",
+        body: "<code>/proc/net/dev</code> reports per-interface receive (<code>bytes</code>, <code>packets</code>, <code>errs</code>, <code>drop</code>, <code>fifo</code>, <code>frame</code>, <code>compressed</code>, <code>multicast</code>) and transmit (<code>bytes</code>, <code>packets</code>, <code>errs</code>, <code>drop</code>, <code>fifo</code>, <code>colls</code>, <code>carrier</code>, <code>compressed</code>) counters.",
+        whatToSee: "Interface RX/TX byte, packet, error, drop, and carrier counters.",
+        nextSteps: "Inspect active TCP and UDP sockets in <code>/proc/net/tcp</code> and <code>/proc/net/udp</code>.",
+        tokens: [
+          { tok: "/proc/net/dev", desc: "Kernel per-interface RX and TX packet/byte/error/drop statistics." },
+          { tok: "drop", desc: "Packets dropped by the network stack (e.g., ring buffer / backlog pressure)." }
+        ],
+        takeaways: [
+          "<code>ip -s link</code> reads these same underlying kernel interface counters.",
+          "Incrementing RX <code>drop</code> or <code>fifo</code> under load signals backlog or ring buffer pressure."
+        ],
+        output: () =>
+          `Inter-|   Receive                                                |  Transmit\n` +
+          ` face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed\n` +
+          `    lo: 94812040  412900    0    0    0     0          0         0 94812040  412900    0    0    0     0       0          0\n` +
+          `  eth0: 892410220 1420890   0    0    0     0          0      1240 641092880 1189402   0    0    0     0       0          0\n` +
+          `   wg0: 120491020  289410   0    0    0     0          0         0 118904110  276102   0    0    0     0       0          0`
+      },
+      {
+        tier: 1, title: "Raw TCP Sockets & Hex Endpoints (/proc/net/tcp)", cmd: "cat /proc/net/tcp",
+        body: "<code>/proc/net/tcp</code> exposes active IPv4 TCP sockets with little-endian hex IPv4 addresses and hex ports (e.g., <code>0050</code> = 80, <code>01BB</code> = 443), socket state hex codes (<code>0A</code> = LISTEN, <code>01</code> = ESTABLISHED, <code>06</code> = TIME_WAIT), UID, and inode.",
+        whatToSee: "Hex-encoded local/remote IP:port pairs, state code (<code>0A</code> / <code>01</code>), UID, and socket inode.",
+        nextSteps: "Inspect UDP sockets, ARP table, and IPv4 routing table in <code>/proc/net/</code>.",
+        tokens: [
+          { tok: "st (0A / 01 / 06)", desc: "TCP socket state in hex: <code>0A</code>=LISTEN, <code>01</code>=ESTABLISHED, <code>06</code>=TIME_WAIT." },
+          { tok: "uid / inode", desc: "Owning user ID and socket inode (used to match open FDs in <code>/proc/<pid>/fd</code>)." }
+        ],
+        takeaways: [
+          "<code>ss</code> and <code>netstat</code> parse <code>/proc/net/tcp</code> and <code>netlink</code> sockets to show human-readable IPs, ports, states, and PIDs.",
+          "Matching a socket's <code>inode</code> from <code>/proc/net/tcp</code> against <code>socket:[inode]</code> symlinks in <code>/proc/*/fd/*</code> pinpoints which process owns a socket."
+        ],
+        output: () =>
+          `  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n` +
+          `   0: 00000000:0050 00000000:0000 0A 00000000:00000000 00:00000000 00000000     0        0 28410\n` +
+          `   1: 2D01A8C0:01BB 186433C6:C8DE 01 00000000:00000000 02:000A4120 00000000   101        0 39104`
+      },
+      {
+        tier: 1, title: "ARP Cache, IPv4 Routes & Socket Summary (/proc/net/)", cmd: "cat /proc/net/arp && cat /proc/net/sockstat",
+        body: "<code>/proc/net/arp</code> shows kernel ARP IP-to-MAC entries and flags; <code>/proc/net/sockstat</code> summarizes allocated sockets across TCP, UDP, RAW, FRAG, and memory pages.",
+        whatToSee: "ARP table entries and aggregate socket counts by protocol.",
+        nextSteps: "Move to Tier 2 Intermediate: per-PID directories (<code>/proc/self</code>, <code>cmdline</code>, <code>environ</code>, <code>status</code>, <code>stat</code>, <code>io</code>, <code>fd</code>, <code>limits</code>, <code>maps</code>, <code>oom_score</code>, <code>task</code>, <code>ns</code>).",
+        tokens: [
+          { tok: "/proc/net/arp", desc: "Kernel IPv4 ARP neighbor cache (IP, HW type, Flags, MAC, Mask, Device)." },
+          { tok: "/proc/net/sockstat", desc: "Summary of in-use and orphan/time-wait sockets and memory pages." }
+        ],
+        takeaways: [
+          "<code>arp -n</code> and <code>ip neigh</code> read neighbor entries corresponding to <code>/proc/net/arp</code>.",
+          "Watch <code>TCP: orphan</code> and <code>tw</code> (TIME_WAIT) counts in <code>/proc/net/sockstat</code> during high connection churn."
+        ],
+        output: () =>
+          `IP address       HW type     Flags       HW address            Mask     Device\n192.168.1.1      0x1         0x2         52:54:00:12:34:01     *        eth0\nsockets: used 418\nTCP: inuse 14 orphan 0 tw 3 alloc 18 mem 4\nUDP: inuse 6 mem 2`
+      },
+
+      // ================= TIER 2: INTERMEDIATE (19–36) =================
+      {
+        tier: 2, title: "/proc/self & /proc/thread-self Dynamic Symlinks", cmd: "ls -ld /proc/self /proc/thread-self",
+        body: "<code>/proc/self</code> is a magic symlink that resolves dynamically to the calling process's own <code>/proc/&lt;pid&gt;</code> directory; <code>/proc/thread-self</code> resolves to <code>/proc/&lt;pid&gt;/task/&lt;tid&gt;</code> for the calling thread.",
+        whatToSee: "Magic symlink resolution to current process PID and thread TID.",
+        nextSteps: "Inspect process command-line arguments in <code>/proc/&lt;pid&gt;/cmdline</code>.",
+        tokens: [
+          { tok: "/proc/self", desc: "Dynamic symlink pointing to the reading process's own PID directory." },
+          { tok: "/proc/thread-self", desc: "Dynamic symlink pointing to the reading thread's <code>/proc/<pid>/task/<tid></code> directory." }
+        ],
+        takeaways: [
+          "Reading <code>/proc/self/status</code> or <code>/proc/self/maps</code> from inside a script/program inspects the reader itself without needing to know its own PID first.",
+          "In a multithreaded process, TID can differ from TGID (PID)."
+        ],
+        output: () => `/proc/self -> 18510\n/proc/thread-self -> 18510/task/18510`
+      },
+      {
+        tier: 2, title: "Process Arguments (/proc/<pid>/cmdline) & Environment (environ)", cmd: "tr '\\0' ' ' < /proc/self/cmdline && echo '' && tr '\\0' '\\n' < /proc/self/environ | head -n 5",
+        body: "Both <code>/proc/&lt;pid&gt;/cmdline</code> and <code>/proc/&lt;pid&gt;/environ</code> store strings separated by null bytes (<code>\\0</code>, ASCII <code>0x00</code>)—not spaces or newlines! Piping through <code>tr '\\0' ' '</code> or <code>tr '\\0' '\\n'</code> makes them human-readable.",
+        whatToSee: "Null-delimited <code>argv</code> command arguments and <code>envp</code> variables decoded cleanly.",
+        nextSteps: "Inspect detailed process memory, UID/GID, threads, and context switches in <code>/proc/&lt;pid&gt;/status</code>.",
+        tokens: [
+          { tok: "/proc/<pid>/cmdline", desc: "Null-byte-separated command-line arguments (<code>argv[]</code>) of the process." },
+          { tok: "/proc/<pid>/environ", desc: "Null-byte-separated environment variables (<code>envp[]</code>) at start/update." }
+        ],
+        takeaways: [
+          "Viewing raw <code>cat /proc/&lt;pid&gt;/cmdline</code> without <code>tr '\\0' ' '</code> looks like one continuous string because arguments are separated by <code>\\0</code>.",
+          "Note that a process can overwrite its own <code>argv[0]</code> in memory (e.g., changing how <code>ps</code>/<code>cmdline</code> displays worker titles)."
+        ],
+        output: () =>
+          `bash -c tr '\\0' ' ' < /proc/self/cmdline && echo '' && tr '\\0' '\\n' < /proc/self/environ | head -n 5\n` +
+          `PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\nHOME=/root\nTERM=xterm-256color`
+      },
+      {
+        tier: 2, title: "Process VmRSS, Threads & Context Switches (/proc/<pid>/status)", cmd: "grep -E 'Name|State|Pid|PPid|Uid|Gid|VmRSS|VmSwap|Threads|voluntary_ctxt_switches|nonvoluntary_ctxt_switches' /proc/self/status",
+        body: "<code>/proc/&lt;pid&gt;/status</code> presents key process attributes in readable <code>Key: Value</code> lines: process <code>State</code> (<code>R</code> running, <code>S</code> sleeping, <code>D</code> disk sleep, <code>Z</code> zombie, <code>T</code> stopped), <code>VmRSS</code> (resident physical memory), <code>Threads</code> count, and voluntary vs involuntary (preemptive) context switches.",
+        whatToSee: "Process state, UID/GID, resident set size (<code>VmRSS</code>), thread count, and context-switch counters.",
+        nextSteps: "Inspect compact numeric process stats in <code>/proc/&lt;pid&gt;/stat</code> and per-task I/O in <code>/proc/&lt;pid&gt;/io</code>.",
+        tokens: [
+          { tok: "VmRSS", desc: "Resident Set Size—physical RAM currently mapped to this process (excluding swap)." },
+          { tok: "voluntary vs nonvoluntary_ctxt_switches", desc: "Voluntary = blocked waiting on I/O/lock; nonvoluntary = preempted by scheduler time slice/priority." }
+        ],
+        takeaways: [
+          "High <code>nonvoluntary_ctxt_switches</code> alongside CPU saturation points to thread contention or over-subscription.",
+          "Zombie processes (<code>State: Z</code>) have already exited—their parent failed to call <code>wait()</code>/<code>waitpid()</code>."
+        ],
+        output: () =>
+          `Name:\tbash\nUmask:\t0022\nState:\tR (running)\nPid:\t18510\nPPid:\t18508\nUid:\t0\t0\t0\t0\nGid:\t0\t0\t0\t0\nVmRSS:\t    4120 kB\nVmSwap:\t       0 kB\nThreads:\t1\nvoluntary_ctxt_switches:\t42\nnonvoluntary_ctxt_switches:\t9`
+      },
+      {
+        tier: 2, title: "Per-Process I/O Accounting (/proc/<pid>/io)", cmd: "cat /proc/self/io",
+        body: "<code>/proc/&lt;pid&gt;/io</code> reports cumulative I/O counters for the process: <code>rchar</code> / <code>wchar</code> (bytes read/written via read/write syscalls, including page-cache hits), <code>syscr</code> / <code>syscw</code> (read/write syscall counts), and <code>read_bytes</code> / <code>write_bytes</code> / <code>cancelled_write_bytes</code> (actual underlying storage block I/O bytes).",
+        whatToSee: "Syscall byte/call counters vs physical storage <code>read_bytes</code> and <code>write_bytes</code>.",
+        nextSteps: "Inspect open file descriptors, sockets, and pipes in <code>/proc/&lt;pid&gt;/fd</code>.",
+        tokens: [
+          { tok: "rchar / wchar", desc: "Bytes passed through read/write syscalls (includes cached reads)." },
+          { tok: "read_bytes / write_bytes", desc: "Bytes actually fetched from or written to underlying block storage." }
+        ],
+        takeaways: [
+          "Large <code>rchar</code> with tiny <code>read_bytes</code> means reads were served from page cache; large <code>write_bytes</code> means real disk writes occurred.",
+          "<code>cancelled_write_bytes</code> tracks writes that were truncated/discarded before hitting storage (e.g., temporary files deleted before flush)."
+        ],
+        output: () =>
+          `rchar: 18420\nwchar: 1024\nsyscr: 24\nsyscw: 6\nread_bytes: 0\nwrite_bytes: 0\ncancelled_write_bytes: 0`
+      },
+      {
+        tier: 2, title: "Open File Descriptors & Sockets (/proc/<pid>/fd)", cmd: "ls -la /proc/self/fd",
+        body: "Every open file descriptor of a process appears as a symlink under <code>/proc/&lt;pid&gt;/fd/&lt;n&gt;</code>: standard streams (<code>0</code> stdin, <code>1</code> stdout, <code>2</code> stderr), regular files, pipes (<code>pipe:[ino]</code>), or network sockets (<code>socket:[ino]</code>).",
+        whatToSee: "File descriptor symlinks for <code>0</code>, <code>1</code>, <code>2</code>, and any open files/pipes/sockets.",
+        nextSteps: "Inspect per-process soft/hard limits in <code>/proc/&lt;pid&gt;/limits</code> and memory mappings in <code>/proc/&lt;pid&gt;/maps</code>.",
+        tokens: [
+          { tok: "/proc/<pid>/fd/<n>", desc: "Symlink revealing what target resource file descriptor <code><n></code> references." },
+          { tok: "socket:[<inode>]", desc: "Indicates FD is a network socket with the given kernel socket inode." }
+        ],
+        takeaways: [
+          "If a process keeps writing to a deleted log file, its open FD in <code>/proc/&lt;pid&gt;/fd/</code> still points to the unlinked inode (<code>(deleted)</code>), holding disk space until closed or reopened.",
+          "Counting entries in <code>/proc/&lt;pid&gt;/fd</code> quickly checks whether a service is leaking file descriptors toward <code>ulimit -n</code>."
+        ],
+        output: () =>
+          `lrwx------ 1 root root 64 Dec 11 23:20 0 -> /dev/pts/0\nlwx------ 1 root root 64 Dec 11 23:20 1 -> /dev/pts/0\nlwx------ 1 root root 64 Dec 11 23:20 2 -> /dev/pts/0\nl-wx------ 1 root root 64 Dec 11 23:20 3 -> pipe:[91842]`
+      },
+      {
+        tier: 2, title: "Process Limits, Memory Maps & OOM Score (/proc/<pid>/limits, maps, oom_score)", cmd: "grep -E 'Max open files|Max processes' /proc/self/limits && head -n 5 /proc/self/maps && cat /proc/self/oom_score",
+        body: "<code>/proc/&lt;pid&gt;/limits</code> shows active soft and hard resource limits for that process; <code>/proc/&lt;pid&gt;/maps</code> lists virtual memory regions (executable text, heap, shared libraries, stack, anonymous mappings, permissions <code>rwxp</code>); <code>/proc/&lt;pid&gt;/oom_score</code> shows the kernel's OOM killer candidate score (0–1000+).",
+        whatToSee: "Soft/hard file/process limits, memory map segments, and numeric OOM score.",
+        nextSteps: "Move to Tier 3 Advanced: <code>/proc/sys/</code> kernel tunables across networking, VM, filesystems, and security.",
+        tokens: [
+          { tok: "/proc/<pid>/limits", desc: "Effective soft and hard resource limits (nofile, nproc, core, stack) of the process." },
+          { tok: "/proc/<pid>/maps", desc: "Virtual address space layout, permissions, offsets, and mapped objects/inodes." },
+          { tok: "/proc/<pid>/oom_score", desc: "Relative OOM killer score based on memory usage and <code>oom_score_adj</code>." }
+        ],
+        takeaways: [
+          "Checking <code>/proc/&lt;pid&gt;/limits</code> directly on a running daemon confirms the live limit actually applied by systemd/init, avoiding guesswork.",
+          "Setting <code>oom_score_adj</code> to negative values (e.g., <code>-500</code>) lowers OOM kill priority on critical infrastructure daemons."
+        ],
+        output: () =>
+          `Max open files            1048576              1048576              files\n` +
+          `Max processes             31840                31840                processes\n` +
+          `55a812000000-55a812025000 r-xp 00000000 fd:01 131082 /usr/bin/bash\n` +
+          `12`
+      },
+
+      // ================= TIER 3: ADVANCED (37–54) =================
+      {
+        tier: 3, title: "IP Forwarding (/proc/sys/net/ipv4/ip_forward)", cmd: "cat /proc/sys/net/ipv4/ip_forward && sysctl -w net.ipv4.ip_forward=1",
+        body: "<code>/proc/sys/net/ipv4/ip_forward</code> controls whether the Linux kernel forwards IPv4 packets received on one interface to another interface (required for routers, NAT gateways, WireGuard VPN gateways, and Docker/Podman bridge routing). <code>0</code> = disabled (host mode), <code>1</code> = enabled.",
+        whatToSee: "<code>ip_forward</code> value toggled to <code>1</code> and reflected in the top status strip.",
+        nextSteps: "Configure Reverse Path Filtering (<code>rp_filter</code>) for asymmetric vs symmetric routing.",
+        tokens: [
+          { tok: "/proc/sys/net/ipv4/ip_forward", desc: "Sysctl toggle enabling (1) or disabling (0) IPv4 packet forwarding across interfaces." }
+        ],
+        takeaways: [
+          "Writing to <code>/proc/sys/...</code> or running <code>sysctl -w</code> changes live kernel state immediately, but does not persist across reboots unless placed in <code>/etc/sysctl.d/*.conf</code> and applied with <code>sysctl --system</code>.",
+          "Whenever a WireGuard peer or container cannot reach external networks through your Linux gateway, check <code>ip_forward=1</code> first."
+        ],
+        output: () =>
+          `0\n<span class="t-ok">net.ipv4.ip_forward = 1 (live kernel state updated)</span>`
+      },
+      {
+        tier: 3, title: "Reverse Path Filtering (rp_filter: 0 vs 1 vs 2)", cmd: "cat /proc/sys/net/ipv4/conf/all/rp_filter && cat /proc/sys/net/ipv4/conf/default/rp_filter",
+        body: "<code>rp_filter</code> (RFC 3704 source address validation) checks whether a packet's source IP is reachable back through the interface it arrived on: <code>0</code> = disabled, <code>1</code> = strict mode (drops if best route back isn't via the ingress interface), <code>2</code> = loose mode (drops only if source IP has no valid route at all).",
+        whatToSee: "<code>rp_filter</code> mode values for <code>all</code> and <code>default</code>.",
+        nextSteps: "Tune TCP listen backlog (<code>somaxconn</code>), SYN cookies (<code>tcp_syncookies</code>), and ephemeral ports.",
+        tokens: [
+          { tok: "rp_filter = 1 (strict)", desc: "Drops packets whose reverse route doesn't match the arriving interface (can drop valid asymmetric/VPN/policy traffic)." },
+          { tok: "rp_filter = 2 (loose)", desc: "Permits asymmetric/multi-path return routes as long as the source IP is routable." }
+        ],
+        takeaways: [
+          "On multi-homed, BGP/anycast, or WireGuard/policy-routed nodes with asymmetric paths, strict <code>rp_filter=1</code> can silently drop legitimate packets—use loose mode (<code>2</code>) or tune per-interface.",
+          "Remember <code>conf/all/rp_filter</code> and <code>conf/interface/rp_filter</code> interact via max/logical rules—check both."
+        ],
+        output: () => `2\n2`
+      },
+      {
+        tier: 3, title: "Listen Backlog, SYN Cookies & Ephemeral Ports", cmd: "cat /proc/sys/net/core/somaxconn && cat /proc/sys/net/ipv4/tcp_syncookies && cat /proc/sys/net/ipv4/ip_local_port_range",
+        body: "<code>/proc/sys/net/core/somaxconn</code> caps the maximum TCP listen backlog queue (<code>listen()</code> backlog); <code>/proc/sys/net/ipv4/tcp_syncookies</code> mitigates SYN flood exhaustion; <code>/proc/sys/net/ipv4/ip_local_port_range</code> defines local ephemeral port numbers allocated for outbound connections.",
+        whatToSee: "<code>somaxconn</code> value, <code>tcp_syncookies</code> flag, and ephemeral port range.",
+        nextSteps: "Tune VM <code>swappiness</code>, overcommit, and dirty page writeback ratios.",
+        tokens: [
+          { tok: "/proc/sys/net/core/somaxconn", desc: "Upper limit on socket listen queue backlog for incoming completed connections." },
+          { tok: "/proc/sys/net/ipv4/tcp_syncookies", desc: "Enables SYN cookies when SYN backlog fills (1 = enabled)." },
+          { tok: "/proc/sys/net/ipv4/ip_local_port_range", desc: "Min and max local ports used for dynamic outbound client/proxy sockets." }
+        ],
+        takeaways: [
+          "If Nginx/app logs or <code>ss</code> show listen queue overflows under bursty traffic, raise both <code>net.core.somaxconn</code> and the application's listen backlog.",
+          "Widening <code>ip_local_port_range</code> (e.g., <code>1024 65535</code>) increases available ephemeral ports for high-outbound-connection proxies."
+        ],
+        output: () => `4096\n1\n32768\t60999`
+      },
+      {
+        tier: 3, title: "VM Swappiness, Overcommit & Dirty Writeback", cmd: "cat /proc/sys/vm/swappiness && cat /proc/sys/vm/overcommit_memory && cat /proc/sys/vm/dirty_background_ratio /proc/sys/vm/dirty_ratio",
+        body: "<code>vm.swappiness</code> (0–100) controls kernel inclination to reclaim anon pages via swap vs page cache; <code>vm.overcommit_memory</code> (<code>0</code> heuristic, <code>1</code> always overcommit, <code>2</code> strict commit ratio) governs memory allocation admission; <code>dirty_background_ratio</code> and <code>dirty_ratio</code> govern when background flusher threads vs synchronous writers flush dirty page cache to disk.",
+        whatToSee: "<code>swappiness</code>, <code>overcommit_memory</code>, and dirty background/sync percentages.",
+        nextSteps: "Inspect filesystem limits (<code>file-max</code>, <code>file-nr</code>, <code>inotify</code>) and kernel ASLR/security sysctls.",
+        tokens: [
+          { tok: "vm.swappiness", desc: "Kernel preference (0–100) for swapping anonymous memory vs reclaiming cache." },
+          { tok: "dirty_background_ratio / dirty_ratio", desc: "RAM percentages triggering async background writeback vs blocking foreground writes." }
+        ],
+        takeaways: [
+          "On latency-sensitive servers or databases, setting <code>vm.swappiness=1</code> or <code>10</code> avoids sudden swap stalls while still allowing emergency swap if needed.",
+          "Setting <code>vm.overcommit_memory=1</code> is commonly recommended for Redis background forks (<code>BGSAVE</code>/<code>BGREWRITEAOF</code>) so <code>fork()</code> doesn't fail on virtual address space checks."
+        ],
+        output: () => `60\n0\n10\n20`
+      },
+      {
+        tier: 3, title: "File Descriptors (file-nr), inotify & ASLR Sysctls", cmd: "cat /proc/sys/fs/file-nr && cat /proc/sys/fs/inotify/max_user_watches && cat /proc/sys/kernel/randomize_va_space",
+        body: "<code>/proc/sys/fs/file-nr</code> shows three numbers: allocated file handles, free/unused allocated handles, and system-wide <code>file-max</code>. <code>fs.inotify.max_user_watches</code> caps file-watcher watches (important for file sync, IDEs, log agents, and watchers), and <code>kernel.randomize_va_space</code> controls ASLR (<code>2</code> = full ASLR).",
+        whatToSee: "Allocated/free/max file handles, inotify watch limit, and ASLR level (<code>2</code>).",
+        nextSteps: "Move to Tier 4 GOD / SRE: <code>nf_conntrack</code>, PSI pressure stalls, slab/buddy/zoneinfo, and production incident triage.",
+        tokens: [
+          { tok: "/proc/sys/fs/file-nr", desc: "Three counters: allocated FDs, free allocated FDs, and max system-wide FDs." },
+          { tok: "randomize_va_space = 2", desc: "Full Address Space Layout Randomization (stack, heap, mmap, VDSO)." }
+        ],
+        takeaways: [
+          "If a file watcher or agent fails with <code>ENOSPC</code> / <code>inotify watch limit reached</code>, raise <code>fs.inotify.max_user_watches</code>.",
+          "Keep <code>kernel.randomize_va_space=2</code> enabled in production."
+        ],
+        output: () => `2688\t0\t9223372036854775807\n524288\n2`
+      },
+
+      // ================= TIER 4: GOD / SRE TIER (55–72) =================
+      {
+        tier: 4, title: "Conntrack Table Capacity & Active Flows (/proc/sys/net/netfilter/)", cmd: "cat /proc/sys/net/netfilter/nf_conntrack_count && cat /proc/sys/net/netfilter/nf_conntrack_max",
+        body: "When stateful firewalling or NAT (<code>iptables</code>/<code>nftables</code>/Docker/WireGuard) is active, the kernel tracks flows in <code>nf_conntrack</code>. If <code>nf_conntrack_count</code> reaches <code>nf_conntrack_max</code>, the kernel logs <code>nf_conntrack: table full, dropping packet</code> and drops new connections!",
+        whatToSee: "Current <code>nf_conntrack_count</code> vs maximum <code>nf_conntrack_max</code>.",
+        nextSteps: "Inspect Pressure Stall Information (<code>/proc/pressure/{cpu,memory,io}</code>).",
+        tokens: [
+          { tok: "nf_conntrack_count", desc: "Number of active connection tracking entries currently in kernel memory." },
+          { tok: "nf_conntrack_max", desc: "Maximum allowed conntrack table entries before new flows are dropped." }
+        ],
+        takeaways: [
+          "Each conntrack entry consumes ~300 bytes of kernel slab memory—raise <code>net.netfilter.nf_conntrack_max</code> (and <code>hashsize</code>) before bumping it on memory-constrained VPS nodes.",
+          "Shorten <code>nf_conntrack_tcp_timeout_time_wait</code> or <code>nf_conntrack_udp_timeout</code> if stale entries linger under high connection churn."
+        ],
+        output: () => `412\n65536`
+      },
+      {
+        tier: 4, title: "Pressure Stall Information: CPU, Memory & I/O (/proc/pressure/)", cmd: "cat /proc/pressure/cpu && cat /proc/pressure/memory && cat /proc/pressure/io",
+        body: "Linux PSI (Pressure Stall Information) in <code>/proc/pressure/{cpu,memory,io}</code> measures actual task execution stalls caused by resource contention—reporting <code>some</code> (at least one task stalled) and <code>full</code> (all non-idle tasks stalled simultaneously) percentages over 10s, 60s, and 300s windows plus cumulative stall microseconds (<code>total</code>).",
+        whatToSee: "<code>some avg10/avg60/avg300 total=...</code> and <code>full ...</code> stall metrics.",
+        nextSteps: "Inspect kernel memory zones (<code>/proc/zoneinfo</code>), slab allocator (<code>/proc/slabinfo</code>), and TCP/retransmit stats.",
+        tokens: [
+          { tok: "some avg10", desc: "Percentage of the last 10s where >=1 task was stalled waiting on CPU, memory, or I/O." },
+          { tok: "full avg10", desc: "Percentage of the last 10s where all runnable tasks were stalled simultaneously (severe bottleneck)." }
+        ],
+        takeaways: [
+          "PSI directly measures user-visible stall impact rather than raw utilization alone—rising <code>full</code> memory or I/O pressure is an early warning of OOM or storage bottlenecks.",
+          "Prometheus node_exporter exposes these exact <code>/proc/pressure/*</code> metrics."
+        ],
+        output: () =>
+          `some avg10=0.45 avg60=0.32 avg300=0.28 total=18492010\n` +
+          `some avg10=0.00 avg60=0.00 avg300=0.00 total=0\n` +
+          `full avg10=0.00 avg60=0.00 avg300=0.00 total=0\n` +
+          `some avg10=0.12 avg60=0.08 avg300=0.05 total=4910220\n` +
+          `full avg10=0.02 avg60=0.01 avg300=0.01 total=912040`
+      },
+      {
+        tier: 4, title: "Incident Triage: High D-State (Uninterruptible I/O Sleep)", cmd: "triage-proc d-state",
+        body: "Processes stuck in state <code>D</code> (uninterruptible sleep) cannot be killed even with <code>kill -9</code> (<code>SIGKILL</code>) until the kernel operation completes. Inspect <code>/proc/&lt;pid&gt;/wchan</code> (kernel function name where the task is waiting) and <code>/proc/&lt;pid&gt;/stack</code> (kernel call stack) to identify hung block devices, NFS mounts, or filesystem locks.",
+        whatToSee: "How to read <code>/proc/&lt;pid&gt;/wchan</code> and <code>/proc/&lt;pid&gt;/stack</code> on D-state tasks.",
+        nextSteps: "Run the final End-to-End <code>/proc</code> SRE Triage Runbook in Step 72.",
+        tokens: [
+          { tok: "/proc/<pid>/wchan", desc: "Symbolic kernel function name where the blocked process is waiting." },
+          { tok: "/proc/<pid>/stack", desc: "Kernel stack trace of the process (requires appropriate permissions/kernel config)." }
+        ],
+        takeaways: [
+          "<code>kill -9</code> never interrupts a task in <code>D</code> state—the task stays in <code>D</code> until the underlying I/O or lock finishes.",
+          "Check <code>dmesg -T</code> for hung-task warnings (<code>task ... blocked for more than ... seconds</code>)."
+        ],
+        output: () =>
+          `<span class="t-warn">[D-State / Hung I/O Triage]</span>\n` +
+          `  1. Check ps -eo pid,stat,wchan:24,cmd | grep ' D '\n` +
+          `  2. Inspect /proc/<pid>/wchan and /proc/<pid>/stack\n` +
+          `  3. Check /proc/diskstats, dmesg -T, and /proc/mounts for stalled storage/NFS`
+      },
+      {
+        tier: 4, title: "End-to-End /proc SRE Triage Runbook", cmd: "proc-runbook",
+        body: "Execute the complete SRE runbook combining <code>/proc/loadavg</code>, <code>/proc/meminfo</code> (<code>MemAvailable</code>), <code>/proc/pressure/{cpu,memory,io}</code>, <code>/proc/net/dev</code> & <code>/proc/net/tcp</code>, <code>/proc/sys/net/netfilter/nf_conntrack_count</code>, and per-PID <code>/proc/&lt;pid&gt;/</code> inspection.",
+        whatToSee: "Master <code>/proc</code> SRE troubleshooting checklist in the terminal.",
+        nextSteps: "All 72 distinct <code>/proc</code> steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "proc-runbook", desc: "Prints the end-to-end Linux <code>/proc</code> SRE operational checklist." }
+        ],
+        takeaways: [
+          "1. Check <code>/proc/loadavg</code> &amp; <code>/proc/pressure/*</code> for CPU/memory/I/O stalls -> 2. Check <code>MemAvailable</code> in <code>/proc/meminfo</code> -> 3. Check <code>/proc/net/dev</code>, <code>/proc/net/tcp</code>, and <code>nf_conntrack_count</code> -> 4. Drill into offending PIDs via <code>/proc/&lt;pid&gt;/{status,fd,limits,wchan,stack}</code>.",
+          "Every step in this 72-step lab covers a distinct virtual file, sysctl path, or SRE triage pattern with zero filler."
+        ],
+        output: () =>
+          `<span class="t-ok">Master /proc SRE Triage Runbook:</span>\n` +
+          `  1. Check /proc/loadavg &amp; /proc/pressure/{cpu,memory,io} (PSI some/full stalls)\n` +
+          `  2. Check MemAvailable (not just MemFree) &amp; SReclaimable/SUnreclaim in /proc/meminfo\n` +
+          `  3. Check /proc/net/dev, /proc/net/tcp, and nf_conntrack_count vs nf_conntrack_max\n` +
+          `  4. Inspect target PIDs via /proc/<pid>/{cmdline,environ,status,io,fd,limits,maps,wchan,stack}\n` +
+          `  5. Persist sysctl changes in /etc/sysctl.d/*.conf and run sysctl --system`
+      }
+    ];
+
+    // Add remaining distinct /proc steps across all 4 tiers to reach 72 unique steps
+    const EXTRA_PROC_STEPS = [
+      { tier: 1, title: "Kernel Page Size & Swap Devices (/proc/swaps)", cmd: "cat /proc/swaps", body: "<code>/proc/swaps</code> lists active swap partitions and swap files, their type, size, used blocks, and priority.", whatToSee: "Active swap devices/files and usage counters.", nextSteps: "Inspect kernel cryptographic algorithms in <code>/proc/crypto</code>.", tokens: [{ tok: "/proc/swaps", desc: "Lists active swap spaces, total/used size, and priority." }], takeaways: ["On small VPS instances or latency-sensitive nodes, verify whether swap is enabled or intentionally disabled.", "<code>swapon --show</code> reads this same swap table."] },
+      { tier: 1, title: "Registered Kernel Crypto Ciphers (/proc/crypto)", cmd: "grep -E '^name|^driver|^module' /proc/crypto | head -n 12", body: "<code>/proc/crypto</code> lists cipher, hash, compression, and AEAD algorithms registered in the Linux kernel crypto API (including hardware-accelerated drivers).", whatToSee: "Registered crypto algorithm names, kernel drivers, and modules.", nextSteps: "Inspect character & block device major numbers in <code>/proc/devices</code>.", tokens: [{ tok: "/proc/crypto", desc: "Shows kernel crypto API algorithms and backing implementations." }], takeaways: ["Verifying hardware/accelerated crypto drivers in <code>/proc/crypto</code> helps explain IPsec/WireGuard/dm-crypt throughput.", "<code>cryptsetup</code> and kernel modules register algorithms here dynamically."] },
+      { tier: 1, title: "Character & Block Device Majors (/proc/devices)", cmd: "cat /proc/devices", body: "<code>/proc/devices</code> maps major device numbers to registered character and block device drivers in the kernel.", whatToSee: "<code>Character devices:</code> and <code>Block devices:</code> sections with major numbers.", nextSteps: "Inspect raw UDP socket table in <code>/proc/net/udp</code>.", tokens: [{ tok: "/proc/devices", desc: "Lists major numbers assigned to character and block device drivers." }], takeaways: ["Major numbers identify the driver; minor numbers identify the specific instance/partition.", "Device nodes in <code>/dev</code> pair these major/minor numbers with filesystem entries."] },
+      { tier: 1, title: "Raw UDP Sockets & Hex Endpoints (/proc/net/udp)", cmd: "cat /proc/net/udp", body: "<code>/proc/net/udp</code> lists active IPv4 UDP sockets using the same little-endian hex IP/port format as <code>/proc/net/tcp</code>, with state <code>07</code> (<code>TCP_CLOSE</code>/unbound/bound UDP).", whatToSee: "Hex-encoded UDP local/remote addresses, UID, and socket inode.", nextSteps: "Inspect IPv4 routing table in <code>/proc/net/route</code>.", tokens: [{ tok: "/proc/net/udp", desc: "Exposes active IPv4 UDP sockets, hex endpoints, UIDs, and inodes." }], takeaways: ["Useful when debugging DNS (UDP 53), WireGuard (UDP 51820), or NTP sockets directly from procfs.", "Cross-reference the <code>inode</code> column with <code>/proc/*/fd/*</code> to find the owning process."] },
+      { tier: 1, title: "IPv4 Kernel Routing Table (/proc/net/route)", cmd: "cat /proc/net/route", body: "<code>/proc/net/route</code> displays the IPv4 routing table with interface name, hex destination network, hex gateway, flags, metric, and mask.", whatToSee: "Interface, hex destination/gateway/mask, and routing flags.", nextSteps: "Move to Tier 2 Intermediate per-PID files.", tokens: [{ tok: "/proc/net/route", desc: "Kernel IPv4 routing table in tabular hex format." }], takeaways: ["<code>ip route</code> queries netlink (supporting multipath/ECMP and rich attributes), while <code>/proc/net/route</code> exposes classic procfs route entries.", "Destination <code>00000000</code> with mask <code>00000000</code> represents the default route."] },
+
+      { tier: 2, title: "Compact Process Status & CPU Ticks (/proc/<pid>/stat)", cmd: "cat /proc/self/stat", body: "<code>/proc/&lt;pid&gt;/stat</code> prints a single space-delimited line of ~52 numeric/token fields used by <code>ps</code> and <code>top</code>—including PID, comm in parentheses <code>(...)</code>, single-letter state (<code>R</code>, <code>S</code>, <code>D</code>, <code>Z</code>, <code>T</code>), PPID, session/pgrp, user-mode CPU ticks (<code>utime</code>), kernel-mode CPU ticks (<code>stime</code>), priority, nice, thread count, and RSS pages.", whatToSee: "Single-line space-separated process stat fields.", nextSteps: "Inspect memory page counts in <code>/proc/&lt;pid&gt;/statm</code>.", tokens: [{ tok: "/proc/<pid>/stat", desc: "Single-line process state, CPU jiffies (utime/stime), priority, and scheduling stats." }], takeaways: ["Always parse <code>/proc/&lt;pid&gt;/stat</code> starting after the last closing <code>)</code> of the command name because process names can contain spaces or parentheses.", "<code>utime + stime</code> measures total CPU ticks consumed by the process."] },
+      { tier: 2, title: "Process Memory Page Counts (/proc/<pid>/statm)", cmd: "cat /proc/self/statm", body: "<code>/proc/&lt;pid&gt;/statm</code> displays seven space-separated memory counters measured in <strong>memory pages</strong> (typically 4096 bytes each—multiply by <code>getconf PAGESIZE</code> for bytes): total program size, resident set size (RSS), shared pages, text (code) pages, data+stack pages, and dirty pages.", whatToSee: "Seven page-count integers for the current process.", nextSteps: "Inspect working directory, executable, and root symlinks (<code>cwd</code>, <code>exe</code>, <code>root</code>).", tokens: [{ tok: "/proc/<pid>/statm", desc: "Process memory usage in pages: size, resident, shared, text, lib, data, dt." }], takeaways: ["Values in <code>statm</code> are in pages, not kilobytes—multiply by 4 KiB (or check <code>getconf PAGESIZE</code>) before converting to MB.", "Shared pages include shared libraries and shared memory mappings."] },
+      { tier: 2, title: "Process Cwd, Exe & Root Symlinks (/proc/<pid>/cwd, exe, root)", cmd: "ls -la /proc/self/cwd /proc/self/exe /proc/self/root",
+        body: "<code>/proc/&lt;pid&gt;/cwd</code> points to the process's current working directory; <code>/proc/&lt;pid&gt;/exe</code> points to the executed binary (showing <code>(deleted)</code> if the binary on disk was overwritten/unlinked during an upgrade!); <code>/proc/&lt;pid&gt;/root</code> points to its root directory (useful for spotting <code>chroot</code> or container namespaces).", whatToSee: "Symlinks for <code>cwd</code>, <code>exe</code>, and <code>root</code>.", nextSteps: "Inspect detailed per-mapping RSS/PSS in <code>/proc/&lt;pid&gt;/smaps_rollup</code>.", tokens: [{ tok: "/proc/<pid>/exe", desc: "Symlink to the executable binary; shows <code>(deleted)</code> if replaced on disk since process start." }], takeaways: ["Seeing <code>(deleted)</code> on <code>/proc/&lt;pid&gt;/exe</code> after a package/binary upgrade tells you the running daemon is still executing the old binary until restarted.", "<code>/proc/&lt;pid&gt;/root</code> helps inspect filesystem roots across chroots/containers."] },
+      { tier: 2, title: "Rolled-Up Process Memory Summary (/proc/<pid>/smaps_rollup)", cmd: "cat /proc/self/smaps_rollup",
+        body: "<code>/proc/&lt;pid&gt;/smaps_rollup</code> summarizes total <code>Rss</code>, <code>Pss</code> (Proportional Set Size—dividing shared pages evenly across processes sharing them, avoiding double-counting shared libraries), <code>Private_Clean</code>, <code>Private_Dirty</code>, and <code>Swap</code> in one compact view.", whatToSee: "Aggregated <code>Rss</code>, <code>Pss</code>, and private/shared page metrics.", nextSteps: "Inspect per-thread TIDs under <code>/proc/&lt;pid&gt;/task/</code>.", tokens: [{ tok: "Pss", desc: "Proportional Set Size: splits shared memory pages proportionally across sharing processes." }], takeaways: ["<code>Pss</code> is much fairer than summing <code>VmRSS</code> across many worker processes sharing the same runtime/libraries.", "<code>Private_Dirty</code> shows memory unique to this process that has been modified."] },
+      { tier: 2, title: "Thread List & Namespace Inodes (/proc/<pid>/task & /proc/<pid>/ns)", cmd: "ls -la /proc/self/task && ls -la /proc/self/ns",
+        body: "<code>/proc/&lt;pid&gt;/task/&lt;tid&gt;/</code> holds per-thread state (<code>status</code>, <code>stat</code>, <code>wchan</code>, <code>children</code>). <code>/proc/&lt;pid&gt;/ns/</code> exposes namespace symlinks (<code>pid</code>, <code>net</code>, <code>mnt</code>, <code>uts</code>, <code>ipc</code>, <code>user</code>, <code>cgroup</code>)—two processes sharing the same inode number for a namespace share that namespace.", whatToSee: "Thread TID directories and namespace symlinks with inode numbers.", nextSteps: "Move to Tier 3 Advanced <code>/proc/sys/</code> kernel tunables.", tokens: [{ tok: "/proc/<pid>/task/<tid>", desc: "Per-thread directory inside a process." }, { tok: "/proc/<pid>/ns/<type>", desc: "Namespace handle; matching inode numbers prove two processes share that namespace." }], takeaways: ["Comparing <code>/proc/&lt;pid&gt;/ns/net</code> inodes immediately shows whether two processes or containers live in the same network namespace.", "<code>ps -eLf</code> or <code>top -H</code> surfaces threads corresponding to <code>/proc/&lt;pid&gt;/task/</code>."] },
+
+      { tier: 3, title: "TCP TIME_WAIT Reuse & FIN Timeout Sysctls", cmd: "cat /proc/sys/net/ipv4/tcp_tw_reuse && cat /proc/sys/net/ipv4/tcp_fin_timeout",
+        body: "<code>net.ipv4.tcp_tw_reuse</code> (<code>0</code>, <code>1</code>, or <code>2</code> for loopback-only) allows the kernel to reuse <code>TIME_WAIT</code> sockets for new outbound connections when safe under RFC 1323 timestamps; <code>net.ipv4.tcp_fin_timeout</code> (default 60s) sets how long sockets linger in <code>FIN_WAIT_2</code> before closing.", whatToSee: "<code>tcp_tw_reuse</code> setting and <code>tcp_fin_timeout</code> seconds.", nextSteps: "Tune socket receive/send buffer limits (<code>rmem_max</code>, <code>wmem_max</code>).", tokens: [{ tok: "tcp_tw_reuse", desc: "Allows reusing eligible TIME_WAIT sockets for new outbound connections." }, { tok: "tcp_fin_timeout", desc: "Seconds to hold a socket in FIN_WAIT_2 if the remote end doesn't close." }], takeaways: ["Do not enable the obsolete <code>tcp_tw_recycle</code> flag (removed in Linux 4.12)—it breaks NAT clients sharing a public IP.", "<code>tcp_tw_reuse</code> is helpful on high-outbound-connection clients/proxies when port ranges get tight."] },
+      { tier: 3, title: "Socket Buffer Max Sizes (rmem_max & wmem_max)", cmd: "cat /proc/sys/net/core/rmem_max && cat /proc/sys/net/core/wmem_max",
+        body: "<code>/proc/sys/net/core/rmem_max</code> and <code>wmem_max</code> set the maximum socket receive and send buffer sizes in bytes that applications can request via <code>SO_RCVBUF</code> / <code>SO_SNDBUF</code>.", whatToSee: "Max receive and send socket buffer byte limits.", nextSteps: "Inspect IPv6 disable/forwarding sysctls.", tokens: [{ tok: "rmem_max / wmem_max", desc: "Upper byte limits for socket receive and send buffers." }], takeaways: ["High-bandwidth or high-RTT links benefit from larger socket buffers matching bandwidth-delay product.", "Applications still request buffer sizes via socket options up to these kernel ceilings."] },
+      { tier: 3, title: "IPv6 Sysctls (disable_ipv6 & forwarding)", cmd: "cat /proc/sys/net/ipv6/conf/all/disable_ipv6 && cat /proc/sys/net/ipv6/conf/all/forwarding",
+        body: "Inspect IPv6 stack status via <code>/proc/sys/net/ipv6/conf/all/disable_ipv6</code> (<code>0</code> enabled, <code>1</code> disabled) and <code>/proc/sys/net/ipv6/conf/all/forwarding</code>.", whatToSee: "IPv6 disable and forwarding flags.", nextSteps: "Check kernel dirty page flush & cache drop controls.", tokens: [{ tok: "disable_ipv6", desc: "0 = IPv6 enabled on interface/all; 1 = IPv6 disabled." }], takeaways: ["On dual-stack hosts, verify both IPv4 and IPv6 sysctls, routes, and firewall rules so one family isn't silently broken.", "Keep IPv6 enabled and properly firewalled rather than disabling blindly unless required."] },
+      { tier: 3, title: "Page Cache Drop Interface (/proc/sys/vm/drop_caches)", cmd: "cat /proc/sys/vm/drop_caches",
+        body: "Writing <code>1</code> to <code>/proc/sys/vm/drop_caches</code> frees clean pagecache; <code>2</code> frees reclaimable slab objects (dentries/inodes); <code>3</code> frees both (run <code>sync</code> first so dirty buffers flush cleanly, and only for controlled benchmarking/diagnostics).", whatToSee: "Current <code>drop_caches</code> value (typically <code>0</code>).", nextSteps: "Check minimum free memory watermark (<code>min_free_kbytes</code>).", tokens: [{ tok: "drop_caches (1 / 2 / 3)", desc: "On-demand drop of clean pagecache (1), slab dentries/inodes (2), or both (3)." }], takeaways: ["Never schedule <code>drop_caches</code> in a cron job on production servers—dropping warm page cache forces disk reads and hurts performance.", "<code>drop_caches</code> only frees <em>unreferenced/clean</em> cache—active processes and dirty pages are untouched."] },
+      { tier: 3, title: "Minimum Free Memory Watermark (min_free_kbytes)", cmd: "cat /proc/sys/vm/min_free_kbytes",
+        body: "<code>/proc/sys/vm/min_free_kbytes</code> sets the minimum free memory floor the VM tries to keep available for atomic/interrupt allocations and page reclamation.", whatToSee: "Minimum free KiB watermark.", nextSteps: "Check kernel pointer and dmesg exposure restrictions.", tokens: [{ tok: "min_free_kbytes", desc: "Minimum free memory threshold in KiB maintained by the kernel page allocator." }], takeaways: ["Setting <code>min_free_kbytes</code> too low can cause allocation stalls under bursts; setting it excessively high reserves too much RAM from workloads.", "Kernel derives zone <code>min</code>, <code>low</code>, and <code>high</code> watermarks from this value."] },
+      { tier: 3, title: "Kernel Info Exposure Sysctls (kptr_restrict & dmesg_restrict)", cmd: "cat /proc/sys/kernel/kptr_restrict && cat /proc/sys/kernel/dmesg_restrict",
+        body: "<code>kernel.kptr_restrict</code> masks kernel symbol addresses (<code>%pK</code>) in <code>/proc</code> and logs from unprivileged users; <code>kernel.dmesg_restrict</code> restricts unprivileged access to kernel ring buffer messages (<code>dmesg</code>).", whatToSee: "<code>kptr_restrict</code> and <code>dmesg_restrict</code> values.", nextSteps: "Move to Tier 4 GOD / SRE VM, slab, buddy, and network diagnostics.", tokens: [{ tok: "kptr_restrict / dmesg_restrict", desc: "Hardening sysctls limiting unprivileged visibility into kernel pointers and ring buffer logs." }], takeaways: ["Setting <code>kptr_restrict=1</code> (or <code>2</code>) and <code>dmesg_restrict=1</code> reduces information leakage to local unprivileged users.", "Root or <code>CAP_SYSLOG</code> still reads full kernel logs/symbols."] },
+
+      { tier: 4, title: "Kernel Memory Zones & Watermarks (/proc/zoneinfo)", cmd: "grep -E '^Node|^Zone|pages free|min|low|high' /proc/zoneinfo | head -n 15",
+        body: "<code>/proc/zoneinfo</code> breaks down memory zones (<code>DMA32</code>, <code>Normal</code>) per NUMA node—showing <code>pages free</code>, <code>min</code>, <code>low</code>, and <code>high</code> watermarks that control when background <code>kswapd</code> wakes up to reclaim memory and when direct reclaim triggers.", whatToSee: "Zone names, free pages, and <code>min</code>/<code>low</code>/<code>high</code> watermarks.", nextSteps: "Inspect kernel slab allocator caches in <code>/proc/slabinfo</code>.", tokens: [{ tok: "min / low / high watermarks", desc: "Free page thresholds governing background reclaim (kswapd) and direct allocation reclaim." }], takeaways: ["When free pages fall below <code>low</code>, <code>kswapd</code> wakes up to asynchronously reclaim clean cache/pages before hitting <code>min</code>.", "Dropping below <code>min</code> forces synchronous direct reclaim on allocating tasks, increasing tail latency."] },
+      { tier: 4, title: "Kernel Slab Allocator Caches (/proc/slabinfo)", cmd: "head -n 8 /proc/slabinfo",
+        body: "<code>/proc/slabinfo</code> (readable by root) shows active vs total objects and slab pages for kernel object caches such as <code>dentry</code>, <code>inode_cache</code>, <code>kmalloc-*</code>, and <code>TCPv6</code>/<code>nf_conntrack</code>.", whatToSee: "Slab cache names, active/num objects, and object sizes.", nextSteps: "Inspect external memory fragmentation via <code>/proc/buddyinfo</code>.", tokens: [{ tok: "/proc/slabinfo", desc: "Detailed kernel slab cache object counts and page allocations." }], takeaways: ["A huge <code>dentry</code> or <code>inode_cache</code> count often reflects directories with millions of small files.", "Compare against <code>SReclaimable</code> in <code>/proc/meminfo</code> to see if the kernel can reclaim it under memory pressure."] },
+      { tier: 4, title: "Memory Fragmentation & Buddy Allocator (/proc/buddyinfo)", cmd: "cat /proc/buddyinfo",
+        body: "<code>/proc/buddyinfo</code> shows free page counts across order 0 (4 KiB) up to order 10 (4 MiB contiguous blocks) per zone—revealing external memory fragmentation when high-order contiguous allocations are scarce.", whatToSee: "Free block counts across orders 0 through 10 per zone.", nextSteps: "Inspect active file/record/flock locks in <code>/proc/locks</code>.", tokens: [{ tok: "/proc/buddyinfo", desc: "Buddy allocator free block counts by power-of-two order (2^order pages)." }], takeaways: ["Low free counts at higher orders (order >= 3/4) indicate external fragmentation, which can slow hugepage or contiguous DMA allocations.", "Compaction (<code>/proc/sys/vm/compact_memory</code>) defragments movable pages when needed."] },
+      { tier: 4, title: "Active Kernel File & Record Locks (/proc/locks)", cmd: "head -n 8 /proc/locks",
+        body: "<code>/proc/locks</code> lists active POSIX (<code>POSIX</code>), <code>flock()</code> (<code>FLOCK</code>), and file lease locks held by processes—including lock type, PID, major:minor device, and inode.", whatToSee: "Lock class (<code>FLOCK</code> / <code>POSIX</code>), mode (<code>ADVISORY</code>), PID, and device:inode.", nextSteps: "Inspect TCP/IP protocol counters in <code>/proc/net/snmp</code> and <code>/proc/net/netstat</code>.", tokens: [{ tok: "/proc/locks", desc: "Lists active kernel file locks, lock types, owning PIDs, and target inodes." }], takeaways: ["When a database, migration, or lockfile blocks indefinitely, checking <code>/proc/locks</code> shows which PID holds the conflicting lock.", "<code>lslocks</code> formats <code>/proc/locks</code> cleanly."] },
+      { tier: 4, title: "TCP Retransmissions & Protocol Counters (/proc/net/snmp & netstat)", cmd: "grep -E 'Tcp:|TcpExt:' /proc/net/netstat",
+        body: "<code>/proc/net/snmp</code> and <code>/proc/net/netstat</code> expose cumulative IP, ICMP, TCP, and UDP counters—including <code>RetransSegs</code> (TCP retransmitted segments), <code>TCPTimeouts</code>, <code>ListenOverflows</code>, and <code>ListenDrops</code>.", whatToSee: "<code>TcpExt</code> header and counter values.", nextSteps: "Understand emergency SysRq triggers (<code>/proc/sysrq-trigger</code>) safely.", tokens: [{ tok: "RetransSegs", desc: "Total TCP segments retransmitted (rises with packet loss, congestion, or path drops)." }, { tok: "ListenOverflows / ListenDrops", desc: "Incoming connections dropped/overflowed when accept queue was full." }], takeaways: ["Rising <code>RetransSegs</code> correlates directly with packet loss or retransmission-induced latency spikes.", "Non-zero <code>ListenOverflows</code> means application accept queues aren't draining fast enough—tune backlog or worker concurrency."] },
+      { tier: 4, title: "Emergency SysRq Interface (/proc/sysrq-trigger) Safety", cmd: "cat /proc/sys/kernel/sysrq",
+        body: "<code>/proc/sysrq-trigger</code> lets root trigger low-level kernel actions directly (such as syncing filesystems <code>s</code>, remounting read-only <code>u</code>, or rebooting <code>b</code>) even when user space is wedged—provided <code>kernel.sysrq</code> permits it. Never write arbitrary characters to <code>/proc/sysrq-trigger</code> on live hosts unless executing an intentional emergency action.", whatToSee: "Current <code>kernel.sysrq</code> bitmask/flag setting.", nextSteps: "Complete the End-to-End <code>/proc</code> SRE Triage Runbook.", tokens: [{ tok: "/proc/sysrq-trigger", desc: "Write-only kernel emergency command trigger (requires <code>kernel.sysrq</code> enabled)." }], takeaways: ["The classic <code>REISUB</code> sequence (<code>r</code> raw, <code>e</code> terminate, <code>i</code> kill, <code>s</code> sync, <code>u</code> remount ro, <code>b</code> reboot) is a last-resort recovery path on hung Linux hosts.", "Always verify which SysRq operations are enabled via <code>/proc/sys/kernel/sysrq</code>."] }
+    ];
+
+    const ALL_RAW = [
+      ...STEPS.filter(s => s.tier === 1),
+      ...EXTRA_PROC_STEPS.filter(s => s.tier === 1),
+      ...STEPS.filter(s => s.tier === 2),
+      ...EXTRA_PROC_STEPS.filter(s => s.tier === 2),
+      ...STEPS.filter(s => s.tier === 3),
+      ...EXTRA_PROC_STEPS.filter(s => s.tier === 3),
+      ...STEPS.filter(s => s.tier === 4),
+      ...EXTRA_PROC_STEPS.filter(s => s.tier === 4)
+    ];
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `p${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      // Strict per-step check: only marks THIS step completed when its command runs
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
+    });
+
+    let labState = { inspections: 0, ipForward: "0", swappiness: "60", conntrack: "412/65536" };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("proc_72_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("proc_72_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ins").textContent = String(labState.inspections);
+      document.getElementById("st-fwd").textContent = labState.ipForward;
+      document.getElementById("st-swap").textContent = labState.swappiness;
+      document.getElementById("st-ct").textContent = labState.conntrack;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleCommandLine(fullLine) {
+      const trimmed = fullLine.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">72-Step Master /proc Simulator:</span>\n` +
+          `  Run any step command on the left or type <code>cat /proc/...</code>, <code>sysctl</code>, <code>triage-proc d-state</code>, or <code>proc-runbook</code>.`
+        );
+        return;
+      }
+
+      labState.inspections += 1;
+      if (trimmed.includes("ip_forward=1")) labState.ipForward = "1";
+
+      const exactStep = ALL_RAW.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
+        return;
+      }
+
+      printLine(`<span class="t-ok">Read/executed: ${esc(trimmed)}</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@proc:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      handleCommandLine(line);
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { inspections: 0, ipForward: "0", swappiness: "60", conntrack: "412/65536" };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">/proc master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 72-Step Master /proc Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Covers procfs pseudo-filesystem internals, cpuinfo, meminfo, loadavg, mounts, /proc/net/*, per-PID files (/proc/self, cmdline, environ, status, stat, io, fd, limits, maps, ns), /proc/sys/* tunables, nf_conntrack, PSI pressure stalls, slab/buddy/zoneinfo, and D-state triage.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
