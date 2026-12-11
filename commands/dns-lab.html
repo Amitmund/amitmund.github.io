@@ -115,6 +115,13 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .concept-card ul{margin:4px 0 0;padding-left:18px}
 .concept-card li{margin:4px 0}
 
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
 .rec-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
 .rec-tbl th,.rec-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .rec-tbl th{background:var(--pan);font-size:11px;text-transform:uppercase;color:var(--mut)}
@@ -223,7 +230,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 11</span>
+        <span id="prog-text">0 / 7</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
@@ -296,6 +303,13 @@ window.REF_DOCS = [];
       task: "Query authoritative NS (<code>dig @ns1.sretoolkit.com sretoolkit.com A</code>) and recursive resolver (<code>dig @1.1.1.1 sretoolkit.com A</code>).",
       sampleCmd: "dig @ns1.sretoolkit.com sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A",
       hint: "Run <code>dig @ns1.sretoolkit.com sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A</code>.",
+      tokens: [
+        { tok: "qr", desc: "Query (0) vs Response (1): 'qr' in dig header flags means this packet is a DNS response." },
+        { tok: "rd", desc: "Recursion Desired: the querying client asked the server to perform recursive resolution." },
+        { tok: "aa", desc: "Authoritative Answer: the responder is authoritative for the queried zone." },
+        { tok: "ra", desc: "Recursion Available: the server supports recursive queries." },
+        { tok: "NOERROR", desc: "RCODE 0: query succeeded without error (even if ANSWER count is 0)." }
+      ],
       concepts: [
         "Authoritative servers do not recurse for arbitrary internet domains; they answer for zones they host.",
         "Recursive resolvers cache negative responses (<code>NXDOMAIN</code> / <code>NODATA</code>) using the zone's <code>SOA</code> minimum/negative TTL."
@@ -315,6 +329,11 @@ window.REF_DOCS = [];
       task: "Query <code>A</code>, <code>AAAA</code>, and <code>CNAME</code> for <code>www.sretoolkit.com</code>.",
       sampleCmd: "dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 api.sretoolkit.com AAAA",
       hint: "Run <code>dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 api.sretoolkit.com AAAA</code>.",
+      tokens: [
+        { tok: "A / AAAA", desc: "Address records mapping a name to IPv4 (32-bit) or IPv6 (128-bit)." },
+        { tok: "CNAME", desc: "Canonical Name alias pointing to another domain name; cannot share a label with other types." },
+        { tok: "tc", desc: "Truncated (TC bit): response exceeded UDP buffer size and should be retried over TCP." }
+      ],
       concepts: [
         "Each hop in a <code>CNAME</code> chain adds lookup latency and is bounded by its own TTL.",
         "Cloud DNS providers offer proprietary ALIAS/ANAME flattening at the apex to simulate CNAME behavior without violating RFC rules."
@@ -334,6 +353,10 @@ window.REF_DOCS = [];
       task: "Query <code>NS</code> and <code>SOA</code> records for <code>sretoolkit.com</code>.",
       sampleCmd: "dig @1.1.1.1 sretoolkit.com NS && dig @ns1.sretoolkit.com sretoolkit.com SOA",
       hint: "Run <code>dig @1.1.1.1 sretoolkit.com NS && dig @ns1.sretoolkit.com sretoolkit.com SOA</code>.",
+      tokens: [
+        { tok: "NS", desc: "Name Server record delegating authority for a zone or subdomain." },
+        { tok: "SOA", desc: "Start of Authority record holding zone serial, primary NS, and refresh/retry/expire/negative TTL values." }
+      ],
       concepts: [
         "Increment the <code>SOA</code> serial whenever editing a zone so secondary name servers or zone syncs detect updates.",
         "Parent TLD servers hold glue/delegation <code>NS</code> records; mismatch between registrar <code>NS</code> and zone <code>NS</code> causes delegation issues."
@@ -353,6 +376,10 @@ window.REF_DOCS = [];
       task: "Query <code>MX</code> and <code>TXT</code> records for <code>sretoolkit.com</code> and <code>_dmarc.sretoolkit.com</code>.",
       sampleCmd: "dig @1.1.1.1 sretoolkit.com MX && dig @1.1.1.1 _dmarc.sretoolkit.com TXT",
       hint: "Run <code>dig @1.1.1.1 sretoolkit.com MX && dig @1.1.1.1 _dmarc.sretoolkit.com TXT</code>.",
+      tokens: [
+        { tok: "MX", desc: "Mail Exchange record with preference number (lower value = tried first)." },
+        { tok: "TXT", desc: "Text record used for SPF sender policy, DKIM keys, DMARC reporting, domain verification, and ACME DNS-01." }
+      ],
       concepts: [
         "<code>MX</code> targets must resolve to <code>A</code>/<code>AAAA</code> records—never point an <code>MX</code> directly to a <code>CNAME</code>.",
         "Multiple <code>TXT</code> records can exist on one name (for example, SPF plus site verification tokens)."
@@ -372,6 +399,11 @@ window.REF_DOCS = [];
       task: "Query <code>PTR</code> for <code>34.216.184.93.in-addr.arpa</code> and <code>CAA</code> for <code>sretoolkit.com</code>.",
       sampleCmd: "dig @1.1.1.1 34.216.184.93.in-addr.arpa PTR && dig @1.1.1.1 sretoolkit.com CAA",
       hint: "Run <code>dig @1.1.1.1 34.216.184.93.in-addr.arpa PTR && dig @1.1.1.1 sretoolkit.com CAA</code>.",
+      tokens: [
+        { tok: "PTR", desc: "Pointer record mapping an IP (in .in-addr.arpa or .ip6.arpa) back to a hostname." },
+        { tok: "SRV", desc: "Service record specifying priority, weight, port, and target hostname for a service/protocol." },
+        { tok: "CAA", desc: "Certification Authority Authorization record restricting which CAs may issue TLS certificates." }
+      ],
       concepts: [
         "IPv4 reverse names reverse the four octets before <code>.in-addr.arpa</code> (<code>dig -x 93.184.216.34</code> builds this automatically).",
         "If no <code>CAA</code> record exists, any public CA may issue; if <code>CAA</code> exists, only listed CAs (plus account/validation constraints) are permitted."
@@ -391,6 +423,11 @@ window.REF_DOCS = [];
       task: "Query a nonexistent subdomain (<code>missing.sretoolkit.com A</code>) and an absent record type (<code>sretoolkit.com SRV</code>).",
       sampleCmd: "dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV",
       hint: "Run <code>dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV</code>.",
+      tokens: [
+        { tok: "NXDOMAIN", desc: "Non-Existent Domain: the queried name does not exist in the zone." },
+        { tok: "NODATA", desc: "NOERROR with 0 answers: the name exists, but has no records of the requested type." },
+        { tok: "SERVFAIL", desc: "Server Failure: resolver could not complete/validate the query (e.g., upstream timeout or DNSSEC failure)." }
+      ],
       concepts: [
         "Confusing <code>NXDOMAIN</code> with <code>NODATA</code> is a classic debugging trap: if <code>A</code> is <code>NXDOMAIN</code>, the name doesn't exist; if <code>AAAA</code> is <code>NOERROR</code> with 0 answers, it simply has no IPv6 record.",
         "Lower TTL before a planned migration or failover, then raise TTL back afterward to reduce resolver load."
@@ -410,6 +447,11 @@ window.REF_DOCS = [];
       task: "Query DNSSEC records using <code>dig @1.1.1.1 sretoolkit.com +dnssec</code> and inspect <code>DNSKEY</code>.",
       sampleCmd: "dig @1.1.1.1 sretoolkit.com +dnssec && dig @ns1.sretoolkit.com sretoolkit.com DNSKEY",
       hint: "Run <code>dig @1.1.1.1 sretoolkit.com +dnssec && dig @ns1.sretoolkit.com sretoolkit.com DNSKEY</code>.",
+      tokens: [
+        { tok: "ad", desc: "Authenticated Data: validating resolver verified DNSSEC signatures along the chain of trust." },
+        { tok: "DNSKEY / DS / RRSIG", desc: "Zone public key, parent delegation hash, and cryptographic record signature." },
+        { tok: "DoT / DoH", desc: "DNS-over-TLS (TCP 853) / DNS-over-HTTPS (TCP 443): encrypts client-resolver transport, distinct from DNSSEC signing." }
+      ],
       concepts: [
         "<strong>DoT / DoH</strong> encrypts client-to-resolver traffic (TCP 853 / TCP 443); <strong>DNSSEC</strong> cryptographically authenticates the DNS data itself.",
         "If a signed zone's <code>RRSIG</code> expires or <code>DS</code> at the registrar mismatches <code>DNSKEY</code>, validating resolvers return <code>SERVFAIL</code>."
@@ -527,6 +569,10 @@ window.REF_DOCS = [];
     const isDone = completed.has(l.id);
     const pane = document.getElementById("lesson-pane");
 
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
     const matrixHtml = l.showMatrix ? `
       <div class="concept-card">
         <h4>DNS Record Types Comparison</h4>
@@ -561,6 +607,12 @@ window.REF_DOCS = [];
           <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
         </div>
       </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
 
       ${matrixHtml}
 
