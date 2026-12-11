@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive ss Lab — Beginner to GOD Level Socket Diagnostics</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:14px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:230px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js"></script>
+<div class="app">
+  <nav id="nav" aria-label="ss command lab lessons">
+    <div class="hdr">
+      <h1>ss lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 12</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux socket state">
+      <div class="stat-pill"><span>Listening</span><strong id="st-listen">4</strong></div>
+      <div class="stat-pill"><span>ESTAB</span><strong id="st-estab">2</strong></div>
+      <div class="stat-pill"><span>TIME-WAIT</span><strong id="st-tw">1</strong></div>
+      <div class="stat-pill"><span>CLOSE-WAIT</span><strong id="st-cw">1</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/sockets-lab (beginner -&gt; god ss sim)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@sock:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type ss command (e.g. ss -tulpn, ss -s, ss -ti, ss -tn state time-wait)...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = [];
+</script>
+<script src="md-docs.js"></script>
+
+<script>
+(function () {
+  const LESSONS = [
+    // --- BEGINNER ---
+    {
+      group: "1. Beginner: Sockets & Ports",
+      id: "k1",
+      title: "1. Listening Ports (-tulpn)",
+      badge: "Step 1",
+      heading: "Beginner: Inspect Listening TCP & UDP Sockets (ss -tulpn)",
+      body: "<code>ss</code> queries kernel socket diagnostics via netlink—much faster than parsing <code>/proc/net</code> like legacy <code>netstat</code>. <code>ss -tulpn</code> shows listening TCP and UDP sockets with process names/PIDs and numeric ports.",
+      whatToSee: "<code>Netid</code> (<code>tcp</code>/<code>udp</code>), <code>State</code> (<code>LISTEN</code>/<code>UNCONN</code>), <code>Local Address:Port</code>, and <code>users:((\"process\",pid=...))</code>.",
+      nextSteps: "Filter by protocol (<code>-t</code> TCP, <code>-u</code> UDP, <code>-x</code> Unix domain) or IPv4/IPv6 (<code>-4</code> / <code>-6</code>).",
+      task: "Run <code>ss -tulpn</code>.",
+      sampleCmd: "ss -tulpn",
+      hint: "Run <code>ss -tulpn</code>.",
+      tokens: [
+        { tok: "-t / -u / -l", desc: "<code>-t</code> TCP; <code>-u</code> UDP; <code>-l</code> listening sockets only." },
+        { tok: "-p / -n", desc: "<code>-p</code> shows process name/PID; <code>-n</code> keeps numeric ports/IPs instead of resolving names." },
+        { tok: "Recv-Q / Send-Q", desc: "In LISTEN, <code>Recv-Q</code> is pending accepted connections (capped by somaxconn) and <code>Send-Q</code> is listen backlog limit." }
+      ],
+      concepts: [
+        "Bound to <code>0.0.0.0:PORT</code> or <code>[::]:PORT</code> means all interfaces; <code>127.0.0.1:PORT</code> means localhost only.",
+        "UDP sockets in <code>ss -l</code> often show state <code>UNCONN</code> because UDP is connectionless."
+      ],
+      check: (state, lastCmd) => /ss\s+-\S*l/.test(lastCmd)
+    },
+    {
+      group: "1. Beginner: Sockets & Ports",
+      id: "k2",
+      title: "2. Socket Summary (ss -s)",
+      badge: "Step 2",
+      heading: "Beginner: Fast Socket Summary Statistics (ss -s)",
+      body: "Use <code>ss -s</code> for a high-level tally of TCP, UDP, RAW, and INET sockets along with established, closed, orphaned, and <code>timewait</code> counts.",
+      whatToSee: "Summary counts for <code>TCP</code> (<code>estab</code>, <code>closed</code>, <code>orphaned</code>, <code>timewait</code>) and transport totals.",
+      nextSteps: "Filter sockets by TCP connection state (<code>ESTAB</code>, <code>TIME-WAIT</code>, <code>CLOSE-WAIT</code>).",
+      task: "Run <code>ss -s</code>.",
+      sampleCmd: "ss -s",
+      hint: "Run <code>ss -s</code>.",
+      tokens: [
+        { tok: "ss -s", desc: "Prints summary socket counts without dumping every individual socket line." },
+        { tok: "timewait", desc: "Sockets in TIME_WAIT holding port pairs for 2*MSL after closing." }
+      ],
+      concepts: [
+        "A sudden spike in <code>timewait</code> or <code>orphaned</code> sockets signals high connection churn or unclosed descriptors.",
+        "<code>ss -s</code> is ideal as a first check on busy edge or proxy nodes."
+      ],
+      check: (state, lastCmd) => /ss\s+-\S*s/.test(lastCmd)
+    },
+
+    // --- INTERMEDIATE ---
+    {
+      group: "2. Intermediate: States & Filters",
+      id: "k3",
+      title: "3. State Filtering (ESTAB / TW)",
+      badge: "Step 3",
+      heading: "Intermediate: Filter by TCP State (state established / time-wait)",
+      body: "Use <code>ss -tn state &lt;STATE&gt;</code> to isolate specific TCP states such as <code>established</code>, <code>time-wait</code>, <code>close-wait</code>, or <code>syn-recv</code>.",
+      whatToSee: "Only sockets matching the requested state (e.g., <code>ESTAB</code> or <code>TIME-WAIT</code>).",
+      nextSteps: "Filter by port or IP expression (<code>dport = :443</code>, <code>dst &lt;ip&gt;</code>).",
+      task: "Run <code>ss -tn state established && ss -tn state time-wait</code>.",
+      sampleCmd: "ss -tn state established && ss -tn state time-wait",
+      hint: "Run <code>ss -tn state established && ss -tn state time-wait</code>.",
+      tokens: [
+        { tok: "state established", desc: "Filters TCP sockets in active ESTABLISHED state." },
+        { tok: "state time-wait", desc: "Filters sockets waiting out TIME-WAIT after active close." },
+        { tok: "CLOSE-WAIT", desc: "Peer closed its side, and local application has not yet called close() on the socket." }
+      ],
+      concepts: [
+        "Growing <code>CLOSE-WAIT</code> counts often point to a socket/connection leak in the application.",
+        "<code>ss -H</code> suppresses the header row when scripting."
+      ],
+      check: (state, lastCmd) => /state\s+(established|time-wait|close-wait)/.test(lastCmd)
+    },
+    {
+      group: "2. Intermediate: States & Filters",
+      id: "k4",
+      title: "4. Port & Address Filters",
+      badge: "Step 4",
+      heading: "Intermediate: Filter by Source/Destination Port & IP",
+      body: "Pass filter expressions to <code>ss</code>—such as <code>dport = :443</code>, <code>sport = :6379</code>, or <code>dst 10.200.0.1</code>—to pinpoint traffic to a specific service or peer.",
+      whatToSee: "Matching sockets filtered by destination/source port or peer IP.",
+      nextSteps: "Inspect TCP timers (<code>-o</code>), socket memory (<code>-m</code>), and extended inode/UID info (<code>-e</code>).",
+      task: "Run <code>ss -tnp 'dport = :443 or sport = :443'</code>.",
+      sampleCmd: "ss -tnp 'dport = :443 or sport = :443'",
+      hint: "Run <code>ss -tnp 'dport = :443 or sport = :443'</code>.",
+      tokens: [
+        { tok: "dport = :443", desc: "Matches sockets with destination port 443." },
+        { tok: "sport = :443", desc: "Matches sockets with source port 443." }
+      ],
+      concepts: [
+        "Quote filter expressions containing spaces or parentheses in shell commands.",
+        "Combining <code>-p</code> shows which PID owns each matching socket."
+      ],
+      check: (state, lastCmd) => /dport|sport|dst\b|src\b/.test(lastCmd)
+    },
+
+    // --- ADVANCED ---
+    {
+      group: "3. Advanced: Internals & Timers",
+      id: "k5",
+      title: "5. TCP Internals (-ti & -to)",
+      badge: "Step 5",
+      heading: "Advanced: Congestion Window, RTT & Retransmits (-ti / -to)",
+      body: "Use <code>-i</code> (<code>--info</code>) to inspect internal TCP metrics like congestion window (<code>cwnd</code>), round-trip time (<code>rtt</code>), and retransmissions, and <code>-o</code> (<code>--options</code>) for timer info.",
+      whatToSee: "TCP internal line showing <code>cwnd</code>, <code>rtt</code>, and retransmission/timer details.",
+      nextSteps: "Inspect socket memory (<code>-m</code>), extended UID/inode info (<code>-e</code>), and Unix domain sockets (<code>-x</code>).",
+      task: "Run <code>ss -tin && ss -ton</code>.",
+      sampleCmd: "ss -tin && ss -ton",
+      hint: "Run <code>ss -tin && ss -ton</code>.",
+      tokens: [
+        { tok: "-i (--info)", desc: "Shows internal TCP info such as cwnd, rtt, and retransmissions." },
+        { tok: "-o (--options)", desc: "Shows TCP timer information (retransmit, keepalive, timewait)." }
+      ],
+      concepts: [
+        "High <code>rtt</code> or frequent retransmissions on a link explain throughput drops even when bandwidth looks idle.",
+        "Use <code>ss -tiepmo</code> when doing deep socket-level diagnostics."
+      ],
+      check: (state, lastCmd) => /ss\s+-\S*[io]/.test(lastCmd)
+    },
+    {
+      group: "3. Advanced: Internals & Timers",
+      id: "k6",
+      title: "6. Extended (-e), Memory (-m) & Unix (-x)",
+      badge: "Step 6",
+      heading: "Advanced: UID/Inode (-e), Buffer Memory (-m) & Unix Sockets (-x)",
+      body: "Use <code>-e</code> for UID/inode/cookie, <code>-m</code> for socket memory allocation (<code>rmem_alloc</code>, <code>wmem_alloc</code>), and <code>-x</code> for Unix domain sockets (such as local sockets/daemons).",
+      whatToSee: "UID/inode metadata, memory usage fields, and Unix socket entries.",
+      nextSteps: "Move to GOD-level triage: queue backlogs (`Recv-Q` / `Send-Q`), IPv4/IPv6 (`-4` / `-6`), and incident runbooks.",
+      task: "Run <code>ss -tem && ss -xl</code>.",
+      sampleCmd: "ss -tem && ss -xl",
+      hint: "Run <code>ss -tem && ss -xl</code>.",
+      tokens: [
+        { tok: "-e (--extended)", desc: "Shows extended socket details including UID, inode, and socket cookie." },
+        { tok: "-m (--memory)", desc: "Shows socket memory usage." },
+        { tok: "-x (--unix)", desc: "Displays Unix domain sockets." }
+      ],
+      concepts: [
+        "Unix domain sockets avoid TCP/IP stack overhead for fast local inter-process communication.",
+        "Checking UID helps identify which service user owns a socket."
+      ],
+      check: (state, lastCmd) => /ss\s+-\S*[emx]/.test(lastCmd)
+    },
+
+    // --- GOD LEVEL ---
+    {
+      group: "4. GOD Level: SRE Queue & Latency Triage",
+      id: "k7",
+      title: "7. Recv-Q / Send-Q Bottlenecks",
+      badge: "Step 7",
+      heading: "GOD Level: Diagnosing Recv-Q & Send-Q Backlogs",
+      body: "Non-zero <code>Recv-Q</code> on an established connection means bytes arrived in the kernel socket buffer but the application hasn't read them yet (CPU/event-loop/lock stall). Non-zero <code>Send-Q</code> means bytes are queued/unacknowledged on the send path (network congestion, window stall, or slow peer).",
+      whatToSee: "Socket table with <code>Recv-Q</code> and <code>Send-Q</code> values highlighted.",
+      nextSteps: "Combine <code>-4</code>/<code>-6</code> filtering and incident checklists for rapid production triage.",
+      task: "Run <code>ss -tn state all</code> and inspect the <code>Recv-Q</code> and <code>Send-Q</code> columns.",
+      sampleCmd: "ss -tn state all",
+      hint: "Run <code>ss -tn state all</code>.",
+      tokens: [
+        { tok: "Recv-Q (non-LISTEN)", desc: "Bytes received by kernel not yet consumed by the application." },
+        { tok: "Send-Q (non-LISTEN)", desc: "Bytes sent/queued not yet acknowledged by the remote peer." }
+      ],
+      concepts: [
+        "High <code>Recv-Q</code> + healthy network points to application processing lag; high <code>Send-Q</code> points to egress/peer/congestion bottlenecks.",
+        "Pair <code>ss</code> with <code>ip</code> and <code>tcpdump</code> to confirm whether packets reach the host and socket."
+      ],
+      check: (state, lastCmd) => /ss\s+-\S*n/.test(lastCmd) && /state\s+all/.test(lastCmd)
+    }
+  ];
+
+  let activeLessonIdx = 0;
+  let completed = new Set();
+  let history = [];
+  let histIdx = -1;
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    localStorage.setItem("ss_lab_theme", t);
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+  setTheme(localStorage.getItem("ss_lab_theme") || "auto");
+
+  const termOut = document.getElementById("term-out");
+  const termInput = document.getElementById("term-input");
+  const submitBtn = document.getElementById("term-submit-btn");
+
+  function printLine(html) {
+    const div = document.createElement("div");
+    div.innerHTML = html;
+    termOut.appendChild(div);
+    termOut.scrollTop = termOut.scrollHeight;
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateStats() {
+    const pct = Math.round((completed.size / LESSONS.length) * 100);
+    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
+    document.getElementById("prog-fill").style.width = `${pct}%`;
+  }
+
+  function renderSidebar() {
+    const groups = [];
+    LESSONS.forEach((l, idx) => {
+      let g = groups.find(x => x.name === l.group);
+      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
+      g.items.push({ ...l, idx });
+    });
+
+    const navEl = document.getElementById("nav-groups");
+    navEl.innerHTML = groups.map(g => `
+      <h2>${g.name}</h2>
+      <div class="l">
+        ${g.items.map(item => {
+          const isDone = completed.has(item.id);
+          const isOn = item.idx === activeLessonIdx;
+          return `
+            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+              <span>${item.title}</span>
+              <span class="cnt">${isDone ? "✓" : item.badge}</span>
+            </button>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+
+    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeLessonIdx = Number(btn.dataset.idx);
+        renderSidebar();
+        renderLesson();
+      };
+    });
+  }
+
+  function renderLesson() {
+    const l = LESSONS[activeLessonIdx];
+    const isDone = completed.has(l.id);
+    const pane = document.getElementById("lesson-pane");
+
+    const tokensHtml = (l.tokens || []).map(t =>
+      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+    ).join("");
+
+    pane.innerHTML = `
+      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <h2>${l.heading}</h2>
+      <p>${l.body}</p>
+
+      <div class="path-box">
+        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+      </div>
+
+      <div class="task-box ${isDone ? "completed" : ""}">
+        <div class="task-hdr">
+          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+        </div>
+        <div style="font-size:13.5px">${l.task}</div>
+        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+        <div class="task-cmd">
+          <code>${esc(l.sampleCmd)}</code>
+          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+        </div>
+      </div>
+
+      ${tokensHtml ? `
+      <div class="concept-card">
+        <h4>Output Flags &amp; Tokens Explained</h4>
+        <div class="tok-grid">${tokensHtml}</div>
+      </div>` : ""}
+
+      <div class="concept-card">
+        <h4>SRE Key Takeaways</h4>
+        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-footer">
+        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.getElementById("hint-toggle").onclick = () => {
+      const hb = document.getElementById("hint-box");
+      hb.hidden = !hb.hidden;
+    };
+    document.getElementById("run-sample").onclick = () => {
+      executeLine(l.sampleCmd);
+    };
+    document.getElementById("prev-step").onclick = () => {
+      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+    };
+    document.getElementById("next-step").onclick = () => {
+      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+    };
+  }
+
+  const SOCKETS = [
+    { netid: "tcp", state: "LISTEN", rq: 0, sq: 128, loc: "0.0.0.0:22", peer: "0.0.0.0:*", proc: 'users:(("sshd",pid=812,fd=3))' },
+    { netid: "tcp", state: "LISTEN", rq: 0, sq: 511, loc: "0.0.0.0:443", peer: "0.0.0.0:*", proc: 'users:(("nginx",pid=1402,fd=6))' },
+    { netid: "tcp", state: "LISTEN", rq: 0, sq: 128, loc: "127.0.0.1:6379", peer: "0.0.0.0:*", proc: 'users:(("redis-server",pid=1620,fd=6))' },
+    { netid: "udp", state: "UNCONN", rq: 0, sq: 0, loc: "0.0.0.0:51820", peer: "0.0.0.0:*", proc: 'users:(("wireguard",pid=0,fd=0))' },
+    { netid: "tcp", state: "ESTAB", rq: 0, sq: 0, loc: "192.168.1.45:443", peer: "198.51.100.24:54112", proc: 'users:(("nginx",pid=1405,fd=11))' },
+    { netid: "tcp", state: "ESTAB", rq: 64, sq: 0, loc: "192.168.1.45:51204", peer: "10.200.0.1:443", proc: 'users:(("curl",pid=2290,fd=3))' },
+    { netid: "tcp", state: "TIME-WAIT", rq: 0, sq: 0, loc: "192.168.1.45:51190", peer: "198.51.100.24:443", proc: "" },
+    { netid: "tcp", state: "CLOSE-WAIT", rq: 0, sq: 0, loc: "192.168.1.45:443", peer: "198.51.100.88:49910", proc: 'users:(("app-worker",pid=1890,fd=9))' }
+  ];
+
+  function handleSingleCommand(raw) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+    if (trimmed === "help") {
+      printLine(
+        `<span class="t-info">Supported ss lab commands:</span>\n` +
+        `  ss [-t|-u|-x] [-l|-a] [-n] [-p] [-s] [-o] [-i] [-e] [-m] [-H]\n` +
+        `  ss -tn state established|time-wait|close-wait|all\n` +
+        `  ss -tnp 'dport = :443 or sport = :443' | clear | help`
+      );
+      return;
+    }
+
+    const parts = trimmed.split(/\s+/);
+    if (parts[0] !== "ss") {
+      printLine(`<span class="t-err">bash: ${esc(parts[0])}: command not found (try 'ss ...' or 'help')</span>`);
+      return;
+    }
+
+    const flags = parts.filter(p => p.startsWith("-") && !p.startsWith("--")).join("");
+    const hasF = ch => flags.includes(ch) || parts.some(p => p === `--${ch}`);
+    const noHeader = hasF("H");
+
+    if (flags.includes("s")) {
+      printLine(
+        `Total: 8\n` +
+        `TCP:   6 (estab 2, closed 1, orphaned 0, timewait 1)\n` +
+        `Transport Total  IP  IPv6\n` +
+        `RAW       0      0   0\n` +
+        `UDP       1      1   0\n` +
+        `TCP       6      6   0`
+      );
+      return;
+    }
+
+    if (flags.includes("x")) {
+      printLine(`Netid  State   Recv-Q  Send-Q  Local Address:Port      Peer Address:Port\nu_str  LISTEN  0       128     /run/systemd/journal/stdout 0  * 0`);
+      return;
+    }
+
+    let rows = [...SOCKETS];
+    if (flags.includes("t")) rows = rows.filter(r => r.netid === "tcp");
+    if (flags.includes("u")) rows = rows.filter(r => r.netid === "udp");
+
+    const stIdx = parts.findIndex(p => p.toLowerCase() === "state");
+    if (stIdx !== -1 && parts[stIdx + 1]) {
+      const want = parts[stIdx + 1].toUpperCase().replace("_", "-");
+      if (want !== "ALL") {
+        rows = rows.filter(r => r.state === want || (want === "ESTABLISHED" && r.state === "ESTAB"));
+      }
+    } else if (flags.includes("l")) {
+      rows = rows.filter(r => r.state === "LISTEN" || r.state === "UNCONN");
+    } else if (!flags.includes("a")) {
+      rows = rows.filter(r => r.state === "ESTAB" || r.state === "UNCONN");
+    }
+
+    const header = `Netid  State       Recv-Q  Send-Q  Local Address:Port         Peer Address:Port${flags.includes("p") ? "         Process" : ""}`;
+    const bodyLines = rows.map(r => {
+      const base = `${r.netid.padEnd(7)}<span class="t-ok">${r.state.padEnd(12)}</span>${String(r.rq).padEnd(8)}${String(r.sq).padEnd(8)}${r.loc.padEnd(27)}${r.peer.padEnd(25)}`;
+      const extraP = flags.includes("p") ? ` ${esc(r.proc)}` : "";
+      const extraI = flags.includes("i") ? `\n\t cubic wscale:7,7 rto:214 rtt:14.2/3.1 mss:1448 cwnd:10` : "";
+      const extraO = flags.includes("o") ? `\n\t timer:(keepalive,59sec,0)` : "";
+      const extraE = flags.includes("e") ? `\n\t uid:0 ino:48291 sk:1004` : "";
+      const extraM = flags.includes("m") ? `\n\t skmem:(r0,rb87380,t0,tb46080,f0,wt0,o0,bl0)` : "";
+      return `${base}${extraP}${extraI}${extraO}${extraE}${extraM}`;
+    });
+
+    printLine((noHeader ? bodyLines : [header, ...bodyLines]).join("\n") || `<span class="t-dim">(no matching sockets)</span>`);
+  }
+
+  function executeLine(raw) {
+    const line = raw.trim();
+    if (!line) return;
+    history.unshift(line);
+    histIdx = -1;
+
+    printLine(`<span class="t-prompt">root@sock:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+
+    line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
+
+    LESSONS.forEach(l => {
+      if (!completed.has(l.id) && l.check({}, line)) {
+        completed.add(l.id);
+        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
+      }
+    });
+
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  function submitCurrentInput() {
+    const val = termInput.value;
+    termInput.value = "";
+    executeLine(val);
+    termInput.focus();
+  }
+
+  submitBtn.onclick = submitCurrentInput;
+
+  termInput.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+    else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+    else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+    else if (ev.key === "Tab") { ev.preventDefault(); const v = termInput.value; const sample = LESSONS[activeLessonIdx].sampleCmd; if (sample.startsWith(v) && v.length > 0) termInput.value = sample; }
+  });
+
+  document.getElementById("term-wrap").addEventListener("click", ev => { if (!ev.target.closest("button")) termInput.focus(); });
+
+  document.getElementById("btn-help").onclick = () => executeLine("help");
+  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
+  document.getElementById("btn-reset-lab").onclick = () => {
+    completed.clear();
+    activeLessonIdx = 0;
+    termOut.innerHTML = "";
+    printLine(`<span class="t-info">ss command interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  };
+
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive Socket Statistics (ss) Lab!</span>`);
+  printLine(`<span class="t-dim">7 progressive steps covering ss -tulpn, ss -s, TCP state filtering (ESTAB / TIME-WAIT / CLOSE-WAIT), port filters, TCP internals (-i / -o), -e / -m / -x, and Recv-Q/Send-Q triage.</span>\n`);
+  updateStats();
+  renderSidebar();
+  renderLesson();
+})();
+</script>
+</body>
+</html>
