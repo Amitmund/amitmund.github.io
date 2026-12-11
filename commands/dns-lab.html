@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive DNS Lab — Records, Auth/Recursive, DNSSEC &amp; DoT/DoH</title>
+<title>Interactive DNS Lab — Beginner to GOD Level SRE</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,7 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:255px minmax(340px, 460px) 1fr;
+  grid-template-columns:265px minmax(350px, 475px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
@@ -55,11 +55,11 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 13px/1.3 system-ui;
+  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
 .lesson-pane{
@@ -122,9 +122,9 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 }
 .tok-item code{color:var(--acc);font-weight:700}
 
-.rec-tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
-.rec-tbl th,.rec-tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-.rec-tbl th{background:var(--pan);font-size:11px;text-transform:uppercase;color:var(--mut)}
+.rec-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
+.rec-tbl th,.rec-tbl td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.rec-tbl th{background:var(--pan);font-size:10.5px;text-transform:uppercase;color:var(--mut)}
 
 .nav-footer{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -151,7 +151,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
 }
 .stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
-.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+.stat-pill strong{font:700 12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
 
 .term-wrap{
   flex:1;display:flex;flex-direction:column;margin:12px;
@@ -230,7 +230,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 7</span>
+        <span id="prog-text">0 / 18</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
@@ -241,7 +241,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 
   <main class="work-pane" id="main">
     <div class="state-strip" aria-label="Simulated DNS state">
-      <div class="stat-pill"><span>Zone Records</span><strong id="st-records">15</strong></div>
+      <div class="stat-pill"><span>Zone Records</span><strong id="st-records">19</strong></div>
       <div class="stat-pill"><span>Resolver Cache</span><strong id="st-cache">0</strong></div>
       <div class="stat-pill"><span>Auth NS</span><strong id="st-auth">ns1.sretoolkit.com</strong></div>
       <div class="stat-pill"><span>Recursive NS</span><strong id="st-rec">1.1.1.1</strong></div>
@@ -251,7 +251,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">sre@ubuntu-lab:~/dns-lab (auth + recursive + dnssec sim)</span>
+          <span style="margin-left:6px">sre@ubuntu-lab:~/dns-lab (beginner -> god dns sim)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -262,7 +262,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-out" id="term-out"></div>
       <div class="term-in-row">
         <label for="term-input">sre@dns:~$</label>
-        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type dig / drill / host / nslookup command and tap Submit or Enter...">
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type dig / drill / host / nslookup / zone / cache and tap Submit or Enter...">
         <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
@@ -277,187 +277,448 @@ window.REF_DOCS = [];
 <script>
 (function () {
   const RECORD_MATRIX = [
-    { type: "A", diff: "Maps hostname -> 32-bit IPv4", use: "Web/API/SSH endpoints, ingress/LB IPs" },
-    { type: "AAAA", diff: "Maps hostname -> 128-bit IPv6", use: "Dual-stack or IPv6-only endpoints" },
-    { type: "CNAME", diff: "Canonical alias -> another domain name (no other types at same label)", use: "Subdomain aliases (www -> cdn/ingress target); cannot sit at zone apex" },
-    { type: "NS", diff: "Delegates zone/subdomain -> authoritative name servers", use: "Registrar delegation & sub-zone authority" },
-    { type: "SOA", diff: "Start of Authority (primary NS, admin RNAME, serial, refresh/retry/expire, min TTL)", use: "Zone metadata, transfer/cache floor, negative caching" },
-    { type: "MX", diff: "Mail exchangers + numeric priority (lower = preferred)", use: "Inbound SMTP routing for domain mail" },
-    { type: "TXT", diff: "Arbitrary text strings (up to 255-byte chunks)", use: "SPF, DKIM, DMARC, domain ownership & ACME DNS-01" },
-    { type: "PTR", diff: "Reverse mapping IP -> hostname (in-addr.arpa / ip6.arpa)", use: "Reverse DNS, mail PTR checks, log enrichment" },
-    { type: "SRV", diff: "Service + protocol + target host + port + priority/weight", use: "SIP, LDAP/Kerberos, XMPP, service discovery" },
-    { type: "CAA", diff: "Restricts which CAs may issue TLS certificates for domain", use: "Certificate issuance policy (letsencrypt.org, digicert.com, etc.)" },
-    { type: "DNSKEY / DS / RRSIG", diff: "Public signing keys, parent delegation hash, and cryptographic signatures", use: "DNSSEC chain of trust and tamper/forgery detection" }
+    { type: "A", diff: "Maps name -> 32-bit IPv4", use: "IPv4 web/API/edge/LB endpoints" },
+    { type: "AAAA", diff: "Maps name -> 128-bit IPv6", use: "IPv6 / dual-stack endpoints" },
+    { type: "CNAME", diff: "Alias -> target hostname (cannot coexist with other types at same name)", use: "Subdomain aliases; forbidden at bare zone apex" },
+    { type: "NS", diff: "Delegates zone/subdomain -> authoritative name servers", use: "Registrar & child-zone delegation" },
+    { type: "SOA", diff: "Primary NS, RNAME, serial, refresh/retry/expire, min/neg TTL", use: "Zone authority, serial sync & negative cache TTL" },
+    { type: "MX", diff: "Mail server + numeric priority (lower = higher priority)", use: "Inbound SMTP mail delivery" },
+    { type: "TXT", diff: "Text strings (255-char chunks)", use: "SPF, DKIM, DMARC, verification & ACME DNS-01" },
+    { type: "PTR", diff: "Reverse IP -> hostname (.in-addr.arpa / .ip6.arpa)", use: "Reverse DNS, SMTP checks, log enrichment" },
+    { type: "SRV", diff: "Priority, weight, port, target for _service._proto", use: "Service discovery & port/weight routing" },
+    { type: "CAA", diff: "Restricts allowed Certificate Authorities for domain", use: "TLS certificate issuance governance" },
+    { type: "DNSKEY / DS / RRSIG", diff: "Zone signing keys, parent delegation hash, record signatures", use: "DNSSEC chain of trust & integrity validation" }
   ];
 
   const LESSONS = [
+    // --- TIER 1: BEGINNER ---
     {
-      group: "1. Auth vs Recursive",
+      group: "1. Beginner: Core Concepts",
       id: "d1",
-      title: "1. Authoritative vs Recursive",
+      title: "1. Auth vs Recursive",
       badge: "Step 1",
-      heading: "Start Here: Authoritative DNS vs Recursive Resolver",
-      body: "<strong>Authoritative DNS</strong> holds the source-of-truth zone records and answers with the <code>aa</code> (Authoritative Answer) flag. A <strong>Recursive Resolver</strong> (like <code>1.1.1.1</code> or <code>8.8.8.8</code>) walks Root -> TLD -> Authoritative on the client's behalf, caches answers by TTL, and sets <code>ra</code> (Recursion Available).",
-      whatToSee: "On <code>@ns1.sretoolkit.com</code> (Auth): <code>flags: qr aa</code> and full configured TTL (e.g. <code>300</code>). On <code>@1.1.1.1</code> (Recursive): <code>flags: qr rd ra</code> and a counting-down cached TTL.",
-      nextSteps: "Query <code>A</code>, <code>AAAA</code>, and <code>CNAME</code> records and compare how aliases chain.",
+      heading: "Beginner: Authoritative DNS vs Recursive Resolver",
+      body: "<strong>Authoritative DNS</strong> holds the source-of-truth zone data and replies with <code>aa</code> (Authoritative Answer). A <strong>Recursive Resolver</strong> (such as <code>1.1.1.1</code> or <code>8.8.8.8</code>) walks Root -> TLD -> Authoritative for the client, caches responses according to TTL, and sets <code>ra</code> (Recursion Available).",
+      whatToSee: "On <code>@ns1.sretoolkit.com</code>: <code>flags: qr aa</code> and full configured TTL (<code>300</code>). On <code>@1.1.1.1</code>: <code>flags: qr rd ra</code> and cached TTL.",
+      nextSteps: "Compare <code>A</code> (IPv4) and <code>AAAA</code> (IPv6) address records.",
       task: "Query authoritative NS (<code>dig @ns1.sretoolkit.com sretoolkit.com A</code>) and recursive resolver (<code>dig @1.1.1.1 sretoolkit.com A</code>).",
       sampleCmd: "dig @ns1.sretoolkit.com sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A",
       hint: "Run <code>dig @ns1.sretoolkit.com sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A</code>.",
       tokens: [
-        { tok: "qr", desc: "Query (0) vs Response (1): 'qr' in dig header flags means this packet is a DNS response." },
-        { tok: "rd", desc: "Recursion Desired: the querying client asked the server to perform recursive resolution." },
-        { tok: "aa", desc: "Authoritative Answer: the responder is authoritative for the queried zone." },
-        { tok: "ra", desc: "Recursion Available: the server supports recursive queries." },
-        { tok: "NOERROR", desc: "RCODE 0: query succeeded without error (even if ANSWER count is 0)." }
+        { tok: "qr", desc: "Query (0) vs Response (1): 'qr' in dig output indicates a DNS response message." },
+        { tok: "rd", desc: "Recursion Desired: client requested recursive resolution from the resolver." },
+        { tok: "aa", desc: "Authoritative Answer: server is authoritative for the queried zone." },
+        { tok: "ra", desc: "Recursion Available: server supports recursive queries." }
       ],
       concepts: [
-        "Authoritative servers do not recurse for arbitrary internet domains; they answer for zones they host.",
-        "Recursive resolvers cache negative responses (<code>NXDOMAIN</code> / <code>NODATA</code>) using the zone's <code>SOA</code> minimum/negative TTL."
+        "Authoritative name servers answer for zones they host; recursive resolvers walk the hierarchy and cache results.",
+        "Always check both a recursive resolver and an authoritative NS when debugging DNS propagation."
       ],
       showMatrix: false,
       check: (state) => state.queriedAuth && state.queriedRecursive
     },
     {
-      group: "2. Address & Alias Records",
+      group: "1. Beginner: Core Concepts",
       id: "d2",
-      title: "2. A, AAAA & CNAME",
+      title: "2. A & AAAA (IPv4/IPv6)",
       badge: "Step 2",
-      heading: "Compare A, AAAA, and CNAME Records",
-      body: "<code>A</code> points to IPv4, <code>AAAA</code> points to IPv6, and <code>CNAME</code> points a name to another domain name (which then resolves to <code>A</code>/<code>AAAA</code>). Remember: RFC forbids a <code>CNAME</code> from coexisting with other record types at the exact same name—so you cannot put a standard <code>CNAME</code> at the apex (<code>example.com</code>) if <code>NS</code> or <code>MX</code> exists there.",
-      whatToSee: "<code>A</code> returns IPv4, <code>AAAA</code> returns IPv6, and <code>CNAME</code> on <code>www.sretoolkit.com</code> chains to <code>edge.sretoolkit.com</code> before resolving to an IP.",
-      nextSteps: "Inspect zone delegation (<code>NS</code>) and zone metadata (<code>SOA</code>).",
-      task: "Query <code>A</code>, <code>AAAA</code>, and <code>CNAME</code> for <code>www.sretoolkit.com</code>.",
-      sampleCmd: "dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 api.sretoolkit.com AAAA",
-      hint: "Run <code>dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 api.sretoolkit.com AAAA</code>.",
+      heading: "Beginner: IPv4 (A) & IPv6 (AAAA) Address Records",
+      body: "An <code>A</code> record maps a domain name to a 32-bit IPv4 address; an <code>AAAA</code> record maps a domain name to a 128-bit IPv6 address.",
+      whatToSee: "<code>A</code> returns IPv4 (<code>93.184.216.34</code>) and <code>AAAA</code> returns IPv6 (<code>2606:2800:220:1:248:1893:25c8:1946</code>).",
+      nextSteps: "Learn how <code>CNAME</code> aliases chain to target hostnames and why apex CNAMEs are disallowed by RFC.",
+      task: "Query <code>sretoolkit.com A</code> and <code>sretoolkit.com AAAA</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com A && dig @1.1.1.1 sretoolkit.com AAAA",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com A && dig @1.1.1.1 sretoolkit.com AAAA</code>.",
       tokens: [
-        { tok: "A / AAAA", desc: "Address records mapping a name to IPv4 (32-bit) or IPv6 (128-bit)." },
-        { tok: "CNAME", desc: "Canonical Name alias pointing to another domain name; cannot share a label with other types." },
-        { tok: "tc", desc: "Truncated (TC bit): response exceeded UDP buffer size and should be retried over TCP." }
+        { tok: "A", desc: "Address record mapping a hostname to an IPv4 address." },
+        { tok: "AAAA", desc: "IPv6 address record mapping a hostname to a 128-bit IPv6 address." },
+        { tok: "IN", desc: "Internet class (standard DNS class for public/private IP networking)." }
       ],
       concepts: [
-        "Each hop in a <code>CNAME</code> chain adds lookup latency and is bounded by its own TTL.",
-        "Cloud DNS providers offer proprietary ALIAS/ANAME flattening at the apex to simulate CNAME behavior without violating RFC rules."
+        "Dual-stack clients (Happy Eyeballs) may prefer <code>AAAA</code> or race IPv6 and IPv4—broken IPv6 routes cause visible timeouts if <code>AAAA</code> points to a dead IP.",
+        "Always verify both <code>A</code> and <code>AAAA</code> when onboarding a new edge or API endpoint."
       ],
       showMatrix: true,
-      check: (state) => state.queriedTypes.has("CNAME") && state.queriedTypes.has("AAAA")
+      check: (state) => state.queriedTypes.has("A") && state.queriedTypes.has("AAAA")
     },
     {
-      group: "2. Address & Alias Records",
+      group: "1. Beginner: Core Concepts",
       id: "d3",
-      title: "3. NS & SOA Records",
+      title: "3. CNAME & Apex Rules",
       badge: "Step 3",
-      heading: "Zone Delegation (NS) & Start of Authority (SOA)",
-      body: "<code>NS</code> records define which name servers are authoritative for a domain or delegated subdomain. Every zone has one <code>SOA</code> record containing primary NS, admin email (<code>.</code> replaces <code>@</code>), serial number, and refresh/retry/expire/negative-cache timers.",
-      whatToSee: "<code>NS</code> lists <code>ns1.sretoolkit.com</code> and <code>ns2.sretoolkit.com</code>; <code>SOA</code> shows serial <code>2026121001</code> and negative cache TTL.",
-      nextSteps: "Inspect mail routing (<code>MX</code>) and policy/verification records (<code>TXT</code>).",
-      task: "Query <code>NS</code> and <code>SOA</code> records for <code>sretoolkit.com</code>.",
+      heading: "Beginner: CNAME Aliases, Chains & Zone Apex Rules",
+      body: "A <code>CNAME</code> (Canonical Name) maps one name to another domain name (such as <code>www.sretoolkit.com</code> -> <code>edge.sretoolkit.com</code>), which then resolves to <code>A</code>/<code>AAAA</code>. RFC 1034/2181 forbids a <code>CNAME</code> from coexisting with other record types at the same label—meaning a standard <code>CNAME</code> cannot sit at the bare zone apex (<code>sretoolkit.com</code>) where <code>NS</code>/<code>SOA</code> exist.",
+      whatToSee: "<code>www.sretoolkit.com</code> returns <code>CNAME edge.sretoolkit.com.</code>, and <code>edge.sretoolkit.com</code> resolves to <code>198.51.100.10</code>.",
+      nextSteps: "Inspect <code>NS</code> delegation and <code>SOA</code> zone metadata.",
+      task: "Query <code>www.sretoolkit.com CNAME</code> and <code>edge.sretoolkit.com A</code>.",
+      sampleCmd: "dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 edge.sretoolkit.com A",
+      hint: "Run <code>dig @1.1.1.1 www.sretoolkit.com CNAME && dig @1.1.1.1 edge.sretoolkit.com A</code>.",
+      tokens: [
+        { tok: "CNAME", desc: "Canonical Name alias pointing to another domain name; cannot coexist with other records at the same name." },
+        { tok: "ALIAS / ANAME", desc: "Non-standard DNS flattening feature used by some providers at the zone apex to synthesize A/AAAA answers." }
+      ],
+      concepts: [
+        "Never point <code>MX</code> or <code>NS</code> targets directly at a <code>CNAME</code>.",
+        "Keep <code>CNAME</code> chains short (1–2 hops) to avoid extra round-trips and TTL bottlenecks."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("CNAME")
+    },
+    {
+      group: "1. Beginner: Core Concepts",
+      id: "d4",
+      title: "4. NS & SOA Records",
+      badge: "Step 4",
+      heading: "Beginner: NS Delegation & SOA Zone Parameters",
+      body: "<code>NS</code> records specify the authoritative name servers for a zone or delegated subdomain. The <code>SOA</code> (Start of Authority) record defines primary NS, responsible mailbox (<code>.</code> instead of <code>@</code>), serial number, and refresh/retry/expire/negative-cache timers.",
+      whatToSee: "<code>NS</code> returns <code>ns1.sretoolkit.com.</code> and <code>ns2.sretoolkit.com.</code>; <code>SOA</code> shows serial <code>2026121001</code>.",
+      nextSteps: "Move to Intermediate records: <code>MX</code> and <code>TXT</code> (SPF, DKIM, DMARC, ACME).",
+      task: "Query <code>sretoolkit.com NS</code> and <code>@ns1.sretoolkit.com sretoolkit.com SOA</code>.",
       sampleCmd: "dig @1.1.1.1 sretoolkit.com NS && dig @ns1.sretoolkit.com sretoolkit.com SOA",
       hint: "Run <code>dig @1.1.1.1 sretoolkit.com NS && dig @ns1.sretoolkit.com sretoolkit.com SOA</code>.",
       tokens: [
-        { tok: "NS", desc: "Name Server record delegating authority for a zone or subdomain." },
-        { tok: "SOA", desc: "Start of Authority record holding zone serial, primary NS, and refresh/retry/expire/negative TTL values." }
+        { tok: "NS", desc: "Name Server record declaring authoritative servers for a zone or subdomain." },
+        { tok: "SOA", desc: "Start of Authority record with serial, primary NS, and refresh/retry/expire/negative TTLs." }
       ],
       concepts: [
-        "Increment the <code>SOA</code> serial whenever editing a zone so secondary name servers or zone syncs detect updates.",
-        "Parent TLD servers hold glue/delegation <code>NS</code> records; mismatch between registrar <code>NS</code> and zone <code>NS</code> causes delegation issues."
+        "Bump the <code>SOA</code> serial on every zone change so secondary servers and zone pipelines recognize newer versions.",
+        "Parent TLD delegation <code>NS</code> must match the zone's authoritative <code>NS</code> set."
       ],
       showMatrix: false,
       check: (state) => state.queriedTypes.has("NS") && state.queriedTypes.has("SOA")
     },
+
+    // --- TIER 2: INTERMEDIATE ---
     {
-      group: "3. Mail, Policy & Reverse",
-      id: "d4",
-      title: "4. MX & TXT Records",
-      badge: "Step 4",
-      heading: "Mail Routing (MX) & Policy/Verification (TXT)",
-      body: "<code>MX</code> directs incoming email to mail servers using numeric priority (lower number = higher priority). <code>TXT</code> holds text policies and verification tokens—most notably <strong>SPF</strong>, <strong>DKIM</strong>, <strong>DMARC</strong> (<code>_dmarc.&lt;domain&gt;</code>), and ACME DNS-01 challenges (<code>_acme-challenge.&lt;domain&gt;</code>).",
-      whatToSee: "<code>MX</code> priority + mail host; <code>TXT</code> strings such as <code>v=spf1 ...</code> and <code>v=DMARC1 ...</code>.",
-      nextSteps: "Inspect reverse lookups (<code>PTR</code>), service discovery (<code>SRV</code>), and certificate authority policy (<code>CAA</code>).",
-      task: "Query <code>MX</code> and <code>TXT</code> records for <code>sretoolkit.com</code> and <code>_dmarc.sretoolkit.com</code>.",
-      sampleCmd: "dig @1.1.1.1 sretoolkit.com MX && dig @1.1.1.1 _dmarc.sretoolkit.com TXT",
-      hint: "Run <code>dig @1.1.1.1 sretoolkit.com MX && dig @1.1.1.1 _dmarc.sretoolkit.com TXT</code>.",
-      tokens: [
-        { tok: "MX", desc: "Mail Exchange record with preference number (lower value = tried first)." },
-        { tok: "TXT", desc: "Text record used for SPF sender policy, DKIM keys, DMARC reporting, domain verification, and ACME DNS-01." }
-      ],
-      concepts: [
-        "<code>MX</code> targets must resolve to <code>A</code>/<code>AAAA</code> records—never point an <code>MX</code> directly to a <code>CNAME</code>.",
-        "Multiple <code>TXT</code> records can exist on one name (for example, SPF plus site verification tokens)."
-      ],
-      showMatrix: false,
-      check: (state) => state.queriedTypes.has("MX") && state.queriedTypes.has("TXT")
-    },
-    {
-      group: "3. Mail, Policy & Reverse",
+      group: "2. Intermediate: Mail & Policies",
       id: "d5",
-      title: "5. PTR, SRV & CAA Records",
+      title: "5. MX Mail Routing",
       badge: "Step 5",
-      heading: "Reverse DNS (PTR), Service Records (SRV) & CAA",
-      body: "<code>PTR</code> maps an IP address back to a domain name (under <code>in-addr.arpa</code> for IPv4 or <code>ip6.arpa</code> for IPv6). <code>SRV</code> encodes service/protocol/port/weight/priority. <code>CAA</code> declares which Certificate Authorities are allowed to issue certs for the domain.",
-      whatToSee: "<code>PTR</code> hostname for <code>93.184.216.34</code> (queried as <code>34.216.184.93.in-addr.arpa</code>), <code>SRV</code> priority/weight/port/target, and <code>CAA</code> issuer tag.",
-      nextSteps: "Inspect <code>NXDOMAIN</code> vs <code>NODATA</code> and cache TTL behavior across authoritative vs recursive.",
-      task: "Query <code>PTR</code> for <code>34.216.184.93.in-addr.arpa</code> and <code>CAA</code> for <code>sretoolkit.com</code>.",
-      sampleCmd: "dig @1.1.1.1 34.216.184.93.in-addr.arpa PTR && dig @1.1.1.1 sretoolkit.com CAA",
-      hint: "Run <code>dig @1.1.1.1 34.216.184.93.in-addr.arpa PTR && dig @1.1.1.1 sretoolkit.com CAA</code>.",
+      heading: "Intermediate: MX Records & Priority Ordering",
+      body: "<code>MX</code> (Mail Exchange) records route email for a domain to mail servers. Each <code>MX</code> record includes a numeric priority (lower number = tried first; equal numbers can be load-balanced).",
+      whatToSee: "<code>MX</code> answer showing priority <code>10</code> and target <code>mail1.sretoolkit.com.</code>.",
+      nextSteps: "Inspect <code>TXT</code> records for email authentication (SPF, DKIM, DMARC) and domain verification.",
+      task: "Query <code>sretoolkit.com MX</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com MX",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com MX</code>.",
       tokens: [
-        { tok: "PTR", desc: "Pointer record mapping an IP (in .in-addr.arpa or .ip6.arpa) back to a hostname." },
-        { tok: "SRV", desc: "Service record specifying priority, weight, port, and target hostname for a service/protocol." },
-        { tok: "CAA", desc: "Certification Authority Authorization record restricting which CAs may issue TLS certificates." }
+        { tok: "MX", desc: "Mail Exchange record with numeric priority (lower value = higher priority)." },
+        { tok: "Priority (10)", desc: "Order in which sending MTAs attempt delivery to candidate mail hosts." }
       ],
       concepts: [
-        "IPv4 reverse names reverse the four octets before <code>.in-addr.arpa</code> (<code>dig -x 93.184.216.34</code> builds this automatically).",
-        "If no <code>CAA</code> record exists, any public CA may issue; if <code>CAA</code> exists, only listed CAs (plus account/validation constraints) are permitted."
+        "<code>MX</code> targets must resolve to <code>A</code>/<code>AAAA</code> records, not a <code>CNAME</code>.",
+        "Pair <code>MX</code> with <code>SPF</code> and <code>DMARC</code> <code>TXT</code> records to protect domain deliverability and anti-spoofing."
       ],
       showMatrix: false,
-      check: (state) => state.queriedTypes.has("PTR") && state.queriedTypes.has("CAA")
+      check: (state) => state.queriedTypes.has("MX")
     },
     {
-      group: "4. Response Codes & Caching",
+      group: "2. Intermediate: Mail & Policies",
       id: "d6",
-      title: "6. NXDOMAIN vs NODATA & TTL",
+      title: "6. TXT (SPF/DMARC/ACME)",
       badge: "Step 6",
-      heading: "NXDOMAIN vs NODATA, SERVFAIL & Cache TTL",
-      body: "<code>NXDOMAIN</code> means the queried domain name does not exist at all. <code>NOERROR</code> with 0 answers (<code>NODATA</code>) means the name <em>exists</em>, but has no records of the requested <code>TYPE</code>. Recursive caches count down TTL on repeated queries until expiry.",
-      whatToSee: "Query a nonexistent name to see <code>status: NXDOMAIN</code>, and query an existing name for an absent record type to see <code>status: NOERROR</code> with <code>ANSWER: 0</code>.",
-      nextSteps: "Practice <code>DNSSEC</code> (<code>DNSKEY</code>, <code>DS</code>, <code>RRSIG</code>, <code>+dnssec</code>) and encrypted transports (<code>DoT</code> / <code>DoH</code>).",
-      task: "Query a nonexistent subdomain (<code>missing.sretoolkit.com A</code>) and an absent record type (<code>sretoolkit.com SRV</code>).",
-      sampleCmd: "dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV",
-      hint: "Run <code>dig @1.1.1.1 missing.sretoolkit.com A && dig @1.1.1.1 sretoolkit.com SRV</code>.",
+      heading: "Intermediate: TXT Records for SPF, DMARC & ACME",
+      body: "<code>TXT</code> records hold text strings used for <strong>SPF</strong> (authorized sender IPs/includes), <strong>DKIM</strong> (public signing key under <code>&lt;selector&gt;._domainkey</code>), <strong>DMARC</strong> (policy & aggregate reports under <code>_dmarc</code>), and ACME DNS-01 challenges (<code>_acme-challenge</code>).",
+      whatToSee: "<code>TXT</code> records on <code>sretoolkit.com</code> (SPF) and <code>_dmarc.sretoolkit.com</code> (DMARC policy).",
+      nextSteps: "Explore <code>PTR</code> reverse DNS lookups and <code>dig -x</code>.",
+      task: "Query <code>sretoolkit.com TXT</code> and <code>_dmarc.sretoolkit.com TXT</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com TXT && dig @1.1.1.1 _dmarc.sretoolkit.com TXT",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com TXT && dig @1.1.1.1 _dmarc.sretoolkit.com TXT</code>.",
       tokens: [
-        { tok: "NXDOMAIN", desc: "Non-Existent Domain: the queried name does not exist in the zone." },
-        { tok: "NODATA", desc: "NOERROR with 0 answers: the name exists, but has no records of the requested type." },
-        { tok: "SERVFAIL", desc: "Server Failure: resolver could not complete/validate the query (e.g., upstream timeout or DNSSEC failure)." }
+        { tok: "TXT", desc: "Text record holding policy strings (SPF, DMARC, DKIM, ACME DNS-01, site ownership)." },
+        { tok: "v=spf1 / v=DMARC1", desc: "Standard policy version prefixes parsed by mail receivers and security scanners." }
       ],
       concepts: [
-        "Confusing <code>NXDOMAIN</code> with <code>NODATA</code> is a classic debugging trap: if <code>A</code> is <code>NXDOMAIN</code>, the name doesn't exist; if <code>AAAA</code> is <code>NOERROR</code> with 0 answers, it simply has no IPv6 record.",
-        "Lower TTL before a planned migration or failover, then raise TTL back afterward to reduce resolver load."
+        "SPF has a 10-DNS-lookup limit—excessive nested <code>include:</code> chains cause <code>permerror</code>.",
+        "Automate <code>_acme-challenge</code> <code>TXT</code> updates via DNS provider APIs for wildcard TLS certificates."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("TXT")
+    },
+    {
+      group: "2. Intermediate: Mail & Policies",
+      id: "d7",
+      title: "7. PTR & Reverse DNS",
+      badge: "Step 7",
+      heading: "Intermediate: PTR Records & Reverse Lookup Names",
+      body: "<code>PTR</code> (Pointer) maps an IP address back to a hostname. IPv4 reverses octets under <code>.in-addr.arpa</code>; IPv6 expands nibbles under <code>.ip6.arpa</code>. Using <code>dig -x &lt;ip&gt;</code> constructs the reverse query automatically.",
+      whatToSee: "<code>PTR</code> record mapping <code>34.216.184.93.in-addr.arpa</code> to <code>edge-93-184-216-34.sretoolkit.com.</code>.",
+      nextSteps: "Inspect <code>SRV</code> service discovery records and <code>CAA</code> certificate authority policies.",
+      task: "Run <code>dig -x 93.184.216.34</code> (or query <code>34.216.184.93.in-addr.arpa PTR</code>).",
+      sampleCmd: "dig -x 93.184.216.34",
+      hint: "Run <code>dig -x 93.184.216.34</code>.",
+      tokens: [
+        { tok: "PTR", desc: "Reverse DNS pointer record mapping a reverse-zone IP name back to a hostname." },
+        { tok: ".in-addr.arpa", desc: "Reverse DNS namespace for IPv4 addresses (octets reversed)." }
+      ],
+      concepts: [
+        "Outbound mail servers often require matching forward (<code>A</code>/<code>AAAA</code>) and reverse (<code>PTR</code>) records (FCrDNS).",
+        "Reverse zones for public IPs are typically delegated by your ISP/cloud provider or IP block holder."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("PTR")
+    },
+    {
+      group: "2. Intermediate: Mail & Policies",
+      id: "d8",
+      title: "8. SRV & CAA Records",
+      badge: "Step 8",
+      heading: "Intermediate: SRV Service Records & CAA Policy",
+      body: "<code>SRV</code> records publish service hostnames and ports (with priority and weight), typically named <code>_service._proto.domain</code>. <code>CAA</code> (Certification Authority Authorization) specifies which CAs can issue TLS certificates for a domain.",
+      whatToSee: "<code>SRV</code> record for <code>_sip._tcp.sretoolkit.com</code> and <code>CAA</code> record for <code>sretoolkit.com</code>.",
+      nextSteps: "Move to Advanced response codes: <code>NXDOMAIN</code> vs. <code>NODATA</code> vs. <code>SERVFAIL</code>.",
+      task: "Query <code>_sip._tcp.sretoolkit.com SRV</code> and <code>sretoolkit.com CAA</code>.",
+      sampleCmd: "dig @1.1.1.1 _sip._tcp.sretoolkit.com SRV && dig @1.1.1.1 sretoolkit.com CAA",
+      hint: "Run <code>dig @1.1.1.1 _sip._tcp.sretoolkit.com SRV && dig @1.1.1.1 sretoolkit.com CAA</code>.",
+      tokens: [
+        { tok: "SRV", desc: "Service location record encoding priority, weight, port, and target host." },
+        { tok: "CAA", desc: "Restricts which Certificate Authorities are authorized to issue certificates for the domain." }
+      ],
+      concepts: [
+        "In <code>SRV</code>, lower <code>priority</code> is tried first; among equal priorities, traffic is distributed proportionally by <code>weight</code>.",
+        "If you use Let's Encrypt, ensure <code>letsencrypt.org</code> is allowed by <code>CAA</code> (or no restrictive <code>CAA</code> blocks it)."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("SRV") && state.queriedTypes.has("CAA")
+    },
+
+    // --- TIER 3: ADVANCED ---
+    {
+      group: "3. Advanced: RCODEs & Caching",
+      id: "d9",
+      title: "9. NXDOMAIN vs NODATA",
+      badge: "Step 9",
+      heading: "Advanced: NXDOMAIN vs NODATA vs SERVFAIL",
+      body: "<code>NXDOMAIN</code> means the domain name does not exist. <code>NOERROR</code> with 0 answers (<code>NODATA</code>) means the name exists, but has no records of that specific type. <code>SERVFAIL</code> indicates a server/upstream/DNSSEC failure.",
+      whatToSee: "<code>status: NXDOMAIN</code> for <code>ghost.sretoolkit.com</code> and <code>status: NOERROR</code> with <code>ANSWER: 0</code> for <code>sretoolkit.com TXT</code> on a name with no TXT? (Try <code>edge.sretoolkit.com AAAA</code> for <code>NODATA</code>).",
+      nextSteps: "Observe recursive cache TTL countdowns across repeated queries.",
+      task: "Query <code>ghost.sretoolkit.com A</code> (for <code>NXDOMAIN</code>) and <code>edge.sretoolkit.com AAAA</code> (for <code>NODATA</code>).",
+      sampleCmd: "dig @1.1.1.1 ghost.sretoolkit.com A && dig @1.1.1.1 edge.sretoolkit.com AAAA",
+      hint: "Run <code>dig @1.1.1.1 ghost.sretoolkit.com A && dig @1.1.1.1 edge.sretoolkit.com AAAA</code>.",
+      tokens: [
+        { tok: "NXDOMAIN", desc: "Non-Existent Domain: name does not exist in the zone." },
+        { tok: "NODATA", desc: "NOERROR with 0 answer records: name exists, but requested RRTYPE is absent." },
+        { tok: "SERVFAIL", desc: "Server failure: resolver encountered upstream error, timeout, or DNSSEC validation failure." }
+      ],
+      concepts: [
+        "Never assume <code>NOERROR</code> means a record was returned—always check the <code>ANSWER</code> count.",
+        "Wildcard records (<code>*.example.com</code>) match non-existent names under the wildcard unless a more specific record exists."
       ],
       showMatrix: false,
       check: (state) => state.sawNxdomain && state.sawNodata
     },
     {
-      group: "5. DNSSEC & Encrypted DNS",
-      id: "d7",
-      title: "7. DNSSEC & DoT / DoH",
-      badge: "Step 7",
-      heading: "DNSSEC Chain of Trust & DoT / DoH Transports",
-      body: "<strong>DNSSEC</strong> signs DNS records with cryptographic keys (<code>DNSKEY</code> + <code>RRSIG</code>) linked to the parent via a Delegation Signer (<code>DS</code>) hash so resolvers can detect forged or altered answers (<code>ad</code> = Authenticated Data flag). <strong>DoT</strong> (DNS-over-TLS, TCP <code>853</code>) and <strong>DoH</strong> (DNS-over-HTTPS, TCP <code>443</code>) encrypt the wire channel between client and resolver—protecting privacy/integrity on the transit hop, though they do not replace DNSSEC record signing.",
-      whatToSee: "<code>dig @1.1.1.1 sretoolkit.com +dnssec</code> shows <code>RRSIG</code> signatures and <code>ad</code> flag; <code>DNSKEY</code> and <code>DS</code> show zone signing keys and parent delegation digests.",
-      nextSteps: "Check real resolver validation with <code>dig @1.1.1.1 +dnssec +adflag example.com</code> and test DoT/DoH clients (<code>kdig</code>, <code>doh</code>/<code>curl</code>, <code>systemd-resolved</code>).",
-      task: "Query DNSSEC records using <code>dig @1.1.1.1 sretoolkit.com +dnssec</code> and inspect <code>DNSKEY</code>.",
+      group: "3. Advanced: RCODEs & Caching",
+      id: "d10",
+      title: "10. Cache & TTL Mechanics",
+      badge: "Step 10",
+      heading: "Advanced: Recursive Cache & TTL Countdown",
+      body: "When a recursive resolver caches an answer, it decrements the remaining TTL on subsequent responses until TTL hits <code>0</code> and expires. Run <code>cache</code> to inspect cached entries.",
+      whatToSee: "Repeated recursive query shows decreasing TTL, and <code>cache</code> displays cached keys, remaining TTL, and hit counts.",
+      nextSteps: "Explore DNSSEC cryptographic signing and validation (<code>DNSKEY</code>, <code>DS</code>, <code>RRSIG</code>, <code>+dnssec</code>, <code>ad</code>).",
+      task: "Query <code>sretoolkit.com A</code> via <code>@1.1.1.1</code> twice and run <code>cache</code>.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A && cache",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com A && dig @1.1.1.1 sretoolkit.com A && cache</code>.",
+      tokens: [
+        { tok: "TTL", desc: "Time To Live (seconds) an answer may be cached before re-querying." },
+        { tok: "cache", desc: "Lab command displaying entries currently stored in the simulated recursive resolver cache." }
+      ],
+      concepts: [
+        "Some resolvers enforce minimum or maximum TTL clamps (e.g., min 30s or max 1 day).",
+        "During DNS migrations, lower TTL ahead of time (e.g., to 60s) and wait at least the old TTL before switching IPs."
+      ],
+      showMatrix: false,
+      check: (state) => state.cache.size > 0
+    },
+    {
+      group: "3. Advanced: RCODEs & Caching",
+      id: "d11",
+      title: "11. DNSSEC & +dnssec / ad",
+      badge: "Step 11",
+      heading: "Advanced: DNSSEC (DNSKEY, DS, RRSIG) & ad Flag",
+      body: "<strong>DNSSEC</strong> signs RRsets with private keys and publishes <code>DNSKEY</code> + <code>RRSIG</code> in the zone, while the parent zone holds a <code>DS</code> (Delegation Signer) digest. Validating resolvers set the <code>ad</code> (Authenticated Data) flag when the chain of trust verifies.",
+      whatToSee: "<code>+dnssec</code> includes <code>RRSIG</code> records and sets <code>ad</code> on recursive responses; <code>DNSKEY</code> and <code>DS</code> show keys and delegation hash.",
+      nextSteps: "Compare DoT (TCP 853) and DoH (TCP 443) transport encryption with DNSSEC.",
+      task: "Run <code>dig @1.1.1.1 sretoolkit.com +dnssec</code> and query <code>sretoolkit.com DNSKEY</code>.",
       sampleCmd: "dig @1.1.1.1 sretoolkit.com +dnssec && dig @ns1.sretoolkit.com sretoolkit.com DNSKEY",
       hint: "Run <code>dig @1.1.1.1 sretoolkit.com +dnssec && dig @ns1.sretoolkit.com sretoolkit.com DNSKEY</code>.",
       tokens: [
-        { tok: "ad", desc: "Authenticated Data: validating resolver verified DNSSEC signatures along the chain of trust." },
-        { tok: "DNSKEY / DS / RRSIG", desc: "Zone public key, parent delegation hash, and cryptographic record signature." },
-        { tok: "DoT / DoH", desc: "DNS-over-TLS (TCP 853) / DNS-over-HTTPS (TCP 443): encrypts client-resolver transport, distinct from DNSSEC signing." }
+        { tok: "ad", desc: "Authenticated Data: resolver cryptographically verified DNSSEC chain of trust." },
+        { tok: "DNSKEY", desc: "Public Key Signing Key (KSK) / Zone Signing Key (ZSK) published in the zone." },
+        { tok: "DS", desc: "Delegation Signer hash in parent zone linking child DNSKEY into chain of trust." },
+        { tok: "RRSIG", desc: "Cryptographic signature covering a Resource Record Set (RRset)." }
       ],
       concepts: [
-        "<strong>DoT / DoH</strong> encrypts client-to-resolver traffic (TCP 853 / TCP 443); <strong>DNSSEC</strong> cryptographically authenticates the DNS data itself.",
-        "If a signed zone's <code>RRSIG</code> expires or <code>DS</code> at the registrar mismatches <code>DNSKEY</code>, validating resolvers return <code>SERVFAIL</code>."
+        "Always remove old <code>DS</code> records at the registrar only after new <code>DNSKEY</code>/<code>RRSIG</code> records are active and propagated.",
+        "An expired <code>RRSIG</code> or bad <code>DS</code> causes validating resolvers to fail closed with <code>SERVFAIL</code>."
       ],
       showMatrix: false,
-      check: (state) => state.usedDnssec || state.queriedTypes.has("DNSKEY") || state.queriedTypes.has("DS")
+      check: (state) => state.usedDnssec || state.queriedTypes.has("DNSKEY")
+    },
+    {
+      group: "3. Advanced: RCODEs & Caching",
+      id: "d12",
+      title: "12. DoT (853) & DoH (443)",
+      badge: "Step 12",
+      heading: "Advanced: DNS-over-TLS (DoT) & DNS-over-HTTPS (DoH)",
+      body: "Standard DNS uses UDP/TCP port <code>53</code> in cleartext. <strong>DoT</strong> wraps DNS inside TLS on TCP port <code>853</code>; <strong>DoH</strong> sends DNS over HTTPS (typically TCP port <code>443</code>). Both encrypt client-to-resolver traffic against local network snooping/tampering, while <strong>DNSSEC</strong> validates record authenticity end-to-end.",
+      whatToSee: "Simulated DoT (`@dot:853`) and DoH (`@doh:443`) query outputs showing encrypted transport metadata.",
+      nextSteps: "Learn split-horizon / internal vs external DNS routing.",
+      task: "Run <code>dig @dot:853 sretoolkit.com A && dig @doh:443 sretoolkit.com AAAA</code>.",
+      sampleCmd: "dig @dot:853 sretoolkit.com A && dig @doh:443 sretoolkit.com AAAA",
+      hint: "Run <code>dig @dot:853 sretoolkit.com A && dig @doh:443 sretoolkit.com AAAA</code>.",
+      tokens: [
+        { tok: "DoT (:853)", desc: "DNS-over-TLS over dedicated TCP port 853 with server TLS certificate verification." },
+        { tok: "DoH (:443)", desc: "DNS-over-HTTPS over standard HTTPS (port 443), blending with web traffic." }
+      ],
+      concepts: [
+        "Transport encryption (DoT/DoH) protects the hop between client and resolver; DNSSEC protects the DNS data itself.",
+        "In enterprise or SRE networks, watch out for split-horizon internal zones if clients bypass internal resolvers with public DoH."
+      ],
+      showMatrix: false,
+      check: (state) => state.usedEncryptedTransport
+    },
+    {
+      group: "3. Advanced: RCODEs & Caching",
+      id: "d13",
+      title: "13. Split-Horizon DNS",
+      badge: "Step 13",
+      heading: "Advanced: Split-Horizon (Internal vs External) DNS",
+      body: "Split-horizon (split-view) DNS returns different answers for the same domain depending on where the query originates—e.g., private RFC1918/overlay IPs (<code>10.x</code> / <code>172.30.x</code>) to internal/VPN clients and public edge IPs to external internet clients.",
+      whatToSee: "Internal view resolves <code>internal.sretoolkit.com</code> to a private IP, while external view shows public routing.",
+      nextSteps: "Enter GOD-level DNS mechanics: <code>+trace</code> delegation walks and glue records.",
+      task: "Query <code>internal.sretoolkit.com A</code> via <code>@internal-ns</code>.",
+      sampleCmd: "dig @internal-ns internal.sretoolkit.com A",
+      hint: "Run <code>dig @internal-ns internal.sretoolkit.com A</code>.",
+      tokens: [
+        { tok: "Split-Horizon", desc: "Serving different DNS answers based on client source IP/network/view." },
+        { tok: "Private / Overlay IP", desc: "Internal address reachable only inside VPC, LAN, or WireGuard overlay." }
+      ],
+      concepts: [
+        "Debug split-horizon issues by explicitly specifying the target resolver with <code>@&lt;ip-or-host&gt;</code> rather than relying on system defaults.",
+        "Ensure TLS SANs on internal services match the hostname clients connect to."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("A") && state.sawSplitHorizon
+    },
+
+    // --- TIER 4: GOD LEVEL / SRE INTERNALS ---
+    {
+      group: "4. GOD Level: Internals & SRE",
+      id: "d14",
+      title: "14. +trace Delegation Walk",
+      badge: "Step 14",
+      heading: "GOD Level: Full Delegation Walk with dig +trace",
+      body: "<code>dig +trace &lt;name&gt;</code> starts at the <strong>Root</strong> name servers (<code>.</code>), follows referral <code>NS</code> records to the <strong>TLD</strong> servers (<code>.com</code>), and then queries the domain's <strong>Authoritative</strong> servers directly.",
+      whatToSee: "Step-by-step referrals from <code>.</code> (root) -> <code>com.</code> (TLD) -> <code>sretoolkit.com.</code> (authoritative).",
+      nextSteps: "Understand glue records and in-bailiwick delegation.",
+      task: "Run <code>dig +trace sretoolkit.com A</code>.",
+      sampleCmd: "dig +trace sretoolkit.com A",
+      hint: "Run <code>dig +trace sretoolkit.com A</code>.",
+      tokens: [
+        { tok: "+trace", desc: "Performs iterative referral tracing from root servers down to authoritative servers." },
+        { tok: "Referral NS", desc: "Non-authoritative NS records returned in the AUTHORITY section pointing to the next level down." }
+      ],
+      concepts: [
+        "<code>+trace</code> bypasses your local recursive cache and shows real-world delegation referrals.",
+        "Missing or stale TLD referrals break resolution even when your authoritative server has the right record."
+      ],
+      showMatrix: false,
+      check: (state) => state.usedTrace
+    },
+    {
+      group: "4. GOD Level: Internals & SRE",
+      id: "d15",
+      title: "15. Glue Records & Bailiwick",
+      badge: "Step 15",
+      heading: "GOD Level: Glue Records & In-Bailiwick Delegation",
+      body: "If a domain's authoritative name server lives <em>inside</em> the domain itself (for example, <code>ns1.sretoolkit.com</code> is an <code>NS</code> for <code>sretoolkit.com</code>), a resolver cannot look up <code>ns1.sretoolkit.com</code>'s IP without first knowing its IP—creating a chicken-and-egg loop. Parent/delegating zones solve this with <strong>glue records</strong> (<code>A</code>/<code>AAAA</code> in the <code>ADDITIONAL</code> section).",
+      whatToSee: "<code>ADDITIONAL SECTION</code> showing glue IP for <code>ns1.sretoolkit.com</code> during delegation.",
+      nextSteps: "Inspect zone transfers (<code>AXFR</code>), <code>ANY</code> caveats, and <code>TSIG</code>.",
+      task: "Run <code>glue sretoolkit.com</code> in the lab terminal to inspect glue delegation behavior.",
+      sampleCmd: "glue sretoolkit.com",
+      hint: "Run <code>glue sretoolkit.com</code>.",
+      tokens: [
+        { tok: "Glue Record", desc: "A/AAAA record provided alongside an NS referral to break circular lookups for in-domain name servers." },
+        { tok: "ADDITIONAL SECTION", desc: "DNS message section carrying helpful glue addresses or OPT/EDNS records." }
+      ],
+      concepts: [
+        "Whenever you change the IP of an in-bailiwick name server (like <code>ns1.example.com</code>), update the glue record at the registrar too.",
+        "Out-of-bailiwick name servers (like <code>ns1.otherdomain.com</code>) usually do not need glue in your zone."
+      ],
+      showMatrix: false,
+      check: (state) => state.sawGlue
+    },
+    {
+      group: "4. GOD Level: Internals & SRE",
+      id: "d16",
+      title: "16. AXFR, ANY & TSIG",
+      badge: "Step 16",
+      heading: "GOD Level: Zone Transfers (AXFR), ANY & TSIG",
+      body: "<code>AXFR</code> requests a full zone transfer (typically restricted to authorized secondary NS via IP ACLs and/or <strong>TSIG</strong> HMAC shared-secret authentication). Querying <code>TYPE ANY</code> (RFC 8482) does not reliably return all records across modern servers and is often minimized or blocked.",
+      whatToSee: "<code>AXFR</code> shows full zone dump when authorized (or <code>REFUSED</code> when restricted); <code>TSIG</code> authenticates zone/dynamic updates.",
+      nextSteps: "Inspect <code>EDNS0</code>, UDP buffer sizes, and <code>tc</code> (TCP fallback).",
+      task: "Run <code>dig @ns1.sretoolkit.com sretoolkit.com AXFR</code>.",
+      sampleCmd: "dig @ns1.sretoolkit.com sretoolkit.com AXFR",
+      hint: "Run <code>dig @ns1.sretoolkit.com sretoolkit.com AXFR</code>.",
+      tokens: [
+        { tok: "AXFR", desc: "Full zone transfer protocol over TCP between primary and secondary name servers." },
+        { tok: "TSIG", desc: "Transaction Signature using shared secret keys to authenticate DNS messages/transfers." },
+        { tok: "REFUSED", desc: "RCODE 5: server refused the operation (common on unauthorized AXFR or recursive queries)." }
+      ],
+      concepts: [
+        "Always restrict <code>AXFR</code> in production—exposing full internal zones leaks hostnames, topology, and internal IPs.",
+        "Don't rely on <code>ANY</code> queries in scripts; query specific record types (<code>A</code>, <code>AAAA</code>, <code>MX</code>, <code>TXT</code>) explicitly."
+      ],
+      showMatrix: false,
+      check: (state) => state.queriedTypes.has("AXFR")
+    },
+    {
+      group: "4. GOD Level: Internals & SRE",
+      id: "d17",
+      title: "17. EDNS0, MTU & tc Flag",
+      badge: "Step 17",
+      heading: "GOD Level: EDNS0, UDP Payload Limits & tc (Truncation)",
+      body: "Classic DNS over UDP is limited to 512 bytes unless extended via <strong>EDNS0</strong> (<code>OPT</code> pseudo-record). If a response exceeds the UDP buffer or path MTU, the server sets the <code>tc</code> (Truncated) flag so the client retries over <strong>TCP port 53</strong>.",
+      whatToSee: "<code>flags: qr aa tc</code> prompting TCP retry (`+tcp`) when large DNSSEC/TXT answers exceed UDP limits.",
+      nextSteps: "Master Linux resolver & incident triage (`ndots`, `systemd-resolved`, `tcpdump`).",
+      task: "Run <code>dig +tcp @ns1.sretoolkit.com sretoolkit.com TXT</code>.",
+      sampleCmd: "dig +tcp @ns1.sretoolkit.com sretoolkit.com TXT",
+      hint: "Run <code>dig +tcp @ns1.sretoolkit.com sretoolkit.com TXT</code>.",
+      tokens: [
+        { tok: "tc", desc: "Truncation flag: response was truncated over UDP; client should retry over TCP." },
+        { tok: "EDNS0 / OPT", desc: "Extension mechanism for DNS supporting larger UDP buffer sizes, flags, and client subnet/cookie options." },
+        { tok: "+tcp", desc: "Forces dig to use TCP port 53 instead of UDP port 53." }
+      ],
+      concepts: [
+        "If firewalls block TCP port 53 and only allow UDP port 53, large DNSSEC/TXT responses with <code>tc</code> set will fail!",
+        "Keep EDNS0 UDP buffer sizes conservative (e.g., 1232 bytes) to avoid IP fragmentation across constrained links."
+      ],
+      showMatrix: false,
+      check: (state) => state.usedTcp
+    },
+    {
+      group: "4. GOD Level: Internals & SRE",
+      id: "d18",
+      title: "18. SRE Triage & ndots Trap",
+      badge: "Step 18",
+      heading: "GOD Level: SRE Incident Triage, ndots & Resolver Traps",
+      body: "In production Linux/Kubernetes environments, <code>options ndots:5</code> in <code>/etc/resolv.conf</code> causes single-dot or low-dot names (like <code>api.sretoolkit.com</code>, which has 2 dots) to try search domains first before querying as an FQDN—generating extra <code>NXDOMAIN</code> queries and latency.",
+      whatToSee: "Concise answer output with <code>+short</code> and full diagnostic summary for SRE runbooks.",
+      nextSteps: "Combine this lab with your Docker, Git, WireGuard, and Redis Sentinel labs for end-to-end systems mastery.",
+      task: "Run <code>dig @1.1.1.1 sretoolkit.com A +short</code> to practice clean scriptable output.",
+      sampleCmd: "dig @1.1.1.1 sretoolkit.com A +short",
+      hint: "Run <code>dig @1.1.1.1 sretoolkit.com A +short</code>.",
+      tokens: [
+        { tok: "+short", desc: "Prints only the raw answer values—ideal for shell scripts and automation." },
+        { tok: "ndots", desc: "Resolver option controlling how many dots a name must have before an initial absolute lookup is tried." }
+      ],
+      concepts: [
+        "Always test with explicit resolvers (<code>@1.1.1.1</code>, <code>@ns1.sretoolkit.com</code>) and check <code>/etc/resolv.conf</code> / <code>resolvectl</code> when apps report intermittent DNS errors.",
+        "Track DNS latency, <code>SERVFAIL</code> rates, and TTLs as core SRE reliability signals."
+      ],
+      showMatrix: false,
+      check: (state) => state.usedShort
     }
   ];
 
@@ -477,8 +738,10 @@ window.REF_DOCS = [];
         { name: "api.sretoolkit.com", type: "AAAA", ttl: 300, value: "2001:db8:443::10" },
         { name: "34.216.184.93.in-addr.arpa", type: "PTR", ttl: 3600, value: "edge-93-184-216-34.sretoolkit.com." },
         { name: "sretoolkit.com", type: "CAA", ttl: 3600, value: '0 issue "letsencrypt.org"' },
+        { name: "_sip._tcp.sretoolkit.com", type: "SRV", ttl: 600, value: "10 5 5060 sip.sretoolkit.com." },
         { name: "sretoolkit.com", type: "DNSKEY", ttl: 3600, value: "257 3 13 mdsswU/3drWrarc1htE cowTM6uRrN5m..." },
-        { name: "sretoolkit.com", type: "DS", ttl: 86400, value: "49123 13 2 9F84A2C1E70B55D1094827651A8C3E02" }
+        { name: "sretoolkit.com", type: "DS", ttl: 86400, value: "49123 13 2 9F84A2C1E70B55D1094827651A8C3E02" },
+        { name: "internal.sretoolkit.com", type: "A", ttl: 60, value: "172.30.0.10" }
       ],
       cache: new Map(),
       queriedAuth: false,
@@ -486,7 +749,13 @@ window.REF_DOCS = [];
       queriedTypes: new Set(),
       sawNxdomain: false,
       sawNodata: false,
-      usedDnssec: false
+      usedDnssec: false,
+      usedEncryptedTransport: false,
+      sawSplitHorizon: false,
+      usedTrace: false,
+      sawGlue: false,
+      usedTcp: false,
+      usedShort: false
     };
   }
 
@@ -642,31 +911,75 @@ window.REF_DOCS = [];
     };
   }
 
+  function reverseIpv4(ip) {
+    const parts = ip.split(".");
+    if (parts.length === 4 && parts.every(p => /^\d+$/.test(p))) {
+      return `${parts.reverse().join(".")}.in-addr.arpa`;
+    }
+    return ip;
+  }
+
   function runDigQuery(rawArgs) {
     let server = "1.1.1.1";
     let qname = "";
     let qtype = "A";
     let shortOut = false;
     let dnssec = false;
+    let trace = false;
+    let tcp = false;
+    let reverseIp = "";
 
-    for (const tok of rawArgs) {
+    for (let i = 0; i < rawArgs.length; i++) {
+      const tok = rawArgs[i];
       if (tok.startsWith("@")) server = tok.slice(1);
-      else if (tok === "+short") shortOut = true;
+      else if (tok === "-x" && rawArgs[i + 1]) { reverseIp = rawArgs[++i]; qname = reverseIpv4(reverseIp); qtype = "PTR"; }
+      else if (tok === "+short") { shortOut = true; state.usedShort = true; }
       else if (tok === "+dnssec") { dnssec = true; state.usedDnssec = true; }
+      else if (tok === "+trace") { trace = true; state.usedTrace = true; }
+      else if (tok === "+tcp") { tcp = true; state.usedTcp = true; }
       else if (tok.startsWith("+")) {}
       else if (!qname) qname = tok.replace(/\.$/, "");
       else qtype = tok.toUpperCase();
     }
 
     if (!qname) {
-      printLine(`<span class="t-err">usage: dig [@server] name [type] [+short] [+dnssec]</span>`);
+      printLine(`<span class="t-err">usage: dig [@server] [-x ip] name [type] [+short] [+dnssec] [+trace] [+tcp]</span>`);
       return;
     }
 
-    const isAuth = server.startsWith("ns1") || server.startsWith("ns2");
+    if (server.includes(":853") || server.includes(":443") || server.includes("dot") || server.includes("doh")) {
+      state.usedEncryptedTransport = true;
+    }
+    if (server.includes("internal")) {
+      state.sawSplitHorizon = true;
+    }
+    state.queriedTypes.add(qtype);
+
+    if (trace) {
+      printLine(
+        `<span class="t-dim">; &lt;&lt;&gt;&gt; DiG +trace ${esc(qname)} ${esc(qtype)}</span>\n` +
+        `.                       518400  IN      NS      a.root-servers.net.\n` +
+        `;; Received 525 bytes from 198.41.0.4#53(a.root-servers.net) in 12 ms\n` +
+        `com.                    172800  IN      NS      a.gtld-servers.net.\n` +
+        `;; Received 712 bytes from 192.5.6.30#53(a.gtld-servers.net) in 15 ms\n` +
+        `<span class="t-ok">${esc(qname)}.                86400   IN      NS      ns1.sretoolkit.com.</span>\n` +
+        `<span class="t-ok">${esc(qname)}.                300     IN      ${esc(qtype)}       93.184.216.34</span>`
+      );
+      return;
+    }
+
+    if (qtype === "AXFR") {
+      printLine(
+        `<span class="t-info">; &lt;&lt;&gt;&gt; DiG AXFR @${esc(server)} ${esc(qname)} &lt;&lt;&gt;&gt;</span>\n` +
+        state.records.map(r => `${esc(r.name)}.`.padEnd(32) + `${String(r.ttl).padEnd(8)}IN      ${r.type.padEnd(8)}${esc(r.value)}`).join("\n") +
+        `\n<span class="t-ok">;; Query time: 18 msec · XFR size: ${state.records.length} records (simulated)</span>`
+      );
+      return;
+    }
+
+    const isAuth = server.startsWith("ns1") || server.startsWith("ns2") || server.includes("internal");
     if (isAuth) state.queriedAuth = true;
     else state.queriedRecursive = true;
-    state.queriedTypes.add(qtype);
 
     const nameExists = state.records.some(r => r.name === qname);
     const matches = state.records.filter(r => r.name === qname && r.type === qtype);
@@ -674,9 +987,9 @@ window.REF_DOCS = [];
     if (!nameExists) {
       state.sawNxdomain = true;
       printLine(
-        `<span class="t-warn">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"})\n` +
+        `<span class="t-warn">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"}${tcp ? " via TCP" : ""})\n` +
         `;; ->>HEADER<<- opcode: QUERY, status: NXDOMAIN, id: 40912\n` +
-        `;; flags: qr ${isAuth ? "aa" : "rd ra"}${!isAuth && dnssec ? " ad" : ""}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n` +
+        `;; flags: qr ${isAuth ? "aa" : "rd ra"}${!isAuth && dnssec ? " ad" : ""}${tcp ? " tc" : ""}; QUERY: 1, ANSWER: 0, AUTHORITY: 1, ADDITIONAL: 0\n` +
         `;; AUTHORITY SECTION:\nsretoolkit.com.         300     IN      SOA     ns1.sretoolkit.com. hostmaster.sretoolkit.com. 2026121001 7200 900 1209600 300</span>`
       );
       return;
@@ -711,19 +1024,20 @@ window.REF_DOCS = [];
     }
 
     const ansLines = matches.map(m => {
-      const base = `${esc(m.name)}.`.padEnd(28) + `${String(ttl).padEnd(8)}IN      ${m.type.padEnd(8)}${esc(m.value)}`;
+      const base = `${esc(m.name)}.`.padEnd(32) + `${String(ttl).padEnd(8)}IN      ${m.type.padEnd(8)}${esc(m.value)}`;
       if (dnssec && m.type !== "RRSIG") {
-        const sig = `${esc(m.name)}.`.padEnd(28) + `${String(ttl).padEnd(8)}IN      RRSIG   ${m.type} 13 2 ${m.ttl} 20270110000000 20261210000000 49123 sretoolkit.com. sig==`;
+        const sig = `${esc(m.name)}.`.padEnd(32) + `${String(ttl).padEnd(8)}IN      RRSIG   ${m.type} 13 2 ${m.ttl} 20270110000000 20261210000000 49123 sretoolkit.com. sig==`;
         return `${base}\n${sig}`;
       }
       return base;
     });
 
     const adFlag = !isAuth && dnssec ? ` <span class="t-ok">ad</span>` : "";
+    const tcFlag = tcp ? ` <span class="t-warn">tc</span>` : "";
     printLine(
-      `<span class="t-dim">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"})</span>\n` +
+      `<span class="t-dim">;; Got answer from ${esc(server)} (${isAuth ? "Authoritative" : "Recursive"}${tcp ? " via TCP" : ""})</span>\n` +
       `;; ->>HEADER<<- opcode: QUERY, status: <span class="t-ok">NOERROR</span>, id: 51204\n` +
-      `;; flags: qr ${isAuth ? "<span class='t-ok'>aa</span>" : "rd <span class='t-info'>ra</span>"}${adFlag}; QUERY: 1, ANSWER: ${matches.length}, AUTHORITY: 0, ADDITIONAL: ${dnssec ? 1 : 0}\n` +
+      `;; flags: qr ${isAuth ? "<span class='t-ok'>aa</span>" : "rd <span class='t-info'>ra</span>"}${adFlag}${tcFlag}; QUERY: 1, ANSWER: ${matches.length}, AUTHORITY: 0, ADDITIONAL: ${dnssec ? 1 : 0}\n` +
       `;; ANSWER SECTION:\n<span class="t-ok">${ansLines.join("\n")}</span>`
     );
   }
@@ -735,7 +1049,8 @@ window.REF_DOCS = [];
     if (trimmed === "help") {
       printLine(
         `<span class="t-info">Supported DNS lab commands:</span>\n` +
-        `  dig [@server] &lt;name&gt; [A|AAAA|CNAME|NS|SOA|MX|TXT|PTR|CAA|SRV|DNSKEY|DS] [+short] [+dnssec]\n` +
+        `  dig [@server] [-x ip] &lt;name&gt; [A|AAAA|CNAME|NS|SOA|MX|TXT|PTR|CAA|SRV|DNSKEY|DS|AXFR] [+short] [+dnssec] [+trace] [+tcp]\n` +
+        `  glue &lt;domain&gt;         (inspect in-bailiwick glue delegation)\n` +
         `  records / zone          (list simulated zone records)\n` +
         `  cache                   (show recursive cache entries)\n` +
         `  clear | help`
@@ -750,13 +1065,23 @@ window.REF_DOCS = [];
       runDigQuery(parts.slice(1));
       return;
     }
+    if (cmd === "glue") {
+      state.sawGlue = true;
+      const dom = parts[1] || "sretoolkit.com";
+      printLine(
+        `<span class="t-info">;; Glue / Bailiwick check for ${esc(dom)}</span>\n` +
+        `;; AUTHORITY SECTION:\n${esc(dom)}.              86400   IN      NS      ns1.${esc(dom)}.\n` +
+        `;; ADDITIONAL SECTION (Glue):\n<span class="t-ok">ns1.${esc(dom)}.          86400   IN      A       203.0.113.53</span>`
+      );
+      return;
+    }
     if (cmd === "host" || cmd === "nslookup") {
       const target = parts.slice(1).filter(p => !p.startsWith("-"));
       if (target.length) runDigQuery([target[target.length - 1], target[1] || "A"]);
       return;
     }
     if (cmd === "records" || cmd === "zone") {
-      printLine(state.records.map(r => `${r.name.padEnd(30)} ${String(r.ttl).padEnd(6)} ${r.type.padEnd(7)} ${r.value}`).join("\n"));
+      printLine(state.records.map(r => `${r.name.padEnd(32)} ${String(r.ttl).padEnd(6)} ${r.type.padEnd(7)} ${r.value}`).join("\n"));
       return;
     }
     if (cmd === "cache") {
@@ -836,8 +1161,8 @@ window.REF_DOCS = [];
     renderLesson();
   };
 
-  printLine(`<span class="t-info">Welcome to the Interactive DNS SRE Lab!</span>`);
-  printLine(`<span class="t-dim">Explore A, AAAA, CNAME, NS, SOA, MX, TXT, PTR, CAA, DNSKEY, and DS records, compare Authoritative (@ns1) vs Recursive (@1.1.1.1), and inspect DNSSEC (+dnssec / ad) and DoT/DoH concepts.</span>\n`);
+  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive DNS Lab!</span>`);
+  printLine(`<span class="t-dim">18 progressive steps covering Auth vs Recursive, A/AAAA/CNAME, NS/SOA, MX/TXT/PTR/SRV/CAA, NXDOMAIN vs NODATA, TTL cache, DNSSEC, DoT/DoH, Split-Horizon, +trace, Glue, AXFR/TSIG, EDNS0/tc, and SRE triage.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
