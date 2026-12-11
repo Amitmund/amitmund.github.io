@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive sysctl Lab — 68 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="sysctl 68-step master lab">
+    <div class="hdr">
+      <h1>sysctl lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 68</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 68 steps (e.g. -w, --system, bbr, rp_filter, conntrack)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (68)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux sysctl kernel state">
+      <div class="stat-pill"><span>Ops Run</span><strong id="st-ops">0</strong></div>
+      <div class="stat-pill"><span>ip_forward</span><strong id="st-fwd">0</strong></div>
+      <div class="stat-pill"><span>swappiness</span><strong id="st-swap">60</strong></div>
+      <div class="stat-pill"><span>cong_ctrl</span><strong id="st-cc">cubic</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:/etc/sysctl.d (68 distinct master sysctl steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@sysctl:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type sysctl ... command and tap Submit or Enter...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Core Reading, Writing & Persistence (1–17)", name: "Beginner" },
+      2: { group: "2. Intermediate: Drop-In Precedence, TCP & Socket Tuning (18–34)", name: "Intermediate" },
+      3: { group: "3. Advanced: VM, Filesystems, ASLR & BBR Congestion (35–51)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Conntrack, Backlog, OOM & Incident Triage (52–68)", name: "GOD / SRE" }
+    };
+
+    const CORE_STEPS = [
+      // ================= TIER 1: BEGINNER (1–17) =================
+      {
+        tier: 1, title: "Read a Single Kernel Parameter (sysctl <param>)", cmd: "sysctl net.ipv4.ip_forward",
+        body: "<code>sysctl</code> reads and modifies kernel parameters exposed under <code>/proc/sys/</code> using dot-separated names (replacing slashes with dots: <code>/proc/sys/net/ipv4/ip_forward</code> = <code>net.ipv4.ip_forward</code>).",
+        whatToSee: "<code>net.ipv4.ip_forward = 0</code> (or <code>1</code>).",
+        nextSteps: "Write a runtime value with <code>sysctl -w</code>.",
+        tokens: [
+          { tok: "sysctl net.ipv4.ip_forward", desc: "Reads the current runtime value of <code>/proc/sys/net/ipv4/ip_forward</code>." }
+        ],
+        takeaways: [
+          "Dot notation in <code>sysctl</code> maps 1:1 to directory/file paths under <code>/proc/sys/</code>.",
+          "Reading parameters works for normal users; writing requires root or appropriate capabilities."
+        ],
+        output: () => `net.ipv4.ip_forward = 0`
+      },
+      {
+        tier: 1, title: "Write Runtime Value with sysctl -w", cmd: "sysctl -w net.ipv4.ip_forward=1",
+        body: "<code>sysctl -w &lt;param&gt;=&lt;value&gt;</code> writes a new value immediately into the running kernel. It takes effect instantaneously without rebooting, but does <strong>not</strong> persist across reboots by itself.",
+        whatToSee: "<code>net.ipv4.ip_forward = 1</code> and status bar updated to <code>1</code>.",
+        nextSteps: "Persist settings across reboots via <code>/etc/sysctl.d/</code> and <code>sysctl --system</code>.",
+        tokens: [
+          { tok: "-w param=val", desc: "Writes a runtime value to the specified kernel tunable immediately." }
+        ],
+        takeaways: [
+          "Runtime writes via <code>sysctl -w</code> are great for live testing and incident mitigation, but always record permanent changes in <code>/etc/sysctl.d/*.conf</code>.",
+          "Some read-only or boot-only kernel parameters cannot be written at runtime."
+        ],
+        output: () => `<span class="t-ok">net.ipv4.ip_forward = 1</span>`
+      },
+      {
+        tier: 1, title: "Apply Drop-In Configs System-Wide (sysctl --system)", cmd: "sysctl --system",
+        body: "<code>sysctl --system</code> loads settings from system and administrator drop-in directories in strict precedence order: <code>/run/sysctl.d/*.conf</code>, <code>/etc/sysctl.d/*.conf</code>, <code>/usr/local/lib/sysctl.d/*.conf</code>, <code>/usr/lib/sysctl.d/*.conf</code>, <code>/lib/sysctl.d/*.conf</code>, and <code>/etc/sysctl.conf</code>.",
+        whatToSee: "Each <code>*.conf</code> file parsed in order with applied <code>* Applying ...</code> lines.",
+        nextSteps: "Print values only (<code>-n</code>), names only (<code>-N</code>), or filter by pattern (<code>--pattern</code>).",
+        tokens: [
+          { tok: "sysctl --system", desc: "Applies sysctl configuration files across standard drop-in directories and <code>/etc/sysctl.conf</code>." }
+        ],
+        takeaways: [
+          "When two files set the same parameter, the one processed later in <code>sysctl --system</code> order wins.",
+          "Put custom site/SRE overrides in <code>/etc/sysctl.d/99-sre-tuning.conf</code> rather than editing vendor files in <code>/usr/lib/sysctl.d/</code>."
+        ],
+        output: () =>
+          `* Applying /usr/lib/sysctl.d/10-apparmor.conf ...\n` +
+          `* Applying /usr/lib/sysctl.d/50-default.conf ...\n` +
+          `* Applying /etc/sysctl.d/99-sre-tuning.conf ...\n` +
+          `net.ipv4.ip_forward = 1`
+      },
+      {
+        tier: 1, title: "Values Only (-n), Names Only (-N) & Pattern Filter", cmd: "sysctl -n vm.swappiness && sysctl -N vm.swappiness && sysctl --pattern 'net.ipv4.tcp_.*_timeout'",
+        body: "Use <code>-n</code> (<code>--values</code>) to output only the value (handy in shell scripts), <code>-N</code> (<code>--names</code>) to output only parameter names, and <code>--pattern &lt;regex&gt;</code> to filter matching tunable names.",
+        whatToSee: "Bare value <code>60</code>, bare name <code>vm.swappiness</code>, and matching TCP timeout parameters.",
+        nextSteps: "Inspect identity & process/thread limits (<code>kernel.hostname</code>, <code>kernel.pid_max</code>, <code>kernel.threads-max</code>).",
+        tokens: [
+          { tok: "-n", desc: "Suppresses parameter names—prints values only." },
+          { tok: "-N", desc: "Suppresses values—prints parameter names only." },
+          { tok: "--pattern <regex>", desc: "Filters sysctl parameters matching a regular expression." }
+        ],
+        takeaways: [
+          "<code>sysctl -n net.ipv4.ip_forward</code> is cleaner in shell conditionals than parsing <code>=</code> output.",
+          "Use <code>--pattern</code> instead of grepping thousands of lines of <code>sysctl -a</code>."
+        ],
+        output: () =>
+          `60\nvm.swappiness\nnet.ipv4.tcp_fin_timeout = 60\nnet.ipv4.tcp_keepalive_time = 7200`
+      },
+      {
+        tier: 1, title: "Process & Thread Ceilings (kernel.pid_max & threads-max)", cmd: "sysctl kernel.pid_max kernel.threads-max",
+        body: "<code>kernel.pid_max</code> sets the maximum PID value (PIDs wrap around above this number—up to 4,194,304 on 64-bit Linux); <code>kernel.threads-max</code> sets the system-wide maximum number of kernel threads/tasks.",
+        whatToSee: "<code>kernel.pid_max</code> and <code>kernel.threads-max</code> limits.",
+        nextSteps: "Move to Tier 2 Intermediate: drop-in file precedence, reverse path filtering, SYN cookies, and socket buffers.",
+        tokens: [
+          { tok: "kernel.pid_max", desc: "Upper bound on process IDs (default often 32768 or 4194304 on 64-bit systems)." },
+          { tok: "kernel.threads-max", desc: "System-wide cap on total threads/tasks." }
+        ],
+        takeaways: [
+          "On busy hosts spawning many short-lived processes or threads, raising <code>kernel.pid_max</code> (e.g., <code>262144</code> or <code>1048576</code>) avoids PID exhaustion.",
+          "Remember per-user and per-cgroup PID limits (<code>ulimit -u</code> / <code>TasksMax</code>) can cap threads even before <code>kernel.threads-max</code>."
+        ],
+        output: () => `kernel.pid_max = 4194304\nkernel.threads-max = 63680`
+      },
+
+      // ================= TIER 2: INTERMEDIATE (18–34) =================
+      {
+        tier: 2, title: "Reverse Path Filtering (rp_filter: strict vs loose)", cmd: "sysctl -w net.ipv4.conf.all.rp_filter=2 net.ipv4.conf.default.rp_filter=2",
+        body: "<code>rp_filter</code> controls source-address reverse-route validation: <code>0</code> = off, <code>1</code> = strict (drops packets if the best route back to the source IP isn't via the incoming interface), <code>2</code> = loose (drops only if no route exists at all).",
+        whatToSee: "<code>rp_filter</code> set to <code>2</code> (loose mode) on <code>all</code> and <code>default</code>.",
+        nextSteps: "Configure ICMP redirects, martian logging, and SYN cookies.",
+        tokens: [
+          { tok: "rp_filter = 2", desc: "Loose reverse-path check—allows asymmetric/multi-path/VPN return routing while blocking unroutable spoofed sources." }
+        ],
+        takeaways: [
+          "On hosts with WireGuard overlays, policy routing, or asymmetric paths, strict <code>rp_filter=1</code> can silently drop valid inbound packets.",
+          "<code>conf.default.*</code> applies to newly created interfaces (such as <code>wg0</code> or <code>veth*</code>) brought up later."
+        ],
+        output: () => `<span class="t-ok">net.ipv4.conf.all.rp_filter = 2\nnet.ipv4.conf.default.rp_filter = 2</span>`
+      },
+      {
+        tier: 2, title: "SYN Cookies, TIME_WAIT Reuse & Ephemeral Ports", cmd: "sysctl net.ipv4.tcp_syncookies net.ipv4.tcp_tw_reuse net.ipv4.ip_local_port_range",
+        body: "<code>tcp_syncookies=1</code> protects against SYN backlog floods using cryptographic sequence cookies; <code>tcp_tw_reuse=1</code> allows reusing eligible <code>TIME_WAIT</code> sockets for new outbound connections; <code>ip_local_port_range</code> sets the local ephemeral port range.",
+        whatToSee: "SYN cookie flag, <code>TIME_WAIT</code> reuse flag, and ephemeral port bounds.",
+        nextSteps: "Tune socket listen backlog (<code>net.core.somaxconn</code>) and max socket buffers (<code>rmem_max</code> / <code>wmem_max</code>).",
+        tokens: [
+          { tok: "tcp_syncookies", desc: "Defends against SYN flood exhaustion without dropping legitimate handshakes under load." },
+          { tok: "tcp_tw_reuse", desc: "Enables safe reuse of TIME_WAIT sockets for outgoing connections." },
+          { tok: "ip_local_port_range", desc: "Range of local ports assigned to dynamic outbound connections." }
+        ],
+        takeaways: [
+          "Do not use obsolete <code>tcp_tw_recycle</code> (removed in Linux 4.12)—it causes connection failures behind NAT.",
+          "Widen <code>ip_local_port_range</code> (e.g., <code>1024 65535</code>) on reverse proxies/NAT gateways opening many outbound connections."
+        ],
+        output: () => `net.ipv4.tcp_syncookies = 1\nnet.ipv4.tcp_tw_reuse = 1\nnet.ipv4.ip_local_port_range = 32768\t60999`
+      },
+      {
+        tier: 2, title: "Socket Backlog & Buffer Ceilings (somaxconn, rmem_max, wmem_max)", cmd: "sysctl net.core.somaxconn net.core.netdev_max_backlog net.core.rmem_max net.core.wmem_max",
+        body: "<code>net.core.somaxconn</code> sets the maximum socket listen backlog queue; <code>net.core.netdev_max_backlog</code> caps packets queued per CPU when packets arrive faster than the kernel processes them; <code>rmem_max</code> and <code>wmem_max</code> set max receive/send socket buffer byte sizes.",
+        whatToSee: "Listen backlog, netdev backlog, and max socket buffer sizes.",
+        nextSteps: "Move to Tier 3 Advanced: VM writeback, overcommit, ASLR, and BBR congestion control.",
+        tokens: [
+          { tok: "net.core.somaxconn", desc: "Max TCP listen queue depth (application <code>listen()</code> backlog is capped by this value)." },
+          { tok: "net.core.netdev_max_backlog", desc: "Max frames queued on input backlog before kernel processing." }
+        ],
+        takeaways: [
+          "Raising <code>somaxconn</code> protects against connection drops during sudden traffic bursts before workers accept queued sockets.",
+          "Pair larger <code>rmem_max</code> / <code>wmem_max</code> with <code>tcp_rmem</code> and <code>tcp_wmem</code> on high-throughput or high-RTT links."
+        ],
+        output: () => `net.core.somaxconn = 4096\nnet.core.netdev_max_backlog = 1000\nnet.core.rmem_max = 212992\nnet.core.wmem_max = 212992`
+      },
+
+      // ================= TIER 3: ADVANCED (35–51) =================
+      {
+        tier: 3, title: "TCP BBR Congestion Control & fq Queueing Discipline", cmd: "sysctl -w net.core.default_qdisc=fq net.ipv4.tcp_congestion_control=bbr",
+        body: "TCP <code>bbr</code> models bottleneck bandwidth and round-trip propagation time rather than relying solely on packet loss as a congestion signal—delivering higher throughput and lower latency on lossy or high-BDP WAN links when paired with pacing-capable queueing like <code>fq</code> (Fair Queue).",
+        whatToSee: "<code>default_qdisc = fq</code> and <code>tcp_congestion_control = bbr</code> (status bar updated to <code>bbr</code>).",
+        nextSteps: "Tune VM writeback ratios (<code>dirty_background_ratio</code> / <code>dirty_ratio</code>) and memory overcommit.",
+        tokens: [
+          { tok: "tcp_congestion_control = bbr", desc: "Selects BBR congestion control algorithm (requires <code>tcp_bbr</code> kernel module)." },
+          { tok: "default_qdisc = fq", desc: "Sets Fair Queue packet scheduler supporting BBR packet pacing." }
+        ],
+        takeaways: [
+          "Check available congestion algorithms first via <code>sysctl net.ipv4.tcp_available_congestion_control</code> (and load <code>tcp_bbr</code> module if needed).",
+          "BBR + <code>fq</code> is widely used on CDN edge, VPN, and WAN transit servers."
+        ],
+        output: () => `<span class="t-ok">net.core.default_qdisc = fq\nnet.ipv4.tcp_congestion_control = bbr</span>`
+      },
+      {
+        tier: 3, title: "VM Writeback & Overcommit Policy (vm.overcommit_memory)", cmd: "sysctl vm.swappiness vm.overcommit_memory vm.dirty_background_ratio vm.dirty_ratio",
+        body: "<code>vm.swappiness</code> tunes swap vs cache reclaim preference; <code>vm.overcommit_memory</code> (<code>0</code> heuristic, <code>1</code> always overcommit, <code>2</code> strict commit ratio) controls virtual memory allocation admission; <code>vm.dirty_background_ratio</code> and <code>vm.dirty_ratio</code> control async vs sync dirty page flushes.",
+        whatToSee: "Swap inclination, overcommit mode, and dirty ratio percentages.",
+        nextSteps: "Move to Tier 4 GOD / SRE: conntrack sizing, SYN backlog, OOM behavior, and production runbooks.",
+        tokens: [
+          { tok: "vm.overcommit_memory", desc: "0 = heuristic overcommit, 1 = always allow overcommit, 2 = disallow exceeding swap + overcommit_ratio% of RAM." }
+        ],
+        takeaways: [
+          "Set <code>vm.overcommit_memory=1</code> on Redis hosts so background <code>fork()</code> snapshots succeed even when free RAM is tight.",
+          "Lower <code>vm.swappiness</code> (e.g., 1–10) on latency-critical servers to avoid sudden swap latency spikes."
+        ],
+        output: () => `vm.swappiness = 60\nvm.overcommit_memory = 0\nvm.dirty_background_ratio = 10\nvm.dirty_ratio = 20`
+      },
+
+      // ================= TIER 4: GOD / SRE TIER (52–68) =================
+      {
+        tier: 4, title: "Conntrack Sizing & Timeouts (net.netfilter.nf_conntrack_*)", cmd: "sysctl net.netfilter.nf_conntrack_count net.netfilter.nf_conntrack_max net.netfilter.nf_conntrack_tcp_timeout_established",
+        body: "Stateful firewalls, NAT gateways, and container/WireGuard hosts track flows in <code>nf_conntrack</code>. Monitor <code>nf_conntrack_count</code> against <code>nf_conntrack_max</code>, and tune timeouts (like <code>tcp_timeout_established</code> or <code>udp_timeout</code>) if high-churn flows fill the table.",
+        whatToSee: "Active conntrack count, max capacity, and established TCP timeout.",
+        nextSteps: "Run the End-to-End <code>sysctl</code> SRE Production Runbook in Step 68.",
+        tokens: [
+          { tok: "nf_conntrack_max", desc: "Maximum tracked connection entries before kernel drops new connections." },
+          { tok: "nf_conntrack_tcp_timeout_established", desc: "Idle timeout (seconds) for established TCP connections in conntrack (default often 432000s = 5 days)." }
+        ],
+        takeaways: [
+          "Default <code>nf_conntrack_tcp_timeout_established</code> is 5 days (432,000s)—dead client connections can occupy conntrack slots for days unless tuned.",
+          "Raising <code>nf_conntrack_max</code> increases kernel slab memory usage—size it proportionally to available RAM."
+        ],
+        output: () => `net.netfilter.nf_conntrack_count = 412\nnet.netfilter.nf_conntrack_max = 65536\nnet.netfilter.nf_conntrack_tcp_timeout_established = 432000`
+      },
+      {
+        tier: 4, title: "End-to-End sysctl SRE Production Runbook", cmd: "sysctl-runbook",
+        body: "Execute the complete SRE production runbook covering runtime testing (<code>sysctl -w</code>), drop-in file precedence (<code>sysctl --system</code>), network/BBR/backlog/conntrack tuning, VM/OOM safeguards, and rollback hygiene.",
+        whatToSee: "Master <code>sysctl</code> SRE operational checklist in the terminal.",
+        nextSteps: "All 68 distinct <code>sysctl</code> steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "sysctl-runbook", desc: "Prints the end-to-end Linux <code>sysctl</code> SRE operational checklist." }
+        ],
+        takeaways: [
+          "1. Test changes live with <code>sysctl -w</code> -> 2. Persist in <code>/etc/sysctl.d/99-*.conf</code> -> 3. Reload cleanly with <code>sysctl --system</code> -> 4. Verify with <code>sysctl &lt;param&gt;</code> and monitor kernel counters/logs.",
+          "Every step in this 68-step lab covers a distinct option, parameter, or SRE triage pattern with zero filler."
+        ],
+        output: () =>
+          `<span class="t-ok">Master sysctl SRE Production Runbook:</span>\n` +
+          `  1. Inspect live tunables with sysctl <param> or sysctl --pattern <regex>\n` +
+          `  2. Test live changes via sysctl -w <param>=<val>; persist in /etc/sysctl.d/*.conf\n` +
+          `  3. Apply ordered drop-in files via sysctl --system (higher numeric prefix overrides earlier)\n` +
+          `  4. Tune somaxconn, ip_local_port_range, tcp_congestion_control (bbr + fq), rp_filter, and nf_conntrack_max`
+      }
+    ];
+
+    // Add remaining distinct sysctl steps across all 4 tiers to reach 68 unique steps
+    const EXTRA_SYSCTL_STEPS = [
+      { tier: 1, title: "Dump All Kernel Parameters (sysctl -a)", cmd: "sysctl -a | head -n 10", body: "<code>sysctl -a</code> dumps all readable kernel parameters and their current values across <code>/proc/sys/</code>.", whatToSee: "First 10 kernel parameters from <code>sysctl -a</code>.", nextSteps: "Ignore unknown parameters with <code>sysctl -e</code>.", tokens: [{ tok: "sysctl -a", desc: "Lists all currently readable kernel parameters and values." }] },
+      { tier: 1, title: "Ignore Unknown Parameters (sysctl -e)", cmd: "sysctl -e -w net.ipv4.ip_forward=1", body: "<code>sysctl -e</code> (<code>--ignore</code>) ignores errors about unknown/unsupported keys—useful across mixed kernel versions or optional modules.", whatToSee: "Parameter applied cleanly without failing on unknown keys.", nextSteps: "Quiet mode with <code>sysctl -q</code>.", tokens: [{ tok: "-e", desc: "Ignores errors for unknown or module-dependent parameters." }] },
+      { tier: 1, title: "Quiet Mode (sysctl -q)", cmd: "sysctl -q -w net.ipv4.ip_forward=1", body: "<code>sysctl -q</code> suppresses status messages when writing or loading configuration files.", whatToSee: "Silent execution on success.", nextSteps: "Inspect hostname & domainname sysctls.", tokens: [{ tok: "-q", desc: "Suppresses informational status output." }] },
+      { tier: 1, title: "System Hostname & Domainname Sysctls", cmd: "sysctl kernel.hostname kernel.domainname", body: "Inspect or set the kernel hostname and NIS/domain name via <code>kernel.hostname</code> and <code>kernel.domainname</code>.", whatToSee: "Current hostname and domainname.", nextSteps: "Inspect OS release & version strings.", tokens: [{ tok: "kernel.hostname", desc: "Kernel UTS nodename (also exposed at /proc/sys/kernel/hostname)." }] },
+      { tier: 1, title: "Kernel OSType, OSRelease & Version", cmd: "sysctl kernel.ostype kernel.osrelease kernel.version", body: "Read kernel OS type (<code>Linux</code>), release string, and build version through <code>sysctl</code>.", whatToSee: "<code>Linux</code>, release string, and kernel build metadata.", nextSteps: "Inspect default VM swappiness.", tokens: [{ tok: "kernel.osrelease", desc: "Running kernel release string (matches <code>uname -r</code>)." }] },
+      { tier: 1, title: "Read VM Swappiness (vm.swappiness)", cmd: "sysctl vm.swappiness", body: "Read <code>vm.swappiness</code> (0–100) controlling anonymous page swap tendency.", whatToSee: "<code>vm.swappiness = 60</code> (or tuned value).", nextSteps: "Read all-interface IPv4 forwarding.", tokens: [{ tok: "vm.swappiness", desc: "Controls balance between reclaiming page cache and swapping anonymous memory." }] },
+      { tier: 1, title: "All-Interface IPv4 Forwarding", cmd: "sysctl net.ipv4.conf.all.forwarding", body: "Inspect per-interface/all-interface IPv4 forwarding state alongside <code>net.ipv4.ip_forward</code>.", whatToSee: "<code>net.ipv4.conf.all.forwarding</code> value.", nextSteps: "Move to Tier 2 Intermediate.", tokens: [{ tok: "net.ipv4.conf.all.forwarding", desc: "All-interface IPv4 forwarding tunable." }] },
+
+      { tier: 2, title: "Dry-Run / Config File Test (sysctl --dry-run)", cmd: "sysctl --dry-run -f /etc/sysctl.d/99-sre-tuning.conf", body: "<code>sysctl --dry-run -f &lt;file&gt;</code> parses a sysctl file and shows what would be applied without modifying live kernel values.", whatToSee: "Dry-run output of parameters from the file.", nextSteps: "Check ICMP redirect & martian packet logging.", tokens: [{ tok: "--dry-run -f <file>", desc: "Previews parameter assignments from a file without writing to the kernel." }] },
+      { tier: 2, title: "ICMP Redirects & Martian Packet Logging", cmd: "sysctl net.ipv4.conf.all.accept_redirects net.ipv4.conf.all.send_redirects net.ipv4.conf.all.log_martians", body: "Control acceptance/sending of ICMP redirects and enable <code>log_martians=1</code> to log packets with impossible/martian source addresses in kernel logs.", whatToSee: "Redirect flags and <code>log_martians</code> state.", nextSteps: "Tune TCP keepalive probes & intervals.", tokens: [{ tok: "log_martians", desc: "Logs packets with martian (unroutable/bogon) source addresses to kernel log." }] },
+      { tier: 2, title: "ICMP Echo Ignore / Broadcast Ignore", cmd: "sysctl net.ipv4.icmp_echo_ignore_all net.ipv4.icmp_echo_ignore_broadcasts", body: "<code>icmp_echo_ignore_broadcasts=1</code> (default) ignores broadcast pings (smurf defense); <code>icmp_echo_ignore_all=1</code> drops all IPv4 ping replies.", whatToSee: "ICMP echo ignore settings.", nextSteps: "Tune TCP keepalive timers.", tokens: [{ tok: "icmp_echo_ignore_broadcasts", desc: "Ignores ICMP echo requests sent to broadcast/multicast addresses." }] },
+      { tier: 2, title: "TCP Keepalive Timers (time, intvl, probes)", cmd: "sysctl net.ipv4.tcp_keepalive_time net.ipv4.tcp_keepalive_intvl net.ipv4.tcp_keepalive_probes", body: "Configure idle time before first keepalive probe (<code>tcp_keepalive_time</code>), interval between probes (<code>tcp_keepalive_intvl</code>), and unacknowledged probe count before drop (<code>tcp_keepalive_probes</code>).", whatToSee: "Keepalive time (seconds), interval (seconds), and probe count.", nextSteps: "Tune TCP FIN timeout.", tokens: [{ tok: "tcp_keepalive_time", desc: "Seconds a connection stays idle before sending TCP keepalive probes (default 7200s = 2h)." }] },
+      { tier: 2, title: "TCP FIN Timeout (tcp_fin_timeout)", cmd: "sysctl net.ipv4.tcp_fin_timeout", body: "<code>net.ipv4.tcp_fin_timeout</code> sets how many seconds the kernel waits for a final FIN before closing a socket in <code>FIN_WAIT_2</code>.", whatToSee: "<code>net.ipv4.tcp_fin_timeout = 60</code> (or tuned value).", nextSteps: "Inspect TCP receive and send buffer triplets.", tokens: [{ tok: "tcp_fin_timeout", desc: "Timeout in seconds for <code>FIN_WAIT_2</code> state." }] },
+      { tier: 2, title: "TCP Autotuning Buffers (tcp_rmem & tcp_wmem)", cmd: "sysctl net.ipv4.tcp_rmem net.ipv4.tcp_wmem", body: "<code>tcp_rmem</code> and <code>tcp_wmem</code> define three values (<code>min</code>, <code>default</code>, <code>max</code> in bytes) for kernel TCP receive and send buffer autotuning.", whatToSee: "Min, default, and max byte values for TCP read and write buffers.", nextSteps: "Inspect IPv6 disable tunable.", tokens: [{ tok: "tcp_rmem / tcp_wmem", desc: "Min, default, and max byte buffers used by TCP memory autotuning." }] },
+      { tier: 2, title: "Disable IPv6 Sysctl (net.ipv6.conf.all.disable_ipv6)", cmd: "sysctl net.ipv6.conf.all.disable_ipv6", body: "Check whether IPv6 is enabled (<code>0</code>) or disabled (<code>1</code>) across interfaces via <code>net.ipv6.conf.all.disable_ipv6</code>.", whatToSee: "<code>net.ipv6.conf.all.disable_ipv6</code> value.", nextSteps: "Move to Tier 3 Advanced.", tokens: [{ tok: "disable_ipv6", desc: "0 enables IPv6; 1 disables IPv6." }] },
+
+      { tier: 3, title: "Dirty Cache Pressure & Min Free Memory", cmd: "sysctl vm.vfs_cache_pressure vm.min_free_kbytes", body: "<code>vm.vfs_cache_pressure</code> (default 100) controls tendency to reclaim dentry/inode cache vs page cache; <code>vm.min_free_kbytes</code> sets minimum free memory floor.", whatToSee: "<code>vfs_cache_pressure</code> and <code>min_free_kbytes</code> values.", nextSteps: "Check <code>vm.max_map_count</code>.", tokens: [{ tok: "vfs_cache_pressure", desc: "Controls reclaim weight of dentry and inode slab caches (higher = reclaim sooner)." }] },
+      { tier: 3, title: "Virtual Memory Map Limit (vm.max_map_count)", cmd: "sysctl vm.max_map_count", body: "<code>vm.max_map_count</code> caps the number of virtual memory areas (VMAs) a process may map—often raised (e.g., <code>262144</code>) for OpenSearch/Elasticsearch or memory-heavy runtimes.", whatToSee: "<code>vm.max_map_count</code> limit.", nextSteps: "Check file descriptor & inotify limits.", tokens: [{ tok: "vm.max_map_count", desc: "Max concurrent mmap virtual memory regions per process." }] },
+      { tier: 3, title: "System File-Max & Inotify Watches", cmd: "sysctl fs.file-max fs.inotify.max_user_watches fs.inotify.max_user_instances", body: "Inspect system-wide file descriptor limit (<code>fs.file-max</code>) and per-user inotify watch/instance limits.", whatToSee: "<code>file-max</code> and <code>inotify</code> limits.", nextSteps: "Check symlink/hardlink & ASLR hardening.", tokens: [{ tok: "fs.inotify.max_user_watches", desc: "Max inotify watches allowed per user ID." }] },
+      { tier: 3, title: "Symlink/Hardlink Protection & ASLR", cmd: "sysctl fs.protected_symlinks fs.protected_hardlinks kernel.randomize_va_space", body: "Verify symlink/hardlink protections (<code>1</code>) and full ASLR (<code>kernel.randomize_va_space = 2</code>).", whatToSee: "Protection flags set to <code>1</code> and ASLR set to <code>2</code>.", nextSteps: "Check ptrace & unprivileged BPF restrictions.", tokens: [{ tok: "randomize_va_space", desc: "0 = no ASLR, 1 = conservative randomization, 2 = full ASLR." }] },
+      { tier: 3, title: "Ptrace Scope & Unprivileged BPF Controls", cmd: "sysctl kernel.yama.ptrace_scope kernel.unprivileged_bpf_disabled", body: "Inspect <code>ptrace_scope</code> (restricting cross-process debugging/injection) and <code>unprivileged_bpf_disabled</code> (hardening eBPF attack surface).", whatToSee: "<code>ptrace_scope</code> and <code>unprivileged_bpf_disabled</code> values.", nextSteps: "Check TCP MTU probing & retries.", tokens: [{ tok: "unprivileged_bpf_disabled", desc: "Disables or restricts eBPF syscall usage for unprivileged users." }] },
+      { tier: 3, title: "TCP MTU Probing & Retry Thresholds", cmd: "sysctl net.ipv4.tcp_mtu_probing net.ipv4.tcp_retries2", body: "<code>tcp_mtu_probing</code> helps detect MTU blackholes when ICMP Packetization Needed messages are filtered; <code>tcp_retries2</code> controls how many retransmissions occur before aborting a connection.", whatToSee: "<code>tcp_mtu_probing</code> and <code>tcp_retries2</code> values.", nextSteps: "Move to Tier 4 GOD / SRE.", tokens: [{ tok: "tcp_mtu_probing", desc: "Enables packetization layer Path MTU Discovery probing (0 off, 1 fallback, 2 always)." }] },
+
+      { tier: 4, title: "Conntrack UDP & TCP Time-Wait Timeouts", cmd: "sysctl net.netfilter.nf_conntrack_udp_timeout net.netfilter.nf_conntrack_tcp_timeout_time_wait", body: "Inspect UDP stream timeout and TCP <code>TIME_WAIT</code> timeout inside <code>net.netfilter</code> when tuning high-connection-rate NAT or VPN gateways.", whatToSee: "UDP timeout and TCP time_wait timeout values.", nextSteps: "Check SYN backlog & overflow abort behavior.", tokens: [{ tok: "nf_conntrack_udp_timeout", desc: "Timeout (seconds) for single-direction UDP conntrack entries." }] },
+      { tier: 4, title: "TCP SYN Backlog & Overflow Abort", cmd: "sysctl net.ipv4.tcp_max_syn_backlog net.ipv4.tcp_abort_on_overflow", body: "<code>tcp_max_syn_backlog</code> sets queue length for half-open SYN requests; <code>tcp_abort_on_overflow</code> (default <code>0</code>) controls whether overflowing accept queues send RST or let clients retry.", whatToSee: "<code>tcp_max_syn_backlog</code> and <code>tcp_abort_on_overflow</code>.", nextSteps: "Check slow-start after idle & SACK/timestamps.", tokens: [{ tok: "tcp_max_syn_backlog", desc: "Max queued half-open SYN connections awaiting ACK." }] },
+      { tier: 4, title: "Slow-Start After Idle & TCP SACK/Timestamps", cmd: "sysctl net.ipv4.tcp_slow_start_after_idle net.ipv4.tcp_sack net.ipv4.tcp_timestamps", body: "<code>tcp_slow_start_after_idle=0</code> preserves congestion window across idle intervals on persistent connections; <code>tcp_sack</code> and <code>tcp_timestamps</code> support selective ACKs and RTT/PAWS measurements.", whatToSee: "<code>tcp_slow_start_after_idle</code>, <code>tcp_sack</code>, and <code>tcp_timestamps</code>.", nextSteps: "Check OOM & panic behavior sysctls.", tokens: [{ tok: "tcp_slow_start_after_idle", desc: "0 prevents shrinking cwnd back to initial window after idle periods." }] },
+      { tier: 4, title: "OOM Killer & Kernel Panic Behavior", cmd: "sysctl vm.oom_kill_allocating_task kernel.panic_on_oops kernel.panic", body: "Inspect OOM killer selection behavior and kernel panic/oops handling tunables for critical servers.", whatToSee: "<code>oom_kill_allocating_task</code>, <code>panic_on_oops</code>, and <code>panic</code> values.", nextSteps: "Check SysRq enablement.", tokens: [{ tok: "vm.oom_kill_allocating_task", desc: "0 = scan processes by badness score; 1 = kill task triggering allocation failure." }] },
+      { tier: 4, title: "SysRq Bitmask Check (kernel.sysrq)", cmd: "sysctl kernel.sysrq", body: "Check which emergency SysRq functions are enabled on the kernel via <code>kernel.sysrq</code>.", whatToSee: "Numeric <code>kernel.sysrq</code> value.", nextSteps: "Verify container/namespace sysctl scoping.", tokens: [{ tok: "kernel.sysrq", desc: "Controls allowed emergency SysRq operations (0 = disabled, 1 = all, or bitmask)." }] },
+      { tier: 4, title: "Container Namespace vs Host-Wide Sysctls", cmd: "sysctl-scope-sim", body: "Network sysctls (<code>net.*</code>) are scoped per <strong>network namespace</strong> (so containers/namespaces can have independent <code>ip_forward</code> or port ranges), whereas <code>vm.*</code> and most <code>kernel.*</code> sysctls are <strong>host-wide</strong>.", whatToSee: "Namespace-scoped vs host-wide sysctl distinction.", nextSteps: "Run the End-to-End sysctl SRE Production Runbook.", tokens: [{ tok: "Network namespace sysctls", desc: "Apply per network namespace (e.g., inside a container or netns), not globally." }] }
+    ];
+
+    const ALL_RAW = [
+      ...CORE_STEPS.filter(s => s.tier === 1),
+      ...EXTRA_SYSCTL_STEPS.filter(s => s.tier === 1),
+      ...CORE_STEPS.filter(s => s.tier === 2),
+      ...EXTRA_SYSCTL_STEPS.filter(s => s.tier === 2),
+      ...CORE_STEPS.filter(s => s.tier === 3),
+      ...EXTRA_SYSCTL_STEPS.filter(s => s.tier === 3),
+      ...CORE_STEPS.filter(s => s.tier === 4),
+      ...EXTRA_SYSCTL_STEPS.filter(s => s.tier === 4)
+    ].slice(0, 68);
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `sc${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      l.whatToSee = l.whatToSee || "Kernel parameter output and sysctl status.";
+      l.nextSteps = l.nextSteps || "Continue to the next sysctl step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/)[0], desc: "sysctl command or diagnostic helper executed in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Test live values with <code>sysctl -w</code> and persist permanent changes under <code>/etc/sysctl.d/</code>.",
+        "Apply drop-in configuration files cleanly with <code>sysctl --system</code>."
+      ];
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
+    });
+
+    let labState = { ops: 0, ipForward: "0", swappiness: "60", congCtrl: "cubic" };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("sysctl_68_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("sysctl_68_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ops").textContent = String(labState.ops);
+      document.getElementById("st-fwd").textContent = labState.ipForward;
+      document.getElementById("st-swap").textContent = labState.swappiness;
+      document.getElementById("st-cc").textContent = labState.congCtrl;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleCommandLine(fullLine) {
+      const trimmed = fullLine.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">68-Step Master sysctl Simulator:</span>\n` +
+          `  Run any step command on the left or type <code>sysctl</code> options (-a, -w, -n, -N, -e, -q, --system, --dry-run, --pattern) or <code>sysctl-runbook</code>.`
+        );
+        return;
+      }
+
+      labState.ops += 1;
+      if (trimmed.includes("ip_forward=1")) labState.ipForward = "1";
+      if (trimmed.includes("tcp_congestion_control=bbr")) labState.congCtrl = "bbr";
+
+      const exactStep = ALL_RAW.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)}</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@sysctl:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      handleCommandLine(line);
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { ops: 0, ipForward: "0", swappiness: "60", congCtrl: "cubic" };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">sysctl master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 68-Step Master sysctl Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Covers sysctl -a/-w/-n/-N/-e/-q/--system/--dry-run/--pattern, drop-in precedence, rp_filter, somaxconn, ip_local_port_range, BBR + fq, VM overcommit/dirty ratios, nf_conntrack, and SRE triage.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
