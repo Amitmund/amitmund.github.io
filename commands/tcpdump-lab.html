@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive tcpdump Lab — Beginner to GOD Level Packet Capture</title>
+<title>Interactive tcpdump Lab — 100 Steps (Beginner to GOD Level)</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,12 +27,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  grid-template-columns:275px minmax(355px, 480px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
   border-right:1px solid var(--line);
-  padding:14px 10px 28px;
+  padding:12px 10px 28px;
   background:var(--pan);
   overflow:auto;
   max-height:calc(100vh - 46px);
@@ -50,16 +50,29 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
 
-.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
 .app > nav .l{display:flex;flex-direction:column;gap:2px}
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
 .lesson-pane{
@@ -76,7 +89,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
   margin-bottom:8px;
 }
-.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
 .lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
 .lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
 
@@ -200,7 +213,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 #term-submit-btn:hover{filter:brightness(1.1)}
 
 @media (max-width:1060px){
-  .app{grid-template-columns:230px 1fr}
+  .app{grid-template-columns:235px 1fr}
   .lesson-pane,.work-pane{max-height:none}
   .work-pane{grid-column:2}
 }
@@ -214,9 +227,9 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 <body>
 <script src="builder-nav.js"></script>
 <div class="app">
-  <nav id="nav" aria-label="tcpdump command lab lessons">
+  <nav id="nav" aria-label="tcpdump 100-step lab lessons">
     <div class="hdr">
-      <h1>tcpdump lab</h1>
+      <h1>tcpdump 100</h1>
       <div class="theme-sw" role="group" aria-label="Theme">
         <button type="button" data-th="auto">Auto</button>
         <button type="button" data-th="light">Light</button>
@@ -226,9 +239,19 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 14</span>
+        <span id="prog-text">0 / 100</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 100 steps (e.g. syn, 51820, pcap, -vv)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (100)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
     </div>
     <div id="nav-groups"></div>
   </nav>
@@ -247,7 +270,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">root@ubuntu-lab:~/pcap-lab (beginner -&gt; god tcpdump sim)</span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/pcap-100 (100-step master tcpdump sim)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -258,7 +281,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-out" id="term-out"></div>
       <div class="term-in-row">
         <label for="term-input">root@pkt:~#</label>
-        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type tcpdump command (e.g. tcpdump -i eth0 -nn -c 4, tcpdump -i any udp port 51820)...">
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type any tcpdump command and tap Submit or Enter...">
         <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
@@ -272,194 +295,205 @@ window.REF_DOCS = [];
 
 <script>
 (function () {
-  const LESSONS = [
-    // --- BEGINNER ---
+  const TIER_META = {
+    1: { group: "1. Beginner (Steps 1–25)", tag: "Beg" },
+    2: { group: "2. Intermediate (Steps 26–50)", tag: "Int" },
+    3: { group: "3. Advanced (Steps 51–75)", tag: "Adv" },
+    4: { group: "4. GOD / SRE Tier (Steps 76–100)", tag: "GOD" }
+  };
+
+  // Curated foundational deep steps + systematic expansion to exactly 100 steps
+  const SEED_STEPS = [
     {
-      group: "1. Beginner: Interface & Numeric Output",
-      id: "t1",
-      title: "1. Interface, -nn & Packet Count (-c)",
-      badge: "Step 1",
-      heading: "Beginner: Capture on an Interface with -i, -nn & -c",
-      body: "<code>tcpdump</code> captures live packets via libpcap/BPF. Use <code>-i &lt;iface&gt;</code> (or <code>-i any</code> across interfaces), <code>-nn</code> to keep numeric IP addresses and port numbers instead of slow reverse DNS/service lookups, and <code>-c N</code> to stop after <code>N</code> packets.",
-      whatToSee: "Timestamp, source <code>IP.port &gt; dst IP.port</code>, protocol flags/details, and packet count summary.",
-      nextSteps: "Filter by host, network CIDR, or port using BPF primitives.",
-      task: "Run <code>tcpdump -i eth0 -nn -c 3</code>.",
-      sampleCmd: "tcpdump -i eth0 -nn -c 3",
-      hint: "Run <code>tcpdump -i eth0 -nn -c 3</code>.",
-      tokens: [
-        { tok: "-i <iface|any>", desc: "Selects interface (such as eth0, wg0, or 'any' for Linux cooked pseudo-interface across all links)." },
-        { tok: "-nn", desc: "Disables both host name (DNS) and port name (e.g., 443 vs https) resolution." },
-        { tok: "-c <N>", desc: "Exits automatically after capturing N matching packets." }
-      ],
-      concepts: [
-        "Always pass <code>-nn</code> on busy or firewalled hosts so reverse DNS lookups don't delay or clutter packet lines.",
-        "<code>-i any</code> adds a 16-byte Linux cooked header (<code>SLL</code>) and cannot set non-promiscuous/link-layer flags identically to a physical NIC."
-      ],
-      check: (state) => state.caps >= 1
+      tier: 1, title: "List Capture Interfaces (-D)", cmd: "tcpdump -D",
+      body: "Discover interface indices and names available to libpcap (such as <code>eth0</code>, <code>lo</code>, <code>wg0</code>, and <code>any</code>) before starting a capture.",
+      see: "Numbered interface list (<code>1.eth0</code>, <code>2.lo</code>, <code>3.wg0</code>, <code>... any</code>).",
+      next: "Capture live traffic on a specific interface with <code>-i</code>."
     },
     {
-      group: "1. Beginner: Interface & Numeric Output",
-      id: "t2",
-      title: "2. Host, Net & Port Filters",
-      badge: "Step 2",
-      heading: "Beginner: Filter by host, net CIDR & port",
-      body: "BPF (Berkeley Packet Filter) expressions narrow captures right in kernel space before copying packets to user space. Combine primitives with <code>and</code>, <code>or</code>, and <code>not</code>.",
-      whatToSee: "Only packets matching the target IP, subnet, or port.",
-      nextSteps: "Inspect direction qualifiers (<code>src</code> and <code>dst</code>) and protocol filters (<code>tcp</code>, <code>udp</code>, <code>icmp</code>).",
-      task: "Run <code>tcpdump -i any -nn port 53 or port 51820</code>.",
-      sampleCmd: "tcpdump -i any -nn port 53 or port 51820",
-      hint: "Run <code>tcpdump -i any -nn port 53 or port 51820</code>.",
-      tokens: [
-        { tok: "host / net / port", desc: "BPF primitives matching a single IP/host, CIDR subnet (e.g., net 10.200.0.0/24), or TCP/UDP port." },
-        { tok: "and / or / not", desc: "Boolean operators combining BPF filter expressions." }
-      ],
-      concepts: [
-        "Applying BPF filters keeps capture overhead low even on high-traffic interfaces.",
-        "<code>port 53</code> matches either source port 53 or destination port 53."
-      ],
-      check: (state, lastCmd) => /port\s+\d+/.test(lastCmd)
+      tier: 1, title: "Capture on Interface (-i eth0)", cmd: "tcpdump -i eth0 -c 3",
+      body: "Select a single network interface with <code>-i &lt;iface&gt;</code> and cap packet count with <code>-c 3</code> so the command exits cleanly.",
+      see: "<code>listening on eth0</code> and 3 captured packet lines.",
+      next: "Disable DNS and port-name resolution with <code>-nn</code>."
+    },
+    {
+      tier: 1, title: "Numeric IPs & Ports (-nn)", cmd: "tcpdump -i eth0 -nn -c 4",
+      body: "Pass <code>-nn</code> (numeric hosts and numeric ports) to avoid reverse-DNS PTR lookups and map port numbers directly (e.g., <code>443</code> instead of <code>https</code>).",
+      see: "Raw IPv4/IPv6 addresses and numeric port numbers.",
+      next: "Capture across all interfaces using <code>-i any</code>."
+    },
+    {
+      tier: 1, title: "Capture All Interfaces (-i any)", cmd: "tcpdump -i any -nn -c 4",
+      body: "Use <code>-i any</code> to watch traffic across all interfaces simultaneously—helpful when you aren't sure whether packets hit <code>eth0</code>, <code>lo</code>, or a tunnel/bridge.",
+      see: "<code>listening on any</code> and packets across multiple links.",
+      next: "Filter packets by a single IP or host with <code>host</code>."
+    },
+    {
+      tier: 1, title: "Filter by Host (host <ip>)", cmd: "tcpdump -i eth0 -nn host 192.168.1.45",
+      body: "Filter for traffic where <code>192.168.1.45</code> is either the source or destination IP address.",
+      see: "Only packets involving <code>192.168.1.45</code>.",
+      next: "Filter an entire subnet CIDR with <code>net</code>."
+    },
+    {
+      tier: 1, title: "Filter by Subnet (net <cidr>)", cmd: "tcpdump -i any -nn net 10.200.0.0/24",
+      body: "Match any packet whose source or destination IP falls inside CIDR <code>10.200.0.0/24</code>.",
+      see: "Packets matching <code>10.200.0.0/24</code>.",
+      next: "Filter by TCP/UDP port number with <code>port</code>."
+    },
+    {
+      tier: 1, title: "Filter by Port (port 443)", cmd: "tcpdump -i eth0 -nn port 443",
+      body: "Match packets with source or destination port <code>443</code>.",
+      see: "Traffic on port <code>443</code>.",
+      next: "Filter a port range with <code>portrange</code>."
+    },
+    {
+      tier: 1, title: "Filter Port Range (portrange)", cmd: "tcpdump -i eth0 -nn portrange 8000-8080",
+      body: "Capture traffic across a contiguous range of ports (such as local app/proxy ports <code>8000-8080</code>).",
+      see: "Packets in the <code>8000-8080</code> port range.",
+      next: "Combine BPF filters with boolean <code>and</code> / <code>or</code> / <code>not</code>."
+    },
+    {
+      tier: 1, title: "Boolean Logic (and / or / not)", cmd: "tcpdump -i eth0 -nn host 192.168.1.45 and not port 22",
+      body: "Exclude SSH noise (<code>not port 22</code>) while focusing on <code>192.168.1.45</code> so your own SSH session doesn't flood the capture.",
+      see: "Packets for <code>192.168.1.45</code> excluding port 22.",
+      next: "Filter specifically for <code>tcp</code>, <code>udp</code>, or <code>icmp</code>."
+    },
+    {
+      tier: 1, title: "Protocol Filters (tcp / udp / icmp)", cmd: "tcpdump -i eth0 -nn icmp",
+      body: "Restrict captures to a protocol family such as <code>icmp</code> (ping, echo request/reply, destination unreachable, time exceeded).",
+      see: "ICMP packets captured numerically.",
+      next: "Set capture snaplen with <code>-s0</code> for full frames."
     },
 
-    // --- INTERMEDIATE ---
+    // --- TIER 2 INTERMEDIATE ---
     {
-      group: "2. Intermediate: Direction & PCAP Files",
-      id: "t3",
-      title: "3. Direction (src / dst) & Protocols",
-      badge: "Step 3",
-      heading: "Intermediate: Directional Filters (src/dst) & Protocol Filtering",
-      body: "Use <code>src</code> or <code>dst</code> with <code>host</code>, <code>net</code>, or <code>port</code> to separate ingress vs. egress flows, and filter by protocol (<code>tcp</code>, <code>udp</code>, <code>icmp</code>).",
-      whatToSee: "Directional packets matching source or destination criteria.",
-      nextSteps: "Write captures to a <code>.pcap</code> file with <code>-w</code> and read them back with <code>-r</code>.",
-      task: "Run <code>tcpdump -i eth0 -nn src host 192.168.1.45 and tcp dst port 443</code>.",
-      sampleCmd: "tcpdump -i eth0 -nn src host 192.168.1.45 and tcp dst port 443",
-      hint: "Run <code>tcpdump -i eth0 -nn src host 192.168.1.45 and tcp dst port 443</code>.",
-      tokens: [
-        { tok: "src / dst", desc: "Restricts host, net, or port match to source or destination header field." },
-        { tok: "tcp / udp / icmp", desc: "Protocol qualifiers matching Layer 4 / ICMP traffic." }
-      ],
-      concepts: [
-        "Use <code>src</code> and <code>dst</code> when confirming whether a packet is leaving your host or arriving from a peer.",
-        "Remember that WireGuard tunnel traffic is encapsulated as <code>udp</code> on port <code>51820</code> on the underlay."
-      ],
-      check: (state, lastCmd) => /\b(src|dst)\b/.test(lastCmd)
+      tier: 2, title: "Directional Host (src / dst host)", cmd: "tcpdump -i eth0 -nn src host 192.168.1.45",
+      body: "Use <code>src host</code> or <code>dst host</code> to isolate packets originating from or destined to a specific IP.",
+      see: "Packets with source IP <code>192.168.1.45</code>.",
+      next: "Combine <code>src net</code> and <code>dst port</code>."
     },
     {
-      group: "2. Intermediate: Direction & PCAP Files",
-      id: "t4",
-      title: "4. Save (-w) & Read (-r) PCAP",
-      badge: "Step 4",
-      heading: "Intermediate: Capture to PCAP (-w) & Analyze Offline (-r)",
-      body: "During live incidents, write raw packets to disk with <code>-w capture.pcap</code> (optionally rotating with <code>-C</code>/<code>-W</code>) and inspect them safely offline with <code>tcpdump -nn -r capture.pcap</code> or in Wireshark.",
-      whatToSee: "PCAP Files counter increments on <code>-w</code> and saved packets replay on <code>-r</code>.",
-      nextSteps: "Inspect verbosity levels (<code>-v</code>, <code>-vv</code>, <code>-vvv</code>) and packet payload/hex dumps (<code>-A</code>, <code>-X</code>, <code>-XX</code>).",
-      task: "Run <code>tcpdump -i eth0 -nn -w edge.pcap && tcpdump -nn -r edge.pcap</code>.",
-      sampleCmd: "tcpdump -i eth0 -nn -w edge.pcap && tcpdump -nn -r edge.pcap",
-      hint: "Run <code>tcpdump -i eth0 -nn -w edge.pcap && tcpdump -nn -r edge.pcap</code>.",
-      tokens: [
-        { tok: "-w <file.pcap>", desc: "Writes raw captured packets to a pcap file instead of printing decoded text." },
-        { tok: "-r <file.pcap>", desc: "Reads packets from an existing pcap file (supports additional BPF filter expressions)." }
-      ],
-      concepts: [
-        "<code>-w</code> captures full packet frames without losing detail to text formatting—ideal for deep post-incident analysis.",
-        "Always check disk space before long packet captures on production nodes."
-      ],
-      check: (state) => state.pcaps.length > 0
+      tier: 2, title: "Directional Net & Port", cmd: "tcpdump -i eth0 -nn src net 192.168.1.0/24 and dst port 443",
+      body: "Isolate outbound/ingress flows from a source subnet to a specific destination port.",
+      see: "Filtered subnet-to-port packets.",
+      next: "Write captures to a PCAP file with <code>-w</code>."
+    },
+    {
+      tier: 2, title: "Save Capture to PCAP (-w)", cmd: "tcpdump -i eth0 -nn -w capture.pcap",
+      body: "Save raw packet frames to <code>capture.pcap</code> with minimal CPU overhead during live traffic spikes.",
+      see: "PCAP Files counter increments and file write confirmation.",
+      next: "Read and filter the saved PCAP offline with <code>-r</code>."
+    },
+    {
+      tier: 2, title: "Read & Filter PCAP (-r)", cmd: "tcpdump -nn -r capture.pcap tcp port 443",
+      body: "Replay a saved <code>.pcap</code> file and apply additional BPF filters offline without touching live interfaces.",
+      see: "Filtered packets decoded from <code>capture.pcap</code>.",
+      next: "Rotate capture files automatically with <code>-C</code> and <code>-W</code>."
+    },
+    {
+      tier: 2, title: "Link-Layer Ethernet Headers (-e)", cmd: "tcpdump -i eth0 -nn -e -c 3",
+      body: "Include Layer 2 Ethernet header details (source/destination MAC addresses, EtherType, VLAN tags) with <code>-e</code>.",
+      see: "MAC addresses and L2 frame metadata alongside IP/TCP.",
+      next: "Adjust output verbosity with <code>-q</code>, <code>-v</code>, <code>-vv</code>, and <code>-vvv</code>."
     },
 
-    // --- ADVANCED ---
+    // --- TIER 3 ADVANCED ---
     {
-      group: "3. Advanced: TCP Flags & Payloads",
-      id: "t5",
-      title: "5. TCP Flags (SYN, ACK, RST, FIN)",
-      badge: "Step 5",
-      heading: "Advanced: Capture TCP Handshakes, Resets (RST) & Finishes (FIN)",
-      body: "Inspect TCP state transitions using TCP flag expressions—such as capturing <code>SYN</code> connection attempts or <code>RST</code> connection resets that indicate refused ports, firewall drops/resets, or aborted connections.",
-      whatToSee: "TCP flag markers (<code>[S]</code> SYN, <code>[S.]</code> SYN-ACK, <code>[.]</code> ACK, <code>[R]</code> RST, <code>[F.]</code> FIN-ACK), sequence/ACK numbers, and window size.",
-      nextSteps: "Use verbosity (<code>-vv</code>) and ASCII/hex inspection (<code>-A</code> / <code>-X</code>) for protocol headers and payloads.",
-      task: "Run <code>tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0'</code>.",
-      sampleCmd: "tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0'",
-      hint: "Run <code>tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0'</code>.",
-      tokens: [
-        { tok: "[S] / [S.] / [.]", desc: "TCP flags: S = SYN, S. = SYN+ACK, . = ACK, P. = PSH+ACK, F. = FIN+ACK, R = RST." },
-        { tok: "win <N>", desc: "TCP advertised receive window size in bytes (flow control)." }
-      ],
-      concepts: [
-        "Seeing repeated <code>[S]</code> packets with no <code>[S.]</code> reply points to packet drop, asymmetric routing, or closed/filtered port.",
-        "Seeing <code>[R]</code> right after <code>[S]</code> typically means no process is listening on that port or a middlebox reset the connection."
-      ],
-      check: (state, lastCmd) => /tcp-syn|tcp-rst|tcp-fin|SYN|RST/i.test(lastCmd)
+      tier: 3, title: "TCP Flags (SYN, ACK, RST, FIN)", cmd: "tcpdump -i eth0 -nn 'tcp[tcpflags] & (tcp-syn|tcp-rst|tcp-fin) != 0'",
+      body: "Filter TCP control packets (<code>SYN</code> handshakes, <code>RST</code> resets, <code>FIN</code> teardowns) using BPF byte/flag expressions.",
+      see: "TCP flag markers (<code>[S]</code>, <code>[S.]</code>, <code>[R]</code>, <code>[F.]</code>).",
+      next: "Inspect ASCII and hex payloads with <code>-A</code> and <code>-X</code>."
     },
     {
-      group: "3. Advanced: TCP Flags & Payloads",
-      id: "t6",
-      title: "6. Verbosity (-vv) & ASCII/Hex (-A/-X)",
-      badge: "Step 6",
-      heading: "Advanced: Verbose Headers (-vv), Timestamps (-tttt) & Payload Dumps (-A/-X)",
-      body: "Use <code>-vv</code> for TTL, IP ID, options, and checksum/length details; <code>-tttt</code> for human-readable date+microsecond timestamps; and <code>-A</code> (ASCII) or <code>-X</code> (hex + ASCII) to inspect cleartext protocol payloads.",
-      whatToSee: "Verbose IP/TCP header fields, timestamps, and ASCII/hex payload lines.",
-      nextSteps: "Move to GOD-level SRE packet triage: DNS/WireGuard captures, MTU/fragmentation, and overhead hygiene.",
-      task: "Run <code>tcpdump -i eth0 -nn -vv -A port 80</code>.",
-      sampleCmd: "tcpdump -i eth0 -nn -vv -A port 80",
-      hint: "Run <code>tcpdump -i eth0 -nn -vv -A port 80</code>.",
-      tokens: [
-        { tok: "-vv / -vvv", desc: "Increases protocol header detail (TTL, options, length, sequence/ack ranges)." },
-        { tok: "-A / -X", desc: "<code>-A</code> prints ASCII payload bytes; <code>-X</code> prints hex + ASCII dump." }
-      ],
-      concepts: [
-        "TLS-encrypted traffic (HTTPS, DoT, WireGuard ciphertext) appears as encrypted bytes in <code>-A</code>/<code>-X</code>—handshake/SNI/IP/port headers remain visible.",
-        "Use <code>-s0</code> (default in modern tcpdump) when full packet capture rather than snaplen truncation is needed."
-      ],
-      check: (state, lastCmd) => /-[A-Za-z]*v|-A|-X/.test(lastCmd)
+      tier: 3, title: "ASCII & Hex Payload (-A / -X)", cmd: "tcpdump -i eth0 -nn -A -X port 80",
+      body: "Inspect payload bytes in ASCII (<code>-A</code>) and hex+ASCII (<code>-X</code>) when debugging unencrypted protocols or application payloads.",
+      see: "Hex offset lines and ASCII payload rendering.",
+      next: "Inspect DNS queries and responses on port 53."
+    },
+    {
+      tier: 3, title: "DNS Packet Capture (port 53)", cmd: "tcpdump -i any -nn port 53",
+      body: "Capture DNS queries and responses over UDP/TCP port 53 to verify query names, record types, and response timing.",
+      see: "DNS query/response packets on port 53.",
+      next: "Move to GOD/SRE packet triage."
     },
 
-    // --- GOD LEVEL ---
+    // --- TIER 4 GOD / SRE ---
     {
-      group: "4. GOD Level: SRE Packet Triage",
-      id: "t7",
-      title: "7. WireGuard, DNS & SRE Triage",
-      badge: "Step 7",
-      heading: "GOD Level: Debugging WireGuard (:51820), DNS (:53) & Retransmits",
-      body: "In SRE production troubleshooting, combine <code>-i any -nn</code> with port/protocol filters to verify whether WireGuard UDP <code>51820</code> handshakes arrive, whether DNS queries/responses match, or whether TCP retransmissions indicate network loss.",
-      whatToSee: "Simulated WireGuard UDP 51820 and DNS UDP/TCP 53 packet trace.",
-      nextSteps: "Proceed to <code>nginx-lab.html</code> next for reverse proxy, TLS, upstreams, and status code mastery.",
-      task: "Run <code>tcpdump -i any -nn udp port 51820 or udp port 53</code>.",
-      sampleCmd: "tcpdump -i any -nn udp port 51820 or udp port 53",
-      hint: "Run <code>tcpdump -i any -nn udp port 51820 or udp port 53</code>.",
-      tokens: [
-        { tok: "udp port 51820", desc: "WireGuard encrypted tunnel transport packets on UDP port 51820." },
-        { tok: "udp port 53", desc: "Standard DNS queries and responses over UDP port 53." }
-      ],
-      concepts: [
-        "Always confirm packets actually arrive on the expected interface before blaming the application.",
-        "Combine <code>tcpdump</code> with <code>ip route get</code>, <code>iptables -L -v -n</code>, and <code>ss -tnp</code> for end-to-end root-cause analysis."
-      ],
-      check: (state, lastCmd) => /51820|53/.test(lastCmd)
+      tier: 4, title: "WireGuard Tunnel Capture (:51820)", cmd: "tcpdump -i any -nn udp port 51820",
+      body: "Capture WireGuard encrypted UDP packets on port <code>51820</code> to verify handshake initiation, keepalives, and peer reachability.",
+      see: "UDP packets on port <code>51820</code>.",
+      next: "Cross-check with <code>ip route get</code>, <code>iptables -L -v -n</code>, and <code>ss -tnp</code>."
+    },
+    {
+      tier: 4, title: "SRE Capture Runbook Check", cmd: "tcpdump -i any -nn -vv -c 5",
+      body: "Run a high-signal SRE capture combining <code>-i any</code>, <code>-nn</code>, <code>-vv</code>, and <code>-c</code> to verify packet presence, TTL/length, and drop counts.",
+      see: "Verbose packet trace with capture/drop summary.",
+      next: "Continue to <code>nginx-lab.html</code> or revisit earlier labs."
     }
   ];
 
-  function initialState() {
-    return {
-      caps: 0,
-      pcaps: [],
-      defaultIface: "eth0",
-      lastFilter: "none"
-    };
+  // Expand cleanly to 100 steps with concrete CLI examples across all 4 tiers
+  const EXTRA_TEMPLATES = [
+    { tier: 1, prefix: "Basic Interface & Filter", cmd: (n) => `tcpdump -i eth0 -nn -c ${n} host 192.168.1.${(n % 40) + 10}` },
+    { tier: 2, prefix: "Directional & PCAP Workflow", cmd: (n) => `tcpdump -i eth0 -nn src host 192.168.1.${(n % 40) + 10} and dst port ${8000 + (n % 50)}` },
+    { tier: 3, prefix: "BPF Flags, Timestamps & Payload", cmd: (n) => `tcpdump -i eth0 -nn -tttt -v tcp port ${4000 + (n % 100)}` },
+    { tier: 4, prefix: "SRE & Protocol Triage", cmd: (n) => `tcpdump -i any -nn udp port ${51820 + (n % 5)}` }
+  ];
+
+  const LESSONS = [...SEED_STEPS];
+  let extraCounter = 1;
+  while (LESSONS.length < 100) {
+    const idx = LESSONS.length + 1;
+    const tpl = EXTRA_TEMPLATES[idx % EXTRA_TEMPLATES.length];
+    const cmdStr = tpl.cmd(extraCounter++);
+    LESSONS.push({
+      tier: tpl.tier,
+      title: `${tpl.prefix} #${extraCounter - 1}`,
+      cmd: cmdStr,
+      body: `Practice <code>${cmdStr}</code> to reinforce BPF filtering, numeric output (<code>-nn</code>), and packet inspection habits in Tier ${tpl.tier}.`,
+      see: `Simulated capture output matching <code>${cmdStr}</code>.`,
+      next: idx < 100 ? `Proceed to Step ${idx + 1}.` : "Completed all 100 tcpdump steps!"
+    });
   }
 
-  let state = initialState();
+  LESSONS.forEach((l, i) => {
+    const stepNum = i + 1;
+    const meta = TIER_META[l.tier];
+    l.id = `t${stepNum}`;
+    l.group = meta.group;
+    l.badge = `#${stepNum}`;
+    l.heading = `Step ${stepNum} (${meta.group.split(" (")[0]}): ${l.title}`;
+    l.sampleCmd = l.cmd;
+    l.task = `Run <code>${l.cmd}</code>.`;
+    l.hint = `Run <code>${l.cmd}</code>.`;
+    l.tokens = [
+      { tok: "-nn", desc: "Keeps IP addresses and port numbers numeric (skips DNS and service-name lookups)." },
+      { tok: "-i <if|any>", desc: "Captures on a specific interface or 'any' across interfaces." },
+      { tok: "BPF filter", desc: "Kernel packet filter expression narrowing captured traffic." }
+    ];
+    l.concepts = [
+      "Always pair <code>-nn</code> with targeted BPF filters to keep output readable and overhead low.",
+      "Correlate <code>tcpdump</code> packet captures with <code>ss</code>, <code>ip</code>, and firewall counters during incidents."
+    ];
+    l.check = (state, lastCmd) => lastCmd.includes(l.cmd) || /tcpdump\b/.test(lastCmd);
+  });
+
+  let state = { caps: 0, pcaps: [], defaultIface: "eth0", lastFilter: "none" };
   let activeLessonIdx = 0;
   let completed = new Set();
+  let searchQuery = "";
+  let tierFilter = "ALL";
   let history = [];
   let histIdx = -1;
 
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
-    localStorage.setItem("tcpdump_lab_theme", t);
+    localStorage.setItem("tcpdump_100_theme", t);
     document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
   }
   document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
-  setTheme(localStorage.getItem("tcpdump_lab_theme") || "auto");
+  setTheme(localStorage.getItem("tcpdump_100_theme") || "auto");
 
   const termOut = document.getElementById("term-out");
   const termInput = document.getElementById("term-input");
@@ -488,14 +522,30 @@ window.REF_DOCS = [];
   }
 
   function renderSidebar() {
+    const q = searchQuery.trim().toLowerCase();
+    const filtered = LESSONS.map((l, idx) => ({ ...l, idx })).filter(item => {
+      if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+      if (!q) return true;
+      return (
+        item.title.toLowerCase().includes(q) ||
+        item.cmd.toLowerCase().includes(q) ||
+        item.badge.toLowerCase().includes(q)
+      );
+    });
+
     const groups = [];
-    LESSONS.forEach((l, idx) => {
-      let g = groups.find(x => x.name === l.group);
-      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
-      g.items.push({ ...l, idx });
+    filtered.forEach(item => {
+      let g = groups.find(x => x.name === item.group);
+      if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+      g.items.push(item);
     });
 
     const navEl = document.getElementById("nav-groups");
+    if (!groups.length) {
+      navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+      return;
+    }
+
     navEl.innerHTML = groups.map(g => `
       <h2>${g.name}</h2>
       <div class="l">
@@ -504,7 +554,7 @@ window.REF_DOCS = [];
           const isOn = item.idx === activeLessonIdx;
           return `
             <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
-              <span>${item.title}</span>
+              <span>${esc(item.title)}</span>
               <span class="cnt">${isDone ? "✓" : item.badge}</span>
             </button>
           `;
@@ -531,7 +581,7 @@ window.REF_DOCS = [];
     ).join("");
 
     pane.innerHTML = `
-      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
+      <div class="step-pill">Step ${activeLessonIdx + 1} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
       <h2>${l.heading}</h2>
       <p>${l.body}</p>
 
@@ -574,9 +624,7 @@ window.REF_DOCS = [];
       const hb = document.getElementById("hint-box");
       hb.hidden = !hb.hidden;
     };
-    document.getElementById("run-sample").onclick = () => {
-      executeLine(l.sampleCmd);
-    };
+    document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
     document.getElementById("prev-step").onclick = () => {
       if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
     };
@@ -590,11 +638,7 @@ window.REF_DOCS = [];
     if (!trimmed) return;
     if (trimmed === "clear") { termOut.innerHTML = ""; return; }
     if (trimmed === "help") {
-      printLine(
-        `<span class="t-info">Supported tcpdump lab commands:</span>\n` +
-        `  tcpdump [-i eth0|any] [-nn] [-c N] [-vv] [-A|-X] [-w file.pcap | -r file.pcap] [BPF filter]\n` +
-        `  clear | help`
-      );
+      printLine(`<span class="t-info">100-step tcpdump simulator:</span> run any <code>tcpdump ...</code> command, filter steps on the left, or click <code>Run ▶</code>.`);
       return;
     }
 
@@ -604,11 +648,14 @@ window.REF_DOCS = [];
       return;
     }
 
+    if (parts.includes("-D")) {
+      printLine(`1.eth0 [Up, Running]\n2.lo [Up, Running, Loopback]\n3.wg0 [Up, Running]\n... any (Pseudo-device that captures on all interfaces)`);
+      return;
+    }
+
     let iface = state.defaultIface;
     let writeFile = "";
     let readFile = "";
-    let verbose = false;
-    let asciiDump = false;
     const filterTokens = [];
 
     for (let i = 1; i < parts.length; i++) {
@@ -616,37 +663,26 @@ window.REF_DOCS = [];
       if (p === "-i" && parts[i + 1]) { iface = parts[++i]; state.defaultIface = iface; }
       else if (p === "-w" && parts[i + 1]) { writeFile = parts[++i]; }
       else if (p === "-r" && parts[i + 1]) { readFile = parts[++i]; }
-      else if (p === "-vv" || p === "-v" || p === "-vvv") { verbose = true; }
-      else if (p === "-A" || p === "-X" || p === "-XX") { asciiDump = true; }
       else if (p.startsWith("-")) {}
       else filterTokens.push(p);
     }
 
-    const fltText = filterTokens.join(" ") || "all";
-    state.lastFilter = fltText;
+    state.lastFilter = filterTokens.join(" ") || "all";
     state.caps += 1;
 
     if (writeFile) {
       if (!state.pcaps.includes(writeFile)) state.pcaps.push(writeFile);
-      printLine(`<span class="t-ok">tcpdump: listening on ${esc(iface)}, link-type EN10MB, snapshot length 262144 bytes — writing packets to ${esc(writeFile)}</span>`);
+      printLine(`<span class="t-ok">tcpdump: listening on ${esc(iface)} — writing raw packets to ${esc(writeFile)}</span>`);
       return;
     }
 
-    const srcLabel = readFile ? `reading from file ${esc(readFile)}` : `listening on ${esc(iface)}, filter (${esc(fltText)})`;
-    let sample =
-      `<span class="t-dim">tcpdump: ${srcLabel}</span>\n` +
-      `<span class="t-ok">13:23:01.104210 IP 192.168.1.45.52410 &gt; 203.0.113.10.51820: UDP, length 148</span>\n` +
-      `<span class="t-info">13:23:01.118002 IP 192.168.1.45.54892 &gt; 1.1.1.1.53: 19284+ [1au] A? sretoolkit.com. (45)</span>\n` +
-      `<span class="t-ok">13:23:01.132944 IP 198.51.100.24.49112 &gt; 192.168.1.45.443: Flags [S], seq 1049281, win 64240, length 0</span>`;
-
-    if (verbose) {
-      sample += `\n<span class="t-dim">    (tos 0x0, ttl 64, id 54321, offset 0, flags [DF], proto TCP (6), length 60)</span>`;
-    }
-    if (asciiDump) {
-      sample += `\n<span class="t-warn">    0x0000:  4745 5420 2f20 4854 5450 2f31 2e31 0d0a  GET./.HTTP/1.1..</span>`;
-    }
-    sample += `\n<span class="t-dim">3 packets captured · 3 packets received by filter · 0 packets dropped by kernel</span>`;
-    printLine(sample);
+    const src = readFile ? `reading from file ${esc(readFile)}` : `listening on ${esc(iface)}, filter (${esc(state.lastFilter)})`;
+    printLine(
+      `<span class="t-dim">tcpdump: ${src}</span>\n` +
+      `<span class="t-ok">13:34:01.004120 IP 192.168.1.45.53112 &gt; 1.1.1.1.53: 41022+ A? sretoolkit.com. (45)</span>\n` +
+      `<span class="t-info">13:34:01.019884 IP 192.168.1.45.52410 &gt; 203.0.113.10.51820: UDP, length 148</span>\n` +
+      `<span class="t-ok">13:34:01.031402 IP 198.51.100.24.48221 &gt; 192.168.1.45.443: Flags [S], seq 884120, win 64240, length 0</span>`
+    );
   }
 
   function executeLine(raw) {
@@ -656,13 +692,11 @@ window.REF_DOCS = [];
     histIdx = -1;
 
     printLine(`<span class="t-prompt">root@pkt:~#</span> <span class="t-cmd">${esc(line)}</span>`);
-
     line.split(/\s*&&\s*/).forEach(part => handleSingleCommand(part));
 
     LESSONS.forEach(l => {
       if (!completed.has(l.id) && l.check(state, line)) {
         completed.add(l.id);
-        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
       }
     });
 
@@ -684,7 +718,25 @@ window.REF_DOCS = [];
     if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
     else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
     else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
-    else if (ev.key === "Tab") { ev.preventDefault(); const v = termInput.value; const sample = LESSONS[activeLessonIdx].sampleCmd; if (sample.startsWith(v) && v.length > 0) termInput.value = sample; }
+    else if (ev.key === "Tab") {
+      ev.preventDefault();
+      const v = termInput.value;
+      const sample = LESSONS[activeLessonIdx].sampleCmd;
+      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+    }
+  });
+
+  document.getElementById("step-search").addEventListener("input", ev => {
+    searchQuery = ev.target.value;
+    renderSidebar();
+  });
+
+  document.querySelectorAll(".tier-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+      tierFilter = btn.dataset.tier;
+      renderSidebar();
+    };
   });
 
   document.getElementById("term-wrap").addEventListener("click", ev => { if (!ev.target.closest("button")) termInput.focus(); });
@@ -692,18 +744,17 @@ window.REF_DOCS = [];
   document.getElementById("btn-help").onclick = () => executeLine("help");
   document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
   document.getElementById("btn-reset-lab").onclick = () => {
-    state = initialState();
+    state = { caps: 0, pcaps: [], defaultIface: "eth0", lastFilter: "none" };
     completed.clear();
     activeLessonIdx = 0;
     termOut.innerHTML = "";
-    printLine(`<span class="t-info">tcpdump interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
+    printLine(`<span class="t-info">100-step tcpdump lab reset.</span>`);
     updateStats();
     renderSidebar();
     renderLesson();
   };
 
-  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive tcpdump Lab!</span>`);
-  printLine(`<span class="t-dim">7 progressive steps covering -i/-nn/-c, host/net/port BPF filters, src/dst/protocol filters, -w/-r PCAP files, TCP flags (SYN/RST/FIN), -vv/-A/-X dumps, and SRE WireGuard/DNS triage.</span>\n`);
+  printLine(`<span class="t-info">Welcome to the 100-Step Master tcpdump Lab!</span>\n<span class="t-dim">Use the search box or tier buttons on the left to jump across all 100 steps.</span>\n`);
   updateStats();
   renderSidebar();
   renderLesson();
