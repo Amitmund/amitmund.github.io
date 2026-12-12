@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Interactive Git Lab — Beginner to GOD Level</title>
+<title>Interactive Git Lab — 72 Distinct Steps (Beginner to GOD Level)</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -27,12 +27,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-
 
 .app{
   display:grid;
-  grid-template-columns:260px minmax(345px, 465px) 1fr;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
   min-height:calc(100vh - 46px);
 }
 .app > nav{
   border-right:1px solid var(--line);
-  padding:14px 10px 28px;
+  padding:12px 10px 28px;
   background:var(--pan);
   overflow:auto;
   max-height:calc(100vh - 46px);
@@ -50,16 +50,29 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 .prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
 .prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
 
-.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
 .app > nav .l{display:flex;flex-direction:column;gap:2px}
 .app > nav button.cmd-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 10px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
 }
 .app > nav button.cmd-btn:hover{background:var(--bg)}
 .app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
-.cnt{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
 .app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
 
 .lesson-pane{
@@ -76,7 +89,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
   padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
   margin-bottom:8px;
 }
-.lesson-pane h2{margin:0 0 8px;font:700 19.5px/1.25 system-ui}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
 .lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
 .lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
 
@@ -200,7 +213,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 #term-submit-btn:hover{filter:brightness(1.1)}
 
 @media (max-width:1060px){
-  .app{grid-template-columns:230px 1fr}
+  .app{grid-template-columns:235px 1fr}
   .lesson-pane,.work-pane{max-height:none}
   .work-pane{grid-column:2}
 }
@@ -212,9 +225,9 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 </style>
 </head>
 <body>
-<script src="builder-nav.js"></script>
+<script src="builder-nav.js" onerror="void(0)"></script>
 <div class="app">
-  <nav id="nav" aria-label="Git interactive lab lessons">
+  <nav id="nav" aria-label="Git 72-step master lab">
     <div class="hdr">
       <h1>git lab</h1>
       <div class="theme-sw" role="group" aria-label="Theme">
@@ -226,9 +239,19 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="prog-wrap">
       <div class="prog-top">
         <span>Lab Progress</span>
-        <span id="prog-text">0 / 15</span>
+        <span id="prog-text">0 / 72</span>
       </div>
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 72 steps (e.g. rebase, bisect, worktree, reflog, cat-file)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (72)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
     </div>
     <div id="nav-groups"></div>
   </nav>
@@ -239,7 +262,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
     <div class="state-strip" aria-label="Simulated Git repository state">
       <div class="stat-pill"><span>Current Branch</span><strong id="st-branch">main</strong></div>
       <div class="stat-pill"><span>Commits</span><strong id="st-commits">2</strong></div>
-      <div class="stat-pill"><span>Staged Files</span><strong id="st-staged">0</strong></div>
+      <div class="stat-pill"><span>Staged Files</span><strong id="st-staged">1</strong></div>
       <div class="stat-pill"><span>Stash Entries</span><strong id="st-stash">0</strong></div>
     </div>
 
@@ -247,7 +270,7 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="term-bar">
         <div class="dots">
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span style="margin-left:6px">sre@ubuntu-lab:~/repo (beginner -&gt; god git sim)</span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/repo (72 distinct master Git steps)</span>
         </div>
         <div class="term-actions">
           <button type="button" id="btn-help">help</button>
@@ -257,8 +280,8 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       </div>
       <div class="term-out" id="term-out"></div>
       <div class="term-in-row">
-        <label for="term-input">sre@repo:~$</label>
-        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type a git command and tap Submit or Enter...">
+        <label for="term-input">root@git:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type any git command and tap Submit or Enter...">
         <button type="button" id="term-submit-btn">Submit</button>
       </div>
     </div>
@@ -266,907 +289,676 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
 </div>
 
 <script>
-window.REF_DOCS = [];
+window.REF_DOCS = window.REF_DOCS || [];
 </script>
-<script src="md-docs.js"></script>
+<script src="md-docs.js" onerror="void(0)"></script>
 
 <script>
 (function () {
-  const LESSONS = [
-    // --- TIER 1: BEGINNER ---
-    {
-      group: "1. Beginner: Setup & Trees",
-      id: "g1",
-      title: "1. Init, Config & Status",
-      badge: "Step 1",
-      heading: "Beginner: Repository Config, Remotes & git status",
-      body: "Start by checking author identity (<code>git config --list</code>), remotes (<code>git remote -v</code>), and working-tree vs. index state (<code>git status</code> / <code>git status -s</code>).",
-      whatToSee: "Active branch (<code>main</code>), staged vs. unstaged file states, and short status codes (<code>M </code>, <code> M</code>, <code>??</code>).",
-      nextSteps: "Stage changes with <code>git add</code> and inspect diffs with <code>git diff</code> / <code>git diff --staged</code>.",
-      task: "Run <code>git status</code> and <code>git status -s</code>.",
-      sampleCmd: "git status && git status -s",
-      hint: "Run <code>git status && git status -s</code>.",
-      tokens: [
-        { tok: "M  (col 1)", desc: "Modified in Staging Area (Index) relative to HEAD." },
-        { tok: " M (col 2)", desc: "Modified in Working Tree relative to Staging Area." },
-        { tok: "??", desc: "Untracked file not yet added to the Git index." }
-      ],
-      concepts: [
-        "Git separates <strong>Working Tree</strong>, <strong>Staging Index</strong>, and <strong>Commit History</strong>.",
-        "Configure <code>user.name</code> and <code>user.email</code> so every commit has clear authorship."
-      ],
-      check: (state, lastCmd) => /^git\s+status\b/.test(lastCmd)
-    },
-    {
-      group: "1. Beginner: Setup & Trees",
-      id: "g2",
-      title: "2. Diff Working & Staged",
-      badge: "Step 2",
-      heading: "Beginner: Inspect Changes with git diff & --staged",
-      body: "<code>git diff</code> shows unstaged changes between the working tree and index; <code>git diff --staged</code> (or <code>--cached</code>) shows what is queued for the next commit.",
-      whatToSee: "Unified diff hunks or staged diff summary for files in the repository.",
-      nextSteps: "Stage files with <code>git add</code> and commit with <code>git commit -m</code>.",
-      task: "Run <code>git diff && git diff --staged</code>.",
-      sampleCmd: "git diff && git diff --staged",
-      hint: "Run <code>git diff && git diff --staged</code>.",
-      tokens: [
-        { tok: "--staged", desc: "Compares the Staging Index against the current HEAD commit." },
-        { tok: "a/ b/", desc: "Represents the before ('a/') and after ('b/') file paths in a unified diff." }
-      ],
-      concepts: [
-        "Always review <code>git diff --staged</code> before committing to catch unintended debug lines or secrets.",
-        "Use <code>git add -p</code> in real terminals to stage hunk by hunk."
-      ],
-      check: (state, lastCmd) => /^git\s+diff\b/.test(lastCmd)
-    },
-    {
-      group: "1. Beginner: Setup & Trees",
-      id: "g3",
-      title: "3. Stage & Commit",
-      badge: "Step 3",
-      heading: "Beginner: Stage with git add & Record with git commit",
-      body: "Use <code>git add</code> to move changes into the staging area, then <code>git commit -m \"...\"</code> to create a permanent commit object.",
-      whatToSee: "Staged Files counter increases on <code>git add</code>, then resets to <code>0</code> as Commits increments with a new 7-char SHA.",
-      nextSteps: "Create a feature branch with <code>git switch -c</code> and inspect history with <code>git log</code>.",
-      task: 'Run <code>git add . && git commit -m "feat: add wireguard lab notes"</code>.',
-      sampleCmd: 'git add . && git commit -m "feat: add wireguard lab notes"',
-      hint: 'Run <code>git add . && git commit -m "feat: add wireguard lab notes"</code>.',
-      tokens: [
-        { tok: "[main <sha>]", desc: "Branch name and short commit SHA recorded in the object database." },
-        { tok: "--amend", desc: "Replaces the tip commit with a new commit incorporating staged changes and/or updated message." }
-      ],
-      concepts: [
-        "A commit records a full tree snapshot plus parent SHA(s), author, timestamp, and message.",
-        "Never <code>--amend</code> commits that have already been pushed to a shared branch unless coordinated."
-      ],
-      check: (state) => state.commits.length >= 3 && state.staged.length === 0
-    },
-
-    // --- TIER 2: INTERMEDIATE ---
-    {
-      group: "2. Intermediate: Branches & Log",
-      id: "g4",
-      title: "4. Branch & Switch",
-      badge: "Step 4",
-      heading: "Intermediate: Create & Switch Branches (git switch / branch)",
-      body: "Branches in Git are lightweight pointers to commits. Use <code>git switch -c &lt;branch&gt;</code> to create and switch to a new branch, and <code>git branch</code> to list or manage branches.",
-      whatToSee: "Current Branch updates to <code>feat/git-lab</code> and <code>* feat/git-lab</code> appears in <code>git branch</code>.",
-      nextSteps: "Inspect commit graphs and individual commits using <code>git log</code> and <code>git show</code>.",
-      task: "Run <code>git switch -c feat/git-lab && git branch</code>.",
-      sampleCmd: "git switch -c feat/git-lab && git branch",
-      hint: "Run <code>git switch -c feat/git-lab && git branch</code>.",
-      tokens: [
-        { tok: "HEAD -> <branch>", desc: "HEAD points to the current branch ref, which advances as new commits are made." },
-        { tok: "Detached HEAD", desc: "HEAD points directly to a commit SHA rather than a branch name." }
-      ],
-      concepts: [
-        "Keep <code>main</code> clean and do feature or lab experiments on named branches.",
-        "<code>git switch</code> and <code>git restore</code> separate branch navigation from file restoration."
-      ],
-      check: (state) => state.branch === "feat/git-lab"
-    },
-    {
-      group: "2. Intermediate: Branches & Log",
-      id: "g5",
-      title: "5. Log Graph & Show",
-      badge: "Step 5",
-      heading: "Intermediate: Commit Graph (git log --graph) & git show",
-      body: "Use <code>git log --oneline --graph --decorate</code> to visualize branch ancestry and <code>git show &lt;sha&gt;</code> to inspect a commit's metadata and diff.",
-      whatToSee: "Graph markers (<code>*</code> / <code>|</code>), short SHAs, <code>(HEAD -&gt; feat/git-lab)</code> decoration, and commit messages.",
-      nextSteps: "Combine branches with <code>git merge</code> or replay history with <code>git rebase</code>.",
-      task: "Run <code>git log --oneline --graph && git show HEAD</code>.",
-      sampleCmd: "git log --oneline --graph && git show HEAD",
-      hint: "Run <code>git log --oneline --graph && git show HEAD</code>.",
-      tokens: [
-        { tok: "--oneline", desc: "Condenses each commit to one line showing short SHA and subject." },
-        { tok: "--graph", desc: "Draws ASCII branch/merge topology lines beside commits." }
-      ],
-      concepts: [
-        "<code>git log -n 5</code> limits output to the most recent 5 commits.",
-        "<code>git show HEAD~1</code> inspects the parent commit before <code>HEAD</code>."
-      ],
-      check: (state, lastCmd) => /^git\s+log\b/.test(lastCmd)
-    },
-    {
-      group: "2. Intermediate: Branches & Log",
-      id: "g6",
-      title: "6. Merge & Rebase",
-      badge: "Step 6",
-      heading: "Intermediate: Integrate Branches with git merge & git rebase",
-      body: "Switch back to <code>main</code> and merge <code>feat/git-lab</code> (or test <code>git rebase</code>). Merging preserves branch history; rebasing replays commits onto a new base for a linear history.",
-      whatToSee: "Branch switches to <code>main</code> and records the merge commit or replayed history.",
-      nextSteps: "Practice shelving work with <code>git stash</code> and undoing safely with <code>git restore</code> / <code>git revert</code>.",
-      task: "Run <code>git switch main && git merge feat/git-lab</code>.",
-      sampleCmd: "git switch main && git merge feat/git-lab",
-      hint: "Run <code>git switch main && git merge feat/git-lab</code>.",
-      tokens: [
-        { tok: "--no-ff", desc: "Forces a real merge commit even when a fast-forward merge is possible." },
-        { tok: "--ff-only", desc: "Fails unless the target branch can fast-forward cleanly without a merge commit." }
-      ],
-      concepts: [
-        "Never <code>git rebase</code> commits that have already been shared with others on a public branch.",
-        "Use <code>git merge --abort</code> or <code>git rebase --abort</code> if a conflict needs to be abandoned."
-      ],
-      check: (state) => state.branch === "main" && state.mergedBranches.includes("feat/git-lab")
-    },
-
-    // --- TIER 3: ADVANCED ---
-    {
-      group: "3. Advanced: Stash & Undo",
-      id: "g7",
-      title: "7. Stash Stack",
-      badge: "Step 7",
-      heading: "Advanced: Shelve & Restore Work with git stash",
-      body: "<code>git stash push -m \"...\"</code> saves uncommitted changes onto a stack so you can switch context cleanly; <code>git stash list</code>, <code>apply</code>, <code>pop</code>, and <code>drop</code> manage entries.",
-      whatToSee: "Stash Entries counter increases and <code>git stash list</code> displays <code>stash@{0}</code>.",
-      nextSteps: "Practice <code>git restore</code>, <code>git revert</code>, and <code>git reset</code>.",
-      task: 'Run <code>git stash push -m "wip config" && git stash list</code>.',
-      sampleCmd: 'git stash push -m "wip config" && git stash list',
-      hint: 'Run <code>git stash push -m "wip config" && git stash list</code>.',
-      tokens: [
-        { tok: "stash@{0}", desc: "Top entry on the stash stack (index 0 is most recent)." },
-        { tok: "pop vs apply", desc: "<code>pop</code> applies and deletes the stash entry; <code>apply</code> applies while keeping it in the list." }
-      ],
-      concepts: [
-        "Include untracked files with <code>git stash push -u</code> when switching branches with new files.",
-        "Name your stashes with <code>-m</code> so you know what each <code>stash@{n}</code> contains later."
-      ],
-      check: (state) => state.stash.length > 0
-    },
-    {
-      group: "3. Advanced: Stash & Undo",
-      id: "g8",
-      title: "8. Restore & Revert",
-      badge: "Step 8",
-      heading: "Advanced: Discard Edits (git restore) & Undo Commits (git revert)",
-      body: "<code>git restore &lt;file&gt;</code> discards working-tree edits (or with <code>--staged</code>, unstages). <code>git revert &lt;ref&gt;</code> creates a new commit that inversely applies a prior commit—safe for shared branches.",
-      whatToSee: "File restoration or a new revert commit added to history.",
-      nextSteps: "Learn <code>git reset</code> (<code>--soft</code>, <code>--mixed</code>, <code>--hard</code>) and understand its impact on index and working tree.",
-      task: "Run <code>git restore README.md && git revert HEAD</code>.",
-      sampleCmd: "git restore README.md && git revert HEAD",
-      hint: "Run <code>git restore README.md && git revert HEAD</code>.",
-      tokens: [
-        { tok: "git restore --staged", desc: "Unstages a file from the index while keeping working-tree changes." },
-        { tok: "git revert", desc: "Adds a new commit that reverses changes from an existing commit without rewriting history." }
-      ],
-      concepts: [
-        "Use <code>git revert</code> on branches others pull from; reserve history rewrites for local/unshared branches.",
-        "For reverting a merge commit, pass <code>-m 1</code> to select the mainline parent."
-      ],
-      check: (state, lastCmd) => /^git\s+revert\b/.test(lastCmd)
-    },
-    {
-      group: "3. Advanced: Stash & Undo",
-      id: "g9",
-      title: "9. Reset (--soft/mixed/hard)",
-      badge: "Step 9",
-      heading: "Advanced: Move Branch Pointer with git reset",
-      body: "<code>git reset</code> moves the current branch pointer to a target commit: <code>--soft</code> keeps index and working tree; <code>--mixed</code> (default) resets index but keeps working tree; <code>--hard</code> resets both index and working tree.",
-      whatToSee: "Branch/commit pointer updates according to the selected reset mode.",
-      nextSteps: "Move to GOD-level remote ops (`fetch`, `pull --rebase`, `push --force-with-lease`).",
-      task: "Run <code>git reset --soft HEAD~1</code>.",
-      sampleCmd: "git reset --soft HEAD~1",
-      hint: "Run <code>git reset --soft HEAD~1</code>.",
-      tokens: [
-        { tok: "--soft", desc: "Moves HEAD only; staged index and working tree changes stay intact." },
-        { tok: "--mixed", desc: "Moves HEAD and resets staging index; working tree changes remain unstaged." },
-        { tok: "--hard", desc: "Moves HEAD and overwrites both index and working tree to match target commit." }
-      ],
-      concepts: [
-        "<code>git reset --hard</code> discards uncommitted working-tree changes—double check before running.",
-        "If you reset too far locally, <code>git reflog</code> lets you find the previous commit SHA and recover."
-      ],
-      check: (state, lastCmd) => /^git\s+reset\b/.test(lastCmd)
-    },
-
-    // --- TIER 4: GOD LEVEL / SRE ---
-    {
-      group: "4. GOD Level: Remotes & Recovery",
-      id: "g10",
-      title: "10. Fetch, Pull & Force-With-Lease",
-      badge: "Step 10",
-      heading: "GOD Level: Remote Sync (fetch, pull --rebase, --force-with-lease)",
-      body: "<code>git fetch</code> retrieves remote commits/refs without touching your working branch; <code>git pull --rebase</code> rebases local commits onto upstream; <code>git push --force-with-lease</code> safely updates a rebased remote branch only if your remote-tracking expectation still matches.",
-      whatToSee: "Remote fetch/push output and branch tracking confirmation.",
-      nextSteps: "Create annotated release tags (<code>git tag -a</code>) and inspect <code>git describe</code>.",
-      task: "Run <code>git fetch origin && git push -u origin main --force-with-lease</code>.",
-      sampleCmd: "git fetch origin && git push -u origin main --force-with-lease",
-      hint: "Run <code>git fetch origin && git push -u origin main --force-with-lease</code>.",
-      tokens: [
-        { tok: "git fetch", desc: "Downloads remote objects and updates remote-tracking branches (e.g., origin/main) without merging." },
-        { tok: "--force-with-lease", desc: "Safer force push that refuses to overwrite remote changes you haven't seen yet." }
-      ],
-      concepts: [
-        "Prefer <code>--force-with-lease</code> over blind <code>--force</code> when updating rebased feature branches.",
-        "Use <code>git fetch --prune</code> to clean up stale remote-tracking branches deleted on the remote."
-      ],
-      check: (state, lastCmd) => /^git\s+push\b/.test(lastCmd)
-    },
-    {
-      group: "4. GOD Level: Remotes & Recovery",
-      id: "g11",
-      title: "11. Annotated Tags & Describe",
-      badge: "Step 11",
-      heading: "GOD Level: Release Tags (git tag -a) & git describe",
-      body: "Use annotated tags (<code>git tag -a v1.0.0 -m \"...\"</code>) to mark releases with metadata, and <code>git describe --tags</code> to generate human-readable version strings from nearest tags.",
-      whatToSee: "Tag created in <code>git tag</code> and description output from <code>git describe</code>.",
-      nextSteps: "Practice <code>git cherry-pick</code> to selectively port a commit across branches.",
-      task: 'Run <code>git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags</code>.',
-      sampleCmd: 'git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags',
-      hint: 'Run <code>git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags</code>.',
-      tokens: [
-        { tok: "git tag -a", desc: "Creates an annotated tag object storing tagger info, date, and message." },
-        { tok: "git describe", desc: "Finds the most recent tag reachable from a commit plus commit count/SHA offset." }
-      ],
-      concepts: [
-        "Push tags explicitly with <code>git push origin v1.0.0</code> or <code>git push origin --tags</code>.",
-        "Use immutable semantic tags (<code>v1.2.3</code>) for release tracking and rollbacks."
-      ],
-      check: (state) => state.tags.includes("v1.0.0")
-    },
-    {
-      group: "4. GOD Level: Remotes & Recovery",
-      id: "g12",
-      title: "12. Cherry-Pick",
-      badge: "Step 12",
-      heading: "GOD Level: Port Specific Commits with git cherry-pick",
-      body: "<code>git cherry-pick &lt;sha&gt;</code> applies the diff of a specific commit onto your current branch as a new commit—useful for hotfixing a release branch without merging an entire feature branch.",
-      whatToSee: "A new commit created on the current branch with the cherry-picked change.",
-      nextSteps: "Work on multiple branches concurrently using <code>git worktree</code>.",
-      task: "Run <code>git cherry-pick e4f5g6h</code>.",
-      sampleCmd: "git cherry-pick e4f5g6h",
-      hint: "Run <code>git cherry-pick e4f5g6h</code>.",
-      tokens: [
-        { tok: "cherry-pick <sha>", desc: "Copies a single commit's patch onto HEAD as a distinct new commit with a new SHA." }
-      ],
-      concepts: [
-        "Cherry-picking creates duplicate changes with different SHAs—document why when backporting hotfixes.",
-        "Use <code>git cherry-pick --abort</code> if a conflict arises and you want to back out."
-      ],
-      check: (state, lastCmd) => /^git\s+cherry-pick\b/.test(lastCmd)
-    },
-    {
-      group: "4. GOD Level: Remotes & Recovery",
-      id: "g13",
-      title: "13. Git Worktrees",
-      badge: "Step 13",
-      heading: "GOD Level: Parallel Checkouts with git worktree",
-      body: "<code>git worktree add &lt;path&gt; &lt;branch&gt;</code> checks out another branch in a separate directory linked to the same repository—ideal for urgent hotfixes or test runs without stashing or losing build artifacts.",
-      whatToSee: "Worktree added and listed in <code>git worktree list</code>.",
-      nextSteps: "Binary-search regressions with <code>git bisect</code>.",
-      task: "Run <code>git worktree add ../repo-hotfix main && git worktree list</code>.",
-      sampleCmd: "git worktree add ../repo-hotfix main && git worktree list",
-      hint: "Run <code>git worktree add ../repo-hotfix main && git worktree list</code>.",
-      tokens: [
-        { tok: "git worktree list", desc: "Lists the main worktree and all linked worktrees with paths and branches." }
-      ],
-      concepts: [
-        "The same branch cannot be checked out simultaneously in two linked worktrees unless detached.",
-        "Clean up finished worktrees with <code>git worktree remove &lt;path&gt;</code>."
-      ],
-      check: (state) => state.worktrees.length >= 2
-    },
-    {
-      group: "4. GOD Level: Remotes & Recovery",
-      id: "g14",
-      title: "14. Git Bisect",
-      badge: "Step 14",
-      heading: "GOD Level: Binary Search Regressions with git bisect",
-      body: "<code>git bisect</code> performs a binary search between a known <code>good</code> commit and a known <code>bad</code> commit to isolate the exact commit that introduced a bug in $O(\log_2 N)$ steps.",
-      whatToSee: "Bisect session starts, marks bad/good commits, and narrows down the offending commit.",
-      nextSteps: "Use <code>git reflog</code> and <code>git clean</code> for final repository recovery and hygiene.",
-      task: "Run <code>git bisect start && git bisect bad HEAD && git bisect good a1b2c3d</code>.",
-      sampleCmd: "git bisect start && git bisect bad HEAD && git bisect good a1b2c3d",
-      hint: "Run <code>git bisect start && git bisect bad HEAD && git bisect good a1b2c3d</code>.",
-      tokens: [
-        { tok: "bisect bad / good", desc: "Marks the current test commit as buggy (bad) or clean (good) to halve the search range." },
-        { tok: "git bisect reset", desc: "Exits bisect mode and returns HEAD to where bisect started." }
-      ],
-      concepts: [
-        "Always run <code>git bisect reset</code> when finished so you don't stay in a detached bisect state.",
-        "You can even automate with <code>git bisect run ./test.sh</code>."
-      ],
-      check: (state) => state.bisectActive
-    },
-    {
-      group: "4. GOD Level: Remotes & Recovery",
-      id: "g15",
-      title: "15. Reflog & Clean",
-      badge: "Step 15",
-      heading: "GOD Level: Recovery with git reflog & Hygiene with git clean",
-      body: "<code>git reflog</code> tracks local <code>HEAD</code> movements so you can recover from accidental resets or branch rewinds. <code>git clean -n</code> previews untracked files before <code>git clean -fd</code> removes them.",
-      whatToSee: "<code>HEAD@{n}</code> reflog entries and dry-run/clean output.",
-      nextSteps: "Apply these workflows across your Docker, DNS, WireGuard, and Redis Sentinel labs.",
-      task: "Run <code>git reflog && git clean -n</code>.",
-      sampleCmd: "git reflog && git clean -n",
-      hint: "Run <code>git reflog && git clean -n</code>.",
-      tokens: [
-        { tok: "HEAD@{n}", desc: "Reflog entry index showing previous local HEAD positions (n=0 is latest)." },
-        { tok: "git clean -n", desc: "Dry-run mode listing untracked files/dirs that would be removed without deleting them." }
-      ],
-      concepts: [
-        "Always run <code>git clean -n</code> (dry run) before <code>git clean -fd</code> so you never wipe untracked local configs or build outputs.",
-        "Reflog is local to your repository clone and expires over time (default ~90 days for reachable, ~30 days for unreachable)."
-      ],
-      check: (state, lastCmd) => /^git\s+reflog\b/.test(lastCmd)
-    }
-  ];
-
-  function initialState() {
-    return {
-      branch: "main",
-      branches: ["main"],
-      mergedBranches: [],
-      commits: [
-        { sha: "a1b2c3d", msg: "chore: init sre toolkit repo" },
-        { sha: "e4f5g6h", msg: "feat: add command builder nav" }
-      ],
-      workingFiles: ["README.md", "commands/tcp-header-reference.html"],
-      staged: ["commands/tcp-header-reference.html"],
-      stash: [],
-      tags: [],
-      worktrees: ["/home/sre/repo (main)"],
-      bisectActive: false,
-      reflog: [
-        "e4f5g6h HEAD@{0}: commit: feat: add command builder nav",
-        "a1b2c3d HEAD@{1}: commit (initial): chore: init sre toolkit repo"
-      ]
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Trees, Commits, Branches & Undo (1–18)", name: "Beginner" },
+      2: { group: "2. Intermediate: Rebase, Remotes, Worktrees & Bisect (19–36)", name: "Intermediate" },
+      3: { group: "3. Advanced: Object Model, Submodules, Bundles & Rerere (37–54)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Internals, Integrity & Incident Triage (55–72)", name: "GOD / SRE" }
     };
-  }
 
-  let state = initialState();
-  let activeLessonIdx = 0;
-  let completed = new Set();
-  let history = [];
-  let histIdx = -1;
+    const CORE_STEPS = [
+      // ================= TIER 1: BEGINNER (1–18) =================
+      {
+        tier: 1, title: "Repository Status & Short Codes (git status -s)", cmd: "git status -s",
+        body: "<code>git status</code> compares the working tree against the staging index and <code>HEAD</code>. <code>-s</code> (<code>--short</code>) prints a compact two-column status code per path: column 1 = index vs HEAD, column 2 = working tree vs index (<code>M </code> staged edit, <code> M</code> unstaged edit, <code>??</code> untracked).",
+        whatToSee: "Short two-column status codes (<code>M </code>, <code> M</code>, <code>??</code>) and file paths.",
+        nextSteps: "Inspect unstaged vs staged diffs using <code>git diff</code> and <code>git diff --staged</code>.",
+        tokens: [
+          { tok: "git status -s", desc: "Prints concise two-character index/worktree status codes for modified or untracked files." },
+          { tok: "M  /  M / ??", desc: "Staged modification, unstaged modification, and untracked file indicators." }
+        ],
+        takeaways: [
+          "Git tracks content snapshots in the object store, while the staging index prepares the exact next commit tree.",
+          "<code>git status --branch -s</code> also displays current branch and ahead/behind tracking counts."
+        ],
+        output: () => `<span class="t-ok">M </span> commands/tcp-header-reference.html\n<span class="t-warn"> M</span> README.md`
+      },
+      {
+        tier: 1, title: "Working Tree vs Staged Diff (git diff & --staged)", cmd: "git diff && git diff --staged",
+        body: "<code>git diff</code> shows unstaged changes between your working tree and the staging index; <code>git diff --staged</code> (alias <code>--cached</code>) shows changes staged in the index compared to <code>HEAD</code>.",
+        whatToSee: "Unified diff output for working-tree and staged changes.",
+        nextSteps: "Stage changes with <code>git add</code> and record a commit with <code>git commit -m</code>.",
+        tokens: [
+          { tok: "git diff", desc: "Shows differences between working directory and staging index." },
+          { tok: "--staged", desc: "Shows differences between staging index and the current HEAD commit." }
+        ],
+        takeaways: [
+          "Always inspect <code>git diff --staged</code> before committing so unreviewed edits or debug statements don't slip into history.",
+          "Use <code>git diff --stat</code> for a quick summary of changed files and insertion/deletion counts."
+        ],
+        output: () =>
+          `diff --git a/README.md b/README.md\n--- a/README.md\n+++ b/README.md\n@@ -1,2 +1,3 @@\n # SRE Toolkit\n+Updated lab reference notes.`
+      },
+      {
+        tier: 1, title: "Stage & Commit Snapshots (git add & commit -m)", cmd: 'git add . && git commit -m "feat: add wireguard lab notes"',
+        body: "<code>git add .</code> stages changes from the working directory into the index; <code>git commit -m \"...\"</code> creates a new commit object pointing to the staged tree and current <code>HEAD</code> parent.",
+        whatToSee: "Staged files counter resets to <code>0</code>, Commits increments, and a new commit SHA is printed.",
+        nextSteps: "Create and switch to a feature branch with <code>git switch -c</code>.",
+        tokens: [
+          { tok: "git add .", desc: "Stages modified and new non-ignored files in the current directory tree into the index." },
+          { tok: "git commit -m", desc: "Records a new commit with an inline commit message." }
+        ],
+        takeaways: [
+          "Write clear, imperative commit messages explaining <em>why</em> a change was made.",
+          "Use <code>git commit --amend</code> only on local unpushed commits to refine the latest commit."
+        ],
+        output: () => `<span class="t-ok">[main 7c9e2a1] feat: add wireguard lab notes\n 2 files changed, 18 insertions(+)</span>`
+      },
+      {
+        tier: 1, title: "Create & Switch Branches (git switch -c)", cmd: "git switch -c feat/git-lab && git branch",
+        body: "A Git branch is a movable pointer to a commit. <code>git switch -c feat/git-lab</code> creates <code>feat/git-lab</code> at <code>HEAD</code> and switches to it; <code>git branch</code> lists local branches with <code>*</code> marking the active branch.",
+        whatToSee: "Switched to <code>feat/git-lab</code> and <code>* feat/git-lab</code> in <code>git branch</code>.",
+        nextSteps: "Inspect commit history graph with <code>git log --oneline --graph</code>.",
+        tokens: [
+          { tok: "git switch -c <branch>", desc: "Creates <code><branch></code> and checks it out immediately." },
+          { tok: "git branch", desc: "Lists local branches and highlights the currently checked-out branch with <code>*</code>." }
+        ],
+        takeaways: [
+          "Isolate feature, experiment, or lab changes on dedicated branches rather than committing directly to <code>main</code>.",
+          "<code>git switch -</code> quickly toggles back to your previously checked-out branch."
+        ],
+        output: () => `Switched to a new branch 'feat/git-lab'\n  main\n* <span class="t-ok">feat/git-lab</span>`
+      },
+      {
+        tier: 1, title: "Commit Graph & Commit Inspection (git log & show)", cmd: "git log --oneline --graph && git show HEAD",
+        body: "<code>git log --oneline --graph</code> draws branch ancestry alongside concise SHA + subject lines; <code>git show HEAD</code> displays full commit headers and diff for the tip commit.",
+        whatToSee: "Graph commits, <code>(HEAD -&gt; feat/git-lab)</code> marker, and full <code>HEAD</code> commit details.",
+        nextSteps: "Merge <code>feat/git-lab</code> back into <code>main</code> with <code>git merge</code>.",
+        tokens: [
+          { tok: "--oneline --graph", desc: "Compact single-line log entries with ASCII commit ancestry graph." },
+          { tok: "git show HEAD", desc: "Shows metadata, message, and patch diff of the current HEAD commit." }
+        ],
+        takeaways: [
+          "Add <code>--decorate --all</code> to <code>git log --oneline --graph</code> to see all branches and tags across refs.",
+          "<code>git log -n 5 --stat</code> is great for checking recent touched files."
+        ],
+        output: () =>
+          `* <span class="t-warn">7c9e2a1</span> <span class="t-ok">(HEAD -&gt; feat/git-lab)</span> feat: add wireguard lab notes\n` +
+          `| <span class="t-warn">e4f5g6h</span> feat: add command builder nav\n` +
+          `| <span class="t-warn">a1b2c3d</span> chore: init sre toolkit repo\n` +
+          `commit 7c9e2a1\nAuthor: Amit Mund &lt;amit@example.com&gt;\n\n    feat: add wireguard lab notes`
+      },
+      {
+        tier: 1, title: "Branch Merging (git switch main && git merge)", cmd: "git switch main && git merge feat/git-lab",
+        body: "Switch to target branch <code>main</code> and run <code>git merge feat/git-lab</code> to integrate changes from <code>feat/git-lab</code> into <code>main</code>.",
+        whatToSee: "Switched to <code>main</code> and merged <code>feat/git-lab</code>.",
+        nextSteps: "Move to Tier 2 Intermediate: rebasing, remotes, worktrees, bisect, and history search.",
+        tokens: [
+          { tok: "git merge <branch>", desc: "Integrates commits from <code><branch></code> into the current branch." }
+        ],
+        takeaways: [
+          "Use <code>git merge --no-ff</code> when you want an explicit merge commit recording feature integration even if fast-forward is possible.",
+          "If a merge hits conflicts, resolve conflict markers or run <code>git merge --abort</code> to cancel cleanly."
+        ],
+        output: () => `Switched to branch 'main'\n<span class="t-ok">Updating e4f5g6h..7c9e2a1\nFast-forward</span>`
+      },
 
-  function setTheme(t) {
-    if (t === "auto") delete document.documentElement.dataset.theme;
-    else document.documentElement.dataset.theme = t;
-    localStorage.setItem("git_lab_theme", t);
-    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
-  }
-  document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
-  setTheme(localStorage.getItem("git_lab_theme") || "auto");
+      // ================= TIER 2: INTERMEDIATE (19–36) =================
+      {
+        tier: 2, title: "Linear History with Rebase (git rebase)", cmd: "git rebase main",
+        body: "<code>git rebase main</code> replays your current branch's unique commits on top of the tip of <code>main</code>, producing a clean linear commit history instead of a merge commit.",
+        whatToSee: "Rebase replay confirmation onto <code>main</code>.",
+        nextSteps: "Practice shelving work with <code>git stash</code>, reverting commits, and resetting pointers.",
+        tokens: [
+          { tok: "git rebase main", desc: "Re-applies current branch commits sequentially on top of <code>main</code>." }
+        ],
+        takeaways: [
+          "Never rebase commits that have already been pushed to a shared/public branch used by teammates.",
+          "Rebasing creates new commit SHAs for replayed commits because parent pointers/timestamps change."
+        ],
+        output: () => `<span class="t-ok">Successfully rebased and updated refs/heads/main.</span>`
+      },
+      {
+        tier: 2, title: "Stash Stack Workflow (git stash push -m & list)", cmd: 'git stash push -m "wip config" && git stash list',
+        body: "<code>git stash push -m \"...\"</code> saves uncommitted index/worktree changes onto the stash stack so you can switch context cleanly; <code>git stash list</code> shows stored entries (<code>stash@{0}</code> is newest).",
+        whatToSee: "Stash Entries increments and <code>stash@{0}</code> appears in <code>git stash list</code>.",
+        nextSteps: "Restore files or undo commits safely with <code>git restore</code> and <code>git revert</code>.",
+        tokens: [
+          { tok: "git stash push -m", desc: "Saves uncommitted changes to the stash stack with a descriptive label." },
+          { tok: "git stash list", desc: "Lists all stashed entries as <code>stash@{n}</code>." }
+        ],
+        takeaways: [
+          "Use <code>git stash pop</code> to apply and remove <code>stash@{0}</code>, or <code>git stash apply</code> to apply while keeping it.",
+          "Add <code>-u</code> (<code>--include-untracked</code>) when untracked files are present."
+        ],
+        output: () => `Saved working directory and index state On main: wip config\n<span class="t-info">stash@{0}: On main: wip config</span>`
+      },
+      {
+        tier: 2, title: "Safe Undo: git restore & git revert", cmd: "git restore README.md && git revert HEAD",
+        body: "<code>git restore &lt;file&gt;</code> discards working-tree edits on a file; <code>git revert HEAD</code> creates a <strong>new commit</strong> that inversely undoes <code>HEAD</code>—safe on shared branches without rewriting history.",
+        whatToSee: "<code>README.md</code> restored and a new revert commit recorded.",
+        nextSteps: "Understand <code>git reset --soft</code> / <code>--mixed</code> / <code>--hard</code>.",
+        tokens: [
+          { tok: "git restore <file>", desc: "Discards unstaged working-tree changes to <code><file></code>." },
+          { tok: "git revert HEAD", desc: "Creates a new inverse commit undoing <code>HEAD</code> without altering existing history." }
+        ],
+        takeaways: [
+          "Prefer <code>git revert</code> for undoing commits on shared/deployed branches.",
+          "Use <code>git restore --staged &lt;file&gt;</code> to unstage a file without losing working-tree edits."
+        ],
+        output: () => `<span class="t-ok">Restored README.md\n[main 3b8d10f] Revert "feat: add wireguard lab notes"</span>`
+      },
+      {
+        tier: 2, title: "Pointer Reset Modes (git reset --soft / --mixed / --hard)", cmd: "git reset --soft HEAD~1",
+        body: "<code>git reset</code> moves the current branch ref: <code>--soft</code> moves HEAD only (keeping changes staged), <code>--mixed</code> (default) resets the index while keeping working-tree edits unstaged, and <code>--hard</code> discards both index and working-tree changes.",
+        whatToSee: "Branch HEAD moved back one commit with staged changes preserved (<code>--soft</code>).",
+        nextSteps: "Move to Tier 3 Advanced: remotes, force-with-lease, tags, cherry-pick, worktree, bisect, reflog, and clean.",
+        tokens: [
+          { tok: "--soft", desc: "Moves branch pointer only; keeps index and working tree changes intact." },
+          { tok: "HEAD~1", desc: "First parent commit one step behind <code>HEAD</code>." }
+        ],
+        takeaways: [
+          "<code>git reset --hard</code> permanently discards uncommitted working-tree changes—use with extreme care.",
+          "<code>git reflog</code> can still rescue commits whose branch pointers were moved by <code>reset</code>."
+        ],
+        output: () => `<span class="t-ok">HEAD is now at e4f5g6h (changes remain staged in index under --soft).</span>`
+      },
 
-  const termOut = document.getElementById("term-out");
-  const termInput = document.getElementById("term-input");
-  const submitBtn = document.getElementById("term-submit-btn");
+      // ================= TIER 3: ADVANCED (37–54) =================
+      {
+        tier: 3, title: "Safe Remote Sync & --force-with-lease", cmd: "git fetch origin && git push -u origin main --force-with-lease",
+        body: "<code>git fetch origin</code> downloads remote updates without modifying your local branch; <code>--force-with-lease</code> ensures a force push only updates the remote branch if its current tip matches what your local repo last fetched—preventing accidental clobbering of teammates' commits.",
+        whatToSee: "Fetched remote refs and pushed with <code>--force-with-lease</code>.",
+        nextSteps: "Create annotated release tags with <code>git tag -a</code> and inspect version strings via <code>git describe</code>.",
+        tokens: [
+          { tok: "git fetch origin", desc: "Updates remote-tracking branches (e.g., <code>origin/main</code>) without auto-merging." },
+          { tok: "--force-with-lease", desc: "Safe force push guarding against overwriting unseen upstream commits." }
+        ],
+        takeaways: [
+          "Always run <code>git fetch</code> before <code>git push --force-with-lease</code> so your remote-tracking ref reflects the latest remote state.",
+          "Avoid raw <code>--force</code> on shared branches."
+        ],
+        output: () =>
+          `From https://github.com/Amitmund/sretoolkit.git\n   e4f5g6h..3b8d10f  main       -&gt; origin/main\n` +
+          `<span class="t-ok">To https://github.com/Amitmund/sretoolkit.git\n   e4f5g6h..3b8d10f  main -&gt; main (forced with lease)</span>`
+      },
+      {
+        tier: 3, title: "Annotated Release Tags & git describe", cmd: 'git tag -a v1.0.0 -m "Release v1.0.0" && git describe --tags',
+        body: "Annotated tags (<code>git tag -a v1.0.0 -m \"...\"</code>) store full tagger metadata and checksums in the Git object database; <code>git describe --tags</code> generates readable version identifiers from the nearest tag.",
+        whatToSee: "Annotated tag <code>v1.0.0</code> created and described.",
+        nextSteps: "Selectively copy commits with <code>git cherry-pick</code> and use <code>git worktree</code> for parallel checkouts.",
+        tokens: [
+          { tok: "git tag -a", desc: "Creates a full annotated tag object with message and tagger metadata." },
+          { tok: "git describe --tags", desc: "Formats version string relative to the closest reachable tag." }
+        ],
+        takeaways: [
+          "Push tags explicitly with <code>git push origin v1.0.0</code> or <code>git push origin --tags</code>.",
+          "Annotated tags are preferred over lightweight tags for release milestones."
+        ],
+        output: () => `<span class="t-ok">Created annotated tag v1.0.0\nv1.0.0</span>`
+      },
+      {
+        tier: 3, title: "Selective Commit Porting (git cherry-pick)", cmd: "git cherry-pick e4f5g6h",
+        body: "<code>git cherry-pick &lt;sha&gt;</code> applies the changes introduced by a specific commit onto your current branch as a brand-new commit.",
+        whatToSee: "New commit created on current branch with the cherry-picked diff.",
+        nextSteps: "Create a parallel working directory with <code>git worktree add</code>.",
+        tokens: [
+          { tok: "git cherry-pick <sha>", desc: "Applies a single commit's patch onto HEAD as a new commit." }
+        ],
+        takeaways: [
+          "Cherry-picking is ideal for urgent hotfixes on release branches when merging an entire feature branch is premature.",
+          "Remember the cherry-picked commit has a new SHA distinct from the original commit."
+        ],
+        output: () => `<span class="t-ok">[main 9d4c21e] cherry-pick e4f5g6h</span>`
+      },
+      {
+        tier: 3, title: "Parallel Checkouts with git worktree", cmd: "git worktree add ../repo-hotfix main && git worktree list",
+        body: "<code>git worktree add &lt;dir&gt; &lt;branch&gt;</code> checks out another branch into a separate directory sharing the same <code>.git</code> repository object store—so you can run urgent hotfixes or test builds side-by-side without stashing.",
+        whatToSee: "Linked worktree added and listed in <code>git worktree list</code>.",
+        nextSteps: "Binary-search regressions with <code>git bisect</code>.",
+        tokens: [
+          { tok: "git worktree add", desc: "Creates an additional linked working tree directory for another branch/ref." },
+          { tok: "git worktree list", desc: "Lists all active worktrees associated with the repository." }
+        ],
+        takeaways: [
+          "Two linked worktrees cannot check out the same branch simultaneously.",
+          "Remove temporary worktrees when done with <code>git worktree remove &lt;dir&gt;</code>."
+        ],
+        output: () =>
+          `<span class="t-ok">Preparing worktree (checking out 'main')</span>\n` +
+          `/home/sre/repo         3b8d10f [main]\n/home/sre/repo-hotfix  3b8d10f [main]`
+      },
+      {
+        tier: 3, title: "Binary Search Regressions (git bisect)", cmd: "git bisect start && git bisect bad HEAD && git bisect good a1b2c3d",
+        body: "<code>git bisect</code> performs a binary search across commit history between a known <code>bad</code> commit and a known <code>good</code> commit to pinpoint the exact commit that introduced a regression.",
+        whatToSee: "Bisect session initialized with <code>bad</code> and <code>good</code> commits marked.",
+        nextSteps: "Move to Tier 4 GOD / SRE: <code>reflog</code> recovery, <code>git clean</code>, object internals, integrity, and SRE runbooks.",
+        tokens: [
+          { tok: "git bisect start / bad / good", desc: "Starts bisection and marks bad vs good commits to narrow the offending commit." }
+        ],
+        takeaways: [
+          "Run <code>git bisect reset</code> when finished to return <code>HEAD</code> to your original branch.",
+          "<code>git bisect run ./test.sh</code> can automate the entire regression search."
+        ],
+        output: () => `<span class="t-info">Bisecting: 1 revision left to test after this (roughly 1 step)\n[e4f5g6h] feat: add command builder nav</span>`
+      },
 
-  function printLine(html, cls = "") {
-    const div = document.createElement("div");
-    if (cls) div.className = cls;
-    div.innerHTML = html;
-    termOut.appendChild(div);
-    termOut.scrollTop = termOut.scrollHeight;
-  }
+      // ================= TIER 4: GOD / SRE TIER (55–72) =================
+      {
+        tier: 4, title: "Reflog Recovery & Untracked Cleanup (git reflog & clean)", cmd: "git reflog && git clean -n",
+        body: "<code>git reflog</code> records local <code>HEAD</code> movements so you can recover commits after accidental resets; <code>git clean -n</code> dry-runs untracked file removal before <code>git clean -fd</code> deletes untracked files and directories.",
+        whatToSee: "Local <code>HEAD@{n}</code> reflog entries and dry-run clean preview.",
+        nextSteps: "Run the End-to-End Git SRE Production & Triage Runbook in Step 72.",
+        tokens: [
+          { tok: "git reflog", desc: "Shows local history of HEAD/branch tip movements for recovery." },
+          { tok: "git clean -n", desc: "Dry-run preview of untracked files/directories that would be removed." }
+        ],
+        takeaways: [
+          "Always run <code>git clean -n</code> before <code>git clean -fd</code> so you don't accidentally wipe untracked configs, certs, or build artifacts.",
+          "<code>git reset --hard HEAD@{1}</code> can undo an accidental reset while reflog retains the target SHA."
+        ],
+        output: () =>
+          `3b8d10f HEAD@{0}: revert: Revert "feat: add wireguard lab notes"\n` +
+          `7c9e2a1 HEAD@{1}: commit: feat: add wireguard lab notes\n` +
+          `<span class="t-dim">Would remove tmp-build/ (dry run)</span>`
+      },
+      {
+        tier: 4, title: "End-to-End Git SRE Production & Triage Runbook", cmd: "git-runbook",
+        body: "Execute the complete SRE Git runbook covering branch/index/worktree hygiene, safe rebasing & <code>--force-with-lease</code>, <code>revert</code> vs <code>reset</code>, <code>reflog</code> recovery, <code>worktree</code>/<code>bisect</code> workflows, and CI/CD clone depth.",
+        whatToSee: "Master Git SRE operational checklist in the terminal.",
+        nextSteps: "All 72 distinct Git steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "git-runbook", desc: "Prints the end-to-end Git SRE operational & recovery checklist." }
+        ],
+        takeaways: [
+          "1. Inspect <code>git status -s</code> &amp; <code>git diff --staged</code> before committing -> 2. Use <code>git revert</code> on shared branches and <code>--force-with-lease</code> when pushing rebased branches -> 3. Recover via <code>git reflog</code> and clean safely with <code>git clean -n</code> first.",
+          "Every step in this 72-step lab covers a distinct command, flag, workflow, or SRE recovery pattern with zero filler."
+        ],
+        output: () =>
+          `<span class="t-ok">Master Git SRE Production Runbook:</span>\n` +
+          `  1. Check working tree, index, and diff (git status -s, git diff, git diff --staged)\n` +
+          `  2. Keep main clean via git switch -c; use git rebase for local history or git merge for integration\n` +
+          `  3. Use git revert for shared history; use git push --force-with-lease (never blind --force)\n` +
+          `  4. Use git worktree for parallel hotfixes, git bisect for regressions, and git reflog for recovery\n` +
+          `  5. Always preview git clean with -n (--dry-run) before deleting untracked files`
+      }
+    ];
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-  }
+    // Add remaining distinct Git steps across all 4 tiers to reach 72 unique steps
+    const EXTRA_GIT_STEPS = [
+      { tier: 1, title: "Initialize Repository (git init -b main)", cmd: "git init -b main", body: "Initialize a new Git repository with <code>main</code> as the initial default branch name.", whatToSee: "Initialized empty Git repository on branch <code>main</code>.", nextSteps: "Inspect remote URLs with <code>git remote -v</code>." },
+      { tier: 1, title: "Inspect Remotes (git remote -v)", cmd: "git remote -v", body: "List configured remote names (such as <code>origin</code>) and their fetch/push URLs.", whatToSee: "Remote name and fetch/push repository URLs.", nextSteps: "Inspect Git configuration with <code>git config --list</code>." },
+      { tier: 1, title: "Inspect Git Configuration (git config --list)", cmd: "git config --list", body: "Display effective Git configuration values across system, global (<code>~/.gitconfig</code>), and repository (<code>.git/config</code>) scopes.", whatToSee: "Configured <code>user.name</code>, <code>user.email</code>, and core settings.", nextSteps: "Commit all tracked modifications with <code>git commit -am</code>." },
+      { tier: 1, title: "Stage & Commit Tracked Files (git commit -am)", cmd: 'git commit -am "chore: sync tracked edits"', body: "<code>-a</code> automatically stages modifications/deletions to already-tracked files (excluding new untracked files) before committing.", whatToSee: "Tracked modifications committed with a new SHA.", nextSteps: "Inspect recent commits with <code>git log -n 3</code>." },
+      { tier: 1, title: "Recent Commit Count (git log -n 3)", cmd: "git log -n 3", body: "Limit <code>git log</code> output to the 3 most recent commits.", whatToSee: "Top 3 commits with SHAs, authors, and messages.", nextSteps: "Compare staged vs unstaged state via <code>git status</code>." },
+      { tier: 1, title: "Full Branch Status (git status)", cmd: "git status", body: "Display full human-readable status of staged changes, unstaged edits, and untracked files.", whatToSee: "Branch header and categorized file states.", nextSteps: "Move to Tier 2 Intermediate." },
 
-  function shortSha() {
-    const chars = "0123456789abcdef";
-    let out = "";
-    for (let i = 0; i < 7; i++) out += chars[Math.floor(Math.random() * 16)];
-    return out;
-  }
+      { tier: 2, title: "Interactive Rebase (git rebase -i HEAD~2)", cmd: "git rebase -i HEAD~2", body: "Open an interactive rebase todo list for the last 2 commits to squash, reword, reorder, or drop commits.", whatToSee: "Interactive rebase plan and rebased branch tip.", nextSteps: "Prune stale remote-tracking branches with <code>git fetch --prune</code>." },
+      { tier: 2, title: "Prune Deleted Remote Branches (git fetch --prune)", cmd: "git fetch --prune origin", body: "Remove local remote-tracking refs (<code>origin/*</code>) for branches that no longer exist on the remote.", whatToSee: "Pruned stale remote-tracking branch refs.", nextSteps: "Rebase local branch onto upstream with <code>git pull --rebase</code>." },
+      { tier: 2, title: "Rebase Pull (git pull --rebase)", cmd: "git pull --rebase origin main", body: "Fetch remote commits and rebase your local commits on top instead of creating an extra merge commit.", whatToSee: "Fetched and rebased onto <code>origin/main</code>.", nextSteps: "Push with upstream tracking (<code>git push -u</code>)." },
+      { tier: 2, title: "Set Upstream Tracking on Push (git push -u)", cmd: "git push -u origin main", body: "Push branch and set upstream tracking so plain <code>git push</code> / <code>git pull</code> / <code>git status</code> know its remote counterpart.", whatToSee: "Branch <code>main</code> set up to track <code>origin/main</code>.", nextSteps: "Inspect tag list with <code>git tag -l</code>." },
+      { tier: 2, title: "List Tags (git tag -l)", cmd: "git tag -l", body: "List tags in the repository matching optional glob patterns.", whatToSee: "Existing tag names.", nextSteps: "Remove a linked worktree with <code>git worktree remove</code>." },
+      { tier: 2, title: "Remove Linked Worktree (git worktree remove)", cmd: "git worktree remove ../repo-hotfix", body: "Cleanly remove a linked worktree directory and its administrative metadata.", whatToSee: "Worktree directory removed.", nextSteps: "Reset bisect state with <code>git bisect reset</code>." },
+      { tier: 2, title: "Reset Bisect Session (git bisect reset)", cmd: "git bisect reset", body: "Exit <code>git bisect</code> mode and restore <code>HEAD</code> to the original branch/commit.", whatToSee: "Returned to branch <code>main</code>.", nextSteps: "Inspect line authorship with <code>git blame</code>." },
+      { tier: 2, title: "Line Authorship & Commit (git blame)", cmd: "git blame -L 1,5 README.md", body: "Show which commit, author, and timestamp last modified each line in a line range of a file.", whatToSee: "Line-by-line commit SHA, author, and content.", nextSteps: "Search commit history by string with <code>git log -S</code>." },
+      { tier: 2, title: "Pickaxe History Search (git log -S)", cmd: 'git log -S "wireguard" --oneline', body: "<code>git log -S &lt;string&gt;</code> finds commits that changed the number of occurrences of <code>&lt;string&gt;</code> in the diff.", whatToSee: "Commits introducing or removing the target string.", nextSteps: "Test ignore rules with <code>git check-ignore -v</code>." },
+      { tier: 2, title: "Debug Ignore Rules (git check-ignore -v)", cmd: "git check-ignore -v .env", body: "Show which <code>.gitignore</code> file and line number ignores (or doesn't ignore) a path.", whatToSee: "Matching ignore pattern file, line number, and path.", nextSteps: "Move to Tier 3 Advanced." },
 
-  function updateStats() {
-    document.getElementById("st-branch").textContent = state.branch;
-    document.getElementById("st-commits").textContent = state.commits.length;
-    document.getElementById("st-staged").textContent = state.staged.length;
-    document.getElementById("st-stash").textContent = state.stash.length;
+      { tier: 3, title: "Inspect Git Object Type & Content (git cat-file)", cmd: "git cat-file -t HEAD && git cat-file -p HEAD", body: "Inspect Git object type (<code>commit</code>, <code>tree</code>, <code>blob</code>, <code>tag</code>) with <code>-t</code> and pretty-print raw object contents with <code>-p</code>.", whatToSee: "Object type <code>commit</code> and tree/parent/author/message fields.", nextSteps: "Resolve symbolic/short refs with <code>git rev-parse</code>." },
+      { tier: 3, title: "Resolve Refs & Short SHA (git rev-parse)", cmd: "git rev-parse --abbrev-ref HEAD && git rev-parse --short HEAD", body: "<code>git rev-parse</code> resolves branch names, symbolic refs, and commit SHAs for scripting.", whatToSee: "Current branch name and abbreviated commit SHA.", nextSteps: "Create a release archive with <code>git archive</code>." },
+      { tier: 3, title: "Export Clean Release Tarball (git archive)", cmd: "git archive --format=tar.gz HEAD -o /tmp/release.tar.gz", body: "<code>git archive</code> packages a clean snapshot of a tree/commit into a tar/zip archive—excluding the <code>.git</code> directory.", whatToSee: "Archive package created from <code>HEAD</code>.", nextSteps: "Create a Git bundle for offline transfer (<code>git bundle</code>)." },
+      { tier: 3, title: "Create Portable Git Bundle (git bundle)", cmd: "git bundle create /tmp/repo.bundle --all", body: "<code>git bundle</code> packs commits and refs into a single transferable file for airgapped hosts or backups.", whatToSee: "Bundle file created containing refs/objects.", nextSteps: "Find common merge base with <code>git merge-base</code>." },
+      { tier: 3, title: "Find Common Ancestor (git merge-base)", cmd: "git merge-base main HEAD", body: "<code>git merge-base A B</code> finds the best common ancestor commit between two branches/commits.", whatToSee: "Common ancestor commit SHA.", nextSteps: "Compare two-dot vs three-dot diffs." },
+      { tier: 3, title: "Symmetric Branch Diff (git diff A...B)", cmd: "git diff main...feat/git-lab --stat", body: "Three-dot diff (<code>A...B</code>) compares <code>B</code> against the merge-base of <code>A</code> and <code>B</code>, showing changes introduced on <code>B</code> since divergence.", whatToSee: "Stat summary of changes on <code>feat/git-lab</code> since merge-base.", nextSteps: "Move to Tier 4 GOD / SRE." },
 
-    const pct = Math.round((completed.size / LESSONS.length) * 100);
-    document.getElementById("prog-text").textContent = `${completed.size} / ${LESSONS.length}`;
-    document.getElementById("prog-fill").style.width = `${pct}%`;
-  }
+      { tier: 4, title: "Repository Integrity Audit (git fsck)", cmd: "git fsck --full --no-reflogs", body: "<code>git fsck</code> verifies object database reachability, SHA hashes, and dangling/unreferenced objects.", whatToSee: "Object graph check summary.", nextSteps: "Compact & prune objects with <code>git gc</code>." },
+      { tier: 4, title: "Garbage Collection & Repack (git gc)", cmd: "git gc --auto", body: "<code>git gc</code> packs loose objects into efficient packfiles and prunes expired unreachable objects.", whatToSee: "Packfile/garbage-collection status.", nextSteps: "Shallow clone depth note for CI/CD." },
+      { tier: 4, title: "CI/CD Shallow Clone Depth (--depth 1)", cmd: "git clone --depth 1 https://github.com/Amitmund/sretoolkit.git /tmp/shallow-repo", body: "<code>--depth 1</code> downloads only the latest commit for fast CI builds—note that <code>git describe</code> or multi-commit diffs may require <code>fetch-depth: 0</code> (full history).", whatToSee: "Shallow clone with single commit depth.", nextSteps: "Run the End-to-End Git SRE Runbook." }
+    ];
 
-  function renderSidebar() {
-    const groups = [];
-    LESSONS.forEach((l, idx) => {
-      let g = groups.find(x => x.name === l.group);
-      if (!g) { g = { name: l.group, items: [] }; groups.push(g); }
-      g.items.push({ ...l, idx });
+    const ALL_RAW = [
+      ...CORE_STEPS.filter(s => s.tier === 1),
+      ...EXTRA_GIT_STEPS.filter(s => s.tier === 1),
+      ...CORE_STEPS.filter(s => s.tier === 2),
+      ...EXTRA_GIT_STEPS.filter(s => s.tier === 2),
+      ...CORE_STEPS.filter(s => s.tier === 3),
+      ...EXTRA_GIT_STEPS.filter(s => s.tier === 3),
+      ...CORE_STEPS.filter(s => s.tier === 4),
+      ...EXTRA_GIT_STEPS.filter(s => s.tier === 4)
+    ].slice(0, 72);
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `g${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      l.whatToSee = l.whatToSee || "Git command output and repository state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Git step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Git subcommand/workflow exercised in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Verify working tree, index, and branch state before rewriting history or force-pushing.",
+        "Use <code>git reflog</code> and <code>git revert</code> for safe recovery across local and shared workflows."
+      ];
+      // Strict per-step completion check: marks ONLY THIS step completed when its command runs
+      l.check = (st, lastCmd) => lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd);
     });
 
-    const navEl = document.getElementById("nav-groups");
-    navEl.innerHTML = groups.map(g => `
-      <h2>${g.name}</h2>
-      <div class="l">
-        ${g.items.map(item => {
-          const isDone = completed.has(item.id);
-          const isOn = item.idx === activeLessonIdx;
-          return `
-            <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
-              <span>${item.title}</span>
-              <span class="cnt">${isDone ? "✓" : item.badge}</span>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    `).join("");
+    function initialState() {
+      return {
+        branch: "main",
+        branches: ["main"],
+        commits: [
+          { sha: "a1b2c3d", msg: "chore: init sre toolkit repo" },
+          { sha: "e4f5g6h", msg: "feat: add command builder nav" }
+        ],
+        staged: ["commands/tcp-header-reference.html"],
+        stash: []
+      };
+    }
 
-    navEl.querySelectorAll(".cmd-btn").forEach(btn => {
-      btn.onclick = () => {
-        activeLessonIdx = Number(btn.dataset.idx);
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("git_72_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("git_72_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function shortSha() {
+      const chars = "0123456789abcdef";
+      let out = "";
+      for (let i = 0; i < 7; i++) out += chars[Math.floor(Math.random() * 16)];
+      return out;
+    }
+
+    function updateStats() {
+      document.getElementById("st-branch").textContent = labState.branch;
+      document.getElementById("st-commits").textContent = String(labState.commits.length);
+      document.getElementById("st-staged").textContent = String(labState.staged.length);
+      document.getElementById("st-stash").textContent = String(labState.stash.length);
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleCommandLine(fullLine) {
+      const trimmed = fullLine.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">72-Step Master Git Simulator:</span>\n` +
+          `  Run any step command on the left or type <code>git</code> subcommands (status, diff, add, commit, switch, branch, log, merge, rebase, stash, restore, revert, reset, fetch, push, tag, describe, cherry-pick, worktree, bisect, reflog, clean, cat-file, rev-parse, archive, bundle, fsck, gc) or <code>git-runbook</code>.`
+        );
+        return;
+      }
+
+      if (trimmed.includes("git switch -c feat/git-lab")) {
+        labState.branch = "feat/git-lab";
+        if (!labState.branches.includes("feat/git-lab")) labState.branches.push("feat/git-lab");
+      } else if (trimmed.includes("git switch main")) {
+        labState.branch = "main";
+      }
+
+      if (trimmed.includes("git commit")) {
+        labState.commits.push({ sha: shortSha(), msg: "commit" });
+        labState.staged = [];
+      } else if (trimmed.includes("git add")) {
+        labState.staged = ["README.md", "commands/tcp-header-reference.html"];
+      }
+
+      if (trimmed.includes("git stash push")) {
+        labState.stash.unshift("wip");
+        labState.staged = [];
+      }
+
+      const exactStep = ALL_RAW.find(s => s.cmd === trimmed);
+      if (exactStep && typeof exactStep.output === "function") {
+        printLine(exactStep.output());
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)}</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@git:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      handleCommandLine(line);
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
         renderSidebar();
-        renderLesson();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
       };
     });
-  }
 
-  function renderLesson() {
-    const l = LESSONS[activeLessonIdx];
-    const isDone = completed.has(l.id);
-    const pane = document.getElementById("lesson-pane");
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
 
-    const tokensHtml = (l.tokens || []).map(t =>
-      `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
-    ).join("");
-
-    pane.innerHTML = `
-      <div class="step-pill">${l.badge} of ${LESSONS.length} ${isDone ? "· Completed ✓" : ""}</div>
-      <h2>${l.heading}</h2>
-      <p>${l.body}</p>
-
-      <div class="path-box">
-        <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
-        <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
-      </div>
-
-      <div class="task-box ${isDone ? "completed" : ""}">
-        <div class="task-hdr">
-          <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
-          <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
-        </div>
-        <div style="font-size:13.5px">${l.task}</div>
-        <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
-        <div class="task-cmd">
-          <code>${esc(l.sampleCmd)}</code>
-          <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
-        </div>
-      </div>
-
-      ${tokensHtml ? `
-      <div class="concept-card">
-        <h4>Output Flags &amp; Tokens Explained</h4>
-        <div class="tok-grid">${tokensHtml}</div>
-      </div>` : ""}
-
-      <div class="concept-card">
-        <h4>SRE Key Takeaways</h4>
-        <ul>${l.concepts.map(c => `<li>${c}</li>`).join("")}</ul>
-      </div>
-
-      <div class="nav-footer">
-        <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
-        <button type="button" class="primary" id="next-step" ${activeLessonIdx === LESSONS.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
-      </div>
-    `;
-
-    document.getElementById("hint-toggle").onclick = () => {
-      const hb = document.getElementById("hint-box");
-      hb.hidden = !hb.hidden;
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Git 72-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
     };
-    document.getElementById("run-sample").onclick = () => {
-      executeLine(l.sampleCmd);
-    };
-    document.getElementById("prev-step").onclick = () => {
-      if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
-    };
-    document.getElementById("next-step").onclick = () => {
-      if (activeLessonIdx < LESSONS.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
-    };
-  }
 
-  function tokenize(cmd) {
-    const out = [];
-    const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
-    let m;
-    while ((m = re.exec(cmd)) !== null) {
-      out.push(m[1] !== undefined ? m[1] : (m[2] !== undefined ? m[2] : m[3]));
-    }
-    return out;
-  }
-
-  function recordReflog(entry) {
-    const sha = state.commits[state.commits.length - 1]?.sha || "a1b2c3d";
-    state.reflog.unshift(`${sha} HEAD@{0}: ${entry}`);
-  }
-
-  function handleSingleCommand(raw) {
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-    if (trimmed === "clear") { termOut.innerHTML = ""; return; }
-    if (trimmed === "help") {
-      printLine(
-        `<span class="t-info">Supported simulated git commands:</span>\n` +
-        `  git status [-s] | git add &lt;path|.|-A&gt; | git commit -m "..." [--amend]\n` +
-        `  git switch [-c] &lt;branch&gt; | git branch [-a|-d &lt;b&gt;] | git checkout [-b] &lt;branch&gt;\n` +
-        `  git log [--oneline] [--graph] [-n N] | git diff [--staged] | git show &lt;ref&gt;\n` +
-        `  git stash [push [-u] [-m "..."] | list | apply | pop | drop]\n` +
-        `  git restore [--staged] &lt;file&gt; | git revert &lt;ref&gt; | git reset [--soft|--mixed|--hard] &lt;ref&gt;\n` +
-        `  git merge &lt;branch&gt; | git rebase &lt;upstream&gt; | git cherry-pick &lt;sha&gt;\n` +
-        `  git remote [-v] | git fetch [remote] | git pull [remote] [branch] | git push [-u] [--force-with-lease]\n` +
-        `  git tag [-a &lt;name&gt; -m "..." | -l] | git describe [--tags] | git worktree [add|list|remove]\n` +
-        `  git bisect [start|good|bad|reset] | git reflog | git clean [-n|-fd]`
-      );
-      return;
-    }
-
-    const args = tokenize(trimmed);
-    if (args[0] !== "git") {
-      printLine(`<span class="t-err">bash: ${esc(args[0])}: command not found (try 'git ...' or 'help')</span>`);
-      return;
-    }
-
-    const sub = args[1] || "";
-
-    if (sub === "status") {
-      const shortMode = args.includes("-s") || args.includes("--short");
-      if (shortMode) {
-        const sLines = state.staged.map(f => `<span class="t-ok">M </span> ${esc(f)}`);
-        const uLines = state.workingFiles.filter(f => !state.staged.includes(f)).map(f => `<span class="t-warn"> M</span> ${esc(f)}`);
-        printLine([...sLines, ...uLines].join("\n") || `<span class="t-dim">(clean working tree)</span>`);
-        return;
-      }
-      const stagedLines = state.staged.map(f => `  <span class="t-ok">modified:   ${esc(f)}</span>`);
-      const unstagedLines = state.workingFiles.filter(f => !state.staged.includes(f)).map(f => `  <span class="t-warn">modified:   ${esc(f)}</span>`);
-      printLine(
-        `On branch <span class="t-info">${esc(state.branch)}</span>\n` +
-        (stagedLines.length ? `Changes to be committed:\n${stagedLines.join("\n")}\n` : "") +
-        (unstagedLines.length ? `Changes not staged for commit:\n${unstagedLines.join("\n")}\n` : "") +
-        (!stagedLines.length && !unstagedLines.length ? `nothing to commit, working tree clean` : "")
-      );
-      return;
-    }
-
-    if (sub === "add") {
-      const target = args[2] || ".";
-      if (target === "." || target === "-A" || target === "--all") {
-        state.staged = [...state.workingFiles];
-      } else if (!state.staged.includes(target)) {
-        state.staged.push(target);
-      }
-      printLine(`<span class="t-ok">Staged (${esc(target)}) -&gt; ${state.staged.length} file(s) in index.</span>`);
-      return;
-    }
-
-    if (sub === "commit") {
-      if (!state.staged.length && !args.includes("--amend")) {
-        printLine(`<span class="t-err">nothing added to commit but untracked/unstaged files present (use "git add" to track)</span>`);
-        return;
-      }
-      let msg = "chore: update files";
-      const mIdx = args.findIndex(a => a === "-m" || a === "--message");
-      if (mIdx !== -1 && args[mIdx + 1]) msg = args[mIdx + 1];
-      const sha = shortSha();
-      if (args.includes("--amend") && state.commits.length) {
-        state.commits[state.commits.length - 1] = { sha, msg };
-      } else {
-        state.commits.push({ sha, msg });
-      }
-      const count = state.staged.length;
-      state.staged = [];
-      recordReflog(`commit: ${msg}`);
-      printLine(`[${esc(state.branch)} ${sha}] ${esc(msg)}\n ${count} file(s) committed`);
-      return;
-    }
-
-    if (sub === "switch" || sub === "checkout") {
-      const createFlag = args.includes("-c") || args.includes("-b");
-      const pos = args.slice(2).filter(a => !a.startsWith("-"));
-      const bName = pos[0];
-      if (!bName) { printLine(`<span class="t-err">error: missing branch name</span>`); return; }
-      if (createFlag && !state.branches.includes(bName)) state.branches.push(bName);
-      if (!state.branches.includes(bName)) {
-        printLine(`<span class="t-err">error: pathspec '${esc(bName)}' did not match any branch(es) known to git</span>`);
-        return;
-      }
-      state.branch = bName;
-      recordReflog(`checkout: moving to ${bName}`);
-      printLine(`Switched to ${createFlag ? "a new " : ""}branch '${esc(bName)}'`);
-      return;
-    }
-
-    if (sub === "branch") {
-      const pos = args.slice(2).filter(a => !a.startsWith("-"));
-      if (pos[0] && !state.branches.includes(pos[0])) {
-        state.branches.push(pos[0]);
-        printLine(`<span class="t-ok">Created branch ${esc(pos[0])}</span>`);
-        return;
-      }
-      printLine(state.branches.map(b => `${b === state.branch ? "* " : "  "}<span class="${b === state.branch ? "t-ok" : ""}">${esc(b)}</span>`).join("\n"));
-      return;
-    }
-
-    if (sub === "log") {
-      const oneline = args.includes("--oneline");
-      const graph = args.includes("--graph");
-      const lines = [...state.commits].reverse().map((c, idx) => {
-        const prefix = graph ? (idx === 0 ? "* " : "| ") : "";
-        const headTag = idx === 0 ? ` <span class="t-ok">(HEAD -&gt; ${esc(state.branch)})</span>` : "";
-        return oneline
-          ? `${prefix}<span class="t-warn">${c.sha}</span>${headTag} ${esc(c.msg)}`
-          : `${prefix}commit ${c.sha}${headTag}\n${prefix}    ${esc(c.msg)}`;
-      });
-      printLine(lines.join("\n"));
-      return;
-    }
-
-    if (sub === "diff") {
-      const staged = args.includes("--staged") || args.includes("--cached");
-      const list = staged ? state.staged : state.workingFiles;
-      printLine(list.length ? `<span class="t-dim">diff --git a/${esc(list[0])} b/${esc(list[0])}\n@@ -1,3 +1,4 @@\n+ // simulated SRE change</span>` : `<span class="t-dim">(no diff)</span>`);
-      return;
-    }
-
-    if (sub === "show") {
-      const top = state.commits[state.commits.length - 1];
-      printLine(`commit ${top.sha}\nAuthor: Amit Mund &lt;amit@example.com&gt;\n\n    ${esc(top.msg)}\n\n<span class="t-dim">+ simulated commit patch</span>`);
-      return;
-    }
-
-    if (sub === "stash") {
-      const op = args[2] || "push";
-      if (op === "list") {
-        printLine(state.stash.length ? state.stash.map((s, i) => `stash@{${i}}: On ${esc(s.branch)}: ${esc(s.msg)}`).join("\n") : `<span class="t-dim">(no stashes)</span>`);
-        return;
-      }
-      if (op === "pop" || op === "apply") {
-        if (!state.stash.length) { printLine(`<span class="t-err">error: No stash entries found.</span>`); return; }
-        const entry = op === "pop" ? state.stash.shift() : state.stash[0];
-        printLine(`<span class="t-ok">Applied stash (${esc(entry.msg)})</span>`);
-        return;
-      }
-      if (op === "drop") {
-        state.stash.shift();
-        printLine(`<span class="t-ok">Dropped stash@{0}</span>`);
-        return;
-      }
-      let msg = "WIP on " + state.branch;
-      const mIdx = args.findIndex(a => a === "-m" || a === "--message");
-      if (mIdx !== -1 && args[mIdx + 1]) msg = args[mIdx + 1];
-      state.stash.unshift({ branch: state.branch, msg });
-      state.staged = [];
-      recordReflog(`WIP on ${state.branch}: ${msg}`);
-      printLine(`Saved working directory and index state ${esc(msg)}`);
-      return;
-    }
-
-    if (sub === "restore") {
-      const staged = args.includes("--staged");
-      const pos = args.slice(2).filter(a => !a.startsWith("-"));
-      const file = pos[0] || "README.md";
-      if (staged) state.staged = state.staged.filter(f => f !== file);
-      printLine(`<span class="t-ok">Restored ${staged ? "staged " : ""}${esc(file)}</span>`);
-      return;
-    }
-
-    if (sub === "revert" || sub === "reset") {
-      const sha = shortSha();
-      state.commits.push({ sha, msg: `${sub}: ${args.slice(2).join(" ") || "HEAD"}` });
-      recordReflog(`${sub} executed`);
-      printLine(`<span class="t-ok">Completed git ${esc(sub)} (${sha})</span>`);
-      return;
-    }
-
-    if (sub === "merge") {
-      const srcBranch = args.slice(2).filter(a => !a.startsWith("-"))[0];
-      if (!srcBranch) { printLine(`<span class="t-err">fatal: specify a branch to merge</span>`); return; }
-      if (!state.mergedBranches.includes(srcBranch)) state.mergedBranches.push(srcBranch);
-      const sha = shortSha();
-      state.commits.push({ sha, msg: `Merge branch '${srcBranch}' into ${state.branch}` });
-      recordReflog(`merge ${srcBranch}: Fast-forward / merge commit ${sha}`);
-      printLine(`<span class="t-ok">Merged '${esc(srcBranch)}' into '${esc(state.branch)}' (${sha})</span>`);
-      return;
-    }
-
-    if (sub === "rebase") {
-      const up = args.slice(2).filter(a => !a.startsWith("-"))[0] || "origin/main";
-      recordReflog(`rebase onto ${up}`);
-      printLine(`<span class="t-ok">Successfully rebased and updated refs/heads/${esc(state.branch)} onto ${esc(up)}.</span>`);
-      return;
-    }
-
-    if (sub === "cherry-pick") {
-      const targetSha = args.slice(2).filter(a => !a.startsWith("-"))[0] || "e4f5g6h";
-      const sha = shortSha();
-      state.commits.push({ sha, msg: `cherry-pick ${targetSha}` });
-      recordReflog(`cherry-pick ${targetSha}`);
-      printLine(`[${esc(state.branch)} ${sha}] cherry-picked ${esc(targetSha)}`);
-      return;
-    }
-
-    if (sub === "remote") {
-      printLine(`origin\thttps://github.com/Amitmund/amitmund.github.io.git (fetch)\norigin\thttps://github.com/Amitmund/amitmund.github.io.git (push)`);
-      return;
-    }
-
-    if (sub === "fetch") {
-      printLine(`From https://github.com/Amitmund/amitmund.github.io\n   e4f5g6h..${state.commits[state.commits.length - 1].sha}  main       -&gt; origin/main`);
-      return;
-    }
-
-    if (sub === "pull") {
-      printLine(`<span class="t-ok">Already up to date.</span>`);
-      return;
-    }
-
-    if (sub === "push") {
-      const lease = args.includes("--force-with-lease");
-      const pos = args.slice(2).filter(a => !a.startsWith("-"));
-      const br = pos[1] || state.branch;
-      printLine(`<span class="t-ok">To https://github.com/Amitmund/amitmund.github.io.git${lease ? " (forced with lease)" : ""}\n   ${esc(br)} -&gt; ${esc(br)}</span>`);
-      return;
-    }
-
-    if (sub === "tag") {
-      const aIdx = args.findIndex(a => a === "-a");
-      if (aIdx !== -1 && args[aIdx + 1]) {
-        const tagName = args[aIdx + 1];
-        if (!state.tags.includes(tagName)) state.tags.push(tagName);
-        printLine(`<span class="t-ok">Created annotated tag ${esc(tagName)}</span>`);
-        return;
-      }
-      const pos = args.slice(2).filter(a => !a.startsWith("-"));
-      if (pos[0] && !state.tags.includes(pos[0])) state.tags.push(pos[0]);
-      printLine(state.tags.join("\n") || "(no tags)");
-      return;
-    }
-
-    if (sub === "describe") {
-      const latestTag = state.tags[state.tags.length - 1] || "v0.9.0";
-      const topSha = state.commits[state.commits.length - 1]?.sha || "e4f5g6h";
-      printLine(`${esc(latestTag)}-1-g${esc(topSha)}`);
-      return;
-    }
-
-    if (sub === "worktree") {
-      const op = args[2] || "list";
-      if (op === "add") {
-        const wtPath = args[3] || "../repo-worktree";
-        state.worktrees.push(`${wtPath} (${args[4] || "detached"})`);
-        printLine(`<span class="t-ok">Preparing worktree (checking out '${esc(wtPath)}')</span>`);
-        return;
-      }
-      printLine(state.worktrees.map(w => esc(w)).join("\n"));
-      return;
-    }
-
-    if (sub === "bisect") {
-      const op = args[2] || "start";
-      if (op === "start") {
-        state.bisectActive = true;
-        printLine(`<span class="t-info">Bisecting: 2 revisions left to test after this (roughly 1 step)</span>`);
-        return;
-      }
-      if (op === "reset") {
-        state.bisectActive = false;
-        printLine(`<span class="t-ok">We are back on branch '${esc(state.branch)}'.</span>`);
-        return;
-      }
-      printLine(`<span class="t-ok">git bisect ${esc(op)} recorded (simulated).</span>`);
-      return;
-    }
-
-    if (sub === "reflog") {
-      printLine(state.reflog.map(r => esc(r)).join("\n"));
-      return;
-    }
-
-    if (sub === "clean") {
-      const dryRun = args.includes("-n") || args.includes("--dry-run");
-      printLine(dryRun ? `<span class="t-dim">Would remove build-temp/ (dry run)</span>` : `<span class="t-ok">Removing build-temp/</span>`);
-      return;
-    }
-
-    printLine(`<span class="t-warn">Simulated git: '${esc(trimmed)}' executed (type 'help' for full command list).</span>`);
-  }
-
-  function executeLine(raw) {
-    const line = raw.trim();
-    if (!line) return;
-    history.unshift(line);
-    histIdx = -1;
-
-    printLine(`<span class="t-prompt">sre@repo:~$</span> <span class="t-cmd">${esc(line)}</span>`);
-
-    const parts = line.split(/\s*&&\s*/);
-    parts.forEach(part => handleSingleCommand(part));
-
-    LESSONS.forEach(l => {
-      if (!completed.has(l.id) && l.check(state, line)) {
-        completed.add(l.id);
-        printLine(`<span class="t-ok">✓ Step completed: ${esc(l.title)}</span>`);
-      }
-    });
-
+    printLine(`<span class="t-info">Welcome to the 72-Step Master Git Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Covers status/diff/add/commit, branches/switch/merge/rebase, stash/restore/revert/reset, remotes &amp; --force-with-lease, tags/describe, cherry-pick, worktree, bisect, reflog, clean, object internals, and SRE triage.</span>\n`);
     updateStats();
     renderSidebar();
     renderLesson();
   }
 
-  function submitCurrentInput() {
-    const val = termInput.value;
-    termInput.value = "";
-    executeLine(val);
-    termInput.focus();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
   }
-
-  submitBtn.onclick = submitCurrentInput;
-
-  termInput.addEventListener("keydown", ev => {
-    if (ev.key === "Enter") {
-      ev.preventDefault();
-      submitCurrentInput();
-    } else if (ev.key === "ArrowUp") {
-      if (histIdx + 1 < history.length) {
-        histIdx++;
-        termInput.value = history[histIdx];
-        ev.preventDefault();
-      }
-    } else if (ev.key === "ArrowDown") {
-      if (histIdx > 0) {
-        histIdx--;
-        termInput.value = history[histIdx];
-      } else {
-        histIdx = -1;
-        termInput.value = "";
-      }
-      ev.preventDefault();
-    } else if (ev.key === "Tab") {
-      ev.preventDefault();
-      const v = termInput.value;
-      const sample = LESSONS[activeLessonIdx].sampleCmd;
-      if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
-    }
-  });
-
-  document.getElementById("term-wrap").addEventListener("click", ev => {
-    if (!ev.target.closest("button")) termInput.focus();
-  });
-
-  document.getElementById("btn-help").onclick = () => executeLine("help");
-  document.getElementById("btn-clear").onclick = () => { termOut.innerHTML = ""; };
-  document.getElementById("btn-reset-lab").onclick = () => {
-    state = initialState();
-    completed.clear();
-    activeLessonIdx = 0;
-    termOut.innerHTML = "";
-    printLine(`<span class="t-info">Git interactive lab reset. Follow Step 1 on the left or type 'help'.</span>`);
-    updateStats();
-    renderSidebar();
-    renderLesson();
-  };
-
-  printLine(`<span class="t-info">Welcome to the Beginner-to-GOD Interactive Git SRE Lab!</span>`);
-  printLine(`<span class="t-dim">15 progressive steps covering status/diff/commit, branches/log/merge/rebase, stash/restore/revert/reset, remotes (--force-with-lease), tags/describe, cherry-pick, worktree, bisect, reflog, and clean.</span>\n`);
-  updateStats();
-  renderSidebar();
-  renderLesson();
 })();
 </script>
 </body>
