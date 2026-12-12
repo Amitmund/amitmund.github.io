@@ -4,6 +4,7 @@
   const REPO = "Amitmund/amitmund.github.io";
   const FOLDER = "commands";
   const EXCLUDED_PAGES = new Set(["sre-master-reference.html"]);
+  const LAZY_PREFIX = "foo-";
 
   const currentFile = window.location.pathname.split("/").pop() || "";
 
@@ -12,6 +13,16 @@
       .replace(/\.html?$/i, "")
       .replace(/[-_]+/g, " ")
       .replace(/\b\w/g, c => c.toUpperCase());
+  }
+
+  function groupLabelFor(filename) {
+    const base = String(filename || "").toLowerCase();
+    const prefix = String(LAZY_PREFIX || "").toLowerCase();
+    if (prefix && base.startsWith(prefix)) {
+      const clean = prefix.replace(/[-_]+$/, "");
+      return clean ? `${clean[0].toUpperCase()}${clean.slice(1)} Labs` : "Prefixed Labs";
+    }
+    return "SRE & CLI Labs";
   }
 
   const style = document.createElement("style");
@@ -204,15 +215,27 @@
 
   const selectEl = document.getElementById("sre-builder-jump");
 
-  function populate(pages) {
-    selectEl.innerHTML =
-      `<option value="">Switch tool...</option>` +
-      pages
-        .map(p => {
-          const sel = p.name === currentFile ? "selected" : "";
-          return `<option value="${p.name}" ${sel}>${p.title}</option>`;
-        })
-        .join("");
+  function renderOptions(pages) {
+    const grouped = new Map();
+    pages.forEach(p => {
+      const grp = groupLabelFor(p.name);
+      if (!grouped.has(grp)) grouped.set(grp, []);
+      grouped.get(grp).push(p);
+    });
+
+    const groupsHtml = Array.from(grouped.entries())
+      .map(([grp, items]) => {
+        const opts = items
+          .map(p => {
+            const sel = p.name === currentFile ? " selected" : "";
+            return `<option value="${p.name}"${sel}>${p.title}</option>`;
+          })
+          .join("");
+        return `<optgroup label="${grp}">${opts}</optgroup>`;
+      })
+      .join("");
+
+    selectEl.innerHTML = `<option value="">Switch tool...</option>${groupsHtml}`;
   }
 
   selectEl.onchange = () => {
@@ -227,8 +250,9 @@
       if (!Array.isArray(files)) return;
       const htmlPages = files
         .filter(f => f.type === "file" && /\.html?$/i.test(f.name) && !EXCLUDED_PAGES.has(f.name))
-        .map(f => ({ name: f.name, title: toTitle(f.name) }));
-      if (htmlPages.length) populate(htmlPages);
+        .map(f => ({ name: f.name, title: toTitle(f.name) }))
+        .sort((a, b) => a.title.localeCompare(b.title));
+      if (htmlPages.length) renderOptions(htmlPages);
     })
     .catch(() => {});
 })();
