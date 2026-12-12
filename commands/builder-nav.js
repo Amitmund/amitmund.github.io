@@ -109,6 +109,43 @@
       display: block;
     }
 
+    #sre-index-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    #sre-index-groups .sre-group {
+      background: var(--pan, #ffffff);
+      border: 1px solid var(--line, #d5dcea);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    #sre-index-groups .sre-group h2 {
+      margin: 0 0 8px;
+      font: 700 12px/1.2 system-ui, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--mut, #5b6784);
+    }
+    #sre-index-groups .sre-group ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    #sre-index-groups .sre-group a {
+      color: var(--acc, #2563eb);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    #sre-index-groups .sre-group a:hover {
+      text-decoration: underline;
+    }
+
     @media (max-width: 780px) {
       #sre-burger.has-drawer { display: inline-flex; }
       #sre-site-nav {
@@ -215,14 +252,18 @@
 
   const selectEl = document.getElementById("sre-builder-jump");
 
-  function renderOptions(pages) {
+  function groupPages(pages) {
     const grouped = new Map();
     pages.forEach(p => {
       const grp = groupLabelFor(p.name);
       if (!grouped.has(grp)) grouped.set(grp, []);
       grouped.get(grp).push(p);
     });
+    return grouped;
+  }
 
+  function renderOptions(pages) {
+    const grouped = groupPages(pages);
     const groupsHtml = Array.from(grouped.entries())
       .map(([grp, items]) => {
         const opts = items
@@ -236,6 +277,22 @@
       .join("");
 
     selectEl.innerHTML = `<option value="">Switch tool...</option>${groupsHtml}`;
+  }
+
+  function renderLandingGroups(pages) {
+    const host = document.getElementById("sre-index-groups");
+    if (!host) return;
+    const grouped = groupPages(pages);
+    host.innerHTML = Array.from(grouped.entries())
+      .map(([grp, items]) => `
+        <section class="sre-group">
+          <h2>${grp}</h2>
+          <ul>
+            ${items.map(p => `<li><a href="${p.name}">${p.title}</a></li>`).join("")}
+          </ul>
+        </section>
+      `)
+      .join("");
   }
 
   selectEl.onchange = () => {
@@ -252,7 +309,10 @@
         .filter(f => f.type === "file" && /\.html?$/i.test(f.name) && !EXCLUDED_PAGES.has(f.name))
         .map(f => ({ name: f.name, title: toTitle(f.name) }))
         .sort((a, b) => a.title.localeCompare(b.title));
-      if (htmlPages.length) renderOptions(htmlPages);
+      if (htmlPages.length) {
+        renderOptions(htmlPages);
+        renderLandingGroups(htmlPages);
+      }
     })
     .catch(() => {});
 })();
