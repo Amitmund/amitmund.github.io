@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Human Heart Lab — NCERT &amp; NEET-UG Biomedical Master</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+  --oxy:#dc2626;--deoxy:#2563eb;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+    --oxy:#f87171;--deoxy:#60a5fa;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  --oxy:#f87171;--deoxy:#60a5fa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:280px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+  overflow-y:auto;
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.diagram-panel{
+  margin:12px 12px 0;
+  background:var(--pan);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:12px 14px;
+}
+.diag-hdr{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+}
+.diag-hdr strong{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+.diag-tabs{display:flex;gap:5px}
+.diag-tab{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 9px;font:600 11px system-ui;cursor:pointer;
+}
+.diag-tab.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.svg-stage{
+  width:100%;display:flex;justify-content:center;align-items:center;
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;
+}
+.svg-stage svg{max-width:100%;height:auto;max-height:260px}
+.hl-pulse{stroke:#f59e0b !important;stroke-width:3.5 !important;filter:drop-shadow(0 0 6px rgba(245,158,11,.7))}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:220px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:10px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Human Heart Biology & NEET-UG Master Lab">
+    <div class="hdr">
+      <h1>heart bio lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Mastery Progress</span>
+        <span id="prog-text">0 / 32</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter topics (e.g. SAN, mitral, QRS, lub, 5000 mL, portal)..." aria-label="Filter topics">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (32)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Anat</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Cycle</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Circ</button>
+        <button type="button" class="tier-btn" data-tier="4">4. NEET+</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Physiological cardiac telemetry">
+      <div class="stat-pill"><span>Heart Rate</span><strong id="st-hr">72 bpm</strong></div>
+      <div class="stat-pill"><span>Cycle Time</span><strong id="st-cyc">0.80 s</strong></div>
+      <div class="stat-pill"><span>Stroke Vol</span><strong id="st-sv">70 mL</strong></div>
+      <div class="stat-pill"><span>Cardiac Out</span><strong id="st-co">5040 mL/m</strong></div>
+    </div>
+
+    <div class="diagram-panel">
+      <div class="diag-hdr">
+        <strong id="diag-title">Interactive Anatomical &amp; Conduction Diagram</strong>
+        <div class="diag-tabs">
+          <button type="button" class="diag-tab active" data-view="anatomy">Heart &amp; Conduction</button>
+          <button type="button" class="diag-tab" data-view="ecg">ECG &amp; Cycle</button>
+        </div>
+      </div>
+      <div class="svg-stage" id="svg-stage"></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">bio-sim://ncert-ch15/human-heart (interactive probe &amp; quiz console)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">bio@heart:~&gt;</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Run inspect command or type any structure/wave (e.g. san, mitral, qrs, co)...">
+        <button type="button" id="term-submit-btn">Inspect</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Structural Anatomy & Valves (1–8)", name: "Anatomy" },
+      2: { group: "2. Conduction, Cardiac Cycle & ECG (9–16)", name: "Physiology" },
+      3: { group: "3. Double Circulation, Vessels & Regulation (17–24)", name: "Circulation" },
+      4: { group: "4. Biomedical, NEET-UG Numericals & Pathology (25–32)", name: "Biomedical" }
+    };
+
+    const STEPS = [
+      // ================= TIER 1: ANATOMY (1–8) =================
+      {
+        tier: 1, title: "Origin, Location & Pericardium", cmd: "inspect pericardium", view: "anatomy", hl: "pericardium",
+        body: "The human heart is a <strong>mesodermally derived</strong> hollow muscular organ roughly the size of a clenched fist, situated in the thoracic cavity between the two lungs, slightly tilted to the left. It is enclosed by a double-walled membranous sac called the <strong>pericardium</strong> containing <strong>pericardial fluid</strong>.",
+        whatToSee: "Outer pericardial boundary highlighted on the diagram and protective fluid function.",
+        nextSteps: "Examine the 3 histological layers of the heart wall (epicardium, myocardium, endocardium).",
+        tokens: [
+          { tok: "Mesodermal origin", desc: "Embryonic germ layer from which the heart, blood, and blood vessels develop." },
+          { tok: "Pericardial fluid", desc: "Lubricating serous fluid between parietal and visceral pericardium preventing friction." }
+        ],
+        takeaways: [
+          "NCERT high-yield: Heart is <strong>mesodermal</strong> in origin and protected by a double-walled <strong>pericardium</strong>.",
+          "Inflammation or excess fluid accumulation in the pericardial sac (cardiac tamponade) restricts ventricular filling."
+        ],
+        output: () => `<span class="t-ok">[Anatomy: Pericardium & Position]</span>\n  Origin: Mesodermal | Position: Mediastinum (thoracic cavity, tilted left)\n  Covering: Double-walled pericardium + friction-reducing pericardial fluid.`
+      },
+      {
+        tier: 1, title: "Heart Wall Layers (Epicardium, Myocardium, Endocardium)", cmd: "inspect myocardium", view: "anatomy", hl: "lv-wall",
+        body: "The heart wall has three layers: outer thin <strong>epicardium</strong> (visceral pericardium), thick middle contractile <strong>myocardium</strong> composed of branched, striated, involuntary, intercalated-disc-connected cardiac muscle, and inner smooth squamous <strong>endocardium</strong>.",
+        whatToSee: "Thick left ventricular myocardial wall highlighted on the diagram.",
+        nextSteps: "Explore the four chambers and septa (inter-atrial, inter-ventricular, AV septum).",
+        tokens: [
+          { tok: "Myocardium", desc: "Striated, involuntary, auto-excitable cardiac muscle; ~3x thicker in left ventricle than right." },
+          { tok: "Intercalated discs", desc: "Gap junctions + desmosomes allowing rapid action-potential spread so myocardium acts as a functional syncytium." }
+        ],
+        takeaways: [
+          "Left ventricular myocardium is much thicker than right ventricular myocardium because systemic arterial pressure (~120/80 mmHg) is ~5× higher than pulmonary arterial pressure (~25/10 mmHg).",
+          "Atrial walls are much thinner than ventricular walls."
+        ],
+        output: () => `<span class="t-ok">[Histology: Heart Wall]</span>\n  1. Epicardium (outer serous) -> 2. Myocardium (thickest in LV) -> 3. Endocardium (inner endothelium).`
+      },
+      {
+        tier: 1, title: "Four Chambers & Cardiac Septa", cmd: "inspect septa", view: "anatomy", hl: "septum",
+        body: "The heart has two smaller upper receiving chambers (<strong>right & left atria</strong>) separated by the thin muscular <strong>inter-atrial septum</strong>, and two larger lower pumping chambers (<strong>right & left ventricles</strong>) separated by the thick muscular <strong>inter-ventricular septum</strong>. A thick fibrous <strong>atrio-ventricular (AV) septum</strong> separates each atrium from its ventricle with a guarded opening.",
+        whatToSee: "Inter-atrial and thick inter-ventricular septa separating right (deoxygenated) and left (oxygenated) sides.",
+        nextSteps: "Inspect the right atrium, venae cavae, coronary sinus, and tricuspid valve.",
+        tokens: [
+          { tok: "Inter-atrial septum", desc: "Thin muscular wall separating right and left atria (contains fossa ovalis remnant)." },
+          { tok: "Inter-ventricular septum", desc: "Thick muscular wall separating right and left ventricles and housing Bundle of His branches." }
+        ],
+        takeaways: [
+          "Complete septation prevents mixing of oxygenated (left) and deoxygenated (right) blood—unlike amphibians and most reptiles (3-chambered hearts with mixed blood).",
+          "Crocodiles, birds, and mammals possess 4-chambered hearts."
+        ],
+        output: () => `<span class="t-ok">[Chambers & Septa]</span>\n  Upper: Right Atrium (RA) & Left Atrium (LA) | Lower: Right Ventricle (RV) & Left Ventricle (LV)\n  Septa: Inter-atrial (thin), Inter-ventricular (thick), AV septum (fibrous).`
+      },
+      {
+        tier: 1, title: "Right Atrium & Tricuspid Valve (3 Cusps)", cmd: "inspect tricuspid", view: "anatomy", hl: "tricuspid",
+        body: "The <strong>right atrium</strong> receives deoxygenated blood from the upper body via the <strong>superior vena cava</strong>, lower body via the <strong>inferior vena cava</strong>, and myocardium itself via the <strong>coronary sinus</strong>. Blood passes into the right ventricle through the right AV opening guarded by the <strong>tricuspid valve</strong> (3 muscular flaps/cusps).",
+        whatToSee: "Right atrium, tricuspid valve cusps, and right ventricle highlighted in blue (deoxygenated).",
+        nextSteps: "Inspect the left atrium, four pulmonary veins, and bicuspid (mitral) valve.",
+        tokens: [
+          { tok: "Tricuspid valve", desc: "Guards the right atrio-ventricular opening with 3 cusps; prevents backflow into RA during RV systole." },
+          { tok: "Coronary sinus", desc: "Drains deoxygenated venous blood from the heart muscle directly into the right atrium." }
+        ],
+        takeaways: [
+          "Mnemonic: <strong>TRI</strong>cuspid is on the <strong>RI</strong>ght side.",
+          "All three venous inlets to the right atrium carry deoxygenated blood."
+        ],
+        output: () => `<span class="t-info">[Right Heart Inflow]</span>\n  SVC + IVC + Coronary Sinus -> Right Atrium -> Tricuspid Valve (3 cusps) -> Right Ventricle.`
+      },
+      {
+        tier: 1, title: "Left Atrium & Bicuspid (Mitral) Valve (2 Cusps)", cmd: "inspect mitral", view: "anatomy", hl: "mitral",
+        body: "The <strong>left atrium</strong> receives oxygenated blood from the lungs via <strong>four pulmonary veins</strong> (2 from each lung) and pumps it into the left ventricle through the left AV opening guarded by the <strong>bicuspid (mitral) valve</strong> (2 cusps).",
+        whatToSee: "Left atrium, mitral valve, and left ventricle highlighted in red (oxygenated).",
+        nextSteps: "Examine how <strong>chordae tendineae</strong> and <strong>papillary muscles</strong> anchor AV valves.",
+        tokens: [
+          { tok: "Bicuspid / Mitral valve", desc: "Two-cusped valve guarding the left atrio-ventricular aperture." },
+          { tok: "Pulmonary veins", desc: "Only veins in postnatal circulation carrying oxygenated blood (lungs -> LA)." }
+        ],
+        takeaways: [
+          "Pulmonary arteries carry deoxygenated blood, while pulmonary veins carry oxygenated blood—defined by flow direction relative to the heart, not oxygen content.",
+          "Mitral stenosis or regurgitation impairs left ventricular filling or causes backflow into pulmonary veins."
+        ],
+        output: () => `<span class="t-ok">[Left Heart Inflow]</span>\n  4 Pulmonary Veins (oxygenated) -> Left Atrium -> Bicuspid/Mitral Valve (2 cusps) -> Left Ventricle.`
+      },
+      {
+        tier: 1, title: "Chordae Tendineae & Papillary Muscles", cmd: "inspect chordae", view: "anatomy", hl: "chordae",
+        body: "Thread-like inelastic collagenous cords called <strong>chordae tendineae</strong> connect the ventricular surfaces of the tricuspid and mitral valve cusps to cone-shaped <strong>papillary muscles</strong> projecting from the ventricular wall.",
+        whatToSee: "Chordae tendineae anchoring AV valve flaps inside the ventricles.",
+        nextSteps: "Inspect the pulmonary and aortic <strong>semilunar valves</strong>.",
+        tokens: [
+          { tok: "Chordae tendineae", desc: "Tendinous cords preventing AV valve cusps from prolapsing/inverting into atria during high-pressure ventricular systole." }
+        ],
+        takeaways: [
+          "Papillary muscles contract during ventricular systole to tense the chordae tendineae—they do <em>not</em> pull the valves open; pressure gradients open and close all heart valves.",
+          "Rupture of chordae tendineae causes acute, severe valvular regurgitation."
+        ],
+        output: () => `<span class="t-ok">[Valvular Support]</span>\n  Papillary muscles + Chordae tendineae anchor tricuspid & mitral cusps against ventricular systolic pressure.`
+      },
+      {
+        tier: 1, title: "Semilunar Valves (Pulmonary & Aortic)", cmd: "inspect semilunar", view: "anatomy", hl: "semilunar",
+        body: "The exits of the right ventricle into the <strong>pulmonary artery</strong> and the left ventricle into the <strong>aorta</strong> are guarded by <strong>semilunar valves</strong> (each composed of 3 half-moon-shaped pocket cusps without chordae tendineae), preventing backflow into the ventricles during ventricular diastole.",
+        whatToSee: "Pulmonary and aortic semilunar valves at the great artery roots.",
+        nextSteps: "Review all great vessels entering and leaving the heart.",
+        tokens: [
+          { tok: "Semilunar valves", desc: "3-cusp pocket valves guarding pulmonary trunk and aortic exits; closure produces 'Dub' sound." }
+        ],
+        takeaways: [
+          "Unlike AV valves, semilunar valves do <strong>not</strong> have chordae tendineae or papillary muscles.",
+          "Right behind the aortic semilunar valve cusps sit the openings of the left and right <strong>coronary arteries</strong>."
+        ],
+        output: () => `<span class="t-ok">[Outflow Valves]</span>\n  RV -> Pulmonary Semilunar Valve -> Pulmonary Artery | LV -> Aortic Semilunar Valve -> Aorta.`
+      },
+      {
+        tier: 1, title: "Great Vessels & Coronary Blood Supply", cmd: "inspect vessels", view: "anatomy", hl: "aorta",
+        body: "<strong>Aorta</strong> (largest elastic artery) arises from the left ventricle to supply oxygenated blood systemically; <strong>pulmonary trunk</strong> arises from the right ventricle and bifurcates into right/left pulmonary arteries. The myocardium receives oxygenated blood via <strong>coronary arteries</strong> arising from the base of the ascending aorta.",
+        whatToSee: "Aortic arch, pulmonary trunk, and superior/inferior venae cavae on the heart diagram.",
+        nextSteps: "Move to Tier 2: Myogenic Conduction System, Cardiac Cycle phases, Heart Sounds, and ECG.",
+        tokens: [
+          { tok: "Coronary circulation", desc: "Dedicated arterial supply to myocardium (perfused maximally during ventricular diastole when aortic recoil pushes blood into coronary ostia)." }
+        ],
+        takeaways: [
+          "Myocardial perfusion happens predominantly during <strong>diastole</strong> because systolic myocardial contraction compresses intramyocardial coronary vessels.",
+          "Blockage of a coronary artery branch causes myocardial ischemia/infarction."
+        ],
+        output: () => `<span class="t-ok">[Great Vessels]</span>\n  Inflow: SVC, IVC, Coronary Sinus -> RA | 4 Pulmonary Veins -> LA\n  Outflow: RV -> Pulmonary Artery | LV -> Systemic Aorta + Coronary Arteries.`
+      },
+
+      // ================= TIER 2: CONDUCTION, CYCLE & ECG (9–16) =================
+      {
+        tier: 2, title: "Sino-Atrial Node (SAN) — The Natural Pacemaker", cmd: "inspect san", view: "anatomy", hl: "san",
+        body: "Human heart is <strong>myogenic</strong> (auto-excitable nodal tissue generates action potentials without external neural input). The <strong>Sino-Atrial Node (SAN)</strong>, located in the right upper corner of the right atrium, generates the highest rate of action potentials (<strong>70–75 min⁻¹</strong>) and initiates/maintains rhythmic contraction—hence called the <strong>pacemaker</strong>.",
+        whatToSee: "SAN node highlighted in the upper-right wall of the right atrium.",
+        nextSteps: "Trace impulse delay at the <strong>Atrio-Ventricular Node (AVN)</strong>.",
+        tokens: [
+          { tok: "Myogenic", desc: "Heartbeat initiated by specialized self-excitable cardiac muscle (nodal tissue) rather than external nerve impulses." },
+          { tok: "SAN (70-75/min)", desc: "Pacemaker node with fastest spontaneous depolarization rate, overriding slower ectopic foci." }
+        ],
+        takeaways: [
+          "SAN sits in the <strong>right upper corner of the right atrium</strong> (frequent NEET diagram-labeling question).",
+          "Average resting heart rate is <strong>72 beats/min</strong>."
+        ],
+        output: () => `<span class="t-ok">[Conduction Step 1: SAN]</span>\n  Location: Right upper corner of Right Atrium | Rate: 70-75 action potentials/min (Pacemaker).`
+      },
+      {
+        tier: 2, title: "AV Node, Bundle of His & Purkinje Fibres", cmd: "inspect conduction", view: "anatomy", hl: "avn",
+        body: "From SAN, excitation spreads across both atria and reaches the <strong>Atrio-Ventricular Node (AVN)</strong> in the lower-left corner of the right atrium close to the AV septum. AVN introduces a ~0.1 s delay (allowing atria to finish emptying into ventricles) before conducting into the <strong>AV bundle (Bundle of His)</strong> $\rightarrow$ left & right bundle branches $\rightarrow$ <strong>Purkinje fibres</strong> throughout ventricular walls.",
+        whatToSee: "AVN, Bundle of His, and Purkinje network highlighted along the septum and ventricular walls.",
+        nextSteps: "Step through the 4 phases of the <strong>0.8 s Cardiac Cycle</strong>.",
+        tokens: [
+          { tok: "AVN delay (~0.1 s)", desc: "Ensures atrial contraction completes before ventricular contraction begins." },
+          { tok: "Bundle of His & Purkinje fibres", desc: "Fast-conducting fibers triggering coordinated apex-to-base ventricular contraction." }
+        ],
+        takeaways: [
+          "Exact NCERT conduction order: <code>SAN -> Atria -> AVN -> Bundle of His -> Bundle Branches -> Purkinje Fibres -> Ventricular Myocardium</code>.",
+          "AVN is located in the <strong>right atrium</strong> (lower-left corner near AV septum)—never place it inside the ventricle."
+        ],
+        output: () => `<span class="t-ok">[Conduction Pathway]</span>\n  SAN -> Interatrial pathways -> AVN (lower-left RA) -> Bundle of His -> L/R Bundle Branches -> Purkinje Fibres.`
+      },
+      {
+        tier: 2, title: "Cardiac Cycle Phase 1 & 2: Joint Diastole & Atrial Systole", cmd: "simulate diastole", view: "ecg", hl: "p-wave",
+        body: "At 72 beats/min, one cardiac cycle lasts $60 / 72 = 0.8\text{ s}$. During <strong>Joint Diastole ($0.4\text{ s}$)</strong>, all four chambers relax, tricuspid/bicuspid valves are open, semilunar valves are closed, and blood flows passively from veins through atria into ventricles (~70% filling). Then SAN fires, causing <strong>Atrial Systole ($0.1\text{ s}$)</strong>, which pumps an extra <strong>~30%</strong> blood into the ventricles.",
+        whatToSee: "ECG view switched on with <strong>P-wave</strong> (atrial depolarization) highlighted.",
+        nextSteps: "Simulate <strong>Ventricular Systole ($0.3\text{ s}$)</strong> and ejection.",
+        tokens: [
+          { tok: "Joint Diastole (0.4 s)", desc: "All 4 chambers relaxed; AV valves open, semilunar valves closed; ~70% passive ventricular filling." },
+          { tok: "Atrial Systole (0.1 s)", desc: "Increases ventricular blood volume by ~30%." }
+        ],
+        takeaways: [
+          "Exact NCERT number: Atrial systole increases blood flow into the ventricles by <strong>about 30%</strong>.",
+          "During joint diastole, <strong>AV valves are open</strong> and <strong>semilunar valves are closed</strong>."
+        ],
+        output: () => `<span class="t-info">[Cycle 0.0s–0.5s: Joint Diastole + Atrial Systole]</span>\n  AV valves: OPEN | Semilunar valves: CLOSED | Atrial systole adds ~30% ventricular volume.`
+      },
+      {
+        tier: 2, title: "Cardiac Cycle Phase 3 & 4: Ventricular Systole & Diastole", cmd: "simulate systole", view: "ecg", hl: "qrs",
+        body: "<strong>Ventricular Systole ($0.3\text{ s}$)</strong>: Impulse reaches ventricles via Bundle of His/Purkinje fibres; ventricles contract while atria relax (atrial diastole). Rising ventricular pressure closes tricuspid & bicuspid valves ('Lub'), then forces semilunar valves open to eject blood into pulmonary artery and aorta. In <strong>Ventricular Diastole</strong>, pressure falls, semilunar valves close ('Dub'), and AV valves reopen.",
+        whatToSee: "<strong>QRS complex</strong> (ventricular depolarization) and systolic ejection highlighted on the ECG diagram.",
+        nextSteps: "Compare the two heart sounds (<strong>Lub</strong> vs <strong>Dub</strong>) and stethoscope auscultation.",
+        tokens: [
+          { tok: "Ventricular Systole (0.3 s)", desc: "AV valves shut first, then semilunar valves open when ventricular pressure exceeds pulmonary/aortic pressure." },
+          { tok: "Ventricular Diastole (0.5 s total)", desc: "Semilunar valves shut as ventricular pressure drops below arterial pressure; AV valves reopen once ventricular pressure falls below atrial pressure." }
+        ],
+        takeaways: [
+          "There is a brief <strong>isovolumetric contraction</strong> phase between AV valve closure and semilunar valve opening when all 4 valves are closed.",
+          "There is also a brief <strong>isovolumetric relaxation</strong> phase between semilunar closure and AV opening when all 4 valves are closed."
+        ],
+        output: () => `<span class="t-ok">[Cycle 0.5s–0.8s: Ventricular Systole & Early Diastole]</span>\n  AV valves CLOSE -> Semilunar valves OPEN -> Ejection (70 mL) -> Semilunar valves CLOSE -> AV valves OPEN.`
+      },
+      {
+        tier: 2, title: "Heart Sounds: 'Lub' (S1) vs 'Dub' (S2)", cmd: "inspect sounds", view: "ecg", hl: "s1s2",
+        body: "During each cardiac cycle, two prominent sounds are heard with a stethoscope: <strong>'Lub' (first heart sound, S1)</strong> is caused by closure of the <strong>tricuspid and bicuspid (AV) valves</strong> at the onset of ventricular systole; <strong>'Dub' (second heart sound, S2)</strong> is caused by closure of the <strong>semilunar valves</strong> at the beginning of ventricular diastole.",
+        whatToSee: "S1 ('Lub') aligned with QRS/systole onset and S2 ('Dub') aligned with end of T-wave/diastole onset.",
+        nextSteps: "Analyze the standard 3-lead <strong>Electrocardiogram (ECG)</strong> waves (P, QRS, T).",
+        tokens: [
+          { tok: "Lub (S1)", desc: "Dull, low-pitched, prolonged (~0.15 s) sound from closure of AV valves at start of ventricular systole." },
+          { tok: "Dub (S2)", desc: "Sharp, high-pitched, shorter (~0.10 s) sound from closure of semilunar valves at start of ventricular diastole." }
+        ],
+        takeaways: [
+          "Heart sounds are produced by <strong>valve closure</strong> (and blood turbulence), never by valve opening.",
+          "Abnormal whistling/hissing sounds caused by leaky or stenotic valves are called <strong>heart murmurs</strong>."
+        ],
+        output: () => `<span class="t-ok">[Heart Sounds]</span>\n  S1 'Lub' -> Closure of Tricuspid & Bicuspid (AV) valves (start of ventricular systole)\n  S2 'Dub' -> Closure of Pulmonary & Aortic Semilunar valves (start of ventricular diastole).`
+      },
+      {
+        tier: 2, title: "Electrocardiogram (ECG): P-Wave, QRS Complex & T-Wave", cmd: "inspect ecg", view: "ecg", hl: "t-wave",
+        body: "An <strong>electrocardiograph</strong> records electrical potential changes across the heart using three standard limb leads (one on each wrist and one on the left ankle): <strong>P-wave</strong> = atrial depolarization (leads to atrial contraction); <strong>QRS complex</strong> = ventricular depolarization (ventricular contraction starts shortly after Q); <strong>T-wave</strong> = ventricular repolarization (end of T-wave marks end of ventricular systole).",
+        whatToSee: "Full P-QRS-T waveform highlighted with electrical-to-mechanical correlations.",
+        nextSteps: "Calculate heart rate from QRS count and review clinical ECG anomalies.",
+        tokens: [
+          { tok: "P-wave", desc: "Electrical excitation (depolarization) of both atria." },
+          { tok: "QRS complex", desc: "Depolarization of ventricles; counting QRS complexes in a given time period gives heart rate." },
+          { tok: "T-wave", desc: "Return of ventricles from excited to normal state (repolarization); end of T-wave = end of systole." }
+        ],
+        takeaways: [
+          "Atrial repolarization occurs during the QRS complex and is masked by the large ventricular QRS deflection.",
+          "Enlarged P-wave suggests atrial enlargement; enlarged Q/R waves suggest myocardial infarction; flat/inverted T-wave suggests myocardial ischemia."
+        ],
+        output: () => `<span class="t-info">[Standard 3-Lead ECG]</span>\n  Leads: Right wrist, Left wrist, Left ankle\n  P-wave = Atrial depolarization | QRS = Ventricular depolarization | T-wave = Ventricular repolarization.`
+      },
+      {
+        tier: 2, title: "Stroke Volume, EDV, ESV & Cardiac Output Math", cmd: "calc cardiac-output hr=72 sv=70", view: "ecg", hl: "qrs",
+        body: "Each ventricle holds ~120 mL at the end of diastole (<strong>End-Diastolic Volume, EDV</strong>), ejects <strong>Stroke Volume ($\text{SV} \approx 70\text{ mL}$)</strong> per beat, and retains ~50 mL (<strong>End-Systolic Volume, ESV</strong>). $\text{Cardiac Output} = \text{SV} \times \text{HR} \approx 70\text{ mL} \times 72\text{ beats/min} \approx 5040\text{ mL/min } (\approx 5\text{ L/min})$.",
+        whatToSee: "Computed Stroke Volume and Cardiac Output telemetry.",
+        nextSteps: "Move to Tier 3: Double Circulation, Blood Vessel Layers, Portal Systems, and Neural/Hormonal Regulation.",
+        tokens: [
+          { tok: "SV = EDV - ESV", desc: "Stroke Volume (~70 mL) = End-Diastolic Volume (~120 mL) minus End-Systolic Volume (~50 mL)." },
+          { tok: "CO = SV × HR", desc: "Cardiac Output (~5 L/min at rest; rises dramatically in trained athletes during exercise)." }
+        ],
+        takeaways: [
+          "Both the right ventricle and left ventricle pump the <strong>same stroke volume (~70 mL)</strong> per beat in steady state.",
+          "Athletes have higher stroke volume and much higher maximal cardiac output than sedentary individuals."
+        ],
+        output: () => `<span class="t-ok">[Cardiac Output Calculation]</span>\n  EDV (120 mL) - ESV (50 mL) = Stroke Volume (70 mL)\n  Cardiac Output = 70 mL × 72 bpm = 5040 mL/min (~5.0 L/min).`
+      },
+      {
+        tier: 2, title: "ECG Clinical Deviation Patterns (NEET High-Yield)", cmd: "inspect ecg-pathology", view: "ecg", hl: "qrs",
+        body: "Any deviation in the shape or interval of P-QRS-T indicates cardiac abnormality: elevated/depressed ST-segment or enlarged Q-wave indicates <strong>myocardial infarction / ischemia</strong>; prolonged PR interval indicates <strong>AV nodal conduction block</strong>; irregular RR intervals with absent P-waves indicate <strong>atrial fibrillation</strong>.",
+        whatToSee: "Clinical ECG correlation summary.",
+        nextSteps: "Move to Tier 3: Pulmonary vs Systemic Double Circulation.",
+        tokens: [
+          { tok: "RR interval", desc: "Time between consecutive R peaks; equals cardiac cycle duration ($60 / \text{HR}$)." }
+        ],
+        takeaways: [
+          "Number of QRS complexes per minute equals heart beat rate.",
+          "End of the T-wave marks the mechanical end of ventricular systole."
+        ],
+        output: () => `<span class="t-warn">[Clinical ECG Patterns]</span>\n  Absent P + irregular RR -> Atrial fibrillation | Prolonged PR -> AV block | ST elevation/deep Q -> Myocardial infarction.`
+      },
+
+      // ================= TIER 3: CIRCULATION & REGULATION (17–24) =================
+      {
+        tier: 3, title: "Double Circulation: Pulmonary & Systemic Pathways", cmd: "inspect double-circulation", view: "anatomy", hl: "aorta",
+        body: "Humans have complete <strong>double circulation</strong>: (1) <strong>Pulmonary circulation</strong>: $\text{RV} \rightarrow \text{Pulmonary artery} \rightarrow \text{Lungs (oxygenation)} \rightarrow \text{Pulmonary veins} \rightarrow \text{LA}$; (2) <strong>Systemic circulation</strong>: $\text{LV} \rightarrow \text{Aorta} \rightarrow \text{Body tissues} \rightarrow \text{Venae cavae} \rightarrow \text{RA}$.",
+        whatToSee: "Complete deoxygenated (right) and oxygenated (left) circuits highlighted.",
+        nextSteps: "Compare the 3 histological tunics of arteries, veins, and capillaries.",
+        tokens: [
+          { tok: "Pulmonary circuit", desc: "Low-pressure right-heart loop oxygenating blood in alveolar capillaries." },
+          { tok: "Systemic circuit", desc: "High-pressure left-heart loop delivering O2 and nutrients to all body tissues." }
+        ],
+        takeaways: [
+          "Double circulation maintains high systemic arterial pressure for efficient tissue perfusion while keeping pulmonary capillary pressure low so fluid doesn't flood alveoli.",
+          "Every red blood cell passes through the heart <strong>twice</strong> per complete body circuit."
+        ],
+        output: () => `<span class="t-ok">[Double Circulation]</span>\n  Pulmonary: RV -> Pulmonary Artery -> Lungs -> Pulmonary Veins -> LA\n  Systemic:  LV -> Aorta -> Tissues -> SVC/IVC -> RA.`
+      },
+      {
+        tier: 3, title: "Blood Vessel Histology: Arteries vs Veins vs Capillaries", cmd: "inspect vessels-histology", view: "anatomy", hl: "lv-wall",
+        body: "Arteries and veins share three layers: inner squamous endothelium (<strong>tunica intima</strong>), middle smooth muscle & elastic fibers (<strong>tunica media</strong>—much thicker in arteries to withstand pulsatile pressure), and outer fibrous connective tissue with collagen (<strong>tunica externa</strong>). <strong>Capillaries</strong> consist solely of a single layer of endothelium for rapid diffusion.",
+        whatToSee: "Structural comparison across arteries, veins, and capillaries.",
+        nextSteps: "Inspect the <strong>Hepatic Portal System</strong> and <strong>Coronary Circulation</strong>.",
+        tokens: [
+          { tok: "Tunica media", desc: "Smooth muscle + elastic tissue layer; thick in arteries, thin in veins." },
+          { tok: "Venous valves", desc: "Semilunar pocket valves in limb veins preventing gravity-driven backward flow." }
+        ],
+        takeaways: [
+          "Arteries have narrow lumens, thick elastic/muscular walls, and no valves; veins have wide lumens, thinner walls, and semilunar valves.",
+          "Capillaries lack tunica media and tunica externa."
+        ],
+        output: () => `<span class="t-info">[Vessel Wall Tunics]</span>\n  Tunica intima (endothelium) | Tunica media (thick smooth muscle in arteries) | Tunica externa (collagen).`
+      },
+      {
+        tier: 3, title: "Hepatic Portal System", cmd: "inspect hepatic-portal", view: "anatomy", hl: "septum",
+        body: "A unique vascular connection exists between the digestive tract and the liver: the <strong>hepatic portal vein</strong> carries nutrient-rich (and toxin-containing) venous blood from intestinal capillaries directly to liver sinusoids before it enters systemic circulation via hepatic veins into the inferior vena cava.",
+        whatToSee: "Hepatic portal pathway summary.",
+        nextSteps: "Examine neural and hormonal regulation of cardiac activity.",
+        tokens: [
+          { tok: "Portal vein", desc: "A vein that begins in capillaries (intestine/spleen) and ends in capillaries (liver sinusoids) without passing through the heart first." }
+        ],
+        takeaways: [
+          "Allows the liver to regulate blood glucose (glycogenesis), metabolize drugs/toxins (first-pass metabolism), and synthesize plasma proteins before systemic distribution.",
+          "Humans also have a hypophyseal portal system (hypothalamus $\rightarrow$ anterior pituitary), whereas renal portal system is absent in mammals."
+        ],
+        output: () => `<span class="t-ok">[Hepatic Portal System]</span>\n  Intestinal capillaries -> Hepatic Portal Vein -> Liver sinusoids -> Hepatic Veins -> IVC -> Right Atrium.`
+      },
+      {
+        tier: 3, title: "Neural (ANS) & Hormonal Regulation of Cardiac Activity", cmd: "regulate sympathetic", view: "ecg", hl: "qrs",
+        body: "Normal heart rhythm is intrinsic (myogenic), regulated by a neural center in the <strong>medulla oblongata</strong> via the <strong>Autonomic Nervous System (ANS)</strong>: <strong>Sympathetic</strong> signals (and adrenal medullary hormones <strong>adrenaline/noradrenaline</strong>) increase heart rate, conduction speed, contraction strength, and cardiac output; <strong>Parasympathetic (vagus)</strong> signals decrease heart rate, conduction speed, and cardiac output.",
+        whatToSee: "Telemetry strip updated to sympathetic exercise state (<code>120 bpm</code>, <code>CO = 9600 mL/m</code>).",
+        nextSteps: "Move to Tier 4: NEET-UG Numericals, Fetal Circulation, and Cardiovascular Disorders.",
+        tokens: [
+          { tok: "Sympathetic + Adrenaline", desc: "Positive chronotropic (HR) and inotropic (contractility) effects -> higher Cardiac Output." },
+          { tok: "Parasympathetic (Vagus, CN X)", desc: "Releases acetylcholine on SAN/AVN -> slows heart rate and AV conduction." }
+        ],
+        takeaways: [
+          "Medulla oblongata houses the cardiovascular center—not the cerebrum or cerebellum.",
+          "Adrenal medullary hormones (epinephrine & norepinephrine) reinforce sympathetic cardiac output increases."
+        ],
+        output: () => `<span class="t-warn">[Sympathetic Activation]</span>\n  HR: 72 -> 120 bpm | SV: 70 -> 80 mL | Cardiac Output: 5040 -> 9600 mL/min.`
+      },
+
+      // ================= TIER 4: BIOMEDICAL & PATHOLOGY (25–32) =================
+      {
+        tier: 4, title: "Hypertension (High Blood Pressure)", cmd: "pathology hypertension", view: "ecg", hl: "qrs",
+        body: "Normal resting adult blood pressure is <strong>120/80 mmHg</strong> ($120\text{ mmHg}$ = systolic pumping pressure; $80\text{ mmHg}$ = diastolic resting pressure). Repeated checks showing blood pressure of <strong>140/90 mmHg or higher</strong> indicate <strong>hypertension</strong>, which damages blood vessels and vital organs (heart, brain, kidneys).",
+        whatToSee: "Hypertension diagnostic thresholds and target organ impact.",
+        nextSteps: "Examine <strong>Coronary Artery Disease (CAD / Atherosclerosis)</strong> and <strong>Angina</strong>.",
+        tokens: [
+          { tok: "120 / 80 mmHg", desc: "Normal systolic / diastolic arterial pressure measured via sphygmomanometer." },
+          { tok: ">= 140 / 90 mmHg", desc: "Clinical threshold for hypertension on repeated measurements." }
+        ],
+        takeaways: [
+          "Chronic hypertension forces the left ventricle to pump against high afterload, leading to left ventricular hypertrophy and eventual heart failure.",
+          "Memorize exact NCERT numbers: <strong>120/80</strong> normal vs <strong>140/90</strong> hypertension."
+        ],
+        output: () => `<span class="t-err">[Pathology: Hypertension]</span>\n  Normal: 120/80 mmHg | Hypertension: >= 140/90 mmHg -> Increased LV afterload & vascular injury.`
+      },
+      {
+        tier: 4, title: "Coronary Artery Disease (CAD) & Angina Pectoris", cmd: "pathology cad-angina", view: "anatomy", hl: "aorta",
+        body: "<strong>Coronary Artery Disease (Atherosclerosis)</strong> is caused by deposits of <strong>calcium, fat, cholesterol, and fibrous tissue</strong> that narrow the lumen of arteries supplying heart muscle. <strong>Angina (angina pectoris)</strong> is acute chest pain occurring when insufficient oxygen reaches the heart muscle (common in middle-aged/elderly individuals due to restricted blood flow).",
+        whatToSee: "Atherosclerotic plaque components and angina mechanism.",
+        nextSteps: "Distinguish <strong>Heart Failure</strong> vs <strong>Cardiac Arrest</strong> vs <strong>Heart Attack (MI)</strong>.",
+        tokens: [
+          { tok: "Atherosclerosis (CAD)", desc: "Lumen narrowing of coronary arteries by calcium, fat, cholesterol, and fibrous tissue." },
+          { tok: "Angina pectoris", desc: "Acute chest pain symptom triggered by transient myocardial oxygen deficiency." }
+        ],
+        takeaways: [
+          "NCERT lists 4 specific plaque constituents in CAD: <strong>calcium, fat, cholesterol, and fibrous tissue</strong>.",
+          "Angina is reversible ischemia pain, whereas complete prolonged occlusion causes irreversible myocardial necrosis (heart attack)."
+        ],
+        output: () => `<span class="t-warn">[Pathology: CAD & Angina]</span>\n  CAD plaque: Calcium + Fat + Cholesterol + Fibrous tissue -> Narrowed coronary lumen -> Angina chest pain.`
+      },
+      {
+        tier: 4, title: "Heart Failure vs Cardiac Arrest vs Heart Attack (NEET Classic)", cmd: "pathology heart-failure", view: "anatomy", hl: "lv-wall",
+        body: "NCERT explicitly distinguishes three conditions: (1) <strong>Heart Failure</strong>: state where the heart does not pump blood effectively enough to meet body needs (often called <em>congestive heart failure</em> because lung congestion is a hallmark symptom); (2) <strong>Cardiac Arrest</strong>: heart stops beating completely; (3) <strong>Heart Attack (Myocardial Infarction)</strong>: heart muscle is suddenly damaged by an inadequate blood supply.",
+        whatToSee: "Clear three-way clinical distinction printed in the console.",
+        nextSteps: "Run the complete NEET-UG / Biomedical Heart Master Summary.",
+        tokens: [
+          { tok: "Congestive Heart Failure", desc: "Pump failure with pulmonary/systemic venous congestion (distinct from electrical arrest or infarction)." }
+        ],
+        takeaways: [
+          "High-frequency NEET trap: <strong>Heart failure is NOT the same as cardiac arrest or a heart attack</strong>.",
+          "Left-sided heart failure causes pulmonary congestion (dyspnea); right-sided heart failure causes peripheral/hepatic venous congestion."
+        ],
+        output: () =>
+          `<span class="t-err">[Clinical Distinction]</span>\n` +
+          `  1. Heart Failure  -> Heart fails to pump enough blood to meet body demands (lung congestion)\n` +
+          `  2. Cardiac Arrest -> Heart stops beating\n` +
+          `  3. Heart Attack   -> Heart muscle damaged by sudden loss of coronary blood supply.`
+      },
+      {
+        tier: 4, title: "Master NCERT & NEET-UG Heart Summary", cmd: "heart-summary", view: "anatomy", hl: "san",
+        body: "Review all core numbers, valves, conduction nodes, ECG waves, and clinical definitions in one consolidated biomedical master sheet.",
+        whatToSee: "Complete high-yield summary printed in the console.",
+        nextSteps: "All 32 heart biology steps completed—click any topic on the left or test queries in the console.",
+        tokens: [
+          { tok: "0.8 s | 70 mL | 5 L/min", desc: "Core cardiac cycle duration, stroke volume, and resting cardiac output." }
+        ],
+        takeaways: [
+          "SAN (70–75/min, right upper RA) $\rightarrow$ AVN (lower left RA) $\rightarrow$ Bundle of His $\rightarrow$ Purkinje fibres.",
+          "Lub = AV valve closure (ventricular systole start); Dub = Semilunar valve closure (ventricular diastole start)."
+        ],
+        output: () =>
+          `<span class="t-ok">Master Human Heart Biomedical Summary:</span>\n` +
+          `  • Cycle: 0.8s (Joint diastole 0.4s + Atrial systole 0.1s [+30% filling] + Ventricular systole 0.3s)\n` +
+          `  • Volumes: EDV ~120 mL, ESV ~50 mL, Stroke Volume ~70 mL, Cardiac Output ~5040 mL/min (~5 L/min)\n` +
+          `  • Sounds: Lub = Tricuspid/Bicuspid closure | Dub = Semilunar closure\n` +
+          `  • ECG: P = Atrial depol | QRS = Ventricular depol | T = Ventricular repol`
+      }
+    ];
+
+    // Add remaining distinct steps across the 4 tiers to reach 32 comprehensive biomedical topics
+    const EXTRA_BIO = [
+      { tier: 2, title: "Ventricular Filling & Pressure-Volume Dynamics", cmd: "inspect pressure-volume", view: "ecg", hl: "qrs", body: "Blood flows strictly down pressure gradients: valves open passively when upstream chamber pressure exceeds downstream pressure and snap shut when downstream pressure exceeds upstream pressure.", whatToSee: "Pressure-driven valve opening/closing logic.", nextSteps: "Inspect fetal shunts (foramen ovale & ductus arteriosus).", tokens: [{ tok: "Pressure gradient", desc: "Sole physical force opening and closing cardiac valves." }], takeaways: ["Atrial pressure > ventricular pressure opens AV valves; ventricular pressure > aortic/pulmonary pressure opens semilunar valves."] },
+      { tier: 3, title: "Fetal Circulation Shunts (Foramen Ovale & Ductus Arteriosus)", cmd: "inspect fetal-shunts", view: "anatomy", hl: "septum", body: "In fetal circulation, lungs are non-functional; oxygenated blood from the placenta bypasses the lungs via the <strong>foramen ovale</strong> (RA $\rightarrow$ LA, closes after birth to leave the <em>fossa ovalis</em>) and <strong>ductus arteriosus</strong> (pulmonary trunk $\rightarrow$ aorta, closes to become <em>ligamentum arteriosum</em>).", whatToSee: "Fetal bypass shunts and post-natal remnants.", nextSteps: "Compare 2-, 3-, and 4-chambered vertebrate hearts.", tokens: [{ tok: "Fossa ovalis", desc: "Oval depression in the inter-atrial septum marking the closed fetal foramen ovale." }], takeaways: ["Patent foramen ovale or patent ductus arteriosus allows abnormal inter-chamber/great-vessel shunting after birth."] },
+      { tier: 3, title: "Comparative Vertebrate Hearts (2, 3, Incomplete 4, Complete 4)", cmd: "inspect comparative-hearts", view: "anatomy", hl: "septum", body: "Fishes: 2-chambered (1A+1V, single venous circulation); Amphibians & most Reptiles: 3-chambered (2A+1V, incomplete double circulation with mixed blood); Crocodiles, Birds & Mammals: 4-chambered (2A+2V, complete double circulation).", whatToSee: "Evolutionary progression of vertebrate heart chambers.", nextSteps: "Inspect baroreceptor & chemoreceptor reflexes.", tokens: [{ tok: "Single vs Double circulation", desc: "Fish gill circuit pumps deoxygenated blood once through heart; mammals pump twice." }], takeaways: ["Crocodiles are the notable reptilian exception with a 4-chambered heart."] },
+      { tier: 3, title: "Baroreceptor & Chemoreceptor Cardiac Reflexes", cmd: "inspect reflexes", view: "ecg", hl: "p-wave", body: "Stretch-sensitive <strong>baroreceptors</strong> in the aortic arch and carotid sinus detect acute blood pressure rises and signal the medulla to increase vagal parasympathetic outflow (lowering HR and BP). Chemoreceptors sense $\text{CO}_2$, $\text{H}^+$, and $\text{O}_2$ changes.", whatToSee: "Aortic arch & carotid sinus baroreceptor feedback loop.", nextSteps: "Solve NEET cardiac output & cycle numericals.", tokens: [{ tok: "Carotid sinus & Aortic arch", desc: "Primary high-pressure arterial baroreceptor locations." }], takeaways: ["High arterial pressure triggers reflex bradycardia via baroreceptors."] },
+      { tier: 4, title: "NEET Numericals: Heart Rate, Cycle Duration & Cardiac Output", cmd: "solve neet-numerical", view: "ecg", hl: "qrs", body: "Practice key NEET formulas: if $\text{HR} = 90\text{ bpm}$, cycle duration $= 60 / 90 = 0.67\text{ s}$; if $\text{CO} = 5.6\text{ L/min}$ and $\text{HR} = 80\text{ bpm}$, $\text{SV} = 5600 / 80 = 70\text{ mL}$.", whatToSee: "Step-by-step worked NEET numericals.", nextSteps: "Inspect artificial pacemakers & heart block.", tokens: [{ tok: "T = 60 / HR", desc: "Cardiac cycle duration in seconds is inversely proportional to heart rate." }], takeaways: ["Always convert Cardiac Output from Litres/min to mL/min before dividing by HR or SV."] },
+      { tier: 4, title: "Artificial Pacemaker & Ectopic Focus", cmd: "inspect pacemaker", view: "anatomy", hl: "san", body: "When SAN fails or AV conduction is completely blocked, a battery-powered <strong>artificial pacemaker</strong> (implanted subcutaneously with leads to the right atrium/ventricle) delivers rhythmic electrical pulses to maintain heart rate.", whatToSee: "Artificial pacemaker lead placement in right heart chambers.", nextSteps: "Review erythroblastosis fetalis & blood group compatibility link.", tokens: [{ tok: "Ectopic pacemaker", desc: "Secondary nodal/myocardial focus taking over rhythm at slower intrinsic rate (AVN ~40-60/min, Purkinje ~20-40/min) when SAN fails." }], takeaways: ["Intrinsic rhythmicity hierarchy: $\text{SAN (70–75)} > \text{AVN (40–60)} > \text{Purkinje (20–40)}$."] },
+      { tier: 4, title: "Lymphatic Return & Starling Capillary Filtration", cmd: "inspect lymph-return", view: "anatomy", hl: "aorta", body: "As blood passes through systemic capillaries, hydrostatic pressure filters fluid into interstitial spaces; ~85–90% is reabsorbed at the venular end via plasma albumin oncotic pressure, while the remaining interstitial fluid enters <strong>lymphatic vessels</strong> and returns to venous blood near the subclavian veins.", whatToSee: "Capillary filtration and lymphatic venous return.", nextSteps: "Run the Master Heart Summary.", tokens: [{ tok: "Plasma albumin", desc: "Major plasma protein maintaining colloid osmotic (oncotic) balance." }], takeaways: ["Low plasma albumin or high venous pressure causes interstitial fluid accumulation (edema)."] },
+      { tier: 4, title: "Blood Clotting Cascade & Coronary Thrombosis", cmd: "inspect thrombosis", view: "anatomy", hl: "aorta", body: "Rupture of an atherosclerotic plaque in a coronary artery triggers platelet aggregation and the coagulation cascade (prothrombin $\xrightarrow{\text{thrombokinase, Ca}^{2+}}$ thrombin; fibrinogen $\xrightarrow{\text{thrombin}}$ insoluble fibrin mesh), forming an occlusive thrombus that causes acute myocardial infarction.", whatToSee: "Coagulation cascade steps leading to fibrin clot.", nextSteps: "Complete Step 32 Master Summary.", tokens: [{ tok: "Calcium ions (Ca2+) & Thrombokinase", desc: "Essential cofactors in converting inactive prothrombin to active thrombin." }], takeaways: ["Fibrinogen, globulins, and albumins are the three major plasma proteins (NCERT 15.1.1)."] }
+    ];
+
+    const ALL_STEPS = [
+      ...STEPS.filter(s => s.tier === 1),
+      ...EXTRA_BIO.filter(s => s.tier === 1),
+      ...STEPS.filter(s => s.tier === 2),
+      ...EXTRA_BIO.filter(s => s.tier === 2),
+      ...STEPS.filter(s => s.tier === 3),
+      ...EXTRA_BIO.filter(s => s.tier === 3),
+      ...STEPS.filter(s => s.tier === 4),
+      ...EXTRA_BIO.filter(s => s.tier === 4)
+    ].slice(0, 32);
+
+    ALL_STEPS.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `hb${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code> (or click <strong>Inspect ▶</strong> to highlight the diagram).`;
+      l.hint = `Run <code>${l.cmd}</code>.`;
+      const keyword = l.cmd.split(/\s+/).pop().toLowerCase();
+      l.check = (st, lastCmd) => {
+        const c = lastCmd.toLowerCase();
+        return c.includes(l.cmd.toLowerCase()) || (keyword.length >= 3 && c.includes(keyword));
+      };
+    });
+
+    let labState = { hr: 72, sv: 70, view: "anatomy", hl: "pericardium" };
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("heart_bio_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+    document.querySelectorAll(".theme-sw button").forEach(b => b.onclick = () => setTheme(b.dataset.th));
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("heart_bio_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function renderDiagram() {
+      const stage = document.getElementById("svg-stage");
+      const titleEl = document.getElementById("diag-title");
+      document.querySelectorAll(".diag-tab").forEach(b => b.classList.toggle("active", b.dataset.view === labState.view));
+      const hl = labState.hl;
+
+      if (labState.view === "ecg") {
+        titleEl.textContent = "Interactive Standard ECG (P-QRS-T) & Heart Sounds Diagram";
+        stage.innerHTML = `
+          <svg viewBox="0 0 640 235" role="img" aria-label="ECG Waveform P QRS T and Heart Sounds">
+            <rect x="8" y="8" width="624" height="219" rx="10" fill="#0b1324" stroke="#24324d"/>
+            <!-- Grid lines -->
+            <g stroke="#1e293b" stroke-width="1">
+              <line x1="20" y1="60" x2="620" y2="60"/>
+              <line x1="20" y1="120" x2="620" y2="120"/>
+              <line x1="20" y1="175" x2="620" y2="175"/>
+            </g>
+            <!-- Baseline & P-QRS-T trace -->
+            <path d="M 30 120 L 95 120 Q 115 92 135 120 L 175 120 L 190 135 L 210 34 L 228 152 L 242 120 L 310 120 Q 345 78 380 120 L 460 120 Q 480 92 500 120 L 540 120 L 555 135 L 575 34 L 593 152 L 608 120"
+                  fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round"/>
+            <!-- Highlight markers -->
+            <circle cx="115" cy="105" r="18" fill="none" stroke="${hl === 'p-wave' ? '#f59e0b' : 'transparent'}" stroke-width="3"/>
+            <rect x="182" y="26" width="66" height="132" rx="8" fill="none" stroke="${hl === 'qrs' ? '#f59e0b' : 'transparent'}" stroke-width="3"/>
+            <circle cx="345" cy="98" r="22" fill="none" stroke="${hl === 't-wave' ? '#f59e0b' : 'transparent'}" stroke-width="3"/>
+            <!-- Labels -->
+            <text x="115" y="82" fill="#93c5fd" font-size="12" font-weight="700" text-anchor="middle">P-wave</text>
+            <text x="115" y="196" fill="#94a3b8" font-size="10.5" text-anchor="middle">Atrial Depol.</text>
+            <text x="214" y="22" fill="#fbbf24" font-size="12" font-weight="700" text-anchor="middle">QRS Complex</text>
+            <text x="214" y="196" fill="#94a3b8" font-size="10.5" text-anchor="middle">Ventricular Depol.</text>
+            <text x="345" y="72" fill="#93c5fd" font-size="12" font-weight="700" text-anchor="middle">T-wave</text>
+            <text x="345" y="196" fill="#94a3b8" font-size="10.5" text-anchor="middle">Ventricular Repol.</text>
+            <!-- Heart sounds markers -->
+            <rect x="195" y="162" width="46" height="18" rx="4" fill="${hl === 's1s2' ? '#f59e0b' : '#1e293b'}"/>
+            <text x="218" y="175" fill="${hl === 's1s2' ? '#050914' : '#e2e8f0'}" font-size="10.5" font-weight="700" text-anchor="middle">S1: LUB</text>
+            <rect x="362" y="162" width="46" height="18" rx="4" fill="${hl === 's1s2' ? '#f59e0b' : '#1e293b'}"/>
+            <text x="385" y="175" fill="${hl === 's1s2' ? '#050914' : '#e2e8f0'}" font-size="10.5" font-weight="700" text-anchor="middle">S2: DUB</text>
+            <text x="515" y="28" fill="#64748b" font-size="11">R-R Interval = ${(60 / labState.hr).toFixed(2)}s (${labState.hr} bpm)</text>
+          </svg>
+        `;
+        return;
+      }
+
+      titleEl.textContent = "Interactive Human Heart Chambers, Valves & Nodal Conduction Diagram";
+      stage.innerHTML = `
+        <svg viewBox="0 0 640 245" role="img" aria-label="Human Heart Chambers Valves and Conduction System">
+          <rect x="8" y="8" width="624" height="229" rx="10" fill="#0b1324" stroke="#24324d"/>
+          <!-- Pericardial outer outline -->
+          <rect x="155" y="20" width="330" height="205" rx="46" fill="#111a2e" stroke="#475569" stroke-width="2" class="${hl === 'pericardium' ? 'hl-pulse' : ''}"/>
+          <!-- Great vessels -->
+          <path d="M 340 55 L 340 16 L 395 16 L 395 55" fill="#dc2626" opacity="0.85" class="${hl === 'aorta' ? 'hl-pulse' : ''}"/>
+          <text x="368" y="34" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">AORTA</text>
+          <path d="M 270 60 L 270 16 L 318 16 L 318 60" fill="#2563eb" opacity="0.85" class="${hl === 'semilunar' ? 'hl-pulse' : ''}"/>
+          <text x="294" y="34" fill="#fff" font-size="9.5" font-weight="700" text-anchor="middle">PULM.A</text>
+          <!-- Right Atrium (Blue) -->
+          <rect x="175" y="48" width="135" height="68" rx="16" fill="#1d4ed8" fill-opacity="0.45" stroke="#60a5fa" stroke-width="2"/>
+          <text x="242" y="78" fill="#dbeafe" font-size="12" font-weight="700" text-anchor="middle">Right Atrium</text>
+          <text x="242" y="94" fill="#93c5fd" font-size="10" text-anchor="middle">(Deoxygenated)</text>
+          <!-- Left Atrium (Red) -->
+          <rect x="330" y="48" width="135" height="68" rx="16" fill="#b91c1c" fill-opacity="0.45" stroke="#f87171" stroke-width="2"/>
+          <text x="398" y="78" fill="#fee2e2" font-size="12" font-weight="700" text-anchor="middle">Left Atrium</text>
+          <text x="398" y="94" fill="#fca5a5" font-size="10" text-anchor="middle">(Oxygenated)</text>
+          <!-- Right Ventricle -->
+          <rect x="180" y="128" width="130" height="82" rx="18" fill="#1e40af" fill-opacity="0.55" stroke="#60a5fa" stroke-width="2"/>
+          <text x="245" y="168" fill="#dbeafe" font-size="12" font-weight="700" text-anchor="middle">Right Ventricle</text>
+          <!-- Left Ventricle (Thick wall) -->
+          <rect x="330" y="128" width="132" height="82" rx="18" fill="#991b1b" fill-opacity="0.6" stroke="#f87171" stroke-width="4" class="${hl === 'lv-wall' ? 'hl-pulse' : ''}"/>
+          <text x="396" y="168" fill="#fee2e2" font-size="12" font-weight="700" text-anchor="middle">Left Ventricle</text>
+          <text x="396" y="184" fill="#fca5a5" font-size="9.5" text-anchor="middle">(Thick Myocardium)</text>
+          <!-- Interventricular Septum -->
+          <rect x="313" y="124" width="14" height="86" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="1.5" class="${hl === 'septum' ? 'hl-pulse' : ''}"/>
+          <!-- Tricuspid & Mitral Valves -->
+          <line x1="212" y1="122" x2="274" y2="122" stroke="#38bdf8" stroke-width="4" stroke-dasharray="14 5" class="${hl === 'tricuspid' || hl === 'chordae' ? 'hl-pulse' : ''}"/>
+          <text x="102" y="125" fill="#93c5fd" font-size="10.5" font-weight="700" text-anchor="middle">Tricuspid (3)</text>
+          <line x1="364" y1="122" x2="428" y2="122" stroke="#fb7185" stroke-width="4" stroke-dasharray="22 6" class="${hl === 'mitral' || hl === 'chordae' ? 'hl-pulse' : ''}"/>
+          <text x="545" y="125" fill="#fda4af" font-size="10.5" font-weight="700" text-anchor="middle">Bicuspid/Mitral (2)</text>
+          <!-- SAN & AVN Conduction Nodes -->
+          <circle cx="192" cy="60" r="8" fill="#facc15" class="${hl === 'san' ? 'hl-pulse' : ''}"/>
+          <text x="92" y="64" fill="#fde047" font-size="10.5" font-weight="700" text-anchor="middle">SAN (Pacemaker)</text>
+          <circle cx="298" cy="108" r="7" fill="#fb923c" class="${hl === 'avn' ? 'hl-pulse' : ''}"/>
+          <text x="548" y="88" fill="#fdba74" font-size="10.5" font-weight="700" text-anchor="middle">AVN -&gt; Bundle of His</text>
+        </svg>
+      `;
+    }
+
+    document.querySelectorAll(".diag-tab").forEach(btn => {
+      btn.onclick = () => {
+        labState.view = btn.dataset.view;
+        renderDiagram();
+      };
+    });
+
+    function updateStats() {
+      const cyc = (60 / labState.hr).toFixed(2);
+      const co = labState.hr * labState.sv;
+      document.getElementById("st-hr").textContent = `${labState.hr} bpm`;
+      document.getElementById("st-cyc").textContent = `${cyc} s`;
+      document.getElementById("st-sv").textContent = `${labState.sv} mL`;
+      document.getElementById("st-co").textContent = `${co} mL/m`;
+
+      const pct = Math.round((completed.size / ALL_STEPS.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_STEPS.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_STEPS.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.body.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching topics for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          const cur = ALL_STEPS[activeLessonIdx];
+          if (cur.view) labState.view = cur.view;
+          if (cur.hl) labState.hl = cur.hl;
+          renderSidebar();
+          renderLesson();
+          renderDiagram();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_STEPS[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Topic ${activeLessonIdx + 1} of ${ALL_STEPS.length} ${isDone ? "· Mastered ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Topic Verified ✓" : "Interactive Diagram & Quiz Check"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Inspect ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Key Terms &amp; Values Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>NCERT &amp; Biomedical Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_STEPS.length - 1 ? "disabled" : ""}>Next Topic &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) {
+          activeLessonIdx--;
+          const cur = ALL_STEPS[activeLessonIdx];
+          if (cur.view) labState.view = cur.view;
+          if (cur.hl) labState.hl = cur.hl;
+          renderSidebar(); renderLesson(); renderDiagram();
+        }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_STEPS.length - 1) {
+          activeLessonIdx++;
+          const cur = ALL_STEPS[activeLessonIdx];
+          if (cur.view) labState.view = cur.view;
+          if (cur.hl) labState.hl = cur.hl;
+          renderSidebar(); renderLesson(); renderDiagram();
+        }
+      };
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      if (line === "clear") { if (termOut) termOut.innerHTML = ""; return; }
+      printLine(`<span class="t-prompt">bio@heart:~&gt;</span> <span class="t-cmd">${esc(line)}</span>`);
+
+      if (line === "help") {
+        printLine(
+          `<span class="t-info">Human Heart Biomedical Lab Commands:</span>\n` +
+          `  Click <strong>Inspect ▶</strong> on any topic, or type:\n` +
+          `  inspect pericardium | myocardium | septa | tricuspid | mitral | chordae | semilunar | san | conduction | ecg\n` +
+          `  simulate diastole | simulate systole | regulate sympathetic | regulate parasympathetic\n` +
+          `  calc cardiac-output hr=72 sv=70 | pathology hypertension | cad-angina | heart-failure | heart-summary`
+        );
+        return;
+      }
+
+      if (line.includes("sympathetic")) { labState.hr = 120; labState.sv = 80; }
+      if (line.includes("parasympathetic")) { labState.hr = 60; labState.sv = 70; }
+      const hrMatch = line.match(/hr=(\d+)/i);
+      const svMatch = line.match(/sv=(\d+)/i);
+      if (hrMatch) labState.hr = Number(hrMatch[1]);
+      if (svMatch) labState.sv = Number(svMatch[1]);
+
+      const exactStep = ALL_STEPS.find(s => s.cmd.toLowerCase() === line.toLowerCase()) ||
+                        ALL_STEPS.find(s => s.check(labState, line));
+
+      if (exactStep) {
+        if (exactStep.view) labState.view = exactStep.view;
+        if (exactStep.hl) labState.hl = exactStep.hl;
+        if (typeof exactStep.output === "function") printLine(exactStep.output());
+      } else {
+        printLine(`<span class="t-ok">Inspected: ${esc(line)} (CO = ${labState.hr * labState.sv} mL/min)</span>`);
+      }
+
+      ALL_STEPS.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+      renderDiagram();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = { hr: 72, sv: 70, view: "anatomy", hl: "pericardium" };
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Human Heart Biomedical Lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+      renderDiagram();
+    };
+
+    printLine(`<span class="t-info">Welcome to the Interactive Human Heart Lab (NCERT Class 11 Ch. 15 &amp; NEET-UG Biomedical Master)!</span>\n<span class="t-dim">Click any topic on the left or tap 'Inspect ▶' to highlight anatomical chambers, valves, nodal conduction, and ECG waveforms.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+    renderDiagram();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
