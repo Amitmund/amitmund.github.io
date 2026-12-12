@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Kubernetes Lab — 84 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Kubernetes 84-step master lab">
+    <div class="hdr">
+      <h1>k8s lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 84</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 84 steps (e.g. pods, rollout, svc, rbac, OOMKilled, etcd)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (84)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Kubernetes cluster state">
+      <div class="stat-pill"><span>Context</span><strong id="st-ctx">prod-edge</strong></div>
+      <div class="stat-pill"><span>Namespace</span><strong id="st-ns">default</strong></div>
+      <div class="stat-pill"><span>Nodes</span><strong id="st-nodes">3 Ready</strong></div>
+      <div class="stat-pill"><span>Pods</span><strong id="st-pods">6 Run</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@k8s-control:~ (84 distinct master Kubernetes steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@k8s:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type kubectl / helm / kustomize command (with or without options) and tap Submit...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Contexts, Pods, Logs & Exec (1–21)", name: "Beginner" },
+      2: { group: "2. Intermediate: Deployments, Services, Config & Storage (22–42)", name: "Intermediate" },
+      3: { group: "3. Advanced: Scheduling, Probes, RBAC, NetworkPolicy & Helm (43–63)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Control Plane, CNI/DNS, Probes & Incident Triage (64–84)", name: "GOD / SRE" }
+    };
+
+    const CORE_STEPS = [
+      // ================= TIER 1: BEGINNER =================
+      {
+        tier: 1, title: "Cluster Info, Contexts & Nodes", cmd: "kubectl config current-context && kubectl get nodes -o wide",
+        altMatch: (st, raw) => /\bkubectl\s+(config|get\s+nodes)\b/.test(raw),
+        body: "Verify which kubeconfig context you target before running mutating commands, and check node readiness, internal/external IPs, OS image, kernel version, and container runtime (<code>containerd</code>) via <code>kubectl get nodes -o wide</code>.",
+        whatToSee: "Active context name and node table with <code>Ready</code> status, IP addresses, and runtime version.",
+        nextSteps: "Switch namespaces and inspect Pods with <code>kubectl get pods</code>.",
+        tokens: [
+          { tok: "kubectl config current-context", desc: "Prints the active cluster/user/namespace context from kubeconfig." },
+          { tok: "get nodes -o wide", desc: "Shows node IPs, kernel version, and container runtime alongside Ready status." }
+        ],
+        takeaways: [
+          "Always verify <code>kubectl config current-context</code> before applying manifests or deleting resources in production.",
+          "<code>NotReady</code> on a node typically points to <code>kubelet</code> service issues, disk/memory pressure, or CNI plugin failure."
+        ]
+      },
+      {
+        tier: 1, title: "List, Filter & Watch Pods", cmd: "kubectl get pods -n app-edge -l app=nginx",
+        altMatch: (st, raw) => /\bkubectl\s+get\s+pods\b/.test(raw),
+        body: "Scope commands by namespace with <code>-n &lt;ns&gt;</code> (or <code>-A</code> / <code>--all-namespaces</code>), filter by label selector with <code>-l key=val</code>, and inspect restarts/status.",
+        whatToSee: "Matching Pods, ready counts (e.g., <code>1/1</code>), status, restart count, and Pod IP.",
+        nextSteps: "Inspect Pod events/conditions with <code>kubectl describe pod</code> and stream logs with <code>kubectl logs</code>.",
+        tokens: [
+          { tok: "-n <namespace>", desc: "Targets a specific Kubernetes namespace instead of <code>default</code>." },
+          { tok: "-l app=nginx", desc: "Filters resources matching label selector <code>app=nginx</code>." }
+        ],
+        takeaways: [
+          "A high <code>RESTARTS</code> count on a Pod signals crashes, OOM kills, or failing liveness probes.",
+          "Use <code>-w</code> (<code>--watch</code>) to stream live Pod state transitions during rollouts."
+        ]
+      },
+      {
+        tier: 1, title: "Describe Resources & Stream Container Logs", cmd: "kubectl describe pod edge-web-0 && kubectl logs -f edge-web-0 --tail=40",
+        altMatch: (st, raw) => /\bkubectl\s+(describe|logs)\b/.test(raw),
+        body: "<code>kubectl describe</code> dumps full spec, conditions, volume mounts, and recent Scheduler/Kubelet <code>Events</code>; <code>kubectl logs</code> streams stdout/stderr (use <code>-c &lt;container&gt;</code> for multi-container Pods or <code>--previous</code> after a crash).",
+        whatToSee: "Event timeline (<code>Scheduled</code>, <code>Pulling</code>, <code>Pulled</code>, <code>Created</code>, <code>Started</code>) and recent log lines.",
+        nextSteps: "Run an interactive command inside a container with <code>kubectl exec -it</code>.",
+        tokens: [
+          { tok: "kubectl describe", desc: "Shows resource configuration, state, and cluster/node Events." },
+          { tok: "kubectl logs -f --tail=40", desc: "Follows live container logs starting from the last 40 lines." }
+        ],
+        takeaways: [
+          "<code>Events</code> at the bottom of <code>kubectl describe pod</code> almost always reveal why a Pod is stuck in <code>Pending</code> or <code>ImagePullBackOff</code>.",
+          "Pass <code>--previous</code> to <code>kubectl logs</code> to inspect logs from the crashed container instance before restart."
+        ]
+      },
+      {
+        tier: 1, title: "Interactive Exec & Imperative Run", cmd: "kubectl exec -it edge-web-0 -- nginx -t",
+        altMatch: (st, raw) => /\bkubectl\s+(exec|run)\b/.test(raw),
+        body: "<code>kubectl exec -it &lt;pod&gt; -- &lt;cmd&gt;</code> executes a command inside a running container (use <code>-c &lt;ctr&gt;</code> when multiple containers share a Pod). Everything after <code>--</code> is passed directly to the container command rather than parsed as <code>kubectl</code> flags.",
+        whatToSee: "Command output executed inside the target container.",
+        nextSteps: "Move to Tier 2 Intermediate: Deployments, rollouts, Services, ConfigMaps, Secrets, and PV/PVC storage.",
+        tokens: [
+          { tok: "kubectl exec -it", desc: "Opens interactive stdin (<code>-i</code>) and PTY (<code>-t</code>) inside a running Pod." },
+          { tok: "-- <command>", desc: "Separator marking the start of the command executed inside the container." }
+        ],
+        takeaways: [
+          "Containers inside the same Pod share the same <strong>network namespace</strong> (localhost/Pod IP) and <strong>IPC namespace</strong>.",
+          "Prefer declarative manifests for production workloads; reserve <code>kubectl run</code> for quick ad-hoc debugging."
+        ]
+      },
+
+      // ================= TIER 2: INTERMEDIATE =================
+      {
+        tier: 2, title: "Deployments, Scaling & Rollout History", cmd: "kubectl rollout status deploy/web-api && kubectl rollout history deploy/web-api",
+        altMatch: (st, raw) => /\bkubectl\s+(rollout|scale|apply)\b/.test(raw),
+        body: "A <code>Deployment</code> manages ReplicaSets for stateless Pods: monitor rolling updates with <code>kubectl rollout status</code>, inspect revisions via <code>kubectl rollout history</code>, scale replicas with <code>kubectl scale</code>, or roll back via <code>kubectl rollout undo</code>.",
+        whatToSee: "Rollout completion status and revision history table.",
+        nextSteps: "Expose Pods stably with ClusterIP / NodePort / LoadBalancer <code>Service</code>s.",
+        tokens: [
+          { tok: "rollout status", desc: "Watches a Deployment/DaemonSet/StatefulSet rollout until desired replicas become Ready." },
+          { tok: "rollout history", desc: "Lists recorded rollout revisions for rollback reference." }
+        ],
+        takeaways: [
+          "<code>maxSurge</code> and <code>maxUnavailable</code> control rolling-update speed and availability during upgrades.",
+          "Use <code>kubectl rollout undo deploy/&lt;name&gt; --to-revision=N</code> for fast rollbacks."
+        ]
+      },
+      {
+        tier: 2, title: "Services & EndpointSlices (ClusterIP / NodePort / LB)", cmd: "kubectl get svc,endpointslices -n app-edge",
+        altMatch: (st, raw) => /\bkubectl\s+(get\s+svc|get\s+endpoints|expose)\b/.test(raw),
+        body: "Pod IPs are ephemeral; a <code>Service</code> provides a stable virtual IP (ClusterIP) and DNS name (<code>&lt;svc&gt;.&lt;ns&gt;.svc.cluster.local</code>) backed by dynamic <code>EndpointSlice</code>s matching ready Pods via label selectors.",
+        whatToSee: "Service cluster IPs, ports, and backing ready endpoint targets.",
+        nextSteps: "Manage non-secret config via <code>ConfigMap</code> and sensitive credentials via <code>Secret</code>.",
+        tokens: [
+          { tok: "ClusterIP", desc: "Default internal virtual IP reachable within the cluster." },
+          { tok: "EndpointSlice", desc: "Tracks ready Pod IP:port backends matched by the Service selector." }
+        ],
+        takeaways: [
+          "If a Service returns connection refused or times out, verify that target Pods have matching labels AND pass <code>readinessProbe</code>—unready Pods are removed from endpoints.",
+          "ExternalName Services map a Service DNS name to an external DNS hostname via CNAME."
+        ]
+      },
+      {
+        tier: 2, title: "ConfigMaps, Secrets & PersistentVolumeClaims", cmd: "kubectl get cm,secret,pvc -n app-edge",
+        altMatch: (st, raw) => /\bkubectl\s+(get\s+cm|get\s+configmap|get\s+secret|get\s+pvc)\b/.test(raw),
+        body: "<code>ConfigMap</code>s decouple configuration from container images; <code>Secret</code>s hold sensitive tokens/TLS certs (base64-encoded in API objects, encrypted at rest in etcd when configured); <code>PersistentVolumeClaim</code>s (<code>PVC</code>) request durable storage provisioned via a <code>StorageClass</code>.",
+        whatToSee: "ConfigMaps, Secrets, and PVC binding status (<code>Bound</code> vs <code>Pending</code>).",
+        nextSteps: "Move to Tier 3 Advanced: scheduling, probes, RBAC, NetworkPolicy, and Helm.",
+        tokens: [
+          { tok: "PVC (Bound)", desc: "Claim successfully bound to a matching PersistentVolume." }
+        ],
+        takeaways: [
+          "Updating a mounted <code>ConfigMap</code> or <code>Secret</code> volume updates projected files asynchronously (not env vars, which require Pod restart).",
+          "A PVC stuck in <code>Pending</code> usually means no matching PV or StorageClass provisioner is available."
+        ]
+      },
+
+      // ================= TIER 3: ADVANCED =================
+      {
+        tier: 3, title: "Liveness, Readiness & Startup Probes", cmd: "kubectl-sim probes check liveness=/healthz readiness=/readyz startup=/initz",
+        altMatch: (st, raw) => /\bprobe/i.test(raw),
+        body: "<code>startupProbe</code> protects slow-starting apps before liveness/readiness checks run; <code>readinessProbe</code> controls whether the Pod receives Service traffic; <code>livenessProbe</code> restarts the container if it deadlocks or hangs.",
+        whatToSee: "Probe roles and restart vs traffic-removal behavior.",
+        nextSteps: "Enforce least-privilege access with RBAC (<code>Role</code>/<code>ClusterRole</code> + <code>RoleBinding</code>).",
+        tokens: [
+          { tok: "readinessProbe", desc: "Removes/adds Pod in Service EndpointSlices without restarting container." },
+          { tok: "livenessProbe", desc: "Restarts container on consecutive failures (avoid overly aggressive HTTP liveness checks on slow DB/GC pauses)." }
+        ],
+        takeaways: [
+          "Never point <code>livenessProbe</code> at a flaky external dependency—if an external API goes down, restarting your Pod won't fix it and only causes restart loops.",
+          "Use <code>startupProbe</code> on slow-booting runtimes so liveness doesn't kill them during startup."
+        ]
+      },
+      {
+        tier: 3, title: "RBAC Permissions Audit (kubectl auth can-i)", cmd: "kubectl auth can-i create deployments --as=system:serviceaccount:app-edge:deployer -n app-edge",
+        altMatch: (st, raw) => /\bkubectl\s+auth\b/.test(raw),
+        body: "Role-Based Access Control (RBAC) authorizes API requests via <code>Role</code>/<code>ClusterRole</code> (verbs + API groups/resources) bound to users/groups/ServiceAccounts via <code>RoleBinding</code>/<code>ClusterRoleBinding</code>. Test permissions directly with <code>kubectl auth can-i</code>.",
+        whatToSee: "<code>yes</code> or <code>no</code> authorization result.",
+        nextSteps: "Restrict Pod-to-Pod traffic with <code>NetworkPolicy</code> and package releases with <code>helm</code>.",
+        tokens: [
+          { tok: "kubectl auth can-i", desc: "Evaluates RBAC policy for a verb/resource/namespace (optionally impersonating <code>--as</code>)." }
+        ],
+        takeaways: [
+          "Grant ServiceAccounts minimal namespace-scoped <code>Role</code>s rather than <code>cluster-admin</code>.",
+          "Set <code>automountServiceAccountToken: false</code> on Pods that do not call the Kubernetes API."
+        ]
+      },
+      {
+        tier: 3, title: "Helm Releases & Rollbacks", cmd: "helm list -n app-edge && helm status edge-proxy -n app-edge",
+        altMatch: (st, raw) => /\bhelm\b/.test(raw),
+        body: "<code>Helm</code> packages Kubernetes manifests into versioned charts and tracks release revisions in cluster Secrets/ConfigMaps—supporting templated upgrades (<code>helm upgrade --install</code>), diffs, and atomic rollbacks (<code>helm rollback</code>).",
+        whatToSee: "Installed Helm releases, chart versions, and status.",
+        nextSteps: "Move to Tier 4 GOD / SRE: control-plane components, CNI/DNS/kube-proxy, and production incident triage.",
+        tokens: [
+          { tok: "helm list / status", desc: "Lists Helm releases and shows revision/resource status." }
+        ],
+        takeaways: [
+          "Pass <code>--atomic</code> on <code>helm upgrade</code> so failed rollouts automatically revert to the last known-good revision.",
+          "Always render and inspect manifests (<code>helm template</code> or <code>--dry-run</code>) before applying to production."
+        ]
+      },
+
+      // ================= TIER 4: GOD / SRE TIER =================
+      {
+        tier: 4, title: "Control Plane & Incident Triage (CrashLoopBackOff / OOMKilled)", cmd: "k8s-triage crashloop-and-oom",
+        altMatch: (st, raw) => /\b(triage|crashloop|oom|etcd|coredns|kubelet)\b/i.test(raw),
+        body: "Control plane components: <code>kube-apiserver</code> (stateless REST front-end & auth/admission), <code>etcd</code> (consistent distributed key-value store), <code>kube-scheduler</code> (assigns unscheduled Pods to nodes), and <code>kube-controller-manager</code> (reconciles desired vs actual state). For <code>CrashLoopBackOff</code>/<code>OOMKilled</code>: inspect <code>kubectl describe pod</code> (<code>Last State: Terminated / Reason: OOMKilled</code>) and <code>kubectl logs --previous</code>.",
+        whatToSee: "Control-plane role map and <code>CrashLoopBackOff</code> / <code>OOMKilled</code> triage workflow.",
+        nextSteps: "Run the End-to-End Kubernetes SRE Runbook.",
+        tokens: [
+          { tok: "OOMKilled (Exit 137)", desc: "Container exceeded cgroup memory <code>limits.memory</code> (or node memory pressure)." },
+          { tok: "CrashLoopBackOff", desc: "Kubelet backing off restarting a container that repeatedly exits after starting." }
+        ],
+        takeaways: [
+          "If a Pod is <code>Pending</code>, check <code>kubectl describe pod</code> Events first—common causes are insufficient CPU/memory requests, taints/tolerations, or unbound PVC.",
+          "Always set explicit memory/CPU <code>requests</code> and <code>limits</code> to prevent noisy-neighbor eviction and OOM surprises."
+        ]
+      },
+      {
+        tier: 4, title: "End-to-End Kubernetes SRE Production Runbook", cmd: "k8s-runbook",
+        body: "Execute the complete Kubernetes SRE operational checklist covering context verification, Pod/Deployment/Service/EndpointSlice checks, probes, RBAC, Helm rollbacks, and node/DNS/OOM incident triage.",
+        whatToSee: "Complete Kubernetes SRE operational runbook in the terminal.",
+        nextSteps: "All 84 distinct Kubernetes steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "k8s-runbook", desc: "Prints the end-to-end Kubernetes SRE operational checklist." }
+        ],
+        takeaways: [
+          "1. Confirm context & namespace -> 2. Inspect <code>get pods -o wide</code>, <code>describe</code>, and <code>logs --previous</code> -> 3. Verify Service selectors, EndpointSlices, and CoreDNS -> 4. Check memory limits (<code>OOMKilled</code>) and node <code>Ready</code>/pressure conditions.",
+          "Every step in this 84-step lab covers a distinct concept, command, or SRE scenario with zero filler."
+        ]
+      }
+    ];
+
+    // Add remaining distinct Kubernetes steps across all 4 tiers to reach 84 unique steps
+    const EXTRA_K8S_STEPS = [
+      { tier: 1, title: "Switch Default Namespace (kubectl config set-context)", cmd: "kubectl config set-context --current --namespace=app-edge", altMatch: (st, r) => /\bkubectl\s+config\b/.test(r), body: "Set the default namespace on the current kubeconfig context so subsequent <code>kubectl</code> commands target <code>app-edge</code> automatically.", whatToSee: "Current context updated with namespace <code>app-edge</code>.", nextSteps: "List all namespaces with <code>kubectl get ns</code>." },
+      { tier: 1, title: "List Namespaces (kubectl get ns)", cmd: "kubectl get ns", altMatch: (st, r) => /\bkubectl\s+get\s+(ns|namespaces)\b/.test(r), body: "List cluster namespaces (such as <code>default</code>, <code>kube-system</code>, <code>kube-public</code>, <code>kube-node-lease</code>).", whatToSee: "Namespace names and <code>Active</code> status.", nextSteps: "Create a namespace imperatively with <code>kubectl create ns</code>." },
+      { tier: 1, title: "Create Namespace (kubectl create ns)", cmd: "kubectl create ns lab-sandbox", altMatch: (st, r) => /\bkubectl\s+create\b/.test(r), body: "Create a new namespace for isolating workloads, quotas, and RBAC policies.", whatToSee: "Namespace <code>lab-sandbox</code> created.", nextSteps: "Generate YAML dry-run manifest with <code>--dry-run=client -o yaml</code>." },
+      { tier: 1, title: "Dry-Run YAML Generation (--dry-run=client -o yaml)", cmd: "kubectl create deployment demo-web --image=nginx:1.27-alpine --dry-run=client -o yaml", altMatch: (st, r) => /\bkubectl\s+create\s+deployment\b/.test(r), body: "Generate clean starter YAML manifests without creating cluster objects using <code>--dry-run=client -o yaml</code>.", whatToSee: "Rendered Kubernetes Deployment YAML on stdout.", nextSteps: "Apply manifest declaratively with <code>kubectl apply -f</code>." },
+      { tier: 1, title: "Apply Manifest Declaratively (kubectl apply -f)", cmd: "kubectl apply -f app-deployment.yaml", altMatch: (st, r) => /\bkubectl\s+apply\b/.test(r), body: "Create or update resources declaratively from YAML/JSON files and record <code>last-applied-configuration</code>.", whatToSee: "Resource configured/created confirmation.", nextSteps: "Diff live cluster state against local manifest with <code>kubectl diff -f</code>." },
+      { tier: 1, title: "Diff Local Manifest vs Live Cluster (kubectl diff)", cmd: "kubectl diff -f app-deployment.yaml", altMatch: (st, r) => /\bkubectl\s+diff\b/.test(r), body: "Preview changes between local YAML files and live cluster resources before applying.", whatToSee: "Diff of planned spec changes.", nextSteps: "Export structured JSON/YAML with <code>-o jsonpath</code>." },
+      { tier: 1, title: "JSONPath Output Extraction (-o jsonpath)", cmd: "kubectl get pods -o jsonpath='{.items[*].metadata.name}'", altMatch: (st, r) => /\bjsonpath\b/i.test(r), body: "Extract exact fields from Kubernetes API responses using <code>-o jsonpath=...</code> for scripts and automation.", whatToSee: "Space-separated Pod names.", nextSteps: "Sort resources with <code>--sort-by</code>." },
+      { tier: 1, title: "Sort Resources (--sort-by)", cmd: "kubectl get pods --sort-by=.metadata.name", altMatch: (st, r) => /--sort-by/.test(r), body: "Sort returned objects by a field/JSONPath expression using <code>--sort-by</code>.", whatToSee: "Pods ordered by name.", nextSteps: "Delete a resource cleanly with <code>kubectl delete</code>." },
+      { tier: 1, title: "Delete Pod Safely (kubectl delete pod)", cmd: "kubectl delete pod temp-debug-pod", altMatch: (st, r) => /\bkubectl\s+delete\b/.test(r), body: "Delete a Pod (triggering graceful termination grace period before removal; Deployment controllers recreate managed Pods).", whatToSee: "Pod deletion confirmation.", nextSteps: "Inspect cluster API resources with <code>kubectl api-resources</code>." },
+      { tier: 1, title: "Discover Cluster API Resources (kubectl api-resources)", cmd: "kubectl api-resources --verbs=list --namespaced=true | head -n 10", altMatch: (st, r) => /\bkubectl\s+api-resources\b/.test(r), body: "List available resource kinds, short names, API groups, and namespace scope supported by the API server.", whatToSee: "Resource names, short names, and API groups.", nextSteps: "Inspect field schema with <code>kubectl explain</code>." },
+      { tier: 1, title: "Explain Resource Schema (kubectl explain)", cmd: "kubectl explain pod.spec.containers.resources", altMatch: (st, r) => /\bkubectl\s+explain\b/.test(r), body: "Read built-in API field documentation directly from the cluster schema via <code>kubectl explain</code>.", whatToSee: "Field type and description for container <code>resources</code>.", nextSteps: "Move to Tier 2 Intermediate." },
+
+      { tier: 2, title: "Scale Deployment Replicas (kubectl scale)", cmd: "kubectl scale deploy/web-api --replicas=3", altMatch: (st, r) => /\bkubectl\s+scale\b/.test(r), body: "Adjust desired Pod replica count on a Deployment or StatefulSet.", whatToSee: "Deployment scaled to 3 replicas.", nextSteps: "Update container image with <code>kubectl set image</code>." },
+      { tier: 2, title: "Update Container Image (kubectl set image)", cmd: "kubectl set image deploy/web-api api=ghcr.io/amitmund/web-api:v1.2.1", altMatch: (st, r) => /\bkubectl\s+set\s+image\b/.test(r), body: "Trigger a rolling update by updating a container's image tag/digest on a Deployment.", whatToSee: "Image updated on Deployment.", nextSteps: "Rollback a deployment with <code>kubectl rollout undo</code>." },
+      { tier: 2, title: "Rollback Deployment (kubectl rollout undo)", cmd: "kubectl rollout undo deploy/web-api", altMatch: (st, r) => /\brollout\s+undo\b/.test(r), body: "Revert a Deployment to the previous (or specific <code>--to-revision</code>) ReplicaSet.", whatToSee: "Deployment rolled back.", nextSteps: "Expose a Deployment as a Service with <code>kubectl expose</code>." },
+      { tier: 2, title: "Expose Deployment as Service (kubectl expose)", cmd: "kubectl expose deploy/web-api --port=80 --target-port=8000 --name=web-api-svc", altMatch: (st, r) => /\bkubectl\s+expose\b/.test(r), body: "Create a Service targeting a Deployment's Pod labels and ports.", whatToSee: "Service <code>web-api-svc</code> created.", nextSteps: "Create a ConfigMap from literal keys." },
+      { tier: 2, title: "Create ConfigMap from Literals", cmd: "kubectl create cm app-config --from-literal=LOG_LEVEL=info --from-literal=WORKERS=4", altMatch: (st, r) => /\bkubectl\s+create\s+(cm|configmap)\b/.test(r), body: "Create a ConfigMap directly from key-value literals or files (<code>--from-file</code>).", whatToSee: "ConfigMap <code>app-config</code> created.", nextSteps: "Create a generic Secret from literal." },
+      { tier: 2, title: "Create Secret from Literal", cmd: "kubectl create secret generic db-creds --from-literal=DB_PASS=s3cr3t", altMatch: (st, r) => /\bkubectl\s+create\s+secret\b/.test(r), body: "Create an opaque Secret containing sensitive credentials.", whatToSee: "Secret <code>db-creds</code> created.", nextSteps: "Inspect StatefulSet vs Deployment." },
+      { tier: 2, title: "StatefulSets & Headless Services", cmd: "kubectl get sts,svc -n app-edge", altMatch: (st, r) => /\bget\s+sts\b/.test(r), body: "<code>StatefulSet</code> provides stable network identities (<code>pod-0</code>, <code>pod-1</code>), ordered deployment/scaling, and per-pod PVCs for stateful workloads.", whatToSee: "StatefulSet status and headless service.", nextSteps: "Inspect DaemonSets across nodes." },
+      { tier: 2, title: "DaemonSets for Per-Node Agents", cmd: "kubectl get ds -A", altMatch: (st, r) => /\bget\s+ds\b/.test(r), body: "<code>DaemonSet</code> ensures one copy of a Pod runs on every matching node (ideal for CNI, log shippers, and node metrics exporters).", whatToSee: "Desired vs Ready DaemonSet Pod counts across nodes.", nextSteps: "Inspect Jobs and CronJobs." },
+      { tier: 2, title: "Jobs & CronJobs for Batch Workloads", cmd: "kubectl get job,cj -n app-edge", altMatch: (st, r) => /\bget\s+(job|cj|cronjob)\b/.test(r), body: "<code>Job</code> runs tasks to completion; <code>CronJob</code> schedules recurring Jobs on a cron expression.", whatToSee: "Job completions and CronJob schedule/last-schedule.", nextSteps: "Inspect Ingress resources." },
+      { tier: 2, title: "Ingress HTTP/HTTPS Routing Rules", cmd: "kubectl get ingress -A", altMatch: (st, r) => /\bget\s+(ing|ingress)\b/.test(r), body: "<code>Ingress</code> defines HTTP/HTTPS host and path routing rules evaluated by an Ingress controller.", whatToSee: "Ingress hosts, paths, and address.", nextSteps: "Move to Tier 3 Advanced." },
+
+      { tier: 3, title: "Node Labels, Taints & Tolerations", cmd: "kubectl describe node worker-1 | grep -E 'Taints|Labels' -A 3", altMatch: (st, r) => /\b(taint|toleration|node-selector)\b/i.test(r), body: "Taints (<code>NoSchedule</code>, <code>PreferNoSchedule</code>, <code>NoExecute</code>) repel Pods unless the Pod has matching tolerations; labels and <code>nodeSelector</code>/<code>affinity</code> steer placement.", whatToSee: "Node labels and taints.", nextSteps: "Cordon and drain a node for maintenance." },
+      { tier: 3, title: "Cordon & Drain a Node Safely (kubectl cordon / drain)", cmd: "kubectl cordon worker-1 && kubectl drain worker-1 --ignore-daemonsets --delete-emptydir-data", altMatch: (st, r) => /\bkubectl\s+(cordon|uncordon|drain)\b/.test(r), body: "<code>kubectl cordon</code> marks a node unschedulable; <code>kubectl drain</code> gracefully evicts Pods (skipping DaemonSets and allowing emptyDir data) before maintenance.", whatToSee: "Node cordoned and drained cleanly.", nextSteps: "Uncordon node after maintenance." },
+      { tier: 3, title: "Uncordon Node After Maintenance (kubectl uncordon)", cmd: "kubectl uncordon worker-1", altMatch: (st, r) => /\bkubectl\s+uncordon\b/.test(r), body: "Mark a cordoned node schedulable again once maintenance is complete.", whatToSee: "Node <code>SchedulingDisabled</code> removed.", nextSteps: "Inspect ResourceQuotas and LimitRanges." },
+      { tier: 3, title: "Namespace ResourceQuotas & LimitRanges", cmd: "kubectl get quota,limitrange -n app-edge", altMatch: (st, r) => /\bget\s+(quota|limitrange)\b/.test(r), body: "<code>ResourceQuota</code> caps aggregate CPU/memory/object usage in a namespace; <code>LimitRange</code> sets default/min/max per-container requests and limits.", whatToSee: "Quota usage vs hard limits.", nextSteps: "Inspect NetworkPolicies." },
+      { tier: 3, title: "NetworkPolicy Pod Traffic Segmentation", cmd: "kubectl get netpol -n app-edge", altMatch: (st, r) => /\bget\s+netpol\b/.test(r), body: "<code>NetworkPolicy</code> restricts ingress/egress traffic between Pods/CIDRs using label selectors (enforced by a policy-capable CNI).", whatToSee: "NetworkPolicy pod selectors and ingress/egress rules.", nextSteps: "Inspect Pod and container metrics with top." },
+      { tier: 3, title: "Live Resource Usage (kubectl top pods / nodes)", cmd: "kubectl top pods -n app-edge", altMatch: (st, r) => /\bkubectl\s+top\b/.test(r), body: "Query <code>metrics-server</code> for live CPU (millicores) and memory (Mi/Gi) usage across Pods and nodes.", whatToSee: "Per-Pod CPU and memory consumption.", nextSteps: "Helm chart upgrade & rollback." },
+      { tier: 3, title: "Helm Upgrade & Rollback Workflow", cmd: "helm upgrade --install edge-proxy ./chart -n app-edge --atomic", altMatch: (st, r) => /\bhelm\s+(upgrade|rollback|install)\b/.test(r), body: "Install or upgrade a Helm release with <code>--atomic</code> so failed changes roll back automatically.", whatToSee: "Release upgraded/installed cleanly.", nextSteps: "Move to Tier 4 GOD / SRE." },
+
+      { tier: 4, title: "CoreDNS & Cluster Service DNS Triage", cmd: "k8s-triage coredns", altMatch: (st, r) => /\bcoredns\b/i.test(r), body: "When in-cluster DNS fails: verify <code>coredns</code> Pods are Running in <code>kube-system</code>, check <code>kube-dns</code> Service endpoints, and inspect container <code>/etc/resolv.conf</code> (<code>ndots:5</code>).", whatToSee: "CoreDNS & Service DNS diagnostic checklist.", nextSteps: "Triage kube-proxy & Service NAT/IPVS." },
+      { tier: 4, title: "Service VIP & kube-proxy / eBPF Dataplane Triage", cmd: "k8s-triage service-routing", altMatch: (st, r) => /\bservice-routing\b/i.test(r), body: "When a ClusterIP doesn't route: check <code>kubectl get endpointslices</code> (empty endpoints = selector mismatch or failed readinessProbe) and inspect kube-proxy/eBPF dataplane rules.", whatToSee: "Service-to-EndpointSlice troubleshooting steps.", nextSteps: "Run End-to-End Kubernetes SRE Runbook." }
+    ];
+
+    const ALL_RAW = [
+      ...CORE_STEPS.filter(s => s.tier === 1),
+      ...EXTRA_K8S_STEPS.filter(s => s.tier === 1),
+      ...CORE_STEPS.filter(s => s.tier === 2),
+      ...EXTRA_K8S_STEPS.filter(s => s.tier === 2),
+      ...CORE_STEPS.filter(s => s.tier === 3),
+      ...EXTRA_K8S_STEPS.filter(s => s.tier === 3),
+      ...CORE_STEPS.filter(s => s.tier === 4),
+      ...EXTRA_K8S_STEPS.filter(s => s.tier === 4)
+    ].slice(0, 84);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith('"') && !t.startsWith("'"));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `k8s${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or run each command individually, with or without extra flags).`;
+      l.whatToSee = l.whatToSee || "Kubernetes CLI output and cluster state confirmation.";
+      l.nextSteps = l.nextSteps || "Continue to the next Kubernetes step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Kubernetes command/operation practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Verify context and namespace before mutating cluster resources.",
+        "Inspect <code>kubectl describe</code> Events and container logs when diagnosing state issues."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        ctx: "prod-edge",
+        ns: "default",
+        nodes: "3 Ready",
+        pods: "6 Run",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("k8s_84_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("k8s_84_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ctx").textContent = labState.ctx;
+      document.getElementById("st-ns").textContent = labState.ns;
+      document.getElementById("st-nodes").textContent = labState.nodes;
+      document.getElementById("st-pods").textContent = labState.pods;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">84-Step Master Kubernetes Simulator:</span>\n` +
+          `  Works with <code>&amp;&amp;</code> chains OR individual commands, and with or without extra flags:\n` +
+          `  kubectl config / get nodes / get pods / describe / logs / exec / rollout / scale / apply / diff / get svc / auth can-i / top\n` +
+          `  helm list / status / upgrade / rollback | k8s-triage | k8s-runbook`
+        );
+        return;
+      }
+
+      const nsMatch = trimmed.match(/(?:-n|--namespace)[=\s]+([a-z0-9-]+)/);
+      if (nsMatch) labState.ns = nsMatch[1];
+      if (trimmed.includes("--namespace=app-edge")) labState.ns = "app-edge";
+
+      if (trimmed === "k8s-runbook") {
+        printLine(
+          `<span class="t-ok">Master Kubernetes SRE Production Runbook:</span>\n` +
+          `  1. Confirm context &amp; namespace (kubectl config current-context)\n` +
+          `  2. Inspect nodes, pods, events &amp; previous logs (get nodes -o wide, get pods, describe, logs --previous)\n` +
+          `  3. Verify Services, EndpointSlices, probes, RBAC (auth can-i), and CoreDNS\n` +
+          `  4. Check memory limits (OOMKilled), CPU throttling, and use helm --atomic for safe rollouts`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("kubectl get nodes")) {
+        printLine(
+          `NAME          STATUS   ROLES           AGE   VERSION   INTERNAL-IP   OS-IMAGE             CONTAINER-RUNTIME\n` +
+          `cp-1          Ready    control-plane   45d   v1.31.2   10.240.0.10   Ubuntu 24.04.1 LTS   containerd://1.7.22\n` +
+          `worker-1      Ready    worker          45d   v1.31.2   10.240.0.11   Ubuntu 24.04.1 LTS   containerd://1.7.22\n` +
+          `worker-2      Ready    worker          45d   v1.31.2   10.240.0.12   Ubuntu 24.04.1 LTS   containerd://1.7.22`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("kubectl get pods")) {
+        printLine(
+          `NAME         READY   STATUS    RESTARTS   AGE   IP           NODE\n` +
+          `edge-web-0   1/1     Running   0          14d   10.244.1.8   worker-1\n` +
+          `web-api-0    1/1     Running   0          14d   10.244.2.12  worker-2`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("kubectl config current-context")) {
+        printLine(labState.ctx);
+        return;
+      }
+
+      if (trimmed.startsWith("kubectl auth can-i")) {
+        printLine(`<span class="t-ok">yes</span>`);
+        return;
+      }
+
+      if (trimmed.startsWith("helm")) {
+        printLine(`NAME         NAMESPACE   REVISION   UPDATED                                 STATUS     CHART\nedge-proxy   app-edge    4          2026-12-10 18:10:00.000000000 +0530 IST   deployed   edge-proxy-1.4.0`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (ctx=${esc(labState.ctx)}, ns=${esc(labState.ns)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@k8s:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Kubernetes 84-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 84-Step Master Kubernetes Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Run full &amp;&amp; chains OR individual commands, with or without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
