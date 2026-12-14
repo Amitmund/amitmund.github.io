@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Ansible Lab — 64 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Ansible 64-step master lab">
+    <div class="hdr">
+      <h1>ansible lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 64</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 64 steps (e.g. inventory, ping, playbook, vault, handlers, limit)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (64)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (16)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (16)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (16)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (16)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Ansible control-node state">
+      <div class="stat-pill"><span>Inventory</span><strong id="st-inv">hosts.ini</strong></div>
+      <div class="stat-pill"><span>Limit</span><strong id="st-lim">all</strong></div>
+      <div class="stat-pill"><span>Check Mode</span><strong id="st-chk">off</strong></div>
+      <div class="stat-pill"><span>Vault</span><strong id="st-vlt">ready</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ansible-ctrl:~/playbooks (64 distinct master Ansible steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@ansible:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type ansible / ansible-playbook / ansible-vault / ansible-galaxy command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Inventory, Config & Ad-Hoc Commands (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: Playbooks, Variables, Facts & Loops (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: Roles, Handlers, Jinja2, Vault & Tags (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Execution Control, Idempotency & Triage (49–64)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–16) ====================
+      {
+        tier: 1, title: "Ansible Version & Config Path (ansible --version)", cmd: "ansible --version",
+        subkeys: ["ansible --version", "ansible-playbook --version"],
+        body: "<code>ansible --version</code> displays the Ansible core version, active <code>ansible.cfg</code> path, module search path, Python interpreter path, and Jinja2/libyaml versions.",
+        whatToSee: "Ansible version, config file path, and Python version.",
+        nextSteps: "Inspect parsed inventory hosts and groups with <code>ansible-inventory</code>.",
+        tokens: [{ tok: "ansible --version", desc: "Shows Ansible version, active configuration file, and runtime environment." }],
+        takeaways: ["Always verify which <code>ansible.cfg</code> is active—precedence is <code>ANSIBLE_CONFIG</code> &gt; <code>./ansible.cfg</code> &gt; <code>~/.ansible.cfg</code> &gt; <code>/etc/ansible/ansible.cfg</code>."]
+      },
+      {
+        tier: 1, title: "Inventory Graph & Host Variables (ansible-inventory)", cmd: "ansible-inventory -i hosts.ini --graph",
+        subkeys: ["ansible-inventory", "--graph", "--list"],
+        body: "<code>ansible-inventory</code> parses static INI/YAML or dynamic inventories and renders group hierarchies (<code>--graph</code>) or full JSON host/group variables (<code>--list</code>).",
+        whatToSee: "Group tree with member hosts under <code>@all</code>.",
+        nextSteps: "Test SSH/Python reachability across hosts with the <code>ping</code> module.",
+        tokens: [{ tok: "ansible-inventory --graph", desc: "Displays group-to-host hierarchy from inventory." }],
+        takeaways: ["Use <code>ansible-inventory --host &lt;hostname&gt;</code> to debug variable precedence on a specific host."]
+      },
+      {
+        tier: 1, title: "Ad-Hoc Reachability Probe (ansible all -m ping)", cmd: "ansible all -i hosts.ini -m ping",
+        subkeys: ["ansible all", "-m ping", "ping"],
+        body: "<code>ping</code> is an Ansible module (not ICMP echo)—it verifies SSH connectivity, Python availability on the managed node, and ability to execute a module.",
+        whatToSee: "<code>SUCCESS =&gt; {\"changed\": false, \"ping\": \"pong\"}</code> per host.",
+        nextSteps: "Run a shell/command module ad-hoc across a host group.",
+        tokens: [{ tok: "-m ping", desc: "Executes the <code>ansible.builtin.ping</code> module on target hosts." }],
+        takeaways: ["<code>\"changed\": false</code> confirms <code>ping</code> is read-only/idempotent."]
+      },
+      {
+        tier: 1, title: "Shell vs Command Module (-m shell vs -m command)", cmd: "ansible web -i hosts.ini -m shell -a 'uptime'",
+        subkeys: ["-m shell", "-m command", "-a "],
+        body: "<code>command</code> executes binaries directly without a shell (safer against shell injection; no pipes/redirects/env expansion); <code>shell</code> runs through <code>/bin/sh</code> so pipes, globs, and shell variables work.",
+        whatToSee: "Host uptime output returned from <code>web</code> group.",
+        nextSteps: "Prefer declarative modules (<code>service</code>, <code>copy</code>, <code>apt</code>/<code>dnf</code>) over raw <code>shell</code> when possible.",
+        tokens: [
+          { tok: "-m shell", desc: "Runs command string inside a shell on the remote host." },
+          { tok: "-a '...'", desc: "Passes module arguments to the selected module." }
+        ],
+        takeaways: ["Prefer idempotent state modules over <code>shell</code>/<code>command</code> whenever available."]
+      },
+      {
+        tier: 1, title: "Privilege Escalation (-b / --become)", cmd: "ansible db -i hosts.ini -b -m command -a 'id'",
+        subkeys: ["-b", "--become", "become"],
+        body: "<code>-b</code> (<code>--become</code>) escalates privileges on managed hosts (typically via <code>sudo</code>) to perform root-level administration.",
+        whatToSee: "<code>uid=0(root)</code> output on target hosts.",
+        nextSteps: "Inspect system facts with the <code>setup</code> module.",
+        tokens: [{ tok: "-b", desc: "Enables privilege escalation (<code>become: true</code>) for task execution." }],
+        takeaways: ["Set <code>become_method: sudo</code> and scope <code>become: true</code> to tasks that actually need root."]
+      },
+      {
+        tier: 1, title: "Gather Host Facts (ansible -m setup)", cmd: "ansible web -i hosts.ini -m setup -a 'filter=ansible_default_ipv4'",
+        subkeys: ["-m setup", "setup", "filter="],
+        body: "The <code>setup</code> module collects system facts (OS family, distribution, IP addresses, memory, CPU, mounts). Filtering with <code>filter=</code> keeps output focused.",
+        whatToSee: "<code>ansible_default_ipv4</code> dictionary for target hosts.",
+        nextSteps: "Target specific hosts or groups cleanly with <code>-l</code> (<code>--limit</code>).",
+        tokens: [{ tok: "-m setup", desc: "Gathers structured host facts (<code>ansible_facts</code>)." }],
+        takeaways: ["Set <code>gather_facts: false</code> in playbooks that don't use facts to speed up execution."]
+      },
+      {
+        tier: 1, title: "Limit Execution Scope (-l / --limit)", cmd: "ansible-playbook site.yml -i hosts.ini -l web-1",
+        subkeys: ["-l ", "--limit", "limit"],
+        body: "<code>-l &lt;pattern&gt;</code> restricts playbook or ad-hoc execution to a subset of hosts/groups without editing the inventory file.",
+        whatToSee: "Execution scoped strictly to <code>web-1</code> and status bar Limit updated.",
+        nextSteps: "Check syntax of a playbook before running it with <code>--syntax-check</code>.",
+        tokens: [{ tok: "-l web-1", desc: "Filters target hosts to match pattern <code>web-1</code>." }],
+        takeaways: ["Use <code>-l</code> during canary rollouts or targeted host remediation."]
+      },
+      {
+        tier: 1, title: "Playbook Syntax Check (--syntax-check)", cmd: "ansible-playbook site.yml --syntax-check",
+        subkeys: ["--syntax-check", "syntax-check"],
+        body: "<code>--syntax-check</code> parses the playbook, roles, and tasks for YAML/Jinja2/schema syntax errors without connecting to remote hosts.",
+        whatToSee: "<code>playbook: site.yml</code> syntax validation confirmation.",
+        nextSteps: "Lint playbooks and roles with <code>ansible-lint</code>.",
+        tokens: [{ tok: "--syntax-check", desc: "Validates playbook syntax offline without executing tasks." }],
+        takeaways: ["Run <code>--syntax-check</code> in CI before running dry-run or live playbooks."]
+      },
+      {
+        tier: 1, title: "Static Lint Check (ansible-lint)", cmd: "ansible-lint site.yml",
+        subkeys: ["ansible-lint"],
+        body: "<code>ansible-lint</code> checks playbooks, tasks, and roles against best-practice rules (idempotency, FQCN module names, variable naming, deprecated syntax).",
+        whatToSee: "Lint check pass or rule findings.",
+        nextSteps: "Copy files to managed nodes with the <code>copy</code> module.",
+        tokens: [{ tok: "ansible-lint", desc: "Static analyzer for Ansible playbooks and roles." }],
+        takeaways: ["Use Fully Qualified Collection Names (FQCN) like <code>ansible.builtin.copy</code> for clarity across collections."]
+      },
+      {
+        tier: 1, title: "File Transfer & Permissions (copy module)", cmd: "ansible web -i hosts.ini -b -m copy -a 'src=/tmp/app.conf dest=/etc/app/app.conf mode=0644'",
+        subkeys: ["-m copy", "copy"],
+        body: "<code>ansible.builtin.copy</code> transfers files from control node to managed hosts and sets owner, group, and permissions (<code>mode</code>) idempotently.",
+        whatToSee: "<code>changed: true</code> on first run, <code>changed: false</code> when content/mode already matches.",
+        nextSteps: "Manage service state with the <code>service</code> / <code>systemd</code> module.",
+        tokens: [{ tok: "-m copy", desc: "Copies files to target hosts and enforces permissions." }],
+        takeaways: ["Always specify explicit octal <code>mode</code> (e.g., <code>0644</code> or <code>0600</code>) on sensitive/config files."]
+      },
+      {
+        tier: 1, title: "Service Management (service / systemd)", cmd: "ansible web -i hosts.ini -b -m service -a 'name=nginx state=reloaded'",
+        subkeys: ["-m service", "-m systemd", "state=reloaded", "state=started"],
+        body: "Manage daemon state (<code>started</code>, <code>stopped</code>, <code>restarted</code>, <code>reloaded</code>) and boot enablement (<code>enabled: true</code>) declaratively.",
+        whatToSee: "Service reloaded/started status across target hosts.",
+        nextSteps: "Ensure directories exist with <code>file</code> module (<code>state=directory</code>).",
+        tokens: [{ tok: "state=reloaded", desc: "Reloads service configuration without dropping active connections when supported." }],
+        takeaways: ["Prefer <code>reloaded</code> over <code>restarted</code> when only config files changed and zero-downtime reload is supported."]
+      },
+      {
+        tier: 1, title: "Directory & Symlink State (file module)", cmd: "ansible web -i hosts.ini -b -m file -a 'path=/var/log/sre-app state=directory mode=0755'",
+        subkeys: ["-m file", "state=directory"],
+        body: "<code>ansible.builtin.file</code> creates directories (<code>state=directory</code>), symlinks (<code>state=link</code>), or removes paths (<code>state=absent</code>) idempotently.",
+        whatToSee: "Directory created/verified with mode <code>0755</code>.",
+        nextSteps: "Inspect installed collections with <code>ansible-galaxy collection list</code>.",
+        tokens: [{ tok: "-m file", desc: "Manages files, directories, symlinks, and removal states." }],
+        takeaways: ["Use <code>state=absent</code> carefully when removing directories—verify the target path first."]
+      },
+      {
+        tier: 1, title: "List Installed Collections (ansible-galaxy collection list)", cmd: "ansible-galaxy collection list",
+        subkeys: ["ansible-galaxy", "collection list"],
+        body: "<code>ansible-galaxy collection list</code> shows installed Ansible collections and versions across configured collection paths.",
+        whatToSee: "Installed collections such as <code>ansible.posix</code> and <code>community.general</code>.",
+        nextSteps: "Inspect documentation for any module with <code>ansible-doc</code>.",
+        tokens: [{ tok: "ansible-galaxy collection list", desc: "Lists installed Ansible collections and versions." }],
+        takeaways: ["Pin collection versions in <code>requirements.yml</code> for reproducible control-node environments."]
+      },
+      {
+        tier: 1, title: "Built-In Module Reference (ansible-doc)", cmd: "ansible-doc ansible.builtin.template",
+        subkeys: ["ansible-doc"],
+        body: "<code>ansible-doc &lt;module&gt;</code> prints documentation, parameters, defaults, and examples directly from the installed module's code.",
+        whatToSee: "Parameter options and examples for <code>template</code>.",
+        nextSteps: "List available playbook tasks with <code>--list-tasks</code>.",
+        tokens: [{ tok: "ansible-doc", desc: "Displays offline reference documentation for Ansible modules/plugins." }],
+        takeaways: ["<code>ansible-doc -l</code> or <code>ansible-doc -t lookup -l</code> helps discover modules and plugins offline."]
+      },
+      {
+        tier: 1, title: "List Playbook Tasks & Hosts (--list-tasks / --list-hosts)", cmd: "ansible-playbook site.yml -i hosts.ini --list-tasks && ansible-playbook site.yml -i hosts.ini --list-hosts",
+        subkeys: ["--list-tasks", "--list-hosts"],
+        body: "<code>--list-tasks</code> and <code>--list-hosts</code> preview which tasks and which matching hosts a playbook would target without executing any tasks.",
+        whatToSee: "Task list and matched host count/names.",
+        nextSteps: "Move to Tier 2 Intermediate: playbooks, variables, conditionals, loops, and blocks.",
+        tokens: [
+          { tok: "--list-tasks", desc: "Prints tasks that would run in the playbook." },
+          { tok: "--list-hosts", desc: "Prints matched target hosts without executing tasks." }
+        ],
+        takeaways: ["Run <code>--list-hosts</code> whenever testing complex host patterns or <code>--limit</code> expressions."]
+      },
+      {
+        tier: 1, title: "Verbose Execution Output (-v / -vv / -vvv)", cmd: "ansible-playbook site.yml -i hosts.ini -v",
+        subkeys: [" -v", " -vv", " -vvv", " -vvvv"],
+        body: "Increase verbosity with <code>-v</code> (task results), <code>-vv</code> (task + play details), <code>-vvv</code> (SSH connection details), or <code>-vvvv</code> (full connection debugging).",
+        whatToSee: "Detailed task output and connection verbosity.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "-v / -vvv", desc: "Increases output detail and SSH transport diagnostics." }],
+        takeaways: ["Use <code>-vvv</code> when debugging SSH key, jump-host, or privilege-escalation issues."]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (17–32) ====================
+      {
+        tier: 2, title: "Run a Playbook (ansible-playbook)", cmd: "ansible-playbook deploy.yml -i hosts.ini",
+        subkeys: ["ansible-playbook", "deploy.yml"],
+        body: "<code>ansible-playbook</code> orchestrates multi-task automation plays across inventories in order, reporting per-host <code>ok</code>, <code>changed</code>, <code>unreachable</code>, and <code>failed</code> counts in the <code>PLAY RECAP</code>.",
+        whatToSee: "Play tasks executed and <code>PLAY RECAP</code> summary.",
+        nextSteps: "Pass extra runtime variables with <code>-e</code> / <code>--extra-vars</code>.",
+        tokens: [{ tok: "PLAY RECAP", desc: "End-of-run summary showing ok, changed, unreachable, and failed per host." }],
+        takeaways: ["Design tasks to be idempotent so re-running a playbook converges cleanly without unintended changes."]
+      },
+      {
+        tier: 2, title: "Extra Variables Override (-e / --extra-vars)", cmd: "ansible-playbook deploy.yml -i hosts.ini -e 'app_version=2.1.0'",
+        subkeys: ["-e ", "--extra-vars", "extra-vars"],
+        body: "<code>-e</code> (<code>--extra-vars</code>) injects key=value pairs or JSON/YAML files (<code>@vars.json</code>) at the highest variable precedence level.",
+        whatToSee: "Playbook run using <code>app_version=2.1.0</code>.",
+        nextSteps: "Combine with <code>-l</code> to target a canary subset with a new version.",
+        tokens: [{ tok: "-e 'k=v'", desc: "Sets high-precedence runtime variables (supports <code>@file.yml</code>)." }],
+        takeaways: ["Because extra vars have highest precedence, they override group/host/role vars cleanly during deploys."]
+      },
+      {
+        tier: 2, title: "Conditionals with when", cmd: "pb-sim when 'ansible_os_family == \"Debian\"'",
+        altMatch: (st, r) => /\bwhen\b/i.test(r),
+        body: "Use <code>when:</code> expressions on tasks to run conditionally based on host facts, variables, or registered task results.",
+        whatToSee: "Conditional evaluation on matching vs non-matching hosts.",
+        nextSteps: "Iterate over lists/dicts using <code>loop:</code>.",
+        tokens: [{ tok: "when:", desc: "Jinja2 boolean condition gating whether a task executes on a host." }],
+        takeaways: ["Avoid wrapping <code>when:</code> conditions in <code>{{ }}</code>—Jinja2 expressions inside <code>when:</code> are evaluated directly."]
+      },
+      {
+        tier: 2, title: "Loops with loop: & loop_control", cmd: "pb-sim loop items=['nginx','curl','jq'] label='item'",
+        altMatch: (st, r) => /\bloop\b/i.test(r),
+        body: "<code>loop:</code> iterates over a list to repeat a task cleanly; use <code>loop_control:</code> (<code>label</code>, <code>pause</code>, <code>index_var</code>) to keep large loops readable.",
+        whatToSee: "Task iterated over each item in the list.",
+        nextSteps: "Capture task output into a variable with <code>register:</code>.",
+        tokens: [{ tok: "loop: / item", desc: "Repeats task for each list item (accessible as <code>{{ item }}</code>)." }],
+        takeaways: ["Keep loop item labels concise via <code>loop_control.label</code> when iterating over large dictionaries."]
+      },
+      {
+        tier: 2, title: "Capture Task Output with register:", cmd: "pb-sim register var=cmd_out rc_check='cmd_out.rc == 0'",
+        altMatch: (st, r) => /\bregister\b/i.test(r),
+        body: "<code>register: &lt;name&gt;</code> stores a task's return dictionary (<code>rc</code>, <code>stdout</code>, <code>stderr</code>, <code>changed</code>) so later tasks can inspect or branch on it.",
+        whatToSee: "Registered result dictionary fields (<code>rc</code>, <code>stdout</code>, <code>changed</code>).",
+        nextSteps: "Evaluate <code>changed_when:</code> and <code>failed_when:</code>.",
+        tokens: [{ tok: "register:", desc: "Captures task execution output into a playbook variable for downstream tasks." }],
+        takeaways: ["Check <code>var is defined</code> before referencing registered variables on hosts that skipped the earlier task."]
+      },
+      {
+        tier: 2, title: "Custom Idempotency with changed_when:", cmd: "pb-sim changed_when 'false'",
+        altMatch: (st, r) => /changed_when/i.test(r),
+        body: "Read-only commands (like <code>grep</code> or status checks) can report <code>changed</code> or fail unexpectedly; <code>changed_when:</code> defines exact conditions under which a task counts as a change.",
+        whatToSee: "<code>changed_when</code> controlling change reporting.",
+        nextSteps: "Control failure conditions explicitly with <code>failed_when:</code>.",
+        tokens: [{ tok: "changed_when:", desc: "Overrides when Ansible marks a task as having changed host state." }],
+        takeaways: ["Setting <code>changed_when: false</code> on read-only verification tasks keeps <code>PLAY RECAP</code> accurate."]
+      },
+      {
+        tier: 2, title: "Explicit Failure Rules with failed_when:", cmd: "pb-sim failed_when 'cmd_out.rc > 1'",
+        altMatch: (st, r) => /failed_when/i.test(r),
+        body: "<code>failed_when:</code> lets you treat specific non-zero exit codes or output strings as success or failure explicitly.",
+        whatToSee: "<code>failed_when</code> condition evaluated.",
+        nextSteps: "Group tasks with error handling using <code>block</code> / <code>rescue</code> / <code>always</code>.",
+        tokens: [{ tok: "failed_when:", desc: "Defines custom failure conditions for a task." }],
+        takeaways: ["Make failure conditions explicit rather than swallowing errors silently."]
+      },
+      {
+        tier: 2, title: "Error Handling Blocks (block / rescue / always)", cmd: "pb-sim block rescue=rollback always=cleanup",
+        altMatch: (st, r) => /\bblock\b/i.test(r),
+        body: "Group related tasks into a <code>block:</code>, run fallback/recovery tasks in <code>rescue:</code> if a task in the block fails, and run cleanup tasks in <code>always:</code> regardless of success or failure.",
+        whatToSee: "<code>block</code>, <code>rescue</code>, and <code>always</code> flow.",
+        nextSteps: "Trigger event-driven reloads with <code>notify</code> and <code>handlers</code>.",
+        tokens: [{ tok: "block / rescue / always", desc: "Structured try/catch/finally-style task grouping in playbooks." }],
+        takeaways: ["Use <code>always:</code> for cleanup or unlocking steps that must run even after a failure."]
+      },
+      {
+        tier: 2, title: "Handlers & notify (Flush at Play End)", cmd: "pb-sim notify handler='reload nginx'",
+        altMatch: (st, r) => /\b(notify|handlers)\b/i.test(r),
+        body: "A task with <code>notify:</code> queues a named <code>handler</code> only when that task reports <code>changed</code>; handlers run once at the end of the play (or when <code>meta: flush_handlers</code> runs).",
+        whatToSee: "Handler queued on change and deduplicated.",
+        nextSteps: "Flush handlers mid-playbook with <code>meta: flush_handlers</code>.",
+        tokens: [{ tok: "notify / handlers", desc: "Triggers deduplicated end-of-play actions only when a task changes state." }],
+        takeaways: ["If three tasks notify the same handler during a play, the handler runs only once—avoiding redundant restarts."]
+      },
+      {
+        tier: 2, title: "Force Handler Execution Mid-Play (meta: flush_handlers)", cmd: "pb-sim flush_handlers",
+        altMatch: (st, r) => /flush_handlers/i.test(r),
+        body: "<code>- name: Flush handlers\n  meta: flush_handlers</code> runs all notified handlers immediately before subsequent tasks (such as health checks) execute.",
+        whatToSee: "Queued handlers flushed immediately mid-play.",
+        nextSteps: "Render dynamic config files using Jinja2 templates.",
+        tokens: [{ tok: "meta: flush_handlers", desc: "Runs queued handlers immediately at that point in the play." }],
+        takeaways: ["Flush handlers before smoke-test tasks so tests hit the newly reloaded configuration."]
+      },
+      {
+        tier: 2, title: "Jinja2 Config Rendering (ansible.builtin.template)", cmd: "pb-sim template src=nginx.conf.j2 dest=/etc/nginx/conf.d/app.conf",
+        altMatch: (st, r) => /\btemplate\b/i.test(r),
+        body: "<code>ansible.builtin.template</code> renders Jinja2 templates (<code>{{ var }}</code>, <code>{% for ... %}</code>, <code>{% if ... %}</code>) on the control node and deploys the rendered file to target hosts.",
+        whatToSee: "Rendered template deployed to target path.",
+        nextSteps: "Use Jinja2 filters like <code>default</code>, <code>bool</code>, and <code>join</code>.",
+        tokens: [{ tok: "template", desc: "Renders Jinja2 templates with host/group/extra variables and copies to destination." }],
+        takeaways: ["Validate generated configs (e.g., <code>nginx -t</code> via <code>validate</code> parameter or follow-up task) before reloading."]
+      },
+      {
+        tier: 2, title: "Jinja2 Filters (default, bool, join, dict2items)", cmd: "pb-sim filter '{{ timeout | default(30) }}'",
+        altMatch: (st, r) => /\bfilter\b/i.test(r),
+        body: "Jinja2 filters transform values inside templates and expressions—such as <code>default(30)</code> for fallbacks, <code>bool</code> for truthiness, and <code>join(',')</code> for lists.",
+        whatToSee: "Filtered value evaluated cleanly.",
+        nextSteps: "Include reusable task files with <code>include_tasks</code> / <code>import_tasks</code>.",
+        tokens: [{ tok: "| default(...)", desc: "Supplies fallback value when a variable is undefined or empty." }],
+        takeaways: ["Always supply sensible defaults or validate required variables with <code>assert</code>."]
+      },
+      {
+        tier: 2, title: "Task Reuse: import_tasks (Static) vs include_tasks (Dynamic)", cmd: "pb-sim tasks import_tasks=common_checks.yml",
+        altMatch: (st, r) => /(import_tasks|include_tasks)/i.test(r),
+        body: "<code>import_tasks</code> is pre-processed at playbook parse time (supports <code>--tags</code>/<code>--list-tasks</code> statically); <code>include_tasks</code> is evaluated dynamically at runtime (supports loops and runtime <code>when</code> conditions).",
+        whatToSee: "Task file inclusion behavior.",
+        nextSteps: "Validate preconditions with the <code>assert</code> module.",
+        tokens: [{ tok: "import_tasks vs include_tasks", desc: "Static parse-time inclusion vs dynamic runtime task inclusion." }],
+        takeaways: ["Use <code>import_tasks</code> when static tag/task listing matters; use <code>include_tasks</code> for dynamic/looped task files."]
+      },
+      {
+        tier: 2, title: "Assert Preconditions (ansible.builtin.assert)", cmd: "pb-sim assert that='deploy_env in [\"staging\",\"prod\"]'",
+        altMatch: (st, r) => /\bassert\b/i.test(r),
+        body: "<code>ansible.builtin.assert</code> verifies critical invariants before making changes and fails fast with a clear message if any condition is false.",
+        whatToSee: "Assertion passed or failed with custom message.",
+        nextSteps: "Organize variable files under <code>group_vars/</code> and <code>host_vars/</code>.",
+        tokens: [{ tok: "assert", desc: "Validates boolean expressions at runtime and aborts on failure." }],
+        takeaways: ["Assert critical variables at the top of a playbook before mutating production hosts."]
+      },
+      {
+        tier: 2, title: "Group & Host Vars Hierarchy (group_vars / host_vars)", cmd: "pb-sim vars group_vars/web.yml host_vars/web-1.yml",
+        altMatch: (st, r) => /\bvars\b/i.test(r),
+        body: "<code>group_vars/&lt;group&gt;.yml</code> (or directory) sets variables for an entire group; <code>host_vars/&lt;host&gt;.yml</code> overrides values for a specific host.",
+        whatToSee: "Group-level vs host-level variable override order.",
+        nextSteps: "Move to Tier 3 Advanced: roles, tags, check/diff mode, and Ansible Vault.",
+        tokens: [{ tok: "group_vars / host_vars", desc: "Directory convention for scoping variables by inventory group or host." }],
+        takeaways: ["Host variables override group variables; <code>all</code> group sets baseline defaults across all hosts."]
+      },
+      {
+        tier: 2, title: "Delegate Execution to Control/Bastion (delegate_to)", cmd: "pb-sim delegate_to localhost",
+        altMatch: (st, r) => /delegate_to/i.test(r),
+        body: "<code>delegate_to: localhost</code> (or another host) runs a task on a delegated host while keeping the current inventory host context—useful for load-balancer pool draining or health checks.",
+        whatToSee: "Task executed on delegated target.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "delegate_to", desc: "Runs a task on a specified host instead of the current play host." }],
+        takeaways: ["Pair <code>delegate_to: localhost</code> with <code>run_once: true</code> when updating a shared external resource once per play."]
+      },
+
+      // ==================== TIER 3: ADVANCED (33–48) ====================
+      {
+        tier: 3, title: "Role Directory Structure & galaxy init", cmd: "ansible-galaxy role init roles/nginx_edge",
+        altMatch: (st, r) => /role\s+init/.test(r),
+        body: "Roles package <code>tasks/</code>, <code>handlers/</code>, <code>templates/</code>, <code>files/</code>, <code>vars/</code>, <code>defaults/</code>, and <code>meta/</code> into reusable units.",
+        whatToSee: "Standard role directory layout generated.",
+        nextSteps: "Understand <code>defaults/main.yml</code> vs <code>vars/main.yml</code> precedence.",
+        tokens: [{ tok: "ansible-galaxy role init", desc: "Scaffolds standard Ansible role directory structure." }],
+        takeaways: ["Put easily overridden variables in <code>defaults/main.yml</code> (lowest precedence) and internal role constants in <code>vars/main.yml</code>."]
+      },
+      {
+        tier: 3, title: "Selective Task Execution with Tags (--tags & --skip-tags)", cmd: "ansible-playbook site.yml -i hosts.ini --tags 'config,reload'",
+        altMatch: (st, r) => /(--tags|--skip-tags)/.test(r),
+        body: "Tagging tasks/roles lets you run subsets (<code>--tags config</code>) or skip slow/risky tasks (<code>--skip-tags packages</code>).",
+        whatToSee: "Only tasks matching specified tags execute.",
+        nextSteps: "Use <code>--check --diff</code> for safe dry-run diffs.",
+        tokens: [
+          { tok: "--tags", desc: "Executes only tasks/plays matching the specified tag(s)." },
+          { tok: "--skip-tags", desc: "Skips tasks/plays matching the specified tag(s)." }
+        ],
+        takeaways: ["Keep <code>always</code> tag in mind—tasks tagged <code>always</code> run unless explicitly skipped with <code>--skip-tags always</code>."]
+      },
+      {
+        tier: 3, title: "Dry-Run & Diff Preview (--check --diff)", cmd: "ansible-playbook site.yml -i hosts.ini --check --diff",
+        altMatch: (st, r) => /(--check|--diff)/.test(r),
+        body: "<code>--check</code> simulates task changes without modifying managed nodes (where supported), and <code>--diff</code> prints before/after file and template diffs.",
+        whatToSee: "Simulated changes and before/after diff output.",
+        nextSteps: "Encrypt sensitive variables/files with <code>ansible-vault</code>.",
+        tokens: [
+          { tok: "--check", desc: "Runs playbook in dry-run check mode without applying changes." },
+          { tok: "--diff", desc: "Displays small before/after diffs for files and templates." }
+        ],
+        takeaways: ["Some shell/command tasks do not support check mode natively unless given <code>check_mode: false</code> or <code>changed_when</code>."]
+      },
+      {
+        tier: 3, title: "Encrypt Secrets with Ansible Vault (ansible-vault encrypt)", cmd: "ansible-vault encrypt vars/secrets.yml",
+        altMatch: (st, r) => /\bansible-vault\s+encrypt\b/.test(r),
+        body: "<code>ansible-vault encrypt</code> encrypts YAML files or strings (<code>encrypt_string</code>) using AES-256 so secrets can live safely in Git repositories.",
+        whatToSee: "File encrypted with <code>$ANSIBLE_VAULT;1.1;AES256</code> header.",
+        nextSteps: "Decrypt, edit, or view vaulted files.",
+        tokens: [{ tok: "ansible-vault encrypt", desc: "Encrypts a file or string with a vault password." }],
+        takeaways: ["Never commit unencrypted credentials or vault passwords to Git."]
+      },
+      {
+        tier: 3, title: "Decrypt, View & Edit Vault Files", cmd: "ansible-vault view vars/secrets.yml",
+        altMatch: (st, r) => /\bansible-vault\s+(view|decrypt|edit|rekey)\b/.test(r),
+        body: "Inspect encrypted files safely with <code>ansible-vault view</code>, edit in-place with <code>ansible-vault edit</code>, or rotate vault keys with <code>ansible-vault rekey</code>.",
+        whatToSee: "Decrypted contents displayed on stdout.",
+        nextSteps: "Pass vault password files via <code>--vault-password-file</code>.",
+        tokens: [{ tok: "ansible-vault view / edit", desc: "Views or edits encrypted vault files safely." }],
+        takeaways: ["Use <code>--vault-password-file</code> (or <code>ANSIBLE_VAULT_PASSWORD_FILE</code>) in automation instead of interactive prompts."]
+      },
+      {
+        tier: 3, title: "Vault Password File in Automation (--vault-password-file)", cmd: "ansible-playbook site.yml -i hosts.ini --vault-password-file ~/.vault_pass",
+        altMatch: (st, r) => /--vault-password-file/.test(r),
+        body: "Supply vault passwords non-interactively using <code>--vault-password-file</code> (mode <code>0600</code>) or an executable vault password script.",
+        whatToSee: "Playbook runs with vault secrets decrypted automatically.",
+        nextSteps: "Use <code>serial:</code> to roll out changes in batches.",
+        tokens: [{ tok: "--vault-password-file", desc: "Reads vault password from a file or executable script." }],
+        takeaways: ["Protect vault password files with <code>chmod 0600</code> and keep them out of version control."]
+      },
+      {
+        tier: 3, title: "Rolling Batches with serial:", cmd: "pb-sim serial batch=1 max_fail_percentage=0",
+        altMatch: (st, r) => /\bserial\b/i.test(r),
+        body: "By default, Ansible runs a play across all targeted hosts in parallel; <code>serial: 1</code> (or a percentage/list like <code>[1, 5, 20]</code>) rolls changes out one batch at a time.",
+        whatToSee: "Batched host execution across waves.",
+        nextSteps: "Control failure tolerance with <code>max_fail_percentage</code>.",
+        tokens: [{ tok: "serial:", desc: "Limits concurrent hosts per batch during rolling play execution." }],
+        takeaways: ["Combine <code>serial: 1</code> with <code>max_fail_percentage: 0</code> on critical services to halt rollouts immediately if one host fails."]
+      },
+      {
+        tier: 3, title: "Abort Early on Failures (max_fail_percentage & any_errors_fatal)", cmd: "pb-sim fail-policy any_errors_fatal=true",
+        altMatch: (st, r) => /(max_fail_percentage|any_errors_fatal)/i.test(r),
+        body: "<code>any_errors_fatal: true</code> aborts the play across all hosts on the first host failure; <code>max_fail_percentage:</code> sets a failure threshold before aborting.",
+        whatToSee: "Immediate play abort behavior on failure.",
+        nextSteps: "Tune concurrency with <code>forks</code> / <code>-f</code>.",
+        tokens: [{ tok: "any_errors_fatal", desc: "Stops playbook execution across all hosts if any host fails a task." }],
+        takeaways: ["Prevents bad configuration changes from continuing across remaining healthy nodes."]
+      },
+      {
+        tier: 3, title: "Parallel Worker Forks (-f / --forks)", cmd: "ansible-playbook site.yml -i hosts.ini -f 20",
+        altMatch: (st, r) => /(\s-f\s|--forks)/.test(r),
+        body: "<code>-f N</code> (<code>--forks</code>, default 5) sets how many parallel worker processes Ansible spawns to talk to hosts concurrently.",
+        whatToSee: "Execution running with 20 forks.",
+        nextSteps: "Use <code>run_once: true</code> for single-host tasks.",
+        tokens: [{ tok: "-f 20", desc: "Sets maximum number of parallel host workers to 20." }],
+        takeaways: ["Increase forks when managing dozens/hundreds of hosts, mindful of control-node CPU/RAM and target SSH/API limits."]
+      },
+      {
+        tier: 3, title: "Single-Execution Tasks (run_once: true)", cmd: "pb-sim run_once true",
+        altMatch: (st, r) => /run_once/i.test(r),
+        body: "<code>run_once: true</code> executes a task on a single host per play rather than repeating it on every host in the play.",
+        whatToSee: "Task runs once per play.",
+        nextSteps: "Ignore non-fatal errors when needed with <code>ignore_errors: true</code>.",
+        tokens: [{ tok: "run_once: true", desc: "Runs the task only once for the play (using the first matched host)." }],
+        takeaways: ["Great for running a single database migration or creating one shared artifact during a multi-host play."]
+      },
+      {
+        tier: 3, title: "Ignore Non-Fatal Errors (ignore_errors: true)", cmd: "pb-sim ignore_errors true",
+        altMatch: (st, r) => /ignore_errors/i.test(r),
+        body: "<code>ignore_errors: true</code> allows the play to continue on a host even if that specific task fails (marking the host failed in recap without aborting remaining tasks).",
+        whatToSee: "Play continues past task error.",
+        nextSteps: "Use <code>no_log: true</code> to redact sensitive task output.",
+        tokens: [{ tok: "ignore_errors: true", desc: "Prevents a single task failure from aborting remaining tasks on that host." }],
+        takeaways: ["Prefer <code>failed_when</code> or <code>block/rescue</code> over <code>ignore_errors: true</code> when you want structured error handling."]
+      },
+      {
+        tier: 3, title: "Redact Sensitive Task Output (no_log: true)", cmd: "pb-sim no_log true",
+        altMatch: (st, r) => /no_log/i.test(r),
+        body: "<code>no_log: true</code> prevents Ansible from logging task parameters and return values to stdout or log callbacks when handling passwords, tokens, or keys.",
+        whatToSee: "Task output suppressed/redacted in logs.",
+        nextSteps: "Use <code>lookup</code> plugins to read external data/files.",
+        tokens: [{ tok: "no_log: true", desc: "Suppresses logging of task inputs and outputs." }],
+        takeaways: ["Always set <code>no_log: true</code> on tasks that pass secrets or tokens as arguments."]
+      },
+      {
+        tier: 3, title: "Lookup Plugins (lookup('file', ...), lookup('env', ...))", cmd: "pb-sim lookup file=/etc/motd",
+        altMatch: (st, r) => /\blookup\b/i.test(r),
+        body: "Lookup plugins fetch data on the <strong>control node</strong> during template/expression evaluation (files, environment variables, INI/CSV, Vault, etc.).",
+        whatToSee: "Control-node lookup evaluated.",
+        nextSteps: "Use <code>set_fact</code> to define runtime host variables.",
+        tokens: [{ tok: "lookup()", desc: "Evaluates control-node data sources inside Jinja2 expressions." }],
+        takeaways: ["Remember lookup plugins execute on the control node, whereas modules/facts target the remote managed host."]
+      },
+      {
+        tier: 3, title: "Dynamic Host Variables with set_fact", cmd: "pb-sim set_fact app_port=8080",
+        altMatch: (st, r) => /set_fact/i.test(r),
+        body: "<code>set_fact</code> creates or updates variables on the current host for the remainder of the playbook run.",
+        whatToSee: "Fact/variable set on host.",
+        nextSteps: "Target specific tasks by name with <code>--start-at-task</code>.",
+        tokens: [{ tok: "set_fact", desc: "Sets host-scoped variables dynamically during playbook execution." }],
+        takeaways: ["Set <code>cacheable: true</code> on <code>set_fact</code> only when you intentionally want facts persisted across runs via a fact cache."]
+      },
+      {
+        tier: 3, title: "Start Playbook at Named Task (--start-at-task)", cmd: "ansible-playbook site.yml -i hosts.ini --start-at-task 'Configure Nginx'",
+        altMatch: (st, r) => /--start-at-task/.test(r),
+        body: "<code>--start-at-task '&lt;name&gt;'</code> skips earlier tasks in the play and begins execution at the matching task name.",
+        whatToSee: "Execution starts at 'Configure Nginx'.",
+        nextSteps: "Step through tasks interactively with <code>--step</code>.",
+        tokens: [{ tok: "--start-at-task", desc: "Skips ahead to the named task before running remaining tasks." }],
+        takeaways: ["Useful when resuming a long playbook after fixing an issue mid-run."]
+      },
+      {
+        tier: 3, title: "Interactive Step Confirmation (--step)", cmd: "ansible-playbook site.yml -i hosts.ini --step",
+        altMatch: (st, r) => /\s--step\b/.test(r),
+        body: "<code>--step</code> prompts for confirmation before executing each task—useful when testing an unfamiliar playbook on a live host.",
+        whatToSee: "Step-by-step confirmation prompt mode.",
+        nextSteps: "Move to Tier 4 GOD / SRE incident triage and runbooks.",
+        tokens: [{ tok: "--step", desc: "Prompts before each task to confirm whether to run it." }],
+        takeaways: ["Combine <code>--step</code> with <code>-l &lt;canary-host&gt;</code> when testing risky changes."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (49–64) ====================
+      {
+        tier: 4, title: "Triage: UNREACHABLE Host & SSH / Python Errors", cmd: "ans-triage unreachable",
+        altMatch: (st, r) => /\bunreachable\b/i.test(r),
+        body: "When hosts report <code>UNREACHABLE</code>: check SSH connectivity, port/firewall, user/key/agent (<code>ansible_ssh_private_key_file</code>), or <code>ansible_python_interpreter</code> path on minimal OS images.",
+        whatToSee: "SSH and Python interpreter triage steps for UNREACHABLE hosts.",
+        nextSteps: "Triage non-idempotent tasks causing endless <code>changed</code>.",
+        tokens: [{ tok: "UNREACHABLE", desc: "Ansible could not establish/complete transport connection to the host." }],
+        takeaways: ["Test raw SSH first (<code>ssh -v user@host</code>) to separate SSH/auth issues from Ansible task issues."]
+      },
+      {
+        tier: 4, title: "Triage: Non-Idempotent Tasks & Drift", cmd: "ans-triage idempotency",
+        altMatch: (st, r) => /\bidempoten/i.test(r),
+        body: "If running a playbook twice repeatedly shows <code>changed</code> on the same task, check for unguarded <code>shell</code>/<code>command</code> tasks, dynamic timestamps/random strings in templates, or conflicting external agents.",
+        whatToSee: "How to spot and fix non-idempotent tasks.",
+        nextSteps: "Triage variable precedence confusion.",
+        tokens: [{ tok: "Idempotency", desc: "Running the same play multiple times converges to the same desired state without unnecessary changes." }],
+        takeaways: ["Add <code>creates:</code> / <code>removes:</code> or <code>changed_when:</code> to command/shell tasks when native modules aren't available."]
+      },
+      {
+        tier: 4, title: "Triage: Variable Precedence Collisions", cmd: "ans-triage var-precedence",
+        altMatch: (st, r) => /\bvar-precedence\b/i.test(r),
+        body: "When a variable has an unexpected value, trace precedence from lowest (role defaults, inventory group/host vars) to highest (<code>set_fact</code>, task/block vars, <code>-e</code> extra vars) and inspect via <code>ansible-inventory --list</code>.",
+        whatToSee: "Variable precedence debugging steps.",
+        nextSteps: "Triage SSH host-key & known_hosts prompts in automation.",
+        tokens: [{ tok: "Variable precedence", desc: "Order in which conflicting variable definitions override one another." }],
+        takeaways: ["Keep variable definitions centralized and avoid scattering identical variable names across many layers."]
+      },
+      {
+        tier: 4, title: "SSH Host Key Checking & Known Hosts in CI", cmd: "ans-triage ssh-host-keys",
+        altMatch: (st, r) => /\bhost-key\b/i.test(r),
+        body: "In automated/ephemeral environments, pre-populate <code>known_hosts</code> (via <code>ssh-keyscan</code>) rather than blindly disabling host key verification.",
+        whatToSee: "Safe SSH host-key handling for automation.",
+        nextSteps: "Triage slow playbooks & fact-gathering bottlenecks.",
+        tokens: [{ tok: "known_hosts / ssh-keyscan", desc: "Verifies remote server SSH public keys without interactive prompts." }],
+        takeaways: ["Pre-seeding known host keys preserves MITM protection in automated runs."]
+      },
+      {
+        tier: 4, title: "Speed Up Slow Runs: Fact Caching & gather_facts", cmd: "ans-triage fact-gathering",
+        altMatch: (st, r) => /\bfact-gathering\b/i.test(r),
+        body: "Fact gathering over dozens/hundreds of hosts adds per-host round trips; use <code>gather_facts: false</code> when facts aren't needed, or configure fact caching (e.g., JSON/Redis cache).",
+        whatToSee: "Ways to reduce playbook startup and fact overhead.",
+        nextSteps: "Use <code>wait_for</code> / <code>wait_for_connection</code> after reboots.",
+        tokens: [{ tok: "gather_facts: false", desc: "Skips automatic fact collection at play start." }],
+        takeaways: ["Disable fact gathering on plays that only run quick checks or talk to network/API targets."]
+      },
+      {
+        tier: 4, title: "Post-Reboot Readiness with wait_for_connection", cmd: "ans-triage wait-for-connection",
+        altMatch: (st, r) => /\bwait_for\b/i.test(r),
+        body: "After rebooting a host in a playbook, use <code>ansible.builtin.wait_for_connection</code> so subsequent tasks wait until SSH and Python are responsive again.",
+        whatToSee: "Safe post-reboot connection wait pattern.",
+        nextSteps: "Handle privilege escalation timeouts.",
+        tokens: [{ tok: "wait_for_connection", desc: "Polls target host until SSH/Python reachability recovers after reboot." }],
+        takeaways: ["Set sensible <code>timeout</code> and <code>delay</code> values so a genuinely wedged host fails cleanly instead of hanging forever."]
+      },
+      {
+        tier: 4, title: "Privilege Escalation Timeout Triage", cmd: "ans-triage become-timeout",
+        altMatch: (st, r) => /\bbecome-timeout\b/i.test(r),
+        body: "If <code>become: true</code> times out, verify passwordless sudo (<code>NOPASSWD</code>) or <code>--ask-become-pass</code> (<code>-K</code>) and confirm <code>sudo</code> is installed on the target host.",
+        whatToSee: "Sudo / become timeout troubleshooting checklist.",
+        nextSteps: "Use <code>--ask-become-pass</code> when sudo requires a password.",
+        tokens: [{ tok: "-K / --ask-become-pass", desc: "Prompts for privilege-escalation (sudo) password." }],
+        takeaways: ["Check <code>sudo -n true</code> on the target host to test non-interactive sudo quickly."]
+      },
+      {
+        tier: 4, title: "Target Specific Tasks with --list-tags", cmd: "ansible-playbook site.yml -i hosts.ini --list-tags",
+        altMatch: (st, r) => /--list-tags/.test(r),
+        body: "<code>--list-tags</code> prints all tags defined in a playbook/roles so you can target exact stages safely.",
+        whatToSee: "Available tags and associated tasks.",
+        nextSteps: "Run a read-only URI/HTTP health check across endpoints.",
+        tokens: [{ tok: "--list-tags", desc: "Lists all tags available in the playbook without running tasks." }],
+        takeaways: ["Consistent tag naming (<code>config</code>, <code>service</code>, <code>security</code>) makes targeted runs predictable."]
+      },
+      {
+        tier: 4, title: "HTTP/API Endpoint Health Check (uri module)", cmd: "ans-triage uri-healthcheck",
+        altMatch: (st, r) => /\buri\b/i.test(r),
+        body: "Use <code>ansible.builtin.uri</code> to verify HTTP/HTTPS endpoints return expected status codes (e.g., <code>status_code: 200</code>) after deployments or reloads.",
+        whatToSee: "Post-deploy HTTP 200 health verification pattern.",
+        nextSteps: "Manage line-level config entries safely with <code>lineinfile</code> / <code>blockinfile</code>.",
+        tokens: [{ tok: "ansible.builtin.uri", desc: "Makes HTTP/HTTPS requests and validates status codes/responses." }],
+        takeaways: ["Pair post-reload service tasks with a <code>uri</code> health check to verify the app actually serves traffic."]
+      },
+      {
+        tier: 4, title: "Targeted File Edits: lineinfile vs blockinfile vs template", cmd: "ans-triage file-modules",
+        altMatch: (st, r) => /\b(lineinfile|blockinfile)\b/i.test(r),
+        body: "Use <code>template</code> for full managed config files, <code>blockinfile</code> for managed multi-line blocks, and <code>lineinfile</code> only for surgical single-line updates.",
+        whatToSee: "Choosing the right file module for config management.",
+        nextSteps: "Keep playbooks modular with clean directory layout.",
+        tokens: [{ tok: "template vs blockinfile vs lineinfile", desc: "Full file rendering vs block snippet vs single-line edit." }],
+        takeaways: ["Prefer full <code>template</code> management for complex configs over fragile regex <code>lineinfile</code> edits."]
+      },
+      {
+        tier: 4, title: "Project Directory Structure Best Practices", cmd: "ans-triage project-layout",
+        altMatch: (st, r) => /\bproject-layout\b/i.test(r),
+        body: "Keep inventories, playbooks, roles, <code>group_vars/</code>, <code>host_vars/</code>, and <code>templates/</code> cleanly separated and ignore temporary retry/artifact files in Git.",
+        whatToSee: "Maintainable Ansible repository structure.",
+        nextSteps: "Avoid hardcoded secrets or unpinned roles.",
+        tokens: [{ tok: "Repository layout", desc: "Organizing inventories, vars, roles, templates, and playbooks cleanly." }],
+        takeaways: ["Consistent layout makes onboarding and code reviews fast across teams."]
+      },
+      {
+        tier: 4, title: "Pinning External Roles & Collections", cmd: "ans-triage pin-dependencies",
+        altMatch: (st, r) => /\bpin-dependencies\b/i.test(r),
+        body: "Pin exact versions or Git SHAs for external collections and roles in <code>requirements.yml</code> so control nodes don't pull breaking upstream updates unexpectedly.",
+        whatToSee: "Version-pinning rules for <code>requirements.yml</code>.",
+        nextSteps: "Limit blast radius with <code>serial</code> and <code>--limit</code>.",
+        tokens: [{ tok: "requirements.yml", desc: "Declarative manifest of external Ansible roles and collections." }],
+        takeaways: ["Test collection/role version bumps in a non-prod environment before updating production."]
+      },
+      {
+        tier: 4, title: "Zero-Downtime Rolling Deploy Pattern", cmd: "ans-triage rolling-deploy",
+        altMatch: (st, r) => /\brolling-deploy\b/i.test(r),
+        body: "Combine <code>serial: 1</code>, <code>max_fail_percentage: 0</code>, config validation, reload handlers, and post-reload <code>uri</code> health checks for safe rolling deployments.",
+        whatToSee: "End-to-end rolling deployment sequence.",
+        nextSteps: "Audit changes with <code>--check --diff</code> before runs.",
+        tokens: [{ tok: "Rolling deploy", desc: "Batch-by-batch rollout with immediate failure stop and health checks." }],
+        takeaways: ["Never roll out untested config/package changes across all nodes simultaneously when rolling batches are possible."]
+      },
+      {
+        tier: 4, title: "CI/CD Gate Sequence for Playbooks", cmd: "ans-triage ci-gate",
+        altMatch: (st, r) => /\bci-gate\b/i.test(r),
+        body: "Run <code>ansible-lint</code> and <code>ansible-playbook --syntax-check</code> on every pull request before running dry-runs or target-scoped applies.",
+        whatToSee: "Recommended CI validation order for Ansible.",
+        nextSteps: "Review Vault encryption hygiene.",
+        tokens: [{ tok: "CI gate", desc: "Automated lint + syntax verification before execution." }],
+        takeaways: ["Catching YAML/Jinja/lint errors in CI saves time and prevents broken runs."]
+      },
+      {
+        tier: 4, title: "Secret & Credential Hygiene in Playbooks", cmd: "ans-triage secret-hygiene",
+        altMatch: (st, r) => /\bsecret-hygiene\b/i.test(r),
+        body: "Encrypt sensitive variables with <code>ansible-vault</code>, set <code>no_log: true</code> on secret-bearing tasks, and never print secrets in debug tasks or commit plaintext keys/passwords to Git.",
+        whatToSee: "Core secret protection rules in Ansible.",
+        nextSteps: "Run the final End-to-End Ansible SRE Production Runbook in Step 64.",
+        tokens: [{ tok: "Vault + no_log", desc: "Encrypts secrets at rest and prevents leaking them in execution logs." }],
+        takeaways: ["Treat any unredacted debug task output in CI logs as potentially exposed."]
+      },
+      {
+        tier: 4, title: "End-to-End Ansible SRE Production Runbook", cmd: "ansible-runbook",
+        altMatch: (st, r) => /\bansible-runbook\b/i.test(r),
+        body: "Execute the complete Ansible SRE runbook covering inventory &amp; config checks, <code>ansible-lint</code> + <code>--syntax-check</code>, <code>--check --diff</code> previews, <code>--limit</code> &amp; <code>serial</code> rolling batches, <code>ansible-vault</code> + <code>no_log</code>, and post-change verification.",
+        whatToSee: "Master Ansible SRE operational checklist in the terminal.",
+        nextSteps: "All 64 distinct Ansible steps completed—search or filter any step anytime.",
+        tokens: [{ tok: "ansible-runbook", desc: "Prints the end-to-end Ansible SRE operational &amp; triage checklist." }],
+        takeaways: [
+          "1. Verify config/inventory (<code>ansible --version</code>, <code>ansible-inventory --graph</code>) and lint/syntax-check -> 2. Preview with <code>--check --diff</code> and scope rollouts with <code>--limit</code> / <code>serial</code> -> 3. Protect secrets via <code>ansible-vault</code> and <code>no_log: true</code>.",
+          "All 64 steps are distinct, non-duplicate, and support full <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      // Match first two words of primary command (e.g. "ansible-playbook" or "ansible all" or "ansible-vault")
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `ans${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial command, subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "Ansible CLI output and control-node state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Ansible step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Ansible command/subcommand practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Keep playbooks idempotent, modular, and validated with syntax/lint checks.",
+        "Scope targeted runs with <code>--limit</code> and protect secrets with Vault and <code>no_log</code>."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        inv: "hosts.ini",
+        limit: "all",
+        checkMode: "off",
+        vaultState: "ready",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("ans_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("ans_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-inv").textContent = labState.inv;
+      document.getElementById("st-lim").textContent = labState.limit;
+      document.getElementById("st-chk").textContent = labState.checkMode;
+      document.getElementById("st-vlt").textContent = labState.vaultState;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">64-Step Master Ansible Simulator:</span>\n` +
+          `  All 64 distinct steps available. Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  ansible --version | ansible-inventory | ansible all -m ping/shell/command/setup/copy/service/file\n` +
+          `  ansible-playbook [-l|--limit] [--syntax-check] [--check --diff] [--tags] [-e] [-f]\n` +
+          `  ansible-vault | ansible-galaxy | ansible-doc | ansible-lint | pb-sim | ans-triage | ansible-runbook`
+        );
+        return;
+      }
+
+      const limMatch = trimmed.match(/(?:-l|--limit)[=\s]+([^\s]+)/);
+      if (limMatch) labState.limit = limMatch[1];
+      if (trimmed.includes("--check")) labState.checkMode = "on";
+      if (trimmed.includes("ansible-vault")) labState.vaultState = "vault-active";
+
+      if (trimmed === "ansible-runbook") {
+        printLine(
+          `<span class="t-ok">Master Ansible SRE Production Runbook:</span>\n` +
+          `  1. Verify config &amp; inventory (ansible --version, ansible-inventory --graph), then run ansible-lint &amp; --syntax-check\n` +
+          `  2. Preview changes via --check --diff; use -l (--limit) and serial for controlled rolling rollouts\n` +
+          `  3. Encrypt secrets via ansible-vault, redact sensitive tasks with no_log: true, and verify endpoints via uri`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("ansible --version")) {
+        printLine(`ansible [core 2.17.6]\n  config file = /etc/ansible/ansible.cfg\n  configured module search path = ['/root/.ansible/plugins/modules', '/usr/share/ansible/plugins/modules']\n  python version = 3.12.3`);
+        return;
+      }
+
+      if (trimmed.startsWith("ansible-inventory")) {
+        printLine(`@all:\n  |--@ungrouped:\n  |--@web:\n  |  |--web-1\n  |  |--web-2\n  |--@db:\n  |  |--db-1`);
+        return;
+      }
+
+      if (trimmed.includes("-m ping") || trimmed === "ping") {
+        printLine(`<span class="t-ok">web-1 | SUCCESS =&gt; {\n    "changed": false,\n    "ping": "pong"\n}</span>`);
+        return;
+      }
+
+      if (trimmed.startsWith("ansible-playbook")) {
+        printLine(
+          `PLAY [Configure infrastructure] **********************************************\n` +
+          `TASK [Gathering Facts] *********************************************************\nok: [web-1]\n` +
+          `TASK [Apply desired state] *****************************************************\n<span class="t-ok">changed: [web-1]</span>\n\n` +
+          `PLAY RECAP *********************************************************************\n` +
+          `<span class="t-ok">web-1                      : ok=2    changed=1    unreachable=0    failed=0</span>`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("ans-triage")) {
+        printLine(`<span class="t-warn">[Ansible SRE Triage: ${esc(trimmed)}]</span>\n  Check SSH/Python reachability, variable precedence (ansible-inventory --list), idempotency, and no_log/vault hygiene.`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (limit=${esc(labState.limit)}, check=${esc(labState.checkMode)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@ansible:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Ansible 64-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master Ansible Lab (All 64 Steps Present — Zero Filler, Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
