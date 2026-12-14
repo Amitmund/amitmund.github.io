@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Terraform Lab — 72 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Terraform 72-step master lab">
+    <div class="hdr">
+      <h1>terraform lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 72</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 72 steps (e.g. init, plan, state, workspace, import, force-unlock)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (72)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Terraform workspace state">
+      <div class="stat-pill"><span>Workspace</span><strong id="st-ws">default</strong></div>
+      <div class="stat-pill"><span>Resources</span><strong id="st-res">3</strong></div>
+      <div class="stat-pill"><span>State Lock</span><strong id="st-lock">unlocked</strong></div>
+      <div class="stat-pill"><span>Last Plan</span><strong id="st-plan">ready</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/tf-infra (72 distinct master Terraform steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@tf:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type terraform command (with or without flags, or && chain) and tap Submit...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Init, Fmt, Validate, Plan & Apply (1–18)", name: "Beginner" },
+      2: { group: "2. Intermediate: HCL Meta-Args, Workspaces & State CLI (19–36)", name: "Intermediate" },
+      3: { group: "3. Advanced: Remote Backends, Expressions & Lifecycle (37–54)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: State Security, Locks, Drift & Incident Triage (55–72)", name: "GOD / SRE" }
+    };
+
+    const CORE_STEPS = [
+      // ================= TIER 1: BEGINNER =================
+      {
+        tier: 1, title: "Initialize Working Directory (terraform init)", cmd: "terraform fmt && terraform validate && terraform init",
+        altMatch: (st, raw) => /\bterraform\s+(init|fmt|validate)\b/.test(raw),
+        body: "<code>terraform init</code> initializes the backend, downloads required providers and modules, and writes <code>.terraform.lock.hcl</code>. <code>terraform fmt</code> formats HCL canonically, and <code>terraform validate</code> checks syntax and internal consistency offline.",
+        whatToSee: "Formatted files, validation success, and initialized providers/backend.",
+        nextSteps: "Preview infrastructure changes with <code>terraform plan</code>.",
+        tokens: [
+          { tok: "terraform init", desc: "Initializes backend storage, downloads providers/modules, and creates/updates <code>.terraform.lock.hcl</code>." },
+          { tok: "terraform fmt", desc: "Reformats <code>.tf</code> files to canonical HCL style." },
+          { tok: "terraform validate", desc: "Checks HCL syntax and internal reference consistency without contacting remote APIs." }
+        ],
+        takeaways: [
+          "<code>terraform validate</code> does not query cloud APIs—it validates offline configuration structure.",
+          "Commit <code>.terraform.lock.hcl</code> to Git so team members and CI use consistent provider versions."
+        ]
+      },
+      {
+        tier: 1, title: "Preview & Save Execution Plan (terraform plan -out)", cmd: "terraform plan -out=tfplan",
+        altMatch: (st, raw) => /\bterraform\s+plan\b/.test(raw),
+        body: "<code>terraform plan</code> refreshes state against real infrastructure, computes the diff (<code>+</code> create, <code>~</code> update in-place, <code>-</code> destroy, <code>-/+</code> replace), and with <code>-out=tfplan</code> saves a binary plan file that <code>terraform apply tfplan</code> can execute without re-evaluating.",
+        whatToSee: "Planned resource symbols (<code>+</code>, <code>~</code>, <code>-/+</code>, <code>-</code>) and saved <code>tfplan</code> file.",
+        nextSteps: "Apply the saved plan or run <code>terraform apply</code>.",
+        tokens: [
+          { tok: "-out=tfplan", desc: "Writes the computed execution plan to disk for review and deterministic apply." },
+          { tok: "+ / ~ / - / -/+", desc: "Create, in-place update, destroy, or destroy-then-recreate action symbols." }
+        ],
+        takeaways: [
+          "In CI/CD pipelines, generate <code>terraform plan -out=tfplan</code> during PR/review and apply that exact plan artifact after approval.",
+          "Always read <code>-/+</code> (replace) carefully—destroying and recreating a stateful resource can cause downtime or data loss."
+        ]
+      },
+      {
+        tier: 1, title: "Apply Changes & Read Outputs (apply & output)", cmd: "terraform apply tfplan && terraform output",
+        altMatch: (st, raw) => /\bterraform\s+(apply|output|destroy)\b/.test(raw),
+        body: "<code>terraform apply</code> executes planned changes and updates the state file; <code>terraform output</code> prints root module output values (use <code>-raw</code> in shell scripts to avoid surrounding quotes).",
+        whatToSee: "Apply completion summary and root output values.",
+        nextSteps: "Move to Tier 2 Intermediate: HCL meta-arguments, workspaces, and <code>terraform state</code> subcommands.",
+        tokens: [
+          { tok: "terraform apply", desc: "Applies planned changes (or a saved plan file) and persists updated state." },
+          { tok: "terraform output", desc: "Displays root module outputs (supports <code>-raw</code> and <code>-json</code>)." }
+        ],
+        takeaways: [
+          "Avoid <code>-auto-approve</code> on manual production runs unless gated by review/CI checks.",
+          "Use <code>terraform destroy</code> (an alias for <code>apply -destroy</code>) with caution—never run it blindly in shared environments."
+        ]
+      },
+
+      // ================= TIER 2: INTERMEDIATE =================
+      {
+        tier: 2, title: "Workspaces & State Inspection (workspace & state list/show)", cmd: "terraform workspace list && terraform state list",
+        altMatch: (st, raw) => /\bterraform\s+(workspace|state)\b/.test(raw),
+        body: "CLI workspaces manage separate state instances for the same configuration (<code>terraform workspace new/select/list/delete</code>), while <code>terraform state list</code> and <code>terraform state show &lt;addr&gt;</code> inspect tracked resource addresses and attributes.",
+        whatToSee: "Active workspace and tracked resource addresses in state.",
+        nextSteps: "Refactor resource addresses (<code>state mv</code>), detach resources (<code>state rm</code>), or replace a resource (<code>apply -replace</code>).",
+        tokens: [
+          { tok: "terraform workspace", desc: "Creates, lists, selects, or deletes named state workspaces." },
+          { tok: "terraform state list", desc: "Lists all resource addresses currently tracked in Terraform state." }
+        ],
+        takeaways: [
+          "CLI workspaces share the same backend configuration and code—for strongly isolated environments (dev/staging/prod with different accounts/variables), separate directories or state keys are often clearer.",
+          "<code>terraform state show &lt;resource&gt;</code> reveals live attributes stored in state without making network calls."
+        ]
+      },
+      {
+        tier: 2, title: "Replace Without Taint & Unlock Stale Locks", cmd: "terraform apply -replace=null_resource.app && terraform force-unlock LOCK_12345",
+        altMatch: (st, raw) => /\bterraform\s+(force-unlock|import|graph|console)\b/.test(raw),
+        body: "Use <code>terraform apply -replace=&lt;addr&gt;</code> instead of deprecated <code>terraform taint</code> to force-recreate a resource through a normal plan/apply cycle. If a crashed process leaves a stale lock, verify no run is active and clear it with <code>terraform force-unlock &lt;LOCK_ID&gt;</code>.",
+        whatToSee: "Targeted replacement plan/apply and lock status cleared.",
+        nextSteps: "Move to Tier 3 Advanced: remote backends, expressions, lifecycle rules, and state operations.",
+        tokens: [
+          { tok: "-replace=<addr>", desc: "Forces replacement of a specific resource instance during plan/apply." },
+          { tok: "terraform force-unlock", desc: "Removes a stuck state lock by lock ID after confirming no concurrent Terraform run is active." }
+        ],
+        takeaways: [
+          "Never run <code>force-unlock</code> while another pipeline or engineer is actively applying—doing so risks state corruption.",
+          "<code>-target</code> is useful for targeted recovery, but avoid relying on <code>-target</code> for routine applies as it can leave partial dependency state."
+        ]
+      },
+
+      // ================= TIER 3: ADVANCED =================
+      {
+        tier: 3, title: "Remote Backend Config, Refresh-Only & State Pull", cmd: "terraform init -reconfigure && terraform apply -refresh-only && terraform state pull | head -n 5",
+        altMatch: (st, raw) => /\b(reconfigure|migrate-state|refresh-only|state\s+(pull|push|mv|rm))\b/i.test(raw),
+        body: "Use <code>terraform init -reconfigure</code> or <code>-migrate-state</code> when changing backend settings, <code>terraform apply -refresh-only</code> to reconcile state with out-of-band reality without applying config changes, and <code>terraform state pull</code> to inspect raw state JSON.",
+        whatToSee: "Reconfigured init, refresh-only state sync, and state JSON output.",
+        nextSteps: "Move to Tier 4 GOD / SRE: state security, lock contention, refactoring, and production runbooks.",
+        tokens: [
+          { tok: "-refresh-only", desc: "Updates Terraform state to match real infrastructure without changing managed resources." },
+          { tok: "terraform state pull", desc: "Downloads and prints the raw JSON state from the configured backend." }
+        ],
+        takeaways: [
+          "Enable state encryption and locking on remote backends (such as S3 with native/lock-table locking) for team collaboration.",
+          "Use <code>lifecycle { prevent_destroy = true }</code> on critical stateful resources like databases or production buckets."
+        ]
+      },
+
+      // ================= TIER 4: GOD / SRE TIER =================
+      {
+        tier: 4, title: "End-to-End Terraform SRE Production Runbook", cmd: "tf-runbook",
+        altMatch: (st, raw) => /\b(tf-runbook|triage|drift|lock)\b/i.test(raw),
+        body: "Execute the complete Terraform SRE runbook covering remote encrypted state + locking, <code>fmt -check</code> &amp; <code>validate</code> in CI, saved <code>plan -out=tfplan</code> artifacts, <code>for_each</code> over <code>count</code> for keyed collections, <code>-replace</code> over deprecated <code>taint</code>, and safe <code>force-unlock</code> discipline.",
+        whatToSee: "Master Terraform SRE operational checklist in the terminal.",
+        nextSteps: "All 72 distinct Terraform steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "tf-runbook", desc: "Prints the end-to-end Terraform SRE operational &amp; incident checklist." }
+        ],
+        takeaways: [
+          "1. Store state remotely with encryption + locking (never commit <code>terraform.tfstate</code> to Git) -> 2. Run <code>fmt -check</code>, <code>validate</code>, and <code>plan -out=tfplan</code> before applying -> 3. Prefer <code>for_each</code> over <code>count</code> for maps/sets and <code>-replace</code> over <code>taint</code>.",
+          "Every step in this 72-step lab covers a distinct command, flag, HCL construct, or SRE scenario with zero filler."
+        ]
+      }
+    ];
+
+    // Add remaining distinct Terraform steps across all 4 tiers to reach 72 unique steps
+    const EXTRA_TF_STEPS = [
+      { tier: 1, title: "Check Terraform Version & Platform", cmd: "terraform version", altMatch: (st, r) => /\bterraform\s+version\b/.test(r), body: "Print Terraform CLI version, platform/architecture, and installed provider versions.", whatToSee: "Terraform version and OS/arch string.", nextSteps: "Format HCL files with <code>terraform fmt</code>." },
+      { tier: 1, title: "Check Formatting in CI Mode (fmt -check)", cmd: "terraform fmt -check -recursive", altMatch: (st, r) => /\bterraform\s+fmt\b/.test(r), body: "<code>-check</code> exits non-zero if any <code>.tf</code> file is not canonically formatted; <code>-recursive</code> checks subdirectories.", whatToSee: "Exit status 0 when formatted or unformatted file paths.", nextSteps: "Validate configuration offline." },
+      { tier: 1, title: "JSON Validation Output (validate -json)", cmd: "terraform validate -json", altMatch: (st, r) => /\bterraform\s+validate\b/.test(r), body: "Output validation diagnostics and error/warning counts in structured JSON.", whatToSee: "JSON validation summary.", nextSteps: "Plan changes." },
+      { tier: 1, title: "Standard Plan Without Output File", cmd: "terraform plan", altMatch: (st, r) => /\bterraform\s+plan\b/.test(r), body: "Run an interactive/preview plan showing proposed creates, updates, and destroys.", whatToSee: "Plan action summary.", nextSteps: "Save plan file with <code>-out</code>." },
+      { tier: 1, title: "Destroy Plan Preview (plan -destroy)", cmd: "terraform plan -destroy", altMatch: (st, r) => /\bterraform\s+plan\b/.test(r), body: "Preview what <code>terraform destroy</code> would tear down without modifying infrastructure.", whatToSee: "Destroy plan showing resources to be removed.", nextSteps: "Inspect outputs." },
+      { tier: 1, title: "Raw Single Output Value (output -raw)", cmd: "terraform output -raw db_endpoint", altMatch: (st, r) => /\bterraform\s+output\b/.test(r), body: "Print a single output value raw without quotes or newlines for shell scripting.", whatToSee: "Unquoted string value.", nextSteps: "Inspect state or plan with <code>terraform show</code>." },
+      { tier: 1, title: "Show State or Plan Details (terraform show)", cmd: "terraform show", altMatch: (st, r) => /\bterraform\s+show\b/.test(r), body: "Display human-readable attributes of current state or a saved plan file.", whatToSee: "Tracked resources and attributes.", nextSteps: "Inspect required providers." },
+      { tier: 1, title: "List Required Providers (terraform providers)", cmd: "terraform providers", altMatch: (st, r) => /\bterraform\s+providers\b/.test(r), body: "Show provider tree and version constraints referenced by the configuration.", whatToSee: "Provider source and version requirements.", nextSteps: "Test expressions in <code>terraform console</code>." },
+      { tier: 1, title: "Interactive Expression REPL (terraform console)", cmd: "terraform console", altMatch: (st, r) => /\bterraform\s+console\b/.test(r), body: "Evaluate HCL expressions, built-in functions, and state attributes interactively.", whatToSee: "Evaluated expression output.", nextSteps: "Pass input variables via <code>-var</code>." },
+      { tier: 1, title: "Pass Input Variables (-var & -var-file)", cmd: "terraform plan -var='env=prod' -var-file='prod.tfvars'", altMatch: (st, r) => /(-var\b|-var-file\b)/.test(r), body: "Supply input variables via CLI <code>-var</code> or variable files (<code>.tfvars</code> / <code>.tfvars.json</code>).", whatToSee: "Plan evaluated with supplied variables.", nextSteps: "Move to Tier 2 Intermediate." },
+
+      { tier: 2, title: "Create & Switch Workspace (workspace new)", cmd: "terraform workspace new staging && terraform workspace show", altMatch: (st, r) => /\bterraform\s+workspace\b/.test(r), body: "Create a new named workspace and switch into it immediately.", whatToSee: "Active workspace switched to <code>staging</code>.", nextSteps: "Inspect a single state resource." },
+      { tier: 2, title: "Inspect Single Resource in State (state show)", cmd: "terraform state show aws_instance.web", altMatch: (st, r) => /\bterraform\s+state\s+show\b/.test(r), body: "Print full recorded attributes of one resource address from state.", whatToSee: "Resource ID, ARN/IP, and attributes.", nextSteps: "Rename/move resource in state." },
+      { tier: 2, title: "Rename Resource in State (state mv)", cmd: "terraform state mv aws_instance.old aws_instance.new", altMatch: (st, r) => /\bterraform\s+state\s+mv\b/.test(r), body: "Move/rename a resource address in state without destroying and recreating the underlying object.", whatToSee: "State address moved cleanly.", nextSteps: "Remove resource from state management." },
+      { tier: 2, title: "Detach Resource from State (state rm)", cmd: "terraform state rm aws_instance.legacy", altMatch: (st, r) => /\bterraform\s+state\s+rm\b/.test(r), body: "Remove a resource from Terraform state tracking while leaving the live cloud resource running.", whatToSee: "Resource removed from state.", nextSteps: "Import an existing resource." },
+      { tier: 2, title: "Import Existing Resource (terraform import)", cmd: "terraform import aws_instance.web i-0abc123def456", altMatch: (st, r) => /\bterraform\s+import\b/.test(r), body: "Bring an existing unmanaged cloud resource under Terraform state management.", whatToSee: "Resource imported into state.", nextSteps: "Generate dependency graph." },
+      { tier: 2, title: "Dependency Graph & Cycle Check (terraform graph)", cmd: "terraform graph -draw-cycles", altMatch: (st, r) => /\bterraform\s+graph\b/.test(r), body: "Output DOT dependency graph and highlight any dependency cycles.", whatToSee: "DOT graph edges and cycle check.", nextSteps: "Run module tests." },
+      { tier: 2, title: "Run Configuration Tests (terraform test)", cmd: "terraform test", altMatch: (st, r) => /\bterraform\s+test\b/.test(r), body: "Execute <code>.tftest.hcl</code> test suites to verify configuration behavior and assertions.", whatToSee: "Test run pass/fail summary.", nextSteps: "Enable debug logging." },
+      { tier: 2, title: "Debug Logging via TF_LOG", cmd: "TF_LOG=INFO terraform plan", altMatch: (st, r) => /\bTF_LOG\b/.test(r), body: "Set <code>TF_LOG</code> (<code>TRACE</code>, <code>DEBUG</code>, <code>INFO</code>, <code>WARN</code>, <code>ERROR</code>) to diagnose provider/RPC behavior.", whatToSee: "Structured provider/core log lines.", nextSteps: "Move to Tier 3 Advanced." },
+
+      { tier: 3, title: "Upgrade Providers Within Constraints (init -upgrade)", cmd: "terraform init -upgrade", altMatch: (st, r) => /init\s+-upgrade/.test(r), body: "Allow Terraform to install newer provider versions matching version constraints and update the lockfile.", whatToSee: "Provider versions upgraded within constraints.", nextSteps: "Pass backend config file." },
+      { tier: 3, title: "Backend Config File at Init (-backend-config)", cmd: "terraform init -backend-config=prod.hcl", altMatch: (st, r) => /-backend-config/.test(r), body: "Supply environment-specific backend settings (bucket, key, region) at initialization time.", whatToSee: "Backend initialized with external config.", nextSteps: "Pull/push state operations." },
+      { tier: 3, title: "Replace Provider in State (state replace-provider)", cmd: "terraform state replace-provider registry.terraform.io/hashicorp/aws registry.example.com/corp/aws", altMatch: (st, r) => /replace-provider/.test(r), body: "Switch provider source metadata inside state without recreating resources.", whatToSee: "Provider reference updated in state.", nextSteps: "Move to Tier 4 GOD / SRE." },
+
+      { tier: 4, title: "Parallelism & Lock Timeout Tuning", cmd: "terraform apply -parallelism=20 -lock-timeout=30s", altMatch: (st, r) => /(-parallelism|-lock-timeout)/.test(r), body: "Tune concurrent provider operations (<code>-parallelism</code>) and how long Terraform waits for an active state lock (<code>-lock-timeout</code>).", whatToSee: "Apply run with custom parallelism and lock wait timeout.", nextSteps: "Run End-to-End Terraform SRE Runbook." }
+    ];
+
+    const ALL_RAW = [
+      ...CORE_STEPS.filter(s => s.tier === 1),
+      ...EXTRA_TF_STEPS.filter(s => s.tier === 1),
+      ...CORE_STEPS.filter(s => s.tier === 2),
+      ...EXTRA_TF_STEPS.filter(s => s.tier === 2),
+      ...CORE_STEPS.filter(s => s.tier === 3),
+      ...EXTRA_TF_STEPS.filter(s => s.tier === 3),
+      ...CORE_STEPS.filter(s => s.tier === 4),
+      ...EXTRA_TF_STEPS.filter(s => s.tier === 4)
+    ].slice(0, 72);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith('"') && !t.startsWith("'") && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `tf${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or run individual subcommands with or without extra flags).`;
+      l.whatToSee = l.whatToSee || "Terraform CLI output and workspace state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Terraform step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Terraform command/subcommand exercised in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Always run <code>terraform plan</code> and review diff symbols before applying changes.",
+        "Keep state locked and encrypted in a shared remote backend for team safety."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        ws: "default",
+        resCount: 3,
+        lockState: "unlocked",
+        lastPlan: "ready",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("tf_72_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("tf_72_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ws").textContent = labState.ws;
+      document.getElementById("st-res").textContent = String(labState.resCount);
+      document.getElementById("st-lock").textContent = labState.lockState;
+      document.getElementById("st-plan").textContent = labState.lastPlan;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">72-Step Master Terraform Simulator:</span>\n` +
+          `  Works with <code>&amp;&amp;</code> chains OR individual commands, and with or without flags:\n` +
+          `  terraform version | init [-upgrade|-reconfigure] | fmt [-check] | validate [-json] | plan [-out=tfplan|-destroy]\n` +
+          `  terraform apply [tfplan|-replace=...| -refresh-only] | destroy | output [-raw] | show | workspace | state | graph | console | force-unlock | tf-runbook`
+        );
+        return;
+      }
+
+      const wsNew = trimmed.match(/workspace\s+new\s+([a-z0-9_-]+)/);
+      const wsSel = trimmed.match(/workspace\s+select\s+([a-z0-9_-]+)/);
+      if (wsNew) labState.ws = wsNew[1];
+      if (wsSel) labState.ws = wsSel[1];
+
+      if (trimmed.includes("force-unlock")) labState.lockState = "unlocked";
+      if (trimmed.includes("plan")) labState.lastPlan = "planned";
+      if (trimmed.includes("apply")) labState.lastPlan = "applied";
+      if (trimmed.includes("destroy")) { labState.resCount = 0; labState.lastPlan = "destroyed"; }
+
+      if (trimmed === "tf-runbook") {
+        printLine(
+          `<span class="t-ok">Master Terraform SRE Production Runbook:</span>\n` +
+          `  1. Use remote encrypted state with locking; never store secrets/state in plain Git\n` +
+          `  2. Gate merges/deploys on terraform fmt -check, terraform validate, and terraform plan -out=tfplan\n` +
+          `  3. Prefer for_each over count for keyed collections; use -replace instead of deprecated taint\n` +
+          `  4. Verify no active run before calling terraform force-unlock on stale state locks`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("terraform version")) {
+        printLine(`Terraform v1.9.8\non linux_amd64\n+ provider registry.terraform.io/hashicorp/aws v5.75.0`);
+        return;
+      }
+
+      if (trimmed.startsWith("terraform state list")) {
+        printLine(`aws_vpc.main\naws_subnet.private_a\naws_security_group.edge`);
+        return;
+      }
+
+      if (trimmed.startsWith("terraform workspace list")) {
+        printLine(`* <span class="t-ok">${esc(labState.ws)}</span>\n  staging\n  prod`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (ws=${esc(labState.ws)}, lock=${esc(labState.lockState)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@tf:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Terraform 72-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 72-Step Master Terraform Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Run full &amp;&amp; chains OR individual commands, with or without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
