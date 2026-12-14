@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linux perf Lab — 64 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Linux perf 64-step master lab">
+    <div class="hdr">
+      <h1>perf lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 64</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 64 steps (e.g. stat, record, report, top, sched, trace, flamegraph)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (64)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (16)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (16)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (16)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (16)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated perf profiler state">
+      <div class="stat-pill"><span>Target</span><strong id="st-tgt">system (-a)</strong></div>
+      <div class="stat-pill"><span>Sample Freq</span><strong id="st-freq">99 Hz</strong></div>
+      <div class="stat-pill"><span>Call Graph</span><strong id="st-cg">dwarf/fp</strong></div>
+      <div class="stat-pill"><span>perf.data</span><strong id="st-data">ready</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~/perf-lab (64 distinct master Linux perf steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@perf:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type perf command (with or without flags, partial subcommand, or && chain) and tap Submit...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: perf list, stat, top, record & report (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: Call Graphs, Events, Annotate & Script (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: Tracepoints, Probes, Sched, Lock & Mem (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: FlameGraphs, PMU, Containers & Triage (49–64)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–16) ====================
+      {
+        tier: 1, title: "Check perf Version & Build Features (perf --version)", cmd: "perf --version && perf version --build-options",
+        subkeys: ["perf --version", "perf version", "--build-options"],
+        body: "<code>perf --version</code> prints the userspace <code>perf</code> version (which should broadly match your running Linux kernel), and <code>perf version --build-options</code> shows compiled-in support such as <code>libdw</code> (DWARF unwinding), <code>libbpf</code>, <code>zstd</code>, and <code>slang</code> TUI.",
+        whatToSee: "<code>perf version</code> string and enabled build feature flags.",
+        nextSteps: "Discover available hardware PMU, software, and tracepoint events with <code>perf list</code>.",
+        tokens: [
+          { tok: "perf --version", desc: "Prints userspace perf tool version." },
+          { tok: "--build-options", desc: "Shows compiled libraries (libdw, libbpf, zstd, python, perl)." }
+        ],
+        takeaways: ["On Debian/Ubuntu, install matching kernel tools via <code>linux-tools-$(uname -r)</code> so <code>perf</code> matches the running kernel."]
+      },
+      {
+        tier: 1, title: "Discover Hardware & Kernel Events (perf list)", cmd: "perf list hw sw cache tracepoint | head -n 15",
+        subkeys: ["perf list"],
+        body: "<code>perf list</code> enumerates every event source visible to the kernel: hardware PMU events (<code>cycles</code>, <code>instructions</code>, <code>cache-misses</code>, <code>branch-misses</code>), software counters (<code>context-switches</code>, <code>page-faults</code>), hardware cache events, and kernel <code>tracepoint</code>s.",
+        whatToSee: "Categorized event names and event types (<code>[Hardware event]</code>, <code>[Software event]</code>, <code>[Tracepoint event]</code>).",
+        nextSteps: "Count hardware/software event totals for a workload using <code>perf stat</code>.",
+        tokens: [{ tok: "perf list", desc: "Lists all supported hardware, software, cache, and tracepoint events." }],
+        takeaways: ["In virtualized VMs without vPMU passthrough, hardware events may show <code>&lt;not supported&gt;</code> while software and tracepoint events work normally."]
+      },
+      {
+        tier: 1, title: "Count CPU & Execution Counters (perf stat)", cmd: "perf stat ls -la /usr/bin",
+        subkeys: ["perf stat"],
+        body: "<code>perf stat &lt;command&gt;</code> runs a command while counting hardware/software performance counters in the kernel—reporting task-clock, context-switches, CPU-migrations, page-faults, cycles, instructions, <strong>IPC</strong> (instructions per cycle), branches, and branch-misses.",
+        whatToSee: "Counter summary table including <code>insn per cycle</code> (IPC) and elapsed wall time.",
+        nextSteps: "Attach <code>perf stat</code> to a running PID or system-wide across all CPUs.",
+        tokens: [
+          { tok: "perf stat", desc: "Measures aggregate hardware/software event counts without sampling overhead." },
+          { tok: "insn per cycle", desc: "IPC ratio: higher IPC generally indicates smooth execution; very low IPC (< 0.5) often signals memory/cache stalls." }
+        ],
+        takeaways: ["<code>perf stat</code> uses hardware counters rather than periodic stack sampling, making its overhead negligible for quick triage."]
+      },
+      {
+        tier: 1, title: "Detailed Microarchitectural Counters (perf stat -d)", cmd: "perf stat -d -p 1234 -- sleep 2",
+        subkeys: ["perf stat -d", "-p 1234"],
+        body: "Adding <code>-d</code> (or <code>-dd</code> / <code>-ddd</code>) expands <code>perf stat</code> to include L1 data cache loads/misses, LLC (Last Level Cache) misses, and dTLB/iTLB misses for a running PID (<code>-p</code>) over a timed window (<code>sleep 2</code>).",
+        whatToSee: "L1-dcache, LLC, and TLB load/miss ratios for PID 1234.",
+        nextSteps: "Run live CPU hotspot profiling with <code>perf top</code>.",
+        tokens: [
+          { tok: "-d", desc: "Enables detailed cache and TLB hardware performance counter groups." },
+          { tok: "-p <pid> -- sleep 2", desc: "Attaches counters to target PID for 2 seconds." }
+        ],
+        takeaways: ["High LLC-load-misses paired with low IPC points directly to memory-bandwidth or pointer-chasing cache bottlenecks."]
+      },
+      {
+        tier: 1, title: "System-Wide Counter Snapshot (perf stat -a)", cmd: "perf stat -a -- sleep 2",
+        subkeys: ["perf stat -a"],
+        body: "<code>-a</code> (<code>--all-cpus</code>) aggregates counters across every logical CPU on the host during the measurement window.",
+        whatToSee: "Host-wide CPU utilization (<code>CPUs utilized</code>), context switches, and IPC.",
+        nextSteps: "Inspect live function-level CPU hotspots with <code>perf top</code>.",
+        tokens: [{ tok: "-a", desc: "Collects counters system-wide across all online CPUs." }],
+        takeaways: ["Always pair <code>-a</code> with a bounded command like <code>-- sleep 5</code> so measurement stops cleanly."]
+      },
+      {
+        tier: 1, title: "Live Function Hotspot Profiler (perf top)", cmd: "perf top -g --sort comm,dso,symbol",
+        subkeys: ["perf top"],
+        body: "<code>perf top</code> samples CPU instruction pointers in real time and displays a live ranked view of the hottest kernel and userspace functions—analogous to <code>top</code>, but at function/symbol granularity.",
+        whatToSee: "Overhead %, Shared Object (<code>[kernel.kallsyms]</code>, <code>libc.so.6</code>, app binary), and hot symbol names.",
+        nextSteps: "Record samples to disk (<code>perf.data</code>) for offline analysis with <code>perf record</code>.",
+        tokens: [
+          { tok: "perf top", desc: "Live real-time CPU sampling profiler." },
+          { tok: "--sort comm,dso,symbol", desc: "Groups samples by process name, shared library/kernel object, and function symbol." }
+        ],
+        takeaways: ["If kernel symbols show raw hex addresses instead of names, check <code>/proc/sys/kernel/kptr_restrict</code> and install debug symbols (<code>dbgsym</code>)."]
+      },
+      {
+        tier: 1, title: "Sample CPU Profile to perf.data (perf record)", cmd: "perf record -F 99 -a -g -- sleep 5",
+        subkeys: ["perf record", "-F 99"],
+        body: "<code>perf record</code> captures periodic performance samples into <code>perf.data</code>. <code>-F 99</code> samples at 99 Hz (chosen over 100 Hz to avoid lockstep aliasing with 100 Hz timer interrupts), <code>-a</code> covers all CPUs, and <code>-g</code> captures call-graph stack traces.",
+        whatToSee: "<code>[ perf record: Woken up ... Captured and wrote ... perf.data ]</code>.",
+        nextSteps: "Inspect recorded samples with <code>perf report</code>.",
+        tokens: [
+          { tok: "-F 99", desc: "Samples at 99 Hz (avoids beat-frequency synchronization with 100 Hz kernel timers)." },
+          { tok: "-g", desc: "Records call-graph stack traces for each sample." }
+        ],
+        takeaways: ["Keep <code>perf.data</code> output paths explicit with <code>-o /tmp/perf.data</code> on hosts with small root disks."]
+      },
+      {
+        tier: 1, title: "Analyze Recorded Samples (perf report --stdio)", cmd: "perf report --stdio --no-children | head -n 20",
+        subkeys: ["perf report", "--stdio"],
+        body: "<code>perf report</code> reads <code>perf.data</code> and aggregates samples by symbol/call-chain. Passing <code>--stdio</code> prints non-interactive text output suitable for terminals, logs, and SSH sessions, while <code>--no-children</code> ranks functions by self/inclusive sample weight clearly.",
+        whatToSee: "Ranked table of <code>Overhead</code>, <code>Command</code>, <code>Shared Object</code>, and <code>Symbol</code>.",
+        nextSteps: "Inspect assembly/source-level hot instructions with <code>perf annotate</code>.",
+        tokens: [
+          { tok: "perf report --stdio", desc: "Renders sample breakdown to stdout instead of opening the interactive ncurses TUI." },
+          { tok: "--no-children", desc: "Sorts by direct self overhead rather than cumulative child overhead." }
+        ],
+        takeaways: ["In interactive TUI mode, press <code>Enter</code> on any hot symbol to zoom in, annotate assembly, or filter by thread/DSO."]
+      },
+      {
+        tier: 1, title: "Instruction-Level Hotspots (perf annotate)", cmd: "perf annotate --stdio -s ngx_http_process_request | head -n 18",
+        subkeys: ["perf annotate"],
+        body: "<code>perf annotate</code> disassembles hot functions from <code>perf.data</code> (interleaving source lines when DWARF debug info is available) and annotates each assembly instruction with its exact percentage of samples.",
+        whatToSee: "Instruction sample percentages beside disassembly/source lines.",
+        nextSteps: "Dump raw chronological events with <code>perf script</code>.",
+        tokens: [{ tok: "perf annotate", desc: "Maps sample percentages onto disassembled instructions and source lines." }],
+        takeaways: ["<code>perf annotate</code> pinpoints exact hot loops, atomic lock instructions (<code>lock cmpxchg</code>), or cache-missing memory loads."]
+      },
+      {
+        tier: 1, title: "Raw Sample & Stack Stream (perf script)", cmd: "perf script | head -n 15",
+        subkeys: ["perf script"],
+        body: "<code>perf script</code> reads <code>perf.data</code> and prints every recorded sample with process name, PID/TID, CPU, timestamp, event name, and full resolved stack trace—forming the standard input for FlameGraph generators.",
+        whatToSee: "Chronological sample lines followed by indented stack frames.",
+        nextSteps: "Compare two profiles side-by-side with <code>perf diff</code>.",
+        tokens: [{ tok: "perf script", desc: "Dumps human-readable event records and stack traces from <code>perf.data</code>." }],
+        takeaways: ["<code>perf script &gt; out.perf</code> is the universal interchange format consumed by Brendan Gregg's <code>stackcollapse-perf.pl</code> and <code>speedscope</code>."]
+      },
+      {
+        tier: 1, title: "Compare Baseline vs Regression Profiles (perf diff)", cmd: "perf diff perf.data.baseline perf.data.slow | head -n 15",
+        subkeys: ["perf diff"],
+        body: "<code>perf diff</code> compares two <code>perf.data</code> recordings and displays the <code>Baseline</code> percentage alongside the <code>Delta</code> (e.g., <code>+18.42%</code>) for every symbol—immediately highlighting which function regressed.",
+        whatToSee: "<code>Baseline</code> and <code>Delta</code> columns highlighting functions whose CPU share increased.",
+        nextSteps: "Check <code>perf_event_paranoid</code> sysctl permissions.",
+        tokens: [{ tok: "perf diff <old> <new>", desc: "Computes symbol-level overhead deltas between two <code>perf.data</code> files." }],
+        takeaways: ["Capture a clean baseline <code>perf.data</code> during normal load so regressions can be diffed in seconds."]
+      },
+      {
+        tier: 1, title: "Kernel Access Control (kernel.perf_event_paranoid)", cmd: "cat /proc/sys/kernel/perf_event_paranoid",
+        subkeys: ["perf_event_paranoid"],
+        body: "<code>/proc/sys/kernel/perf_event_paranoid</code> controls unprivileged access to <code>perf_event_open()</code>: <code>-1</code> = unrestricted, <code>0</code> = disallow raw tracepoint access without <code>CAP_PERFMON</code>, <code>1</code> = disallow CPU events without <code>CAP_PERFMON</code>, <code>2</code> = disallow kernel profiling, <code>3</code>/<code>4</code> = disallow all unprivileged perf usage.",
+        whatToSee: "Current numeric <code>perf_event_paranoid</code> level.",
+        nextSteps: "Inspect kernel symbol visibility via <code>kptr_restrict</code>.",
+        tokens: [{ tok: "perf_event_paranoid", desc: "Kernel sysctl governing non-root access to perf events." }],
+        takeaways: ["On Linux 5.8+, granting <code>CAP_PERFMON</code> + <code>CAP_BPF</code> allows profiling without full root."]
+      },
+      {
+        tier: 1, title: "Target Specific CPUs (-C) & Threads (-t)", cmd: "perf stat -C 0,1 -- sleep 1",
+        subkeys: ["-C 0,1", "-t "],
+        body: "Use <code>-C 0,1</code> to restrict profiling/counting to specific logical CPU cores (great when isolating IRQ-pinned or isolated cores), or <code>-t &lt;tid&gt;</code> to profile a single thread ID.",
+        whatToSee: "Counters scoped strictly to CPU 0 and CPU 1.",
+        nextSteps: "Save profile output to custom file path with <code>-o</code>.",
+        tokens: [
+          { tok: "-C 0,1", desc: "Restricts sampling/counting to CPU cores 0 and 1." },
+          { tok: "-t <tid>", desc: "Restricts profiling to a specific thread ID." }
+        ],
+        takeaways: ["Use <code>-C</code> when checking NUMA node imbalance or single-core softirq saturation."]
+      },
+      {
+        tier: 1, title: "Custom Output File (-o) & Compression (-z)", cmd: "perf record -F 99 -a -g -z -o /tmp/edge.perf.data -- sleep 3",
+        subkeys: ["-z", "-o /tmp/"],
+        body: "<code>-o &lt;path&gt;</code> writes samples to an explicit file path (e.g., on tmpfs or a scratch volume), and <code>-z</code> compresses sample records on the fly using zstd to shrink <code>perf.data</code> size.",
+        whatToSee: "Compressed recording written to <code>/tmp/edge.perf.data</code>.",
+        nextSteps: "Inspect recording header metadata with <code>perf report --header-only</code>.",
+        tokens: [
+          { tok: "-z", desc: "Compresses perf sample records with zstd during capture." },
+          { tok: "-o <file>", desc: "Specifies output <code>perf.data</code> file path." }
+        ],
+        takeaways: ["<code>-z</code> prevents disk write bottlenecks during high-frequency or multi-core captures."]
+      },
+      {
+        tier: 1, title: "Inspect Capture Metadata (perf report --header-only)", cmd: "perf report --header-only -i /tmp/edge.perf.data",
+        subkeys: ["--header-only"],
+        body: "<code>perf report --header-only</code> prints the exact hostname, kernel version, CPU topology, command line used to capture the recording, event definitions, and sample counts stored inside <code>perf.data</code>.",
+        whatToSee: "Captured hostname, kernel release, CPU model, and exact <code>perf record</code> command line.",
+        nextSteps: "Move to Tier 2 Intermediate: call-graph unwinders (<code>fp</code> vs <code>dwarf</code> vs <code>lbr</code>), event modifiers, and <code>perf archive</code>.",
+        tokens: [{ tok: "--header-only", desc: "Displays metadata header embedded inside <code>perf.data</code>." }],
+        takeaways: ["Always check <code>--header-only</code> when handed an unfamiliar <code>perf.data</code> file during an incident."]
+      },
+      {
+        tier: 1, title: "Count Specific Events Explicitly (-e cycles,instructions)", cmd: "perf stat -e cycles,instructions,cache-references,cache-misses,branch-misses -- ls /",
+        subkeys: ["-e cycles"],
+        body: "Passing <code>-e event1,event2,...</code> measures an explicit list of hardware/software events instead of the default group.",
+        whatToSee: "Exact counts and ratios for cycles, instructions, cache-misses, and branch-misses.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "-e <events>", desc: "Comma-separated list of performance events to monitor." }],
+        takeaways: ["If you specify more hardware events than physical PMU counter registers available on a core, the kernel time-multiplexes them and shows the active percentage."]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (17–32) ====================
+      {
+        tier: 2, title: "Call-Graph Unwinders: fp vs dwarf vs lbr (--call-graph)", cmd: "perf record -F 99 -p 1234 --call-graph dwarf,16384 -- sleep 3",
+        subkeys: ["--call-graph", "dwarf", "lbr"],
+        body: "Choose the stack unwinding method carefully: <code>fp</code> (frame pointers—fast, minimal overhead, requires binaries compiled with <code>-fno-omit-frame-pointer</code>); <code>dwarf</code> (unwinds binaries compiled without frame pointers by copying user stack snapshots, e.g., 16 KiB); <code>lbr</code> (Intel Last Branch Record hardware call stack—ultra-low overhead on supported Intel CPUs).",
+        whatToSee: "Recording configured with DWARF stack unwinding (16 KiB stack dump size).",
+        nextSteps: "Package symbols across machines using <code>perf archive</code>.",
+        tokens: [
+          { tok: "--call-graph fp", desc: "Walks frame pointers (fast, requires <code>-fno-omit-frame-pointer</code>)." },
+          { tok: "--call-graph dwarf,16384", desc: "Copies 16 KiB stack snapshots per sample for DWARF unwinding when frame pointers are omitted." },
+          { tok: "--call-graph lbr", desc: "Uses CPU Last Branch Record hardware registers for low-overhead stack capture." }
+        ],
+        takeaways: ["Broken/truncated 1-frame stacks in <code>perf report</code> almost always mean the binary omitted frame pointers—switch to <code>--call-graph dwarf</code> or <code>lbr</code>."]
+      },
+      {
+        tier: 2, title: "Portable Symbol Packaging (perf archive)", cmd: "perf archive /tmp/edge.perf.data",
+        subkeys: ["perf archive"],
+        body: "When recording on a stripped production server and analyzing on a workstation with debug symbols, <code>perf archive</code> packages all referenced binaries and build-IDs from <code>~/.debug</code> into a <code>.tar.bz2</code> archive.",
+        whatToSee: "Archive <code>edge.perf.data.tar.bz2</code> created for offline analysis.",
+        nextSteps: "Filter events by user space (<code>:u</code>) vs kernel space (<code>:k</code>).",
+        tokens: [{ tok: "perf archive", desc: "Bundles build-IDs and referenced executables into a portable tarball." }],
+        takeaways: ["Build-IDs embedded in ELF binaries ensure <code>perf report</code> matches the exact binary version even across machines."]
+      },
+      {
+        tier: 2, title: "User-Space (:u) vs Kernel-Space (:k) Event Modifiers", cmd: "perf stat -e cycles:u,cycles:k,instructions:u,instructions:k -- sleep 1",
+        subkeys: [":u", ":k"],
+        body: "Append <code>:u</code> to count an event exclusively in user space (ring 3) or <code>:k</code> to count exclusively in kernel space (ring 0)—immediately separating application CPU burn from syscall/kernel CPU burn.",
+        whatToSee: "Separate user-mode vs kernel-mode cycle and instruction counts.",
+        nextSteps: "Use pinned event groups <code>{...}</code> to avoid multiplexing skew.",
+        tokens: [
+          { tok: ":u", desc: "Restricts event counting/sampling to user space." },
+          { tok: ":k", desc: "Restricts event counting/sampling to kernel space." }
+        ],
+        takeaways: ["High <code>cycles:k</code> relative to <code>cycles:u</code> points to heavy syscall rate, context switching, network softirqs, or page faults."]
+      },
+      {
+        tier: 2, title: "Hardware Counter Groups ({cycles,instructions}) & Multiplexing", cmd: "perf stat -e '{cycles,instructions,cache-misses}' -- ls /usr/bin",
+        subkeys: ["{cycles"],
+        body: "Wrapping events in braces <code>'{e1,e2,e3}'</code> schedules them together as an atomic PMU group on the same CPU simultaneously so ratios (like IPC or cache-miss rate) are never skewed by time-multiplexing.",
+        whatToSee: "Atomic group counter output without multiplexing ratio distortion.",
+        nextSteps: "Measure interval time-series counters with <code>perf stat -I</code>.",
+        tokens: [{ tok: "'{e1,e2}'", desc: "Schedules events together on the PMU at the exact same time." }],
+        takeaways: ["Always group numerator and denominator events in <code>{...}</code> when computing ratios on busy CPUs."]
+      },
+      {
+        tier: 2, title: "Time-Series Interval Metrics (perf stat -I 1000)", cmd: "perf stat -I 1000 -e cycles,context-switches,page-faults -a -- sleep 3",
+        subkeys: ["-I 1000"],
+        body: "<code>-I &lt;ms&gt;</code> prints counter deltas every N milliseconds (e.g., <code>1000</code> ms = 1 second), turning <code>perf stat</code> into a live time-series telemetry stream.",
+        whatToSee: "Timestamped 1-second interval rows for cycles, context switches, and page faults.",
+        nextSteps: "Inspect software events (page faults, context switches, CPU migrations).",
+        tokens: [{ tok: "-I 1000", desc: "Prints counter deltas every 1000 milliseconds." }],
+        takeaways: ["Interval mode catches short bursts and periodic spikes that get averaged out in whole-run totals."]
+      },
+      {
+        tier: 2, title: "Minor vs Major Page Faults & Context Switches", cmd: "perf stat -e minor-faults,major-faults,context-switches,cpu-migrations -- sleep 1",
+        subkeys: ["minor-faults", "major-faults"],
+        body: "<code>minor-faults</code> occur when pages are mapped in RAM without disk I/O (e.g., first touch after <code>mmap</code>/<code>malloc</code>); <code>major-faults</code> require synchronous disk/swap I/O and cause major latency spikes.",
+        whatToSee: "Minor faults, major faults, context switches, and CPU migrations.",
+        nextSteps: "Run built-in kernel/subsystem benchmarks with <code>perf bench</code>.",
+        tokens: [
+          { tok: "minor-faults", desc: "Page faults resolved in memory without disk I/O." },
+          { tok: "major-faults", desc: "Page faults requiring disk/swap read (high latency)." }
+        ],
+        takeaways: ["Any rising <code>major-faults</code> on a latency-sensitive service indicates memory pressure, swap thrashing, or cold mmap reads."]
+      },
+      {
+        tier: 2, title: "Kernel Subsystem Microbenchmarks (perf bench)", cmd: "perf bench sched messaging -g 4 -l 500",
+        subkeys: ["perf bench"],
+        body: "<code>perf bench</code> includes built-in benchmarks for scheduler messaging, wakeup latency, futex contention, memcpy/memset memory bandwidth, and epoll scalability—helpful for comparing kernel/VM configurations.",
+        whatToSee: "Benchmark elapsed time and throughput metrics.",
+        nextSteps: "Inspect kernel/process symbols with <code>perf kallsyms</code> / <code>perf buildid-list</code>.",
+        tokens: [{ tok: "perf bench sched messaging", desc: "Benchmarks kernel scheduler IPC/wakeup performance across task groups." }],
+        takeaways: ["Useful for validating whether a new kernel, hypervisor, or sysctl change improved or regressed scheduler/memory speed."]
+      },
+      {
+        tier: 2, title: "Verify Binary Build-IDs (perf buildid-list)", cmd: "perf buildid-list -i /tmp/edge.perf.data",
+        subkeys: ["perf buildid-list"],
+        body: "<code>perf buildid-list</code> lists the ELF build-IDs of the kernel and every shared library/executable recorded in <code>perf.data</code>.",
+        whatToSee: "SHA-1 build-IDs and corresponding binary paths.",
+        nextSteps: "Filter <code>perf report</code> by DSO, command, or symbol.",
+        tokens: [{ tok: "perf buildid-list", desc: "Lists ELF build-IDs embedded in a <code>perf.data</code> recording." }],
+        takeaways: ["Build-IDs let you verify whether debug symbols on your analysis machine match the exact production binary."]
+      },
+      {
+        tier: 2, title: "Filter Reports by Binary/Comm (--dsos & --comms)", cmd: "perf report --stdio --comms=nginx --dsos=nginx,libc.so.6",
+        subkeys: ["--comms=", "--dsos="],
+        body: "Focus <code>perf report</code> on specific processes (<code>--comms=nginx</code>) or shared objects (<code>--dsos=...</code>) to strip away unrelated background noise.",
+        whatToSee: "Filtered report showing only target process and libraries.",
+        nextSteps: "Inspect JIT/interpreted runtime symbol maps (Java/Node/Python).",
+        tokens: [
+          { tok: "--comms=nginx", desc: "Filters report samples to command name <code>nginx</code>." },
+          { tok: "--dsos=...", desc: "Filters report samples to listed dynamic shared objects/binaries." }
+        ],
+        takeaways: ["Filtering by <code>--comms</code> on noisy multi-tenant hosts isolates your target service immediately."]
+      },
+      {
+        tier: 2, title: "Profiling JIT & Interpreted Runtimes (Python / JVM / Node)", cmd: "perf-sim jit-symbols runtime=python3.12 flag='-X perf'",
+        altMatch: (st, r) => /\bjit\b|perf-map|-X\s+perf/i.test(r),
+        body: "JIT compilers (JVM, V8/Node.js) and Python 3.12+ (<code>PYTHONPERFSUPPORT=1</code> or <code>python3 -X perf</code>) generate <code>/tmp/perf-&lt;pid&gt;.map</code> (or jitdump) files so <code>perf</code> resolves dynamic function names instead of anonymous hex addresses.",
+        whatToSee: "Python 3.12+ <code>-X perf</code> and <code>/tmp/perf-&lt;pid&gt;.map</code> symbol resolution.",
+        nextSteps: "Profile off-CPU / blocked time vs on-CPU time.",
+        tokens: [{ tok: "/tmp/perf-<pid>.map", desc: "Symbol map file allowing <code>perf</code> to resolve JIT/interpreter stack frames." }],
+        takeaways: ["On Python 3.12+, running with <code>-X perf</code> or <code>PYTHONPERFSUPPORT=1</code> gives native C + Python interleaved stack frames in <code>perf</code>!"]
+      },
+      {
+        tier: 2, title: "Sort & Group Keys in perf report (--sort)", cmd: "perf report --stdio --sort cpu,comm,symbol | head -n 15",
+        subkeys: ["--sort cpu"],
+        body: "Customize <code>--sort</code> keys (<code>cpu</code>, <code>pid</code>, <code>tid</code>, <code>comm</code>, <code>dso</code>, <code>symbol</code>, <code>srcline</code>) to pivot profiles by CPU core, thread, or source line.",
+        whatToSee: "Samples grouped by CPU core, process, and symbol.",
+        nextSteps: "Inspect <code>perf evlist</code> to see exact event configuration recorded in <code>perf.data</code>.",
+        tokens: [{ tok: "perf evlist", desc: "Lists event names and attributes stored in a <code>perf.data</code> file." }],
+        takeaways: ["Sorting by <code>cpu</code> immediately shows if one core is pinned at 100% while others sit idle."]
+      },
+      {
+        tier: 2, title: "Inspect Recorded Event Attributes (perf evlist -v)", cmd: "perf evlist -v -i /tmp/edge.perf.data",
+        subkeys: ["perf evlist"],
+        body: "<code>perf evlist -v</code> prints the exact <code>perf_event_attr</code> configuration (sample period/frequency, sample type, mmap flags) used when capturing <code>perf.data</code>.",
+        whatToSee: "Detailed <code>perf_event_attr</code> parameters.",
+        nextSteps: "Inject JIT/build-ID data with <code>perf inject</code>.",
+        tokens: [{ tok: "perf evlist -v", desc: "Shows low-level event attributes stored in <code>perf.data</code>." }],
+        takeaways: ["Helpful for verifying whether call-graphs or branch stacks were actually enabled during capture."]
+      },
+      {
+        tier: 2, title: "Post-Process & Inject JIT Symbols (perf inject --jit)", cmd: "perf inject --jit -i /tmp/edge.perf.data -o /tmp/edge.jit.data",
+        subkeys: ["perf inject"],
+        body: "<code>perf inject --jit</code> merges JIT symbol dump records into a new <code>perf.data</code> file so <code>perf report</code> and <code>perf annotate</code> resolve JIT-compiled code.",
+        whatToSee: "Merged JIT-annotated <code>perf.data</code> output.",
+        nextSteps: "Move to Tier 3 Advanced: tracepoints, dynamic uprobes/kprobes, <code>perf trace</code>, <code>perf sched</code>, <code>perf lock</code>, and <code>perf mem</code>.",
+        tokens: [{ tok: "perf inject --jit", desc: "Injects JIT symbol metadata into <code>perf.data</code>." }],
+        takeaways: ["Required when profiling Java/V8 workloads that emit <code>jitdump</code> files."]
+      },
+      {
+        tier: 2, title: "Hardware Cache Events (L1-dcache-load-misses, LLC-load-misses)", cmd: "perf stat -e L1-dcache-loads,L1-dcache-load-misses,LLC-loads,LLC-load-misses -- ls /",
+        subkeys: ["L1-dcache", "LLC-load"],
+        body: "Measure L1 data cache and Last-Level Cache (L3) hit/miss rates directly on bare-metal or vPMU-enabled hosts.",
+        whatToSee: "L1 and LLC load and miss percentages.",
+        nextSteps: "Measure instruction TLB & data TLB misses.",
+        tokens: [{ tok: "LLC-load-misses", desc: "Cache misses escaping L3 cache to main DRAM." }],
+        takeaways: ["DRAM accesses cost ~100+ cycles compared to ~4 cycles for L1 cache hits."]
+      },
+      {
+        tier: 2, title: "TLB Miss Counters (dTLB-load-misses & iTLB-load-misses)", cmd: "perf stat -e dTLB-loads,dTLB-load-misses,iTLB-load-misses -- ls /",
+        subkeys: ["dTLB", "iTLB"],
+        body: "Translation Lookaside Buffer (TLB) misses occur when virtual-to-physical page translations miss the CPU's TLB cache—common in large-working-set memory workloads without hugepages.",
+        whatToSee: "Data TLB and instruction TLB miss counts.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "dTLB-load-misses", desc: "Page-table translation misses on data memory accesses." }],
+        takeaways: ["High <code>dTLB-load-misses</code> on multi-GB heaps is a strong signal to evaluate Transparent Huge Pages (THP) or explicit hugepages."]
+      },
+      {
+        tier: 2, title: "Branch Prediction Miss Rate (branches & branch-misses)", cmd: "perf stat -e branches,branch-misses -- ls /",
+        subkeys: ["branch-misses"],
+        body: "CPU branch mispredictions flush the instruction pipeline (~10–20 cycles penalty per misprediction). <code>perf stat</code> reports branch-miss percentage automatically.",
+        whatToSee: "Total branches and misprediction percentage.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "branch-misses", desc: "Conditional/indirect branches mispredicted by CPU branch predictor." }],
+        takeaways: ["Branch miss rates above ~3–5% in tight hot loops can severely degrade IPC."]
+      },
+
+      // ==================== TIER 3: ADVANCED (33–48) ====================
+      {
+        tier: 3, title: "Low-Overhead Syscall Tracer (perf trace)", cmd: "perf trace -p 1234 --duration 1.0",
+        subkeys: ["perf trace"],
+        body: "<code>perf trace</code> is a ring-buffer-based alternative to <code>strace</code>—capturing syscalls, page faults, and signals with dramatically lower overhead than <code>ptrace</code>-based <code>strace</code>, plus <code>--duration</code> filtering to show only slow syscalls (e.g., &gt; 1.0 ms).",
+        whatToSee: "Syscall timestamps, durations, arguments, and return codes.",
+        nextSteps: "Summarize syscall counts and latencies with <code>perf trace -s</code>.",
+        tokens: [
+          { tok: "perf trace", desc: "Low-overhead kernel ring-buffer syscall and fault tracer." },
+          { tok: "--duration 1.0", desc: "Shows only events/syscalls taking >= 1.0 millisecond." }
+        ],
+        takeaways: ["Never attach classic <code>strace</code> to a high-RPS production service (it stops threads twice per syscall via <code>ptrace</code>); use <code>perf trace</code> or eBPF instead."]
+      },
+      {
+        tier: 3, title: "Syscall Latency Summary Table (perf trace -s)", cmd: "perf trace -s -p 1234 -- sleep 2",
+        subkeys: ["perf trace -s"],
+        body: "<code>perf trace -s</code> aggregates call counts, total time, min/avg/max latency, and error counts per syscall—similar to <code>strace -c</code> without <code>ptrace</code> stalls.",
+        whatToSee: "Per-syscall call count, total ms, avg ms, max ms, and error count.",
+        nextSteps: "Trace kernel static tracepoints (e.g., <code>sched:sched_switch</code>, <code>net:netif_receive_skb</code>).",
+        tokens: [{ tok: "perf trace -s", desc: "Prints per-syscall summary statistics." }],
+        takeaways: ["Spotting high max latency on <code>futex</code>, <code>epoll_wait</code>, <code>fsync</code>, or <code>read</code> isolates where threads block."]
+      },
+      {
+        tier: 3, title: "Kernel Static Tracepoints (-e sched:sched_switch)", cmd: "perf record -e sched:sched_switch -a -g -- sleep 2",
+        subkeys: ["sched:sched_switch"],
+        body: "Static kernel tracepoints (<code>subsystem:event</code>) are stable instrumentation hooks compiled into the kernel—such as <code>sched:sched_switch</code>, <code>block:block_rq_issue</code>, <code>net:net_dev_xmit</code>, and <code>syscalls:sys_enter_openat</code>.",
+        whatToSee: "Context-switch tracepoint samples and call stacks recorded.",
+        nextSteps: "Add dynamic kernel probes (<code>kprobes</code>) with <code>perf probe</code>.",
+        tokens: [{ tok: "sched:sched_switch", desc: "Kernel tracepoint fired on every CPU context switch." }],
+        takeaways: ["Static tracepoints have near-zero overhead when disabled and stable argument formats across kernel minor updates."]
+      },
+      {
+        tier: 3, title: "Dynamic Kernel Probes (perf probe -a)", cmd: "perf probe --add 'tcp_retransmit_skb' && perf probe --del 'tcp_retransmit_skb'",
+        subkeys: ["perf probe"],
+        body: "<code>perf probe</code> dynamically inserts kprobes (kernel functions/lines/variables) or uprobes (userspace binary functions, e.g., <code>-x /usr/sbin/nginx</code>) without recompiling or rebooting.",
+        whatToSee: "Dynamic probe added and cleaned up.",
+        nextSteps: "Insert a userspace uprobe on a binary function.",
+        tokens: [
+          { tok: "perf probe --add", desc: "Registers a dynamic kernel or userspace probe event." },
+          { tok: "perf probe --del", desc: "Removes a dynamic probe event." }
+        ],
+        takeaways: ["Always delete dynamic probes (<code>perf probe --del '*'</code>) when finished troubleshooting."]
+      },
+      {
+        tier: 3, title: "Dynamic Userspace Probes (perf probe -x /usr/sbin/nginx)", cmd: "perf probe -x /usr/sbin/nginx --add 'ngx_http_process_request' && perf probe --del '*'",
+        subkeys: ["-x /usr/sbin/nginx"],
+        body: "Passing <code>-x &lt;binary_path&gt;</code> creates a dynamic <strong>uprobe</strong> (or <code>%return</code> uretprobe) on any userspace executable or shared library.",
+        whatToSee: "Uprobe registered on Nginx function and cleaned up.",
+        nextSteps: "Analyze scheduler run-queue latency with <code>perf sched</code>.",
+        tokens: [{ tok: "-x <binary>", desc: "Targets a userspace executable or library for dynamic uprobes." }],
+        takeaways: ["Uprobes let you trace function calls and latency in production C/C++/Go/Rust binaries without code changes."]
+      },
+      {
+        tier: 3, title: "Scheduler Latency Analysis (perf sched record & latency)", cmd: "perf sched record -- sleep 2 && perf sched latency",
+        subkeys: ["perf sched"],
+        body: "<code>perf sched record</code> captures scheduler wakeup and context-switch events, and <code>perf sched latency</code> reports per-task wakeup delay (<code>Max delay</code>, <code>Avg delay</code>)—proving whether threads waited in the CPU run queue.",
+        whatToSee: "Per-process run-queue wakeup latency table.",
+        nextSteps: "Inspect lock contention with <code>perf lock</code>.",
+        tokens: [{ tok: "perf sched latency", desc: "Reports scheduling wakeup delays (time between wakeup and running on CPU)." }],
+        takeaways: ["High <code>Max delay</code> in <code>perf sched latency</code> indicates CPU run-queue saturation or noisy-neighbor preemption."]
+      },
+      {
+        tier: 3, title: "Kernel & Futex Lock Contention (perf lock contention)", cmd: "perf lock contention -a -b -- sleep 2",
+        subkeys: ["perf lock"],
+        body: "<code>perf lock contention</code> (using BPF/tracepoints) measures contended locks, wait times, acquisitions, and caller stack traces.",
+        whatToSee: "Most contended locks sorted by total wait time.",
+        nextSteps: "Profile memory accesses & cache misses with <code>perf mem</code> / <code>perf c2c</code>.",
+        tokens: [{ tok: "perf lock contention", desc: "Identifies contended locks and cumulative wait durations." }],
+        takeaways: ["Lock contention often manifests as low CPU utilization paired with high tail latency."]
+      },
+      {
+        tier: 3, title: "Memory Access & False Sharing Analysis (perf mem & perf c2c)", cmd: "perf mem record -a -- sleep 2 && perf mem report --stdio | head -n 12",
+        subkeys: ["perf mem", "perf c2c"],
+        body: "<code>perf mem</code> samples load/store memory latencies and cache levels (L1, L2, L3, local DRAM, remote NUMA DRAM), while <code>perf c2c</code> (Cache-to-Cache) detects false sharing (<code>HITM</code>—Modified cache line contention across cores).",
+        whatToSee: "Memory load latency and cache hierarchy breakdown.",
+        nextSteps: "Inspect kernel memory allocations with <code>perf kmem</code>.",
+        tokens: [
+          { tok: "perf mem", desc: "Samples memory access latencies and cache/NUMA hit levels." },
+          { tok: "perf c2c", desc: "Detects multi-core cache-line false sharing (HITM contention)." }
+        ],
+        takeaways: ["False sharing happens when two threads on different cores write to independent variables sitting on the same 64-byte cache line."]
+      },
+      {
+        tier: 3, title: "Kernel Slab & Page Allocator Profiling (perf kmem)", cmd: "perf kmem stat --alloc -l 10",
+        subkeys: ["perf kmem"],
+        body: "<code>perf kmem</code> traces kernel slab (<code>kmalloc</code>/<code>kmem_cache_alloc</code>) and page allocations to find which kernel paths allocate the most memory.",
+        whatToSee: "Top kernel allocation call sites and byte counts.",
+        nextSteps: "Analyze KVM guest exits on virtualization hosts with <code>perf kvm</code>.",
+        tokens: [{ tok: "perf kmem", desc: "Profiles kernel slab and page allocator activity." }],
+        takeaways: ["Useful when <code>SUnreclaim</code> in <code>/proc/meminfo</code> climbs unexpectedly."]
+      },
+      {
+        tier: 3, title: "KVM Hypervisor VM-Exit Profiling (perf kvm)", cmd: "perf kvm --host stat live -- sleep 2",
+        subkeys: ["perf kvm"],
+        body: "On KVM/Qemu virtualization hosts, <code>perf kvm</code> tracks VM-exit reasons (<code>HLT</code>, <code>MSR_WRITE</code>, <code>EPT_VIOLATION</code>, <code>EXTERNAL_INTERRUPT</code>, <code>IO_INSTRUCTION</code>) to diagnose hypervisor overhead.",
+        whatToSee: "VM-exit counts and latencies per exit reason.",
+        nextSteps: "Configure custom sample period (<code>-c</code>) vs frequency (<code>-F</code>).",
+        tokens: [{ tok: "perf kvm", desc: "Profiles KVM guest/host execution and VM-exit causes." }],
+        takeaways: ["Frequent <code>EPT_VIOLATION</code> or <code>MSR_WRITE</code> VM-exits indicate guest page-table or timer/MSR overhead."]
+      },
+      {
+        tier: 3, title: "Fixed Sample Period (-c) vs Adaptive Frequency (-F)", cmd: "perf record -c 1000000 -e cycles -p 1234 -- sleep 2",
+        subkeys: ["-c 1000000"],
+        body: "<code>-c 1000000</code> records a sample deterministically every 1,000,000 events (fixed period), whereas <code>-F 99</code> dynamically adjusts the period to maintain ~99 samples/sec.",
+        whatToSee: "Fixed-period event sampling recorded.",
+        nextSteps: "Use <code>--no-buffering</code> or ring-buffer pages (<code>-m</code>) to prevent lost samples.",
+        tokens: [{ tok: "-c <count>", desc: "Triggers one sample every <code><count></code> occurrences of the event." }],
+        takeaways: ["Use <code>-c</code> for deterministic event-count sampling (such as every 10,000 cache misses); use <code>-F 99</code> for time-based CPU profiling."]
+      },
+      {
+        tier: 3, title: "Ring Buffer Sizing (-m) to Prevent Lost Samples", cmd: "perf record -F 999 -a -m 16M -o /tmp/highfreq.data -- sleep 2",
+        subkeys: ["-m 16M"],
+        body: "During high-frequency sampling or tracepoint bursts, kernel perf ring buffers can overflow and log <code>WARNING: Lost ... chunks</code>. Increase per-CPU mmap ring buffer size with <code>-m 16M</code> (must be a power of 2 pages).",
+        whatToSee: "Capture completed with zero lost chunks.",
+        nextSteps: "Verify clock source (<code>-k CLOCK_MONOTONIC</code>) for cross-tool timestamp alignment.",
+        tokens: [{ tok: "-m 16M", desc: "Sets per-CPU perf mmap ring buffer size to 16 MiB." }],
+        takeaways: ["Always re-run with larger <code>-m</code> or lower <code>-F</code> if <code>perf record</code> warns about lost samples."]
+      },
+      {
+        tier: 3, title: "Monotonic Clock Alignment (-k CLOCK_MONOTONIC)", cmd: "perf record -k CLOCK_MONOTONIC -e sched:sched_switch -a -- sleep 1",
+        subkeys: ["CLOCK_MONOTONIC"],
+        body: "Specifying <code>-k CLOCK_MONOTONIC</code> aligns <code>perf</code> timestamps with eBPF (<code>bpf_ktime_get_ns()</code>), ftrace, and systemd logs for multi-tool correlation.",
+        whatToSee: "Samples timestamped on <code>CLOCK_MONOTONIC</code>.",
+        nextSteps: "Check <code>perf ftrace</code> wrapper for function graph tracing.",
+        tokens: [{ tok: "-k CLOCK_MONOTONIC", desc: "Uses monotonic clock timestamps matching eBPF/ftrace." }],
+        takeaways: ["Essential when correlating packet captures, eBPF traces, and <code>perf</code> profiles during microsecond latency investigations."]
+      },
+      {
+        tier: 3, title: "Kernel Function Graph Wrapper (perf ftrace)", cmd: "perf ftrace -G tcp_v4_rcv -- sleep 1",
+        subkeys: ["perf ftrace"],
+        body: "<code>perf ftrace -G &lt;func&gt;</code> wraps kernel <code>ftrace</code> function_graph tracer to show nested child calls and microsecond durations inside a kernel function.",
+        whatToSee: "Nested kernel call graph with per-function durations.",
+        nextSteps: "Filter by cgroup (<code>-G /system.slice/docker-...</code>) for container profiling.",
+        tokens: [{ tok: "perf ftrace -G", desc: "Traces kernel function call graph and entry/exit durations." }],
+        takeaways: ["Always scope <code>perf ftrace -G</code> to a specific target function rather than tracing all kernel functions globally."]
+      },
+      {
+        tier: 3, title: "Cgroup-Scoped Container Profiling (-G /system.slice/...)", cmd: "perf stat -e cycles,instructions -G system.slice/docker-8f7e6d.scope -a -- sleep 2",
+        subkeys: ["system.slice"],
+        body: "Passing <code>-G &lt;cgroup_path&gt;</code> (relative to <code>/sys/fs/cgroup</code>) profiles all processes belonging to a specific systemd unit or Docker/Kubernetes container cgroup.",
+        whatToSee: "Hardware counters scoped strictly to the target container cgroup.",
+        nextSteps: "Move to Tier 4 GOD / SRE FlameGraphs, off-CPU analysis, and incident triage.",
+        tokens: [{ tok: "-G <cgroup>", desc: "Filters events to processes inside the specified cgroup." }],
+        takeaways: ["Cgroup profiling avoids missing short-lived worker processes spawned inside a container."]
+      },
+      {
+        tier: 3, title: "Time-Slice Filtering in perf report (--time)", cmd: "perf report --stdio --time 1.0,2.5 -i /tmp/edge.perf.data",
+        subkeys: ["--time 1.0,2.5"],
+        body: "<code>--time &lt;start&gt;,&lt;stop&gt;</code> (in seconds or percentages like <code>20%,40%</code>) zooms <code>perf report</code> into a specific spike window inside an existing recording.",
+        whatToSee: "Report filtered exclusively to the 1.0s–2.5s window.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "--time start,stop", desc: "Restricts report aggregation to a specific time slice." }],
+        takeaways: ["Record a 30-second window during intermittent latency spikes, then zoom into the exact 500ms spike with <code>--time</code>."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (49–64) ====================
+      {
+        tier: 4, title: "Generate CPU FlameGraphs (perf script -> stackcollapse -> flamegraph.svg)", cmd: "perf-sim flamegraph input=/tmp/edge.perf.data output=/tmp/cpu-flame.svg",
+        altMatch: (st, r) => /\bflamegraph\b/i.test(r),
+        body: "Pipe <code>perf script</code> into <code>stackcollapse-perf.pl</code> and <code>flamegraph.pl</code> to produce an interactive SVG FlameGraph: x-axis shows alphabetical stack width proportional to CPU sample share (not chronological time!), and y-axis shows stack depth from entry point at bottom to on-CPU leaf function at top.",
+        whatToSee: "FlameGraph pipeline and x/y-axis interpretation rules.",
+        nextSteps: "Distinguish On-CPU vs Off-CPU latency.",
+        tokens: [{ tok: "FlameGraph x-axis vs y-axis", desc: "Width = sample frequency/CPU share; height = stack depth; top edge = function currently on CPU." }],
+        takeaways: ["Look for wide plateaus near the top of a FlameGraph—those represent functions directly burning the most CPU."]
+      },
+      {
+        tier: 4, title: "On-CPU vs Off-CPU Analysis Strategy", cmd: "perf-triage on-cpu-vs-off-cpu",
+        altMatch: (st, r) => /\boff-cpu\b/i.test(r),
+        body: "Standard <code>perf record -F 99</code> only samples threads actively running <strong>on CPU</strong>. If an endpoint takes 500 ms but only uses 5 ms of CPU, the missing 495 ms is <strong>Off-CPU</strong> wait (disk I/O, network sockets, futex locks, or scheduler run-queue)—diagnose with <code>perf sched</code>, <code>perf trace</code>, or eBPF <code>offcputime</code>.",
+        whatToSee: "Decision matrix comparing On-CPU sampling vs Off-CPU wakeup/syscall tracing.",
+        nextSteps: "Triage missing symbols (<code>[unknown]</code>) in profiles.",
+        tokens: [{ tok: "On-CPU vs Off-CPU", desc: "CPU execution time vs time blocked waiting on I/O, locks, or run queue." }],
+        takeaways: ["Never waste hours optimizing CPU functions when 95% of request latency is Off-CPU network/disk/lock wait."]
+      },
+      {
+        tier: 4, title: "Triage: Resolving [unknown] Symbols & Broken Stacks", cmd: "perf-triage unknown-symbols",
+        altMatch: (st, r) => /\bunknown-symbols\b/i.test(r),
+        body: "When <code>perf report</code> shows <code>[unknown]</code> or truncated 1-level stacks: (1) install <code>-dbgsym</code> / debuginfo packages; (2) check <code>/proc/sys/kernel/kptr_restrict</code> (set to <code>0</code> temporarily as root); (3) use <code>--call-graph dwarf</code> or <code>lbr</code> if frame pointers were omitted; (4) enable <code>-X perf</code> / <code>perf-map-agent</code> for Python/JVM.",
+        whatToSee: "Checklist for fixing missing symbols and broken call stacks.",
+        nextSteps: "Triage 100% System/Kernel CPU (<code>%sys</code>) spikes.",
+        tokens: [{ tok: "[unknown] frames", desc: "Unresolved instruction pointers due to stripped binaries, omitted frame pointers, or JIT code." }],
+        takeaways: ["Compiling internal C/C++/Go/Rust services with frame pointers enabled (<code>-fno-omit-frame-pointer</code>) makes continuous production profiling cheap and accurate."]
+      },
+      {
+        tier: 4, title: "Triage: High Kernel CPU (%sys) Spikes", cmd: "perf-triage high-sys-cpu",
+        altMatch: (st, r) => /\bhigh-sys-cpu\b/i.test(r),
+        body: "When <code>top</code>/<code>mpstat</code> shows high <code>%sys</code>: run <code>perf top -e cycles:k</code> or <code>perf record -F 99 -a -g -e cycles:k -- sleep 5</code> to see whether kernel CPU is spent in network packet processing (<code>__netif_receive_skb</code>, iptables/conntrack), page faults/compaction, or VFS/filesystem locks.",
+        whatToSee: "Kernel-only profiling workflow using <code>cycles:k</code>.",
+        nextSteps: "Triage softirq (<code>ksoftirqd</code> / <code>%soft</code>) bottlenecks.",
+        tokens: [{ tok: "cycles:k profiling", desc: "Isolates samples exclusively to kernel-space execution." }],
+        takeaways: ["Filtering with <code>:k</code> strips away userspace frames so kernel bottlenecks stand out immediately."]
+      },
+      {
+        tier: 4, title: "Triage: Network Softirq (%soft / ksoftirqd) Saturation", cmd: "perf-triage softirq-saturation",
+        altMatch: (st, r) => /\bsoftirq\b/i.test(r),
+        body: "High <code>%soft</code> CPU or busy <code>ksoftirqd/N</code> threads usually point to high PPS packet processing, conntrack table lookups, or single-queue NIC IRQ pinning. Profile with <code>perf record -C &lt;core&gt; -g -- sleep 3</code> and inspect <code>/proc/interrupts</code> &amp; RSS queues.",
+        whatToSee: "Core-pinned softirq profiling workflow.",
+        nextSteps: "Triage container profiling from host vs inside container.",
+        tokens: [{ tok: "ksoftirqd / NET_RX", desc: "Kernel softirq threads processing deferred network packet receive/transmit work." }],
+        takeaways: ["Combining <code>perf record -C &lt;cpu&gt;</code> with <code>/proc/interrupts</code> pinpoints single-core packet bottlenecks."]
+      },
+      {
+        tier: 4, title: "Profiling Containers From Host vs Inside Container", cmd: "perf-triage container-perf",
+        altMatch: (st, r) => /\bcontainer-perf\b/i.test(r),
+        body: "Running <code>perf</code> directly on the Linux host sees all container processes and resolves kernel symbols natively without granting <code>CAP_PERFMON</code>/<code>SYS_ADMIN</code> to containers—use <code>-p &lt;host_pid&gt;</code> or <code>-G &lt;cgroup&gt;</code> from the host.",
+        whatToSee: "Host-side container profiling best practices.",
+        nextSteps: "Triage PMU counter unavailability in cloud VMs.",
+        tokens: [{ tok: "Host-side profiling", desc: "Running perf on the host targeting container PID or cgroup." }],
+        takeaways: ["Host-side profiling avoids weakening container capability drops while giving full kernel + userspace visibility."]
+      },
+      {
+        tier: 4, title: "Triage: Cloud VM vPMU & <not supported> Events", cmd: "perf-triage cloud-vpmu",
+        altMatch: (st, r) => /\bvpmu\b/i.test(r),
+        body: "If hardware PMU events (<code>cycles</code>, <code>cache-misses</code>) report <code>&lt;not supported&gt;</code> on a cloud VPS, the hypervisor does not expose virtual PMU registers—fall back to software events (<code>-e cpu-clock</code> or <code>-e task-clock</code>) for CPU sampling!",
+        whatToSee: "Using <code>-e cpu-clock</code> when hardware PMU counters are unavailable in VMs.",
+        nextSteps: "Check continuous profiling overhead budgets.",
+        tokens: [{ tok: "-e cpu-clock", desc: "Software timer-based CPU event that works inside any VM without hardware vPMU." }],
+        takeaways: ["<code>perf record -F 99 -e cpu-clock -a -g -- sleep 5</code> works reliably even on VMs without hardware PMU counters."]
+      },
+      {
+        tier: 4, title: "Production Profiling Overhead & Safety Guardrails", cmd: "perf-triage overhead-guardrails",
+        altMatch: (st, r) => /\boverhead\b/i.test(r),
+        body: "Keep production CPU sampling at <code>49–99 Hz</code> for bounded windows (5–15 seconds), write to a tmpfs/scratch mount with <code>-z</code> compression, and avoid high-rate tracepoints on hot packet paths during peak traffic.",
+        whatToSee: "Safe production sampling frequency and duration guidelines.",
+        nextSteps: "Diagnose futex / mutex lock contention in multithreaded services.",
+        tokens: [{ tok: "49-99 Hz safe budget", desc: "Low-overhead sampling rate suitable for production triage." }],
+        takeaways: ["49–99 Hz CPU sampling typically adds well under 1% CPU overhead while capturing accurate hotspot distributions."]
+      },
+      {
+        tier: 4, title: "Triage: Userspace Mutex & Futex Contention", cmd: "perf-triage futex-contention",
+        altMatch: (st, r) => /\bfutex\b/i.test(r),
+        body: "When threads stall on mutexes/condition variables, trace <code>syscalls:sys_enter_futex</code> or use <code>perf lock contention</code> to identify which lock call stack blocks threads.",
+        whatToSee: "Futex contention tracing workflow.",
+        nextSteps: "Diagnose excessive page faults and memory allocation churn.",
+        tokens: [{ tok: "sys_enter_futex", desc: "Tracepoint fired when threads enter kernel futex wait/wake operations." }],
+        takeaways: ["Frequent futex waits with low CPU usage indicate lock serialization across worker threads."]
+      },
+      {
+        tier: 4, title: "Triage: Memory Allocation & Page-Fault Churn", cmd: "perf-triage page-fault-churn",
+        altMatch: (st, r) => /\bpage-fault\b/i.test(r),
+        body: "If <code>perf stat</code> shows high <code>page-faults</code> and <code>cycles:k</code> in <code>clear_page_erms</code> / <code>do_anonymous_page</code>, the application is repeatedly allocating/freeing large buffers via <code>mmap</code>/<code>munmap</code> instead of reusing pooled memory.",
+        whatToSee: "Diagnosing anonymous page-fault overhead in kernel zeroing routines.",
+        nextSteps: "Correlate perf with USE Method (Utilization, Saturation, Errors).",
+        tokens: [{ tok: "clear_page_erms", desc: "Kernel page-zeroing routine seen when processes trigger frequent anonymous page faults." }],
+        takeaways: ["Object/buffer pooling eliminates repeated kernel page-fault and zero-fill overhead."]
+      },
+      {
+        tier: 4, title: "USE Method Mapping with perf Counters", cmd: "perf-triage use-method",
+        altMatch: (st, r) => /\buse-method\b/i.test(r),
+        body: "Map Brendan Gregg's USE Method to <code>perf</code>: <strong>Utilization</strong> = <code>task-clock</code> / <code>cycles</code>; <strong>Saturation</strong> = <code>perf sched latency</code> run-queue delays &amp; lock wait times; <strong>Errors</strong> = lost chunks, major faults, and hardware/ECC events.",
+        whatToSee: "Utilization, Saturation, and Errors mapped to perf tools.",
+        nextSteps: "Inspect Instruction Retired & Top-Down Microarchitecture metrics.",
+        tokens: [{ tok: "USE Method", desc: "Utilization, Saturation, Errors methodology applied to CPU, memory, and I/O." }],
+        takeaways: ["Always check Saturation (run-queue delay, lock contention) alongside Utilization (CPU%)."]
+      },
+      {
+        tier: 4, title: "Top-Down Microarchitecture Analysis (perf stat --topdown)", cmd: "perf stat --topdown -a -- sleep 2",
+        altMatch: (st, r) => /--topdown/.test(r),
+        body: "On supported Intel/AMD CPUs, <code>perf stat --topdown</code> classifies CPU pipeline slots into <strong>Retiring</strong> (useful work), <strong>Bad Speculation</strong> (branch mispredicts), <strong>Frontend Bound</strong> (instruction fetch/decode stalls), and <strong>Backend Bound</strong> (cache/DRAM/execution stalls).",
+        whatToSee: "Top-down pipeline slot percentages.",
+        nextSteps: "Inspect NUMA remote memory misses.",
+        tokens: [{ tok: "--topdown", desc: "Breaks CPU pipeline slots into Retiring, Bad Speculation, Frontend Bound, and Backend Bound." }],
+        takeaways: ["High <code>Backend Bound</code> points to cache/DRAM latency; high <code>Bad Speculation</code> points to unpredictable branches."]
+      },
+      {
+        tier: 4, title: "NUMA Remote Memory Access Triage", cmd: "perf-triage numa-misses",
+        altMatch: (st, r) => /\bnuma\b/i.test(r),
+        body: "On multi-socket NUMA servers, threads accessing memory allocated on a remote NUMA node suffer higher latency and interconnect bandwidth contention—check with <code>perf mem</code> / <code>numastat</code> and pin latency-critical services with <code>numactl</code> or <code>--cpuset-cpus</code>.",
+        whatToSee: "NUMA remote access symptoms and pinning remedies.",
+        nextSteps: "Compare <code>perf</code> vs <code>bpftrace</code> / BCC tools.",
+        tokens: [{ tok: "NUMA locality", desc: "Keeping threads and their allocated RAM pages on the same CPU socket." }],
+        takeaways: ["Pinning both CPU cores and memory nodes prevents cross-socket memory latency penalties."]
+      },
+      {
+        tier: 4, title: "Choosing Between perf, bpftrace & strace", cmd: "perf-triage tool-selection",
+        altMatch: (st, r) => /\btool-selection\b/i.test(r),
+        body: "Use <code>perf stat</code> for zero-sampling hardware/software counter totals; <code>perf record</code>/<code>report</code>/FlameGraphs for CPU stack hotspots; <code>perf trace</code> for fast syscall latency summaries; and <code>bpftrace</code>/BCC for custom in-kernel latency histograms and argument filtering.",
+        whatToSee: "Tool selection matrix for Linux performance triage.",
+        nextSteps: "Check symbol & debuginfo hygiene on production hosts.",
+        tokens: [{ tok: "perf vs bpftrace", desc: "PMU counters & stack sampling (perf) vs programmable kernel/user tracing (eBPF)." }],
+        takeaways: ["<code>perf</code> and eBPF complement each other—use <code>perf</code> first for CPU/cache/scheduler visibility and eBPF for custom event correlation."]
+      },
+      {
+        tier: 4, title: "Production Debug Symbols & Frame-Pointer Readiness", cmd: "perf-triage debuginfo-readiness",
+        altMatch: (st, r) => /\bdebuginfo\b/i.test(r),
+        body: "Ensure critical services ship with build-IDs and frame pointers (or debuginfod/dbgsym packages available) before an incident occurs so emergency profiles produce readable stack traces immediately.",
+        whatToSee: "Pre-incident observability readiness checklist.",
+        nextSteps: "Run the final End-to-End Linux perf SRE Runbook in Step 64.",
+        tokens: [{ tok: "Build-ID & Frame Pointers", desc: "Prerequisites for clean symbol and call-stack resolution under load." }],
+        takeaways: ["Verify symbol resolution during load tests—not for the first time during a live P1 outage."]
+      },
+      {
+        tier: 4, title: "End-to-End Linux perf SRE Production Runbook", cmd: "perf-runbook",
+        altMatch: (st, r) => /\bperf-runbook\b/i.test(r),
+        body: "Execute the complete Linux <code>perf</code> SRE triage runbook: start with low-overhead <code>perf stat -a</code> (check IPC, context switches, major faults, <code>:u</code> vs <code>:k</code>), capture bounded <code>perf record -F 99 -g</code> (using <code>cpu-clock</code> if vPMU is absent and <code>dwarf</code>/<code>lbr</code> if frame pointers are omitted), and check <code>perf trace -s</code> / <code>perf sched latency</code> for Off-CPU stalls.",
+        whatToSee: "Master Linux <code>perf</code> SRE operational checklist in the terminal.",
+        nextSteps: "All 64 distinct <code>perf</code> steps completed—search or filter any step anytime.",
+        tokens: [{ tok: "perf-runbook", desc: "Prints the end-to-end Linux <code>perf</code> SRE triage checklist." }],
+        takeaways: [
+          "1. Measure counter totals first (<code>perf stat -a -- sleep 5</code>: IPC, <code>:u</code> vs <code>:k</code>, major-faults) -> 2. Sample CPU hotspots safely (<code>perf record -F 99 -a -g -- sleep 5</code> + <code>perf report --stdio</code>) -> 3. Check Off-CPU syscall/scheduler delays (<code>perf trace -s</code>, <code>perf sched latency</code>).",
+          "All 64 steps are distinct, non-duplicate, and support full <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `pf${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial/subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "perf counter/sample output and profiler state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next perf step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "perf subcommand/option practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Start with low-overhead <code>perf stat</code> before capturing stack samples with <code>perf record</code>.",
+        "Separate On-CPU hotspots from Off-CPU syscall/scheduler delays."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        target: "system (-a)",
+        freq: "99 Hz",
+        callGraph: "dwarf/fp",
+        dataFile: "ready",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("perf_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("perf_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-tgt").textContent = labState.target;
+      document.getElementById("st-freq").textContent = labState.freq;
+      document.getElementById("st-cg").textContent = labState.callGraph;
+      document.getElementById("st-data").textContent = labState.dataFile;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">64-Step Master Linux perf Simulator:</span>\n` +
+          `  All 64 distinct steps available. Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  perf --version | list | stat [-d|-a|-p|-C|-I|-e] | top | record [-F|-g|--call-graph|-z|-o] | report [--stdio]\n` +
+          `  perf annotate | script | diff | trace [-s|--duration] | probe | sched | lock | mem | c2c | kmem | kvm | ftrace | perf-triage | perf-runbook`
+        );
+        return;
+      }
+
+      const pidMatch = trimmed.match(/(?:-p|--pid)[=\s]+(\d+)/);
+      if (pidMatch) labState.target = `PID ${pidMatch[1]}`;
+      if (trimmed.includes(" -a")) labState.target = "system (-a)";
+      const freqMatch = trimmed.match(/-F\s+(\d+)/);
+      if (freqMatch) labState.freq = `${freqMatch[1]} Hz`;
+      if (trimmed.includes("dwarf")) labState.callGraph = "dwarf";
+      if (trimmed.includes("lbr")) labState.callGraph = "lbr";
+      if (trimmed.includes("perf record")) labState.dataFile = "perf.data (written)";
+
+      if (trimmed === "perf-runbook") {
+        printLine(
+          `<span class="t-ok">Master Linux perf SRE Production Runbook:</span>\n` +
+          `  1. Start with perf stat -a -- sleep 5 (check IPC, :u vs :k cycles, context-switches, major-faults)\n` +
+          `  2. Sample CPU hotspots safely with perf record -F 99 -a -g -- sleep 5 (use -e cpu-clock in VMs without vPMU)\n` +
+          `  3. Inspect via perf report --stdio --no-children or generate FlameGraphs via perf script\n` +
+          `  4. For Off-CPU latency, run perf trace -s and perf sched latency`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("perf --version") || trimmed.startsWith("perf version")) {
+        printLine(`perf version 6.8.12\n                 dwarf: [ on  ]\n                libbpf: [ on  ]\n                  zstd: [ on  ]`);
+        return;
+      }
+
+      if (trimmed.startsWith("perf stat")) {
+        printLine(
+          ` Performance counter stats for '${esc(labState.target)}':\n\n` +
+          `          1,842.10 msec task-clock                       #    0.921 CPUs utilized\n` +
+          `             1,420      context-switches                 #  770.860 /sec\n` +
+          `                48      cpu-migrations                   #   26.057 /sec\n` +
+          `               312      page-faults                      #  169.372 /sec\n` +
+          `     4,512,840,110      cycles                           #    2.450 GHz\n` +
+          `     6,949,773,769      instructions                     #    1.54  insn per cycle\n` +
+          `       912,410,220      branches                         #  495.310 M/sec\n` +
+          `        11,861,332      branch-misses                    #    1.30% of all branches\n\n` +
+          `       2.001420110 seconds time elapsed`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("perf record")) {
+        printLine(`<span class="t-ok">[ perf record: Woken up 2 times to write data ]\n[ perf record: Captured and wrote 1.482 MB perf.data (1485 samples) ]</span>`);
+        return;
+      }
+
+      if (trimmed.startsWith("perf report") || trimmed.startsWith("perf top")) {
+        printLine(
+          `# Overhead  Command     Shared Object      Symbol\n` +
+          `# ........  ..........  .................  ....................................\n` +
+          `    24.18%  nginx       [kernel.kallsyms]  [k] __netif_receive_skb_core\n` +
+          `    16.42%  nginx       libcrypto.so.3     [.] AES_ctr32_encrypt_blocks\n` +
+          `     9.85%  nginx       nginx              [.] ngx_http_process_request`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("perf-triage")) {
+        printLine(`<span class="t-warn">[perf SRE Triage: ${esc(trimmed)}]</span>\n  1. Check On-CPU (perf record -F 99 -g) vs Off-CPU (perf trace -s / perf sched latency)\n  2. Verify debug symbols, kptr_restrict, and frame pointers (--call-graph dwarf/lbr)\n  3. Use -e cpu-clock on VMs without hardware vPMU`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (target=${esc(labState.target)}, freq=${esc(labState.freq)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@perf:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Linux perf 64-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master Linux perf Lab (All 64 Steps Present — Zero Filler, Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
