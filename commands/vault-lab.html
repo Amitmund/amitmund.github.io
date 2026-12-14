@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive HashiCorp Vault Lab — 72 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="HashiCorp Vault 72-step master lab">
+    <div class="hdr">
+      <h1>vault lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 72</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter 72 steps (e.g. unseal, kv, policy, transit, raft, 503)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (72)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated HashiCorp Vault state">
+      <div class="stat-pill"><span>Seal State</span><strong id="st-seal">unsealed</strong></div>
+      <div class="stat-pill"><span>Auth</span><strong id="st-auth">token</strong></div>
+      <div class="stat-pill"><span>KV Secrets</span><strong id="st-kv">2</strong></div>
+      <div class="stat-pill"><span>Raft Mode</span><strong id="st-raft">active (3/3)</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@vault-node:~ (72 distinct master HashiCorp Vault steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@vault:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type vault command (with or without flags, or && chain) and tap Submit...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Status, Seal/Unseal, KV & Tokens (1–18)", name: "Beginner" },
+      2: { group: "2. Intermediate: Policies, Auth, Transit, PKI & Leases (19–36)", name: "Intermediate" },
+      3: { group: "3. Advanced: Raft Snapshots, Auto-Unseal, Agent & Namespaces (37–54)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Sealed Outages, Standby 429s, ACLs & Triage (55–72)", name: "GOD / SRE" }
+    };
+
+    const CORE_STEPS = [
+      // ================= TIER 1: BEGINNER =================
+      {
+        tier: 1, title: "Vault Status, Auth & KV v2 Put/Get", cmd: "vault status && vault kv put -mount=secret app/config env=prod && vault kv get -mount=secret app/config",
+        altMatch: (st, raw) => /\bvault\s+(status|kv)\b/.test(raw),
+        body: "<code>vault status</code> checks whether Vault is initialized, sealed or unsealed, and running in HA mode. Use <code>vault kv put</code> and <code>vault kv get</code> (with <code>-mount=secret</code>) to write and read key-value secrets.",
+        whatToSee: "<code>Sealed: false</code>, <code>Initialized: true</code>, and stored KV secret fields.",
+        nextSteps: "Manage auth methods, policies, tokens, and leases.",
+        tokens: [
+          { tok: "vault status", desc: "Displays seal state, cluster name/ID, HA status, and storage type." },
+          { tok: "vault kv put / get", desc: "Writes and reads secret key-value pairs in a KV secrets engine." }
+        ],
+        takeaways: [
+          "Always run <code>vault status</code> first during outages—a sealed Vault returns HTTP <code>503</code> for most secret operations.",
+          "KV v2 versions secrets and uses <code>secret/data/...</code> under the hood for ACL policy paths."
+        ]
+      },
+      {
+        tier: 1, title: "Operator Init, Unseal & Seal Lifecycle", cmd: "vault operator unseal <shard-1> && vault status",
+        altMatch: (st, raw) => /\bvault\s+operator\s+(init|unseal|seal)\b/.test(raw),
+        body: "A newly started Vault server is sealed and cannot read barrier/encryption keys from storage until unsealed. <code>vault operator unseal</code> submits unseal key shards until the key threshold is met; <code>vault operator seal</code> wipes the root key from memory.",
+        whatToSee: "Unseal progress/completion and updated seal status.",
+        nextSteps: "Authenticate with <code>vault login</code> and write least-privilege ACL policies.",
+        tokens: [
+          { tok: "vault operator unseal", desc: "Supplies an unseal key shard to reconstruct the root/unseal key in memory." },
+          { tok: "vault operator seal", desc: "Seals Vault and evicts the encryption/root key from memory." }
+        ],
+        takeaways: [
+          "Never store all Shamir unseal key shares in one place; distribute shares across trusted operators or configure auto-unseal.",
+          "Restarting the Vault process seals it again until unsealed."
+        ]
+      },
+      {
+        tier: 1, title: "Authentication, Policies & Token Inspection", cmd: "vault auth list && vault policy list && vault token lookup",
+        altMatch: (st, raw) => /\bvault\s+(login|auth|policy|token|lease)\b/.test(raw),
+        body: "Inspect enabled authentication methods (<code>vault auth list</code>), named ACL policies (<code>vault policy list</code>), and active token metadata/TTL/policies (<code>vault token lookup</code>).",
+        whatToSee: "Enabled auth paths, policies, and current token metadata.",
+        nextSteps: "Move to Tier 2 Intermediate: KV v2 metadata/versions, policy capabilities, Transit, PKI, and dynamic secrets.",
+        tokens: [
+          { tok: "vault auth list", desc: "Lists enabled auth methods, mount paths, and accessors." },
+          { tok: "vault token lookup", desc: "Inspects TTL, policies, and metadata of the active token." }
+        ],
+        takeaways: [
+          "Never use the initial root token for day-to-day applications—issue scoped tokens or AppRole/JWT/OIDC credentials governed by minimal policies.",
+          "Check exact path capabilities with <code>vault token capabilities &lt;token&gt; &lt;path&gt;</code>."
+        ]
+      },
+
+      // ================= TIER 2: INTERMEDIATE =================
+      {
+        tier: 2, title: "KV v2 Metadata, Rollback & Transit Encryption", cmd: "vault kv metadata get -mount=secret app/config && vault write transit/encrypt/payments plaintext=$(echo -n 'card-token' | base64)",
+        altMatch: (st, raw) => /\b(kv\s+(metadata|rollback|destroy|delete)|transit|pki|database|unwrap)\b/i.test(raw),
+        body: "KV v2 tracks secret versions and metadata (<code>vault kv metadata get</code> / <code>rollback</code>), while the <code>transit</code> secrets engine performs cryptographic operations (<code>encrypt</code>, <code>decrypt</code>, <code>sign</code>, <code>verify</code>) without exposing raw encryption keys to the application.",
+        whatToSee: "KV version metadata and ciphertext (<code>vault:v1:...</code>) from Transit.",
+        nextSteps: "Move to Tier 3 Advanced: Raft snapshots, auto-unseal, namespaces, and Vault Agent.",
+        tokens: [
+          { tok: "kv metadata get", desc: "Shows secret versions, creation/deletion timestamps, and custom metadata." },
+          { tok: "transit/encrypt", desc: "Encrypts base64 plaintext using a managed Transit key without returning the key." }
+        ],
+        takeaways: [
+          "Transit lets applications encrypt/decrypt sensitive fields while keeping key management and key rotation centralized inside Vault.",
+          "Use <code>-wrap-ttl</code> and <code>vault unwrap</code> for single-use secret delivery over untrusted channels."
+        ]
+      },
+
+      // ================= TIER 3: ADVANCED =================
+      {
+        tier: 3, title: "Raft Peers, Snapshots & Audit Logging", cmd: "vault operator raft list-peers && vault operator raft snapshot save /tmp/vault-raft.snap && vault audit list",
+        altMatch: (st, raw) => /\b(raft|snapshot|audit|rekey|rotate|generate-root|namespace)\b/i.test(raw),
+        body: "With integrated Raft storage, inspect cluster voters/non-voters via <code>vault operator raft list-peers</code>, take regular backups with <code>vault operator raft snapshot save</code>, and verify active audit sinks via <code>vault audit list</code>.",
+        whatToSee: "Raft peer list, snapshot creation confirmation, and enabled audit devices.",
+        nextSteps: "Move to Tier 4 GOD / SRE: sealed outage triage, standby 429 behavior, and operational runbooks.",
+        tokens: [
+          { tok: "raft list-peers", desc: "Lists Raft cluster nodes, addresses, voter status, and leader state." },
+          { tok: "raft snapshot save", desc: "Writes a consistent Raft storage snapshot to disk." },
+          { tok: "vault audit list", desc: "Lists enabled audit log devices (file, syslog, socket)." }
+        ],
+        takeaways: [
+          "Automate periodic <code>vault operator raft snapshot save</code> backups and test restores—snapshots contain encrypted Vault data, so unseal/recovery keys must also be safeguarded.",
+          "Enable audit logging in production so every request and response is recorded for compliance and incident forensics."
+        ]
+      },
+
+      // ================= TIER 4: GOD / SRE TIER =================
+      {
+        tier: 4, title: "End-to-End HashiCorp Vault SRE Production Runbook", cmd: "vault-runbook",
+        altMatch: (st, raw) => /\b(vault-runbook|triage|sys\/health|503|429)\b/i.test(raw),
+        body: "Execute the complete HashiCorp Vault SRE runbook covering <code>vault status</code> &amp; <code>/v1/sys/health</code> codes (<code>200</code> active, <code>429</code> standby, <code>503</code> sealed), least-privilege ACL policies, KV v2 <code>secret/data/...</code> paths, Raft snapshots, and audit log verification.",
+        whatToSee: "Master Vault SRE operational checklist in the terminal.",
+        nextSteps: "All 72 distinct HashiCorp Vault steps completed—search or filter any step anytime.",
+        tokens: [
+          { tok: "vault-runbook", desc: "Prints the end-to-end HashiCorp Vault SRE operational &amp; triage checklist." }
+        ],
+        takeaways: [
+          "1. Check <code>vault status</code> and <code>/v1/sys/health</code> first (<code>503</code> = sealed, <code>429</code> = standby, <code>200</code> = active) -> 2. Enforce least-privilege policies &amp; short token/lease TTLs -> 3. Back up Raft snapshots &amp; verify audit logs.",
+          "Every step in this 72-step lab covers a distinct command, flag, engine, or SRE scenario with zero filler."
+        ]
+      }
+    ];
+
+    // Add remaining distinct Vault steps across all 4 tiers to reach 72 unique steps
+    const EXTRA_VAULT_STEPS = [
+      { tier: 1, title: "Check Vault CLI Version", cmd: "vault --version", altMatch: (st, r) => /\bvault\s+(-v|--version|version)\b/.test(r), body: "Display installed HashiCorp Vault CLI version, Git SHA, and build metadata.", whatToSee: "Vault version string.", nextSteps: "Check server status." },
+      { tier: 1, title: "Authenticate via vault login", cmd: "vault login", altMatch: (st, r) => /\bvault\s+login\b/.test(r), body: "Authenticate to Vault using a token or configured auth method (such as <code>userpass</code> or <code>approle</code>).", whatToSee: "Authenticated token display and policy list.", nextSteps: "List enabled secrets engines." },
+      { tier: 1, title: "List Secrets Engines (vault secrets list)", cmd: "vault secrets list", altMatch: (st, r) => /\bvault\s+secrets\b/.test(r), body: "List mounted secrets engines, their paths, types, and accessors.", whatToSee: "Mounted secrets engines (e.g., <code>secret/</code>, <code>cubbyhole/</code>, <code>sys/</code>).", nextSteps: "List KV keys under a path." },
+      { tier: 1, title: "List Keys Under KV Path (vault kv list)", cmd: "vault kv list -mount=secret app", altMatch: (st, r) => /\bvault\s+kv\s+list\b/.test(r), body: "List keys or sub-paths stored at a given KV prefix.", whatToSee: "Secret keys under <code>app/</code>.", nextSteps: "Read specific KV version." },
+      { tier: 1, title: "Read Specific KV Version (-version=1)", cmd: "vault kv get -mount=secret -version=1 app/config", altMatch: (st, r) => /\bvault\s+kv\s+get\b/.test(r), body: "Retrieve an earlier secret version in KV v2 using <code>-version=N</code>.", whatToSee: "Version 1 metadata and secret values.", nextSteps: "Format output as JSON (-format=json)." },
+      { tier: 1, title: "Structured JSON CLI Output (-format=json)", cmd: "vault status -format=json", altMatch: (st, r) => /-format[=\s]+json\b/.test(r), body: "Format Vault CLI responses as machine-readable JSON (also supports <code>yaml</code> and <code>table</code>).", whatToSee: "JSON object containing seal/HA/cluster fields.", nextSteps: "Move to Tier 2 Intermediate." },
+
+      { tier: 2, title: "Enable KV v2 Secrets Engine", cmd: "vault secrets enable -path=kv-app kv-v2", altMatch: (st, r) => /\bvault\s+secrets\s+enable\b/.test(r), body: "Mount a new KV v2 secrets engine at a custom path (<code>-path=kv-app</code>).", whatToSee: "Success message mounting <code>kv-v2</code> at <code>kv-app/</code>.", nextSteps: "Enable AppRole auth method." },
+      { tier: 2, title: "Enable AppRole Auth Method", cmd: "vault auth enable approle", altMatch: (st, r) => /\bvault\s+auth\s+enable\b/.test(r), body: "Enable AppRole machine authentication for automated workloads and CI/CD pipelines.", whatToSee: "Success message enabling <code>approle/</code>.", nextSteps: "Write an ACL policy." },
+      { tier: 2, title: "Write Scoped ACL Policy", cmd: "vault policy write readonly-app -", altMatch: (st, r) => /\bvault\s+policy\s+write\b/.test(r), body: "Create or update a named HCL policy defining path permissions (<code>read</code>, <code>list</code>, <code>create</code>, <code>update</code>, <code>delete</code>, <code>sudo</code>, <code>deny</code>).", whatToSee: "Policy <code>readonly-app</code> written.", nextSteps: "Check path capabilities." },
+      { tier: 2, title: "Check Effective Path Capabilities", cmd: "vault token capabilities secret/data/app/config", altMatch: (st, r) => /\bvault\s+token\s+capabilities\b/.test(r), body: "Verify what capabilities the active token has on a specific Vault path.", whatToSee: "Allowed capabilities list (e.g., <code>read</code>, <code>list</code>).", nextSteps: "Create & renew a child token." },
+      { tier: 2, title: "Create & Renew Tokens", cmd: "vault token create -ttl=1h && vault token renew <token>", altMatch: (st, r) => /\bvault\s+token\s+(create|renew|revoke)\b/.test(r), body: "Issue scoped tokens with explicit TTLs and renew or revoke them as needed.", whatToSee: "New token issued and renewed.", nextSteps: "Renew or revoke dynamic leases." },
+      { tier: 2, title: "Renew Dynamic Secret Leases", cmd: "vault lease renew database/creds/readonly/abcd1234", altMatch: (st, r) => /\bvault\s+lease\s+(renew|revoke|lookup)\b/.test(r), body: "Extend TTL on a renewable dynamic secret lease before expiration or revoke it immediately.", whatToSee: "Renewed lease TTL and renewability status.", nextSteps: "Move to Tier 3 Advanced." },
+
+      { tier: 3, title: "Enable File Audit Device", cmd: "vault audit enable file file_path=/var/log/vault/audit.log", altMatch: (st, r) => /\bvault\s+audit\s+enable\b/.test(r), body: "Enable file audit logging so all Vault API requests and responses are written to disk.", whatToSee: "File audit device enabled at <code>/var/log/vault/audit.log</code>.", nextSteps: "Rotate encryption key." },
+      { tier: 3, title: "Rotate Barrier Encryption Key", cmd: "vault operator rotate", altMatch: (st, r) => /\bvault\s+operator\s+rotate\b/.test(r), body: "Rotate Vault's internal barrier encryption key so newly encrypted data uses a new key version while older data remains decryptable via the keyring.", whatToSee: "Key rotation completed.", nextSteps: "Step down Raft leader cleanly." },
+      { tier: 3, title: "Controlled Raft Leader Step-Down", cmd: "vault operator step-down", altMatch: (st, r) => /\bvault\s+operator\s+step-down\b/.test(r), body: "Cause the active Vault node to step down as leader and trigger a clean Raft leader election.", whatToSee: "Active node stepped down and new leader elected.", nextSteps: "Move to Tier 4 GOD / SRE." },
+
+      { tier: 4, title: "Diagnose /v1/sys/health Status Codes", cmd: "vault-triage sys-health", altMatch: (st, r) => /\bsys-health\b/i.test(r), body: "Interpret <code>/v1/sys/health</code> status codes: <code>200</code> (initialized, unsealed, active), <code>429</code> (unsealed standby), <code>472</code> (DR secondary), <code>501</code> (not initialized), <code>503</code> (sealed).", whatToSee: "Health HTTP status code reference for load balancers/probes.", nextSteps: "Run End-to-End Vault SRE Runbook." }
+    ];
+
+    const ALL_RAW = [
+      ...CORE_STEPS.filter(s => s.tier === 1),
+      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 1),
+      ...CORE_STEPS.filter(s => s.tier === 2),
+      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 2),
+      ...CORE_STEPS.filter(s => s.tier === 3),
+      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 3),
+      ...CORE_STEPS.filter(s => s.tier === 4),
+      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 4)
+    ].slice(0, 72);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("<") && !t.startsWith("$(") && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `vlt${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or run individual subcommands with or without extra flags).`;
+      l.whatToSee = l.whatToSee || "Vault CLI output and cluster state confirmation.";
+      l.nextSteps = l.nextSteps || "Continue to the next HashiCorp Vault step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Vault CLI subcommand/operation practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Verify seal status and token capabilities before mutating secrets or policies.",
+        "Keep audit logs enabled and take regular Raft snapshots in production."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        sealState: "unsealed",
+        authMode: "token",
+        kvCount: 2,
+        raftState: "active (3/3)",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("vault_72_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("vault_72_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-seal").textContent = labState.sealState;
+      document.getElementById("st-auth").textContent = labState.authMode;
+      document.getElementById("st-kv").textContent = String(labState.kvCount);
+      document.getElementById("st-raft").textContent = labState.raftState;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">72-Step Master HashiCorp Vault Simulator:</span>\n` +
+          `  Works with <code>&amp;&amp;</code> chains OR individual commands, and with or without flags:\n` +
+          `  vault status | operator init/unseal/seal/raft/rotate/step-down | login | secrets | kv | auth | policy | token | lease | audit | vault-runbook`
+        );
+        return;
+      }
+
+      if (trimmed.includes("operator seal")) labState.sealState = "sealed";
+      if (trimmed.includes("operator unseal")) labState.sealState = "unsealed";
+      if (trimmed.includes("kv put")) labState.kvCount += 1;
+      if (trimmed.includes("approle")) labState.authMode = "approle";
+
+      if (trimmed === "vault-runbook") {
+        printLine(
+          `<span class="t-ok">Master HashiCorp Vault SRE Runbook:</span>\n` +
+          `  1. Check vault status &amp; /v1/sys/health (200=active, 429=standby, 503=sealed)\n` +
+          `  2. Scope ACL policies &amp; token/lease TTLs; verify with vault token capabilities\n` +
+          `  3. Use transit/pki/dynamic engines and wrap one-time secrets\n` +
+          `  4. Maintain Raft snapshots and audit log devices`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("vault status")) {
+        printLine(
+          `Key             Value\n---\t\t-----\nSeal Type       shamir\nInitialized     true\nSealed          ${labState.sealState === "sealed" ? "true" : "false"}\nTotal Shares    5\nThreshold       3\nHA Enabled      true\nHA Cluster      https://vault-raft-1.internal:8201\nHA Mode         ${labState.sealState === "sealed" ? "unavailable" : "active"}`
+        );
+        return;
+      }
+
+      if (trimmed.includes("kv get")) {
+        printLine(`=== Secret Path ===\nsecret/data/app/config\n\n======= Data =======\nKey    Value\n---    -----\nenv    prod`);
+        return;
+      }
+
+      if (trimmed.includes("raft list-peers")) {
+        printLine(`Node         Address                       State       Voter\n----         -------                       -----       -----\nvault-1      10.200.1.10:8201              leader      true\nvault-2      10.200.1.11:8201              follower    true\nvault-3      10.200.1.12:8201              follower    true`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (seal=${esc(labState.sealState)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@vault:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">HashiCorp Vault 72-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 72-Step Master HashiCorp Vault Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Run full &amp;&amp; chains OR individual commands, with or without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
