@@ -244,13 +244,13 @@ h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-sp
       <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
     </div>
     <div class="filter-controls">
-      <input type="search" id="step-search" class="step-search" placeholder="Filter 72 steps (e.g. unseal, kv, policy, transit, raft, 503)..." aria-label="Filter steps">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 72 steps (e.g. unseal, kv, policy, transit, pki, raft, 503)..." aria-label="Filter steps">
       <div class="tier-pills" role="group" aria-label="Filter by tier">
         <button type="button" class="tier-btn active" data-tier="ALL">All (72)</button>
-        <button type="button" class="tier-btn" data-tier="1">1. Beg</button>
-        <button type="button" class="tier-btn" data-tier="2">2. Int</button>
-        <button type="button" class="tier-btn" data-tier="3">3. Adv</button>
-        <button type="button" class="tier-btn" data-tier="4">4. GOD</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (18)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (18)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (18)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (18)</button>
       </div>
     </div>
     <div id="nav-groups"></div>
@@ -298,144 +298,677 @@ window.REF_DOCS = window.REF_DOCS || [];
   function initLab() {
     const TIER_META = {
       1: { group: "1. Beginner: Status, Seal/Unseal, KV & Tokens (1–18)", name: "Beginner" },
-      2: { group: "2. Intermediate: Policies, Auth, Transit, PKI & Leases (19–36)", name: "Intermediate" },
-      3: { group: "3. Advanced: Raft Snapshots, Auto-Unseal, Agent & Namespaces (37–54)", name: "Advanced" },
-      4: { group: "4. GOD / SRE: Sealed Outages, Standby 429s, ACLs & Triage (55–72)", name: "GOD / SRE" }
+      2: { group: "2. Intermediate: Policies, AppRole, Transit, PKI & Leases (19–36)", name: "Intermediate" },
+      3: { group: "3. Advanced: Raft, Auto-Unseal, Agent & Namespaces (37–54)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Outages, Quorum, Forensics & Runbooks (55–72)", name: "GOD / SRE" }
     };
 
-    const CORE_STEPS = [
-      // ================= TIER 1: BEGINNER =================
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–18) ====================
       {
-        tier: 1, title: "Vault Status, Auth & KV v2 Put/Get", cmd: "vault status && vault kv put -mount=secret app/config env=prod && vault kv get -mount=secret app/config",
-        altMatch: (st, raw) => /\bvault\s+(status|kv)\b/.test(raw),
-        body: "<code>vault status</code> checks whether Vault is initialized, sealed or unsealed, and running in HA mode. Use <code>vault kv put</code> and <code>vault kv get</code> (with <code>-mount=secret</code>) to write and read key-value secrets.",
-        whatToSee: "<code>Sealed: false</code>, <code>Initialized: true</code>, and stored KV secret fields.",
-        nextSteps: "Manage auth methods, policies, tokens, and leases.",
-        tokens: [
-          { tok: "vault status", desc: "Displays seal state, cluster name/ID, HA status, and storage type." },
-          { tok: "vault kv put / get", desc: "Writes and reads secret key-value pairs in a KV secrets engine." }
-        ],
-        takeaways: [
-          "Always run <code>vault status</code> first during outages—a sealed Vault returns HTTP <code>503</code> for most secret operations.",
-          "KV v2 versions secrets and uses <code>secret/data/...</code> under the hood for ACL policy paths."
-        ]
+        tier: 1, title: "CLI Version & Build Info (vault --version)", cmd: "vault --version",
+        altMatch: (st, r) => /\bvault\s+(-v|--version|version)\b/.test(r),
+        body: "Verify the installed HashiCorp Vault binary version, Git commit SHA, and build architecture before interacting with a cluster.",
+        whatToSee: "Vault CLI version string and build date.",
+        nextSteps: "Inspect server initialization, seal state, and HA mode with <code>vault status</code>.",
+        tokens: [{ tok: "vault --version", desc: "Prints CLI version, commit hash, and build timestamp." }],
+        takeaways: ["Keep CLI and server major/minor versions aligned to avoid unsupported flag or API mismatches."]
       },
       {
-        tier: 1, title: "Operator Init, Unseal & Seal Lifecycle", cmd: "vault operator unseal <shard-1> && vault status",
-        altMatch: (st, raw) => /\bvault\s+operator\s+(init|unseal|seal)\b/.test(raw),
-        body: "A newly started Vault server is sealed and cannot read barrier/encryption keys from storage until unsealed. <code>vault operator unseal</code> submits unseal key shards until the key threshold is met; <code>vault operator seal</code> wipes the root key from memory.",
-        whatToSee: "Unseal progress/completion and updated seal status.",
-        nextSteps: "Authenticate with <code>vault login</code> and write least-privilege ACL policies.",
-        tokens: [
-          { tok: "vault operator unseal", desc: "Supplies an unseal key shard to reconstruct the root/unseal key in memory." },
-          { tok: "vault operator seal", desc: "Seals Vault and evicts the encryption/root key from memory." }
-        ],
-        takeaways: [
-          "Never store all Shamir unseal key shares in one place; distribute shares across trusted operators or configure auto-unseal.",
-          "Restarting the Vault process seals it again until unsealed."
-        ]
+        tier: 1, title: "Check Seal & HA Status (vault status)", cmd: "vault status",
+        altMatch: (st, r) => /\bvault\s+status\b/.test(r),
+        body: "<code>vault status</code> queries <code>/v1/sys/seal-status</code> and <code>/v1/sys/health</code> to display initialization state, seal state (<code>Sealed: false/true</code>), Shamir key threshold, storage backend, and active vs standby HA status.",
+        whatToSee: "<code>Initialized: true</code>, <code>Sealed: false</code>, <code>HA Mode: active</code>.",
+        nextSteps: "Initialize a fresh Vault cluster with <code>vault operator init</code>.",
+        tokens: [{ tok: "vault status", desc: "Queries seal, initialization, storage, and HA status." }],
+        takeaways: ["Exit code <code>0</code> = unsealed, <code>1</code> = error, <code>2</code> = sealed—useful in health scripts."]
       },
       {
-        tier: 1, title: "Authentication, Policies & Token Inspection", cmd: "vault auth list && vault policy list && vault token lookup",
-        altMatch: (st, raw) => /\bvault\s+(login|auth|policy|token|lease)\b/.test(raw),
-        body: "Inspect enabled authentication methods (<code>vault auth list</code>), named ACL policies (<code>vault policy list</code>), and active token metadata/TTL/policies (<code>vault token lookup</code>).",
-        whatToSee: "Enabled auth paths, policies, and current token metadata.",
-        nextSteps: "Move to Tier 2 Intermediate: KV v2 metadata/versions, policy capabilities, Transit, PKI, and dynamic secrets.",
+        tier: 1, title: "Initialize Vault Cluster (vault operator init)", cmd: "vault operator init -key-shares=5 -key-threshold=3",
+        altMatch: (st, r) => /\bvault\s+operator\s+init\b/.test(r),
+        body: "<code>vault operator init</code> initializes storage on a brand-new cluster, generating the root encryption key, splitting it via Shamir's Secret Sharing (<code>-key-shares=5 -key-threshold=3</code>), and outputting the initial root token.",
+        whatToSee: "5 Unseal Key shares and Initial Root Token output.",
+        nextSteps: "Unseal the node using <code>vault operator unseal</code>.",
         tokens: [
-          { tok: "vault auth list", desc: "Lists enabled auth methods, mount paths, and accessors." },
-          { tok: "vault token lookup", desc: "Inspects TTL, policies, and metadata of the active token." }
+          { tok: "-key-shares=5", desc: "Total number of Shamir unseal key shards generated." },
+          { tok: "-key-threshold=3", desc: "Minimum number of shards required to reconstruct the root key and unseal Vault." }
         ],
-        takeaways: [
-          "Never use the initial root token for day-to-day applications—issue scoped tokens or AppRole/JWT/OIDC credentials governed by minimal policies.",
-          "Check exact path capabilities with <code>vault token capabilities &lt;token&gt; &lt;path&gt;</code>."
-        ]
+        takeaways: ["Encrypt unseal shares with PGP keys (<code>-pgp-keys=...</code>) so no single operator sees all plaintext shares."]
+      },
+      {
+        tier: 1, title: "Unseal Vault Node (vault operator unseal)", cmd: "vault operator unseal",
+        altMatch: (st, r) => /\bvault\s+operator\s+unseal\b/.test(r),
+        body: "<code>vault operator unseal</code> submits unseal key shards one by one until the threshold (e.g., 3 of 5) is met, decrypting the master/barrier key in memory.",
+        whatToSee: "<code>Sealed: false</code> once unseal progress reaches threshold.",
+        nextSteps: "Practice sealing Vault in an emergency with <code>vault operator seal</code>.",
+        tokens: [{ tok: "vault operator unseal", desc: "Submits an unseal shard to reconstruct the barrier key in RAM." }],
+        takeaways: ["Unsealing is per-node—each standby/active node in a Shamir cluster must be unsealed unless auto-unseal is configured."]
+      },
+      {
+        tier: 1, title: "Emergency Seal (vault operator seal)", cmd: "vault operator seal",
+        altMatch: (st, r) => /\bvault\s+operator\s+seal\b/.test(r),
+        body: "<code>vault operator seal</code> immediately clears the barrier encryption key from RAM, halting all secret reads/writes until threshold unseal keys are supplied again.",
+        whatToSee: "<code>Success! Vault is sealed.</code> and status bar updated to <code>sealed</code>.",
+        nextSteps: "Unseal again or authenticate with <code>vault login</code>.",
+        tokens: [{ tok: "vault operator seal", desc: "Immediately wipes in-memory encryption keys and locks Vault." }],
+        takeaways: ["Requires <code>sudo</code> capability on <code>sys/seal</code>—use during suspected compromise to freeze secret access."]
+      },
+      {
+        tier: 1, title: "Authenticate Session (vault login)", cmd: "vault login",
+        altMatch: (st, r) => /\bvault\s+login\b/.test(r),
+        body: "<code>vault login</code> authenticates with a token (or <code>-method=userpass</code> / <code>-method=ldap</code>) and caches the resulting client token in <code>~/.vault-token</code>.",
+        whatToSee: "Token accessor, duration, renewable flag, and attached policies.",
+        nextSteps: "List mounted secrets engines with <code>vault secrets list</code>.",
+        tokens: [{ tok: "vault login", desc: "Authenticates and saves the resulting token to <code>~/.vault-token</code>." }],
+        takeaways: ["<code>VAULT_TOKEN</code> environment variable overrides <code>~/.vault-token</code> when both are present."]
+      },
+      {
+        tier: 1, title: "List Mounted Secrets Engines (vault secrets list)", cmd: "vault secrets list",
+        altMatch: (st, r) => /\bvault\s+secrets\s+list\b/.test(r),
+        body: "<code>vault secrets list</code> shows every mounted secrets engine path, engine type (<code>kv</code>, <code>cubbyhole</code>, <code>identity</code>, <code>system</code>), accessor, and description.",
+        whatToSee: "Table of mount paths, types, and accessors.",
+        nextSteps: "Enable a new KV v2 secrets engine with <code>vault secrets enable</code>.",
+        tokens: [{ tok: "vault secrets list", desc: "Lists all active secrets engine mounts." }],
+        takeaways: ["<code>cubbyhole/</code> is a per-token private storage mount automatically destroyed when its owning token expires."]
+      },
+      {
+        tier: 1, title: "Enable Secrets Engine (vault secrets enable)", cmd: "vault secrets enable -path=secret kv-v2",
+        altMatch: (st, r) => /\bvault\s+secrets\s+enable\b/.test(r),
+        body: "<code>vault secrets enable</code> mounts a secrets engine at a specified path (<code>-path=secret</code>).",
+        whatToSee: "<code>Success! Enabled the kv-v2 secrets engine at: secret/</code>.",
+        nextSteps: "Write secrets with <code>vault kv put</code>.",
+        tokens: [{ tok: "-path=secret kv-v2", desc: "Mounts version-2 Key-Value engine at <code>secret/</code>." }],
+        takeaways: ["You can mount multiple independent instances of the same engine type at different paths (e.g., <code>kv-prod/</code>, <code>kv-dev/</code>)."]
+      },
+      {
+        tier: 1, title: "Write Secrets to KV v2 (vault kv put)", cmd: "vault kv put -mount=secret app/config env=prod db_host=10.0.1.50",
+        altMatch: (st, r) => /\bvault\s+kv\s+put\b/.test(r),
+        body: "<code>vault kv put</code> writes one or more key=value pairs (or <code>@file.json</code>) to a KV v2 path, creating a new incremented secret version.",
+        whatToSee: "Created timestamp, <code>version: 1</code>, and status bar KV counter incremented.",
+        nextSteps: "Read the secret back with <code>vault kv get</code>.",
+        tokens: [{ tok: "vault kv put", desc: "Creates or updates a KV secret with a new version number." }],
+        takeaways: ["<code>vault kv put</code> replaces the entire key map at that version; use <code>vault kv patch</code> to update single keys without overwriting siblings."]
+      },
+      {
+        tier: 1, title: "Read Secrets & Specific Fields (vault kv get)", cmd: "vault kv get -mount=secret app/config && vault kv get -mount=secret -field=db_host app/config",
+        altMatch: (st, r) => /\bvault\s+kv\s+get\b/.test(r),
+        body: "<code>vault kv get</code> retrieves secret metadata and data; <code>-field=&lt;key&gt;</code> outputs the raw value directly for clean shell/CI assignment.",
+        whatToSee: "Full secret table plus raw <code>10.0.1.50</code> output.",
+        nextSteps: "List keys under a prefix with <code>vault kv list</code>.",
+        tokens: [{ tok: "-field=db_host", desc: "Extracts a single field value without headers or formatting." }],
+        takeaways: ["Use <code>-field=...</code> or <code>-format=json | jq -r</code> when scripting secret injection."]
+      },
+      {
+        tier: 1, title: "List KV Paths & Keys (vault kv list)", cmd: "vault kv list -mount=secret app",
+        altMatch: (st, r) => /\bvault\s+kv\s+list\b/.test(r),
+        body: "<code>vault kv list</code> lists sub-keys and folder prefixes (trailing <code>/</code>) under a KV path.",
+        whatToSee: "Keys listed under <code>app/</code>.",
+        nextSteps: "Patch a single key without overwriting existing fields using <code>vault kv patch</code>.",
+        tokens: [{ tok: "vault kv list", desc: "Lists key names at the specified KV path." }],
+        takeaways: ["Listing requires the <code>list</code> capability on <code>secret/metadata/&lt;path&gt;</code> in KV v2."]
+      },
+      {
+        tier: 1, title: "Update Single Field Without Overwrite (vault kv patch)", cmd: "vault kv patch -mount=secret app/config log_level=warn",
+        altMatch: (st, r) => /\bvault\s+kv\s+patch\b/.test(r),
+        body: "<code>vault kv patch</code> reads the current version, merges your updated key(s), and writes a new version while preserving all existing keys.",
+        whatToSee: "New secret version created with <code>log_level=warn</code> merged.",
+        nextSteps: "Soft-delete and undelete secret versions with <code>vault kv delete</code> and <code>undelete</code>.",
+        tokens: [{ tok: "vault kv patch", desc: "Merges updated fields into existing KV v2 secret without clobbering other keys." }],
+        takeaways: ["Prefer <code>kv patch</code> over <code>kv put</code> when modifying one field in a multi-key secret."]
+      },
+      {
+        tier: 1, title: "Soft Delete vs Undelete (vault kv delete / undelete)", cmd: "vault kv delete -mount=secret app/config && vault kv undelete -mount=secret -versions=1 app/config",
+        altMatch: (st, r) => /\bvault\s+kv\s+(delete|undelete)\b/.test(r),
+        body: "In KV v2, <code>vault kv delete</code> marks the latest (or <code>-versions=...</code>) version as soft-deleted (setting <code>deletion_time</code>) so data can still be recovered via <code>vault kv undelete</code>.",
+        whatToSee: "Soft delete and recovery confirmation.",
+        nextSteps: "Inspect enabled authentication methods with <code>vault auth list</code>.",
+        tokens: [{ tok: "vault kv delete / undelete", desc: "Soft-deletes and restores specific KV v2 secret versions." }],
+        takeaways: ["Use <code>vault kv destroy</code> only when you need permanent cryptographic erasure of version data."]
+      },
+      {
+        tier: 1, title: "List Auth Methods (vault auth list)", cmd: "vault auth list",
+        altMatch: (st, r) => /\bvault\s+auth\s+list\b/.test(r),
+        body: "<code>vault auth list</code> displays active authentication methods (<code>token/</code>, <code>userpass/</code>, <code>approle/</code>, <code>kubernetes/</code>, <code>oidc/</code>) and their mount accessors.",
+        whatToSee: "Enabled auth methods table.",
+        nextSteps: "Inspect active token details with <code>vault token lookup</code>.",
+        tokens: [{ tok: "vault auth list", desc: "Lists enabled authentication backends and accessors." }],
+        takeaways: ["Every auth method issues a Vault token mapped to identity entities and ACL policies."]
+      },
+      {
+        tier: 1, title: "Inspect Active Token (vault token lookup)", cmd: "vault token lookup",
+        altMatch: (st, r) => /\bvault\s+token\s+lookup\b/.test(r),
+        body: "<code>vault token lookup</code> inspects the active token's accessor, creation time, expire time, TTL, orphan status, and attached policies.",
+        whatToSee: "Token metadata, TTL, and <code>policies: [default]</code>.",
+        nextSteps: "Create a scoped child token with <code>vault token create</code>.",
+        tokens: [{ tok: "vault token lookup", desc: "Queries metadata, TTL, and policies of a token." }],
+        takeaways: ["Use <code>vault token lookup -accessor &lt;acc&gt;</code> to inspect or revoke a token without possessing the secret token string."]
+      },
+      {
+        tier: 1, title: "Create Scoped Child Token (vault token create)", cmd: "vault token create -policy=default -ttl=1h",
+        altMatch: (st, r) => /\bvault\s+token\s+create\b/.test(r),
+        body: "<code>vault token create</code> issues a child token bounded by its parent's TTL/policies (unless created with <code>-orphan</code>).",
+        whatToSee: "New token string, token accessor, and 1h TTL.",
+        nextSteps: "Check JSON/YAML output formatting with <code>-format=json</code>.",
+        tokens: [{ tok: "-policy=default -ttl=1h", desc: "Attaches specific policy and 1-hour lifetime to the new token." }],
+        takeaways: ["Non-orphan child tokens are automatically revoked when their parent token expires or is revoked."]
+      },
+      {
+        tier: 1, title: "Low-Level API Verbs (vault read / write / list / delete)", cmd: "vault read sys/health",
+        altMatch: (st, r) => /\bvault\s+(read|write|list|delete)\b/.test(r),
+        body: "Vault exposes a unified HTTP API under <code>/v1/</code>; <code>vault read</code>, <code>vault write</code>, <code>vault list</code>, and <code>vault delete</code> map directly to HTTP GET, POST/PUT, LIST, and DELETE.",
+        whatToSee: "Raw API fields returned from <code>sys/health</code>.",
+        nextSteps: "Use <code>-format=json</code> and <code>-format=yaml</code> for automation.",
+        tokens: [{ tok: "vault read <path>", desc: "Performs an authenticated GET request against <code>/v1/<path></code>." }],
+        takeaways: ["Understanding <code>vault read/write/list/delete</code> lets you operate any Vault plugin or sys endpoint uniformly."]
+      },
+      {
+        tier: 1, title: "Output Formatting (-format=json & -format=yaml)", cmd: "vault status -format=json",
+        altMatch: (st, r) => /-format[=\s]+(json|yaml|table)\b/.test(r),
+        body: "Pass <code>-format=json</code>, <code>-format=yaml</code>, or <code>-format=table</code> (or <code>VAULT_FORMAT=json</code>) to structure output for <code>jq</code> and CI scripts.",
+        whatToSee: "Structured JSON output from <code>vault status</code>.",
+        nextSteps: "Move to Tier 2 Intermediate: KV v2 rollback/destroy, ACL policies, AppRole, response wrapping, Transit, PKI, and dynamic DB secrets.",
+        tokens: [{ tok: "-format=json", desc: "Renders CLI output as valid JSON." }],
+        takeaways: ["Combine <code>-format=json</code> with <code>jq</code> for deterministic parsing across Vault versions."]
       },
 
-      // ================= TIER 2: INTERMEDIATE =================
+      // ==================== TIER 2: INTERMEDIATE (19–36) ====================
       {
-        tier: 2, title: "KV v2 Metadata, Rollback & Transit Encryption", cmd: "vault kv metadata get -mount=secret app/config && vault write transit/encrypt/payments plaintext=$(echo -n 'card-token' | base64)",
-        altMatch: (st, raw) => /\b(kv\s+(metadata|rollback|destroy|delete)|transit|pki|database|unwrap)\b/i.test(raw),
-        body: "KV v2 tracks secret versions and metadata (<code>vault kv metadata get</code> / <code>rollback</code>), while the <code>transit</code> secrets engine performs cryptographic operations (<code>encrypt</code>, <code>decrypt</code>, <code>sign</code>, <code>verify</code>) without exposing raw encryption keys to the application.",
-        whatToSee: "KV version metadata and ciphertext (<code>vault:v1:...</code>) from Transit.",
-        nextSteps: "Move to Tier 3 Advanced: Raft snapshots, auto-unseal, namespaces, and Vault Agent.",
+        tier: 2, title: "KV v2 Version History & Rollback (vault kv rollback)", cmd: "vault kv metadata get -mount=secret app/config && vault kv rollback -mount=secret -version=1 app/config",
+        altMatch: (st, r) => /\bvault\s+kv\s+(metadata|rollback)\b/.test(r),
+        body: "<code>vault kv metadata get</code> displays all historical versions and deletion flags; <code>vault kv rollback -version=1</code> copies version 1 forward as a brand-new current version without rewriting history.",
+        whatToSee: "Version history table and new rolled-back version created.",
+        nextSteps: "Permanently destroy compromised secret versions with <code>vault kv destroy</code>.",
+        tokens: [{ tok: "vault kv rollback -version=1", desc: "Restores an earlier version by writing its data as the latest version." }],
+        takeaways: ["Rollback preserves auditability by creating a new version rather than mutating past versions."]
+      },
+      {
+        tier: 2, title: "Permanent Erasure (vault kv destroy)", cmd: "vault kv destroy -mount=secret -versions=1 app/config",
+        altMatch: (st, r) => /\bvault\s+kv\s+destroy\b/.test(r),
+        body: "Unlike soft <code>kv delete</code>, <code>vault kv destroy</code> permanently erases the underlying secret data for specified versions so they can never be undeleted.",
+        whatToSee: "Version 1 permanently destroyed confirmation.",
+        nextSteps: "Write and format least-privilege HCL ACL policies.",
+        tokens: [{ tok: "vault kv destroy -versions=1", desc: "Irreversibly erases secret data for the listed version(s)." }],
+        takeaways: ["Grant <code>delete</code> without <code>destroy</code> in policies for normal operators so accidental deletes remain recoverable."]
+      },
+      {
+        tier: 2, title: "Write & Format HCL ACL Policies (vault policy write / fmt)", cmd: "vault policy write app-read - && vault policy read app-read",
+        altMatch: (st, r) => /\bvault\s+policy\s+(write|read|fmt|list)\b/.test(r),
+        body: "Vault denies all access by default unless explicitly permitted by an ACL policy. Policies define <code>path \"secret/data/app/*\" { capabilities = [\"read\"] }</code>.",
+        whatToSee: "Policy written and read back.",
+        nextSteps: "Verify effective permissions with <code>vault token capabilities</code>.",
+        tokens: [{ tok: "vault policy write", desc: "Uploads a named HCL policy definition to Vault." }],
+        takeaways: ["In KV v2, secret reads/writes target <code>secret/data/...</code> while listing/deletion targets <code>secret/metadata/...</code>."]
+      },
+      {
+        tier: 2, title: "Check Effective Path Capabilities (vault token capabilities)", cmd: "vault token capabilities secret/data/app/config",
+        altMatch: (st, r) => /\bvault\s+token\s+capabilities\b/.test(r),
+        body: "<code>vault token capabilities</code> evaluates all policies attached to a token (including <code>deny</code> overrides and <code>+</code>/<code>*</code> globs) and prints the exact effective capabilities for a path.",
+        whatToSee: "Effective capability list (e.g., <code>create, read, update, delete, list, sudo</code>).",
+        nextSteps: "Enable and configure AppRole machine authentication.",
+        tokens: [{ tok: "vault token capabilities", desc: "Computes net permissions on a target path across all policies on a token." }],
+        takeaways: ["<code>deny</code> always wins over any allow capability regardless of policy order."]
+      },
+      {
+        tier: 2, title: "AppRole Machine Auth (role_id & secret_id)", cmd: "vault auth enable approle && vault write auth/approle/role/ci-runner token_policies=app-read token_ttl=20m",
+        altMatch: (st, r) => /\bapprole\b/i.test(r),
+        body: "AppRole separates identity into a static <code>role_id</code> (like a username) and a dynamically rotated, single-use/short-TTL <code>secret_id</code> (like a password), ideal for CI/CD pipelines and servers.",
+        whatToSee: "AppRole auth enabled and <code>ci-runner</code> role configured.",
+        nextSteps: "Use response wrapping (<code>-wrap-ttl</code>) to deliver <code>secret_id</code> safely.",
+        tokens: [{ tok: "auth/approle/role/<name>", desc: "Configures AppRole authentication role policies, TTLs, and CIDR bindings." }],
+        takeaways: ["Bind <code>secret_id_bound_cidrs</code> and set <code>secret_id_num_uses=1</code> for high-security CI runners."]
+      },
+      {
+        tier: 2, title: "Cubbyhole Response Wrapping (-wrap-ttl & vault unwrap)", cmd: "vault write -f -wrap-ttl=5m auth/approle/role/ci-runner/secret-id",
+        altMatch: (st, r) => /(-wrap-ttl|\bvault\s+unwrap\b)/.test(r),
+        body: "Passing <code>-wrap-ttl=5m</code> wraps the API response inside a single-use cubbyhole token; the recipient calls <code>vault unwrap &lt;wrapping_token&gt;</code>—if an attacker intercepts and unwraps it first, the legitimate receiver's unwrap fails immediately, alerting you to interception.",
+        whatToSee: "Single-use <code>wrapping_token</code> and <code>wrapping_accessor</code>.",
+        nextSteps: "Encrypt and decrypt data without exposing keys using the <code>transit</code> engine.",
+        tokens: [{ tok: "-wrap-ttl=5m", desc: "Wraps response payload into a single-use token expiring in 5 minutes." }],
+        takeaways: ["Response wrapping provides tamper-evident secret delivery across automation pipelines."]
+      },
+      {
+        tier: 2, title: "Transit Encryption-as-a-Service (encrypt & decrypt)", cmd: "vault secrets enable transit && vault write -f transit/keys/payments",
+        altMatch: (st, r) => /\btransit\b/i.test(r),
+        body: "The <code>transit</code> secrets engine acts as 'cryptography as a service'—applications send base64 plaintext to <code>transit/encrypt/&lt;key&gt;</code> and receive ciphertext (<code>vault:v1:...</code>) without ever touching raw AES/RSA keys.",
+        whatToSee: "Transit engine enabled and <code>payments</code> encryption key created.",
+        nextSteps: "Rotate Transit keys seamlessly without breaking older ciphertexts.",
+        tokens: [{ tok: "transit/keys/<name>", desc: "Creates a named cryptographic key managed inside Vault." }],
+        takeaways: ["Vault embeds the key version prefix (<code>vault:v1:</code>, <code>vault:v2:</code>) in ciphertext so rotated keys decrypt older records automatically."]
+      },
+      {
+        tier: 2, title: "Transit Key Rotation & Rewrap", cmd: "vault write -f transit/keys/payments/rotate",
+        altMatch: (st, r) => /transit\/keys\/.*\/rotate/.test(r),
+        body: "Rotating a Transit key increments its version for all future encryptions while keeping older versions in the keyring for decryption; <code>transit/rewrap</code> upgrades old ciphertexts to the latest key version without exposing plaintext.",
+        whatToSee: "Key rotated to <code>latest_version: 2</code>.",
+        nextSteps: "Issue short-lived X.509 certificates with the <code>pki</code> secrets engine.",
+        tokens: [{ tok: "transit/keys/<name>/rotate", desc: "Generates a new key version for subsequent encryption operations." }],
+        takeaways: ["Set <code>min_decryption_version</code> after rewrapping old records to retire compromised/legacy key versions."]
+      },
+      {
+        tier: 2, title: "PKI Secrets Engine: Dynamic TLS Certificates", cmd: "vault secrets enable pki && vault write pki/root/generate/internal common_name=internal.corp ttl=87600h",
+        altMatch: (st, r) => /\bpki\b/i.test(r),
+        body: "Vault's <code>pki</code> engine generates short-lived X.509 certificates on demand (e.g., 24h TTL), eliminating manual CSR/renewal bottlenecks and reducing revocation risk.",
+        whatToSee: "PKI engine mounted and internal root CA certificate generated.",
+        nextSteps: "Generate dynamic database credentials with automatic lease expiry.",
+        tokens: [{ tok: "pki/root/generate/internal", desc: "Generates self-signed root CA private key inside Vault without exporting the private key." }],
+        takeaways: ["In production, keep the Root CA offline or in a separate mount and issue workloads from an Intermediate CA mount."]
+      },
+      {
+        tier: 2, title: "Dynamic Database Credentials & Leases", cmd: "vault secrets enable database && vault read database/creds/readonly",
+        altMatch: (st, r) => /\bdatabase\b/i.test(r),
+        body: "Dynamic secrets do not exist until requested: Vault creates a unique, time-bounded database user on the fly (<code>database/creds/readonly</code>) and automatically drops that user when its lease expires.",
+        whatToSee: "Unique generated username/password and lease ID/duration.",
+        nextSteps: "Renew or revoke dynamic leases with <code>vault lease renew</code> / <code>revoke</code>.",
+        tokens: [{ tok: "database/creds/<role>", desc: "Generates dynamic short-lived database credentials tied to a Vault lease." }],
+        takeaways: ["Dynamic credentials eliminate shared static DB passwords and ensure leaked credentials auto-expire."]
+      },
+      {
+        tier: 2, title: "Lease Renewal & Revocation (vault lease renew / revoke)", cmd: "vault lease renew database/creds/readonly/lease-101 && vault lease revoke database/creds/readonly/lease-101",
+        altMatch: (st, r) => /\bvault\s+lease\b/.test(r),
+        body: "Every dynamic secret has an associated lease with a <code>TTL</code> and <code>max_ttl</code>. Clients extend active leases with <code>vault lease renew</code>; operators can immediately revoke compromised credentials with <code>vault lease revoke</code> (or <code>-prefix</code> for bulk revocation).",
+        whatToSee: "Lease renewed and then cleanly revoked.",
+        nextSteps: "Renew and revoke tokens with <code>vault token renew</code> and <code>vault token revoke</code>.",
         tokens: [
-          { tok: "kv metadata get", desc: "Shows secret versions, creation/deletion timestamps, and custom metadata." },
-          { tok: "transit/encrypt", desc: "Encrypts base64 plaintext using a managed Transit key without returning the key." }
+          { tok: "vault lease renew", desc: "Extends TTL of a renewable lease up to its <code>max_ttl</code>." },
+          { tok: "vault lease revoke", desc: "Immediately revokes a lease and deletes the underlying dynamic credential." }
         ],
-        takeaways: [
-          "Transit lets applications encrypt/decrypt sensitive fields while keeping key management and key rotation centralized inside Vault.",
-          "Use <code>-wrap-ttl</code> and <code>vault unwrap</code> for single-use secret delivery over untrusted channels."
-        ]
+        takeaways: ["<code>vault lease revoke -prefix database/creds/</code> revokes all active database credentials in an emergency."]
+      },
+      {
+        tier: 2, title: "Token Renewal, Revocation & Periodic Tokens", cmd: "vault token renew && vault token capabilities sys/mounts",
+        altMatch: (st, r) => /\bvault\s+token\s+(renew|revoke)\b/.test(r),
+        body: "Standard tokens expire once they hit <code>max_ttl</code> even if renewed; <strong>periodic tokens</strong> (<code>-period=24h</code>) have no <code>max_ttl</code> and can be renewed indefinitely as long as they are renewed within each period.",
+        whatToSee: "Token renewed and capabilities verified.",
+        nextSteps: "Enable Kubernetes or JWT/OIDC authentication.",
+        tokens: [{ tok: "vault token renew", desc: "Resets current token TTL toward its configured <code>max_ttl</code>." }],
+        takeaways: ["Use periodic tokens or Vault Agent auto-auth for long-running background daemons."]
+      },
+      {
+        tier: 2, title: "Kubernetes & JWT/OIDC Auth Methods", cmd: "vault auth enable kubernetes && vault auth enable jwt",
+        altMatch: (st, r) => /\b(kubernetes|jwt|oidc)\b/i.test(r),
+        body: "Kubernetes auth verifies ServiceAccount JWTs against the cluster's TokenReview/OIDC issuer, while JWT/OIDC auth lets GitHub Actions, GitLab CI, and SSO providers authenticate without static secrets.",
+        whatToSee: "Kubernetes and JWT auth methods enabled.",
+        nextSteps: "Inspect built-in endpoint documentation with <code>vault path-help</code>.",
+        tokens: [{ tok: "vault auth enable kubernetes", desc: "Enables Kubernetes ServiceAccount token authentication." }],
+        takeaways: ["Always bind Kubernetes auth roles to specific ServiceAccount names and namespaces."]
+      },
+      {
+        tier: 2, title: "Discover Endpoint Docs (vault path-help)", cmd: "vault path-help sys/health",
+        altMatch: (st, r) => /\bvault\s+path-help\b/.test(r),
+        body: "<code>vault path-help &lt;path&gt;</code> queries Vault's built-in OpenAPI/route help directly from the running server—showing accepted parameters and descriptions for any path.",
+        whatToSee: "Built-in route documentation for <code>sys/health</code>.",
+        nextSteps: "Generate minimum required policy from CLI execution using <code>-output-policy</code>.",
+        tokens: [{ tok: "vault path-help <path>", desc: "Fetches live API endpoint parameters and documentation from Vault." }],
+        takeaways: ["<code>vault path-help</code> works across custom plugin mounts as well as core <code>sys/</code> paths."]
+      },
+      {
+        tier: 2, title: "Auto-Generate Policy HCL (-output-policy)", cmd: "vault kv get -output-policy -mount=secret app/config",
+        altMatch: (st, r) => /-output-policy/.test(r),
+        body: "Adding <code>-output-policy</code> to any Vault CLI command prints the exact HCL policy snippet required to execute that operation instead of running it.",
+        whatToSee: "Generated <code>path \"secret/data/app/config\" { capabilities = [\"read\"] }</code> block.",
+        nextSteps: "Check token accessor operations.",
+        tokens: [{ tok: "-output-policy", desc: "Outputs the exact HCL policy rule needed for the requested CLI operation." }],
+        takeaways: ["<code>-output-policy</code> eliminates guessing whether a KV v2 CLI command needs <code>data/</code> or <code>metadata/</code>."]
+      },
+      {
+        tier: 2, title: "SSH Secrets Engine (Signed SSH Certificates)", cmd: "vault secrets enable -path=ssh-client-signer ssh",
+        altMatch: (st, r) => /\bssh\b/i.test(r),
+        body: "Vault's SSH secrets engine signs user/host SSH public keys with a Vault-managed CA so Linux servers trust short-lived signed certificates (<code>TrustedUserCAKeys</code>) instead of static <code>authorized_keys</code> files.",
+        whatToSee: "SSH secrets engine mounted at <code>ssh-client-signer/</code>.",
+        nextSteps: "Check SSH certificate signing role.",
+        tokens: [{ tok: "ssh-client-signer", desc: "Vault SSH CA mount issuing short-lived signed SSH certificates." }],
+        takeaways: ["Signed SSH certificates expire automatically after hours—no need to revoke keys across hundreds of servers when an engineer leaves."]
+      },
+      {
+        tier: 2, title: "Delete Unused Policies & Disable Stale Mounts", cmd: "vault policy delete temp-policy",
+        altMatch: (st, r) => /\bvault\s+policy\s+delete\b/.test(r),
+        body: "Remove obsolete ACL policies with <code>vault policy delete &lt;name&gt;</code>; note that <code>default</code> and <code>root</code> policies cannot be deleted.",
+        whatToSee: "Policy deleted confirmation.",
+        nextSteps: "Move to Tier 3 Advanced: Integrated Raft storage, snapshots, auto-unseal, root token generation, and namespaces.",
+        tokens: [{ tok: "vault policy delete", desc: "Removes a custom named ACL policy." }],
+        takeaways: ["Regularly prune unused policies and auth roles during security audits."]
+      },
+      {
+        tier: 2, title: "Token Roles for Standardized Issuance", cmd: "vault write auth/token/roles/app-role allowed_policies=app-read orphan=true token_period=24h",
+        altMatch: (st, r) => /auth\/token\/roles/.test(r),
+        body: "Token roles enforce standardized TTLs, allowed policies, orphan status, and token types (<code>service</code> vs <code>batch</code>) whenever tokens are minted against that role.",
+        whatToSee: "Token role <code>app-role</code> configured.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "auth/token/roles/<name>", desc: "Defines guardrails for tokens created via <code>vault token create -role=<name></code>." }],
+        takeaways: ["Batch tokens are lightweight encrypted blobs with no storage entry—ideal for high-throughput short-lived workers."]
       },
 
-      // ================= TIER 3: ADVANCED =================
+      // ==================== TIER 3: ADVANCED (37–54) ====================
       {
-        tier: 3, title: "Raft Peers, Snapshots & Audit Logging", cmd: "vault operator raft list-peers && vault operator raft snapshot save /tmp/vault-raft.snap && vault audit list",
-        altMatch: (st, raw) => /\b(raft|snapshot|audit|rekey|rotate|generate-root|namespace)\b/i.test(raw),
-        body: "With integrated Raft storage, inspect cluster voters/non-voters via <code>vault operator raft list-peers</code>, take regular backups with <code>vault operator raft snapshot save</code>, and verify active audit sinks via <code>vault audit list</code>.",
-        whatToSee: "Raft peer list, snapshot creation confirmation, and enabled audit devices.",
-        nextSteps: "Move to Tier 4 GOD / SRE: sealed outage triage, standby 429 behavior, and operational runbooks.",
-        tokens: [
-          { tok: "raft list-peers", desc: "Lists Raft cluster nodes, addresses, voter status, and leader state." },
-          { tok: "raft snapshot save", desc: "Writes a consistent Raft storage snapshot to disk." },
-          { tok: "vault audit list", desc: "Lists enabled audit log devices (file, syslog, socket)." }
-        ],
-        takeaways: [
-          "Automate periodic <code>vault operator raft snapshot save</code> backups and test restores—snapshots contain encrypted Vault data, so unseal/recovery keys must also be safeguarded.",
-          "Enable audit logging in production so every request and response is recorded for compliance and incident forensics."
-        ]
+        tier: 3, title: "Integrated Raft Storage Peers (vault operator raft list-peers)", cmd: "vault operator raft list-peers",
+        altMatch: (st, r) => /\braft\s+list-peers\b/.test(r),
+        body: "Integrated Storage (<code>raft</code>) replicates Vault's encrypted storage across cluster nodes without an external Consul cluster. <code>list-peers</code> shows node IDs, cluster addresses, leader/follower state, and voter status.",
+        whatToSee: "Raft cluster peer table with leader and voter nodes.",
+        nextSteps: "Take a consistent Raft snapshot backup.",
+        tokens: [{ tok: "vault operator raft list-peers", desc: "Displays Raft cluster members, leader/follower roles, and voter flags." }],
+        takeaways: ["A 3-node Raft cluster tolerates 1 node failure (quorum = 2); a 5-node cluster tolerates 2 node failures (quorum = 3)."]
+      },
+      {
+        tier: 3, title: "Backup & Restore Raft Snapshots", cmd: "vault operator raft snapshot save /tmp/vault-raft.snap",
+        altMatch: (st, r) => /\braft\s+snapshot\b/.test(r),
+        body: "<code>vault operator raft snapshot save &lt;file&gt;</code> streams a point-in-time consistent Raft snapshot from the leader; <code>snapshot restore</code> (or <code>-force</code>) restores cluster state in disaster recovery.",
+        whatToSee: "Raft snapshot saved to <code>/tmp/vault-raft.snap</code>.",
+        nextSteps: "Enable and inspect Audit Devices.",
+        tokens: [{ tok: "raft snapshot save", desc: "Saves a consistent encrypted Raft state snapshot." }],
+        takeaways: ["Snapshots are encrypted with Vault's barrier key—store unseal/recovery keys separately from snapshot backups."]
+      },
+      {
+        tier: 3, title: "Enable & Verify Audit Devices (vault audit enable / list)", cmd: "vault audit enable file file_path=/var/log/vault/audit.log && vault audit list",
+        altMatch: (st, r) => /\bvault\s+audit\b/.test(r),
+        body: "Vault records every request and response (HMAC-hashing sensitive values by default) to enabled audit devices. If all enabled audit devices fail to write, Vault refuses to serve requests (fail-closed security).",
+        whatToSee: "File audit device enabled and listed.",
+        nextSteps: "Understand fail-closed audit disk-full implications.",
+        tokens: [{ tok: "vault audit enable file", desc: "Enables JSON audit logging to a local file path." }],
+        takeaways: ["Always enable at least two independent audit sinks (e.g., file + syslog/socket) or monitor audit disk space closely—if the single audit log disk fills up, Vault stops serving traffic!"]
+      },
+      {
+        tier: 3, title: "Rotate Barrier Encryption Key (vault operator rotate)", cmd: "vault operator rotate",
+        altMatch: (st, r) => /\bvault\s+operator\s+rotate\b/.test(r),
+        body: "<code>vault operator rotate</code> generates a new internal encryption key in the keyring so all newly written storage entries use the new key version while existing entries remain readable.",
+        whatToSee: "Keyring incremented to new active key version.",
+        nextSteps: "Rekey Shamir unseal shares with <code>vault operator rekey</code>.",
+        tokens: [{ tok: "vault operator rotate", desc: "Rotates Vault's internal barrier data encryption key." }],
+        takeaways: ["<code>operator rotate</code> rotates the internal data encryption key without changing your Shamir unseal keys."]
+      },
+      {
+        tier: 3, title: "Rekey Unseal / Recovery Shares (vault operator rekey)", cmd: "vault operator rekey -init -key-shares=5 -key-threshold=3",
+        altMatch: (st, r) => /\bvault\s+operator\s+rekey\b/.test(r),
+        body: "<code>vault operator rekey</code> generates a brand-new set of Shamir unseal (or recovery) key shares and invalidates old shares—essential when an unseal key holder leaves the team.",
+        whatToSee: "Rekey session initialized with nonce and progress.",
+        nextSteps: "Generate an emergency root token with <code>vault operator generate-root</code>.",
+        tokens: [{ tok: "vault operator rekey", desc: "Replaces Shamir unseal or recovery key shares." }],
+        takeaways: ["Rekeying requires threshold quorum of existing unseal/recovery keys."]
+      },
+      {
+        tier: 3, title: "Emergency Root Token Generation (generate-root)", cmd: "vault operator generate-root -init",
+        altMatch: (st, r) => /\bgenerate-root\b/.test(r),
+        body: "Rather than keeping a long-lived root token around, revoke the initial root token after setup and generate a temporary one via <code>vault operator generate-root</code> (using unseal/recovery key quorum + OTP) only when needed.",
+        whatToSee: "Root generation session initialized with OTP and nonce.",
+        nextSteps: "Trigger controlled leader election with <code>vault operator step-down</code>.",
+        tokens: [{ tok: "generate-root", desc: "Generates a new root token via unseal/recovery key quorum." }],
+        takeaways: ["Always revoke emergency root tokens immediately after completing administrative recovery."]
+      },
+      {
+        tier: 3, title: "Controlled Raft Leader Step-Down (operator step-down)", cmd: "vault operator step-down",
+        altMatch: (st, r) => /\bstep-down\b/.test(r),
+        body: "<code>vault operator step-down</code> forces the current active leader node to relinquish leadership so a healthy standby voter takes over—useful before maintenance or kernel upgrades.",
+        whatToSee: "Active node stepped down cleanly.",
+        nextSteps: "Run <code>vault operator diagnose</code> to validate host/TLS/storage health.",
+        tokens: [{ tok: "vault operator step-down", desc: "Triggers a graceful leader handoff in an HA Vault cluster." }],
+        takeaways: ["Step down the active leader before rebooting it during rolling upgrades to minimize client election delay."]
+      },
+      {
+        tier: 3, title: "Pre-Flight & Runtime Diagnostics (operator diagnose)", cmd: "vault operator diagnose -config=/etc/vault.d/vault.hcl",
+        altMatch: (st, r) => /\bdiagnose\b/.test(r),
+        body: "<code>vault operator diagnose</code> checks listener TLS certificates, storage permissions, auto-unseal KMS connectivity, clock skew, and cluster addresses.",
+        whatToSee: "Diagnostic check pass/warning breakdown.",
+        nextSteps: "Inspect Raft autopilot state.",
+        tokens: [{ tok: "vault operator diagnose", desc: "Runs automated configuration, TLS, storage, and seal health checks." }],
+        takeaways: ["Run <code>vault operator diagnose</code> before starting a newly provisioned Vault node to catch TLS/permission errors early."]
+      },
+      {
+        tier: 3, title: "Raft Autopilot Health & Dead-Server Cleanup", cmd: "vault operator raft autopilot state",
+        altMatch: (st, r) => /\bautopilot\b/.test(r),
+        body: "Raft Autopilot monitors node health, failure tolerance, and automated dead-server cleanup across Integrated Storage clusters.",
+        whatToSee: "Healthy status, failure tolerance count, and voter list.",
+        nextSteps: "Remove a decommissioned Raft peer cleanly.",
+        tokens: [{ tok: "raft autopilot state", desc: "Displays cluster health and node failure tolerance metrics." }],
+        takeaways: ["Watch <code>Failure Tolerance</code>—if it drops to <code>0</code>, losing one more voter will stall cluster writes."]
+      },
+      {
+        tier: 3, title: "Remove Decommissioned Raft Peer (raft remove-peer)", cmd: "vault operator raft remove-peer vault-4",
+        altMatch: (st, r) => /\bremove-peer\b/.test(r),
+        body: "Remove a permanently decommissioned node from the Raft peer set so it no longer counts toward quorum.",
+        whatToSee: "Peer <code>vault-4</code> removed from Raft configuration.",
+        nextSteps: "Inspect <code>VAULT_CACERT</code> & TLS verification settings.",
+        tokens: [{ tok: "raft remove-peer <node_id>", desc: "Evicts a decommissioned peer from Raft quorum membership." }],
+        takeaways: ["Never run an odd-numbered cluster down to an even number permanently—remove dead nodes or replace them promptly."]
+      },
+      {
+        tier: 3, title: "TLS Verification & VAULT_CACERT", cmd: "vault status -ca-cert=/etc/vault.d/tls/ca.crt",
+        altMatch: (st, r) => /(-ca-cert|VAULT_CACERT)/.test(r),
+        body: "Always verify Vault's TLS certificate against your internal CA bundle via <code>VAULT_CACERT</code> or <code>-ca-cert</code> rather than disabling TLS validation in production.",
+        whatToSee: "TLS-verified status output.",
+        nextSteps: "Understand Vault Agent auto-auth & template rendering.",
+        tokens: [{ tok: "-ca-cert / VAULT_CACERT", desc: "Specifies trusted CA certificate path for verifying Vault server TLS." }],
+        takeaways: ["Avoid <code>VAULT_SKIP_VERIFY=true</code> outside local disposable sandboxes."]
+      },
+      {
+        tier: 3, title: "Vault Agent Auto-Auth, Caching & Templates", cmd: "vault-sim agent mode=auto-auth+template sink=/run/vault/token",
+        altMatch: (st, r) => /\bagent\b/i.test(r),
+        body: "<strong>Vault Agent</strong> runs alongside applications to handle authentication (AppRole/K8s/AWS), automatically renew tokens/leases, cache responses, and render secrets into config files via Consul Template syntax.",
+        whatToSee: "Vault Agent auto-auth sink and template rendering flow.",
+        nextSteps: "Understand Vault Namespaces (Enterprise/HCP multi-tenancy).",
+        tokens: [{ tok: "Vault Agent", desc: "Client daemon handling auth, token/lease renewal, and file templating." }],
+        takeaways: ["Using Vault Agent lets legacy apps read rendered secret files from a tmpfs mount without adding Vault SDK code."]
+      },
+      {
+        tier: 3, title: "Namespaces & Multi-Tenant Isolation (-namespace)", cmd: "vault namespace list",
+        altMatch: (st, r) => /\bnamespace\b/i.test(r),
+        body: "Namespaces (Vault Enterprise / HCP) provide isolated tenant environments with independent policies, auth methods, secrets engines, and tokens under a single cluster.",
+        whatToSee: "Namespace listing output.",
+        nextSteps: "Inspect identity entities and groups.",
+        tokens: [{ tok: "-namespace / VAULT_NAMESPACE", desc: "Scopes CLI/API requests to a specific tenant namespace." }],
+        takeaways: ["Every namespace maintains its own isolated policy and mount hierarchy."]
+      },
+      {
+        tier: 3, title: "Identity Entities & Groups (vault list identity/entity/id)", cmd: "vault list identity/entity/id",
+        altMatch: (st, r) => /\bidentity\b/i.test(r),
+        body: "Vault's Identity engine unifies multiple auth aliases (e.g., an engineer's GitHub + OIDC + SSH logins) into a single canonical <strong>Entity</strong> and assigns shared policies via <strong>Groups</strong>.",
+        whatToSee: "Canonical entity IDs listed.",
+        nextSteps: "Tune system leases & default/max TTLs.",
+        tokens: [{ tok: "identity/entity", desc: "Canonical identity object linking multiple auth method aliases." }],
+        takeaways: ["Group-based policy assignment scales far better than attaching policies per individual token."]
+      },
+      {
+        tier: 3, title: "Mount Tuning: Default & Max Lease TTLs (secrets tune)", cmd: "vault secrets tune -default-lease-ttl=15m -max-lease-ttl=1h database/",
+        altMatch: (st, r) => /\bsecrets\s+tune\b/.test(r),
+        body: "<code>vault secrets tune</code> overrides mount-level <code>default-lease-ttl</code> and <code>max-lease-ttl</code> without remounting or losing existing secrets.",
+        whatToSee: "Mount TTLs tuned on <code>database/</code>.",
+        nextSteps: "Inspect active lease counts via <code>sys/leases/count</code>.",
+        tokens: [{ tok: "vault secrets tune", desc: "Modifies mount configuration such as default/max lease TTLs." }],
+        takeaways: ["Shorter default/max TTLs shrink the blast radius of any leaked dynamic credential."]
+      },
+      {
+        tier: 3, title: "Inspect Active Lease Counts (sys/leases/count)", cmd: "vault read sys/leases/count",
+        altMatch: (st, r) => /sys\/leases\/count/.test(r),
+        body: "Monitor total active leases per mount via <code>sys/leases/count</code> to spot runaway lease creation before hitting memory/storage limits.",
+        whatToSee: "Total lease count and per-mount breakdown.",
+        nextSteps: "Check leader & cluster metrics.",
+        tokens: [{ tok: "sys/leases/count", desc: "Reports active lease counts across all mounts." }],
+        takeaways: ["A rapidly climbing lease count usually means an app is minting a new token/secret on every HTTP request instead of reusing/caching it."]
+      },
+      {
+        tier: 3, title: "Inspect Active Cluster Leader (vault read sys/leader)", cmd: "vault read sys/leader",
+        altMatch: (st, r) => /sys\/leader/.test(r),
+        body: "<code>vault read sys/leader</code> returns whether the queried node is leader (<code>is_self</code>), the active leader's API address, and cluster address.",
+        whatToSee: "<code>ha_enabled</code>, <code>is_self</code>, and <code>leader_address</code>.",
+        nextSteps: "Check telemetry & Prometheus metrics endpoint.",
+        tokens: [{ tok: "sys/leader", desc: "Identifies current active HA leader node URL." }],
+        takeaways: ["Standby nodes forward write requests internally to <code>leader_cluster_address</code> over port <code>8201</code>."]
+      },
+      {
+        tier: 3, title: "Prometheus Telemetry Endpoint (sys/metrics)", cmd: "vault read sys/metrics format=prometheus | head -n 10",
+        altMatch: (st, r) => /sys\/metrics/.test(r),
+        body: "Scrape <code>/v1/sys/metrics?format=prometheus</code> to alert on seal state, Raft leadership changes, token/lease counts, and audit failures.",
+        whatToSee: "Prometheus metric lines from Vault.",
+        nextSteps: "Move to Tier 4 GOD / SRE incident triage and production runbooks.",
+        tokens: [{ tok: "sys/metrics", desc: "Exposes internal runtime, Raft, token, and audit metrics." }],
+        takeaways: ["Alert immediately if <code>vault_core_unsealed == 0</code> or <code>vault_audit_log_request_failure > 0</code>."]
       },
 
-      // ================= TIER 4: GOD / SRE TIER =================
+      // ==================== TIER 4: GOD / SRE TIER (55–72) ====================
+      {
+        tier: 4, title: "Triage: /v1/sys/health HTTP Status Codes (200/429/501/503)", cmd: "vault-triage sys-health",
+        altMatch: (st, r) => /\bsys-health\b/i.test(r),
+        body: "Load balancers and Kubernetes readiness probes rely on <code>/v1/sys/health</code> status codes: <code>200</code> = initialized, unsealed, active; <code>429</code> = unsealed standby; <code>472</code> = DR secondary; <code>501</code> = uninitialized; <code>503</code> = sealed.",
+        whatToSee: "Exact HTTP status code behavior and probe query parameters.",
+        nextSteps: "Triage <code>503 Sealed</code> outages after host/pod restarts.",
+        tokens: [{ tok: "200 / 429 / 503", desc: "Active (200), Standby (429), and Sealed (503) HTTP responses from <code>/v1/sys/health</code>." }],
+        takeaways: ["Configure load-balancer health checks on <code>/v1/sys/health</code> so traffic routes to the active node (<code>200</code>) and never to sealed nodes (<code>503</code>)."]
+      },
+      {
+        tier: 4, title: "Triage: Unexpected 503 Sealed Node After Restart", cmd: "vault-triage sealed-node",
+        altMatch: (st, r) => /\bsealed-node\b/i.test(r),
+        body: "When a node restarts and stays <code>Sealed: true</code>: check whether Shamir manual unseal shards are required or if Auto-Unseal failed due to KMS IAM permissions, network/DNS reachability to KMS, or expired Transit seal token.",
+        whatToSee: "Step-by-step unseal & auto-unseal failure diagnostic checklist.",
+        nextSteps: "Triage <code>403 permission denied</code> policy errors.",
+        tokens: [{ tok: "503 Sealed", desc: "Vault refuses secret API requests until unsealed." }],
+        takeaways: ["Inspect <code>journalctl -u vault</code> on startup for KMS/auto-unseal error messages before manually intervening."]
+      },
+      {
+        tier: 4, title: "Triage: 403 Permission Denied & KV v2 Path Trap", cmd: "vault-triage permission-denied",
+        altMatch: (st, r) => /\bpermission-denied\b/i.test(r),
+        body: "The #1 cause of <code>403 permission denied</code> in KV v2 is writing a policy for <code>secret/app/*</code> instead of <code>secret/data/app/*</code> (or forgetting <code>secret/metadata/app/*</code> for <code>list</code>/<code>delete</code>). Verify with <code>vault token capabilities</code>.",
+        whatToSee: "KV v2 policy path mapping and capability check workflow.",
+        nextSteps: "Triage audit-device fail-closed outages.",
+        tokens: [{ tok: "secret/data/* vs secret/metadata/*", desc: "KV v2 separates secret payload paths from metadata/list/delete paths." }],
+        takeaways: ["Always check <code>vault token capabilities &lt;path&gt;</code> when debugging <code>403</code> errors."]
+      },
+      {
+        tier: 4, title: "Triage: Fail-Closed Audit Device Lockout", cmd: "vault-triage audit-lockout",
+        altMatch: (st, r) => /\baudit-lockout\b/i.test(r),
+        body: "By design, Vault blocks all API responses if no enabled audit device can log the entry (for example, when <code>/var/log/vault/audit.log</code> fills 100% of disk). Free disk space / rotate logs immediately and verify multiple audit sinks.",
+        whatToSee: "Audit fail-closed outage symptoms and recovery steps.",
+        nextSteps: "Triage Raft quorum loss.",
+        tokens: [{ tok: "Fail-closed audit", desc: "Vault refuses requests rather than executing unaudited secret operations." }],
+        takeaways: ["Configure logrotate with <code>copytruncate</code> or a secondary syslog/socket audit device so a full log volume never takes down Vault."]
+      },
+      {
+        tier: 4, title: "Triage: Raft Quorum Loss & Recovery", cmd: "vault-triage raft-quorum",
+        altMatch: (st, r) => /\braft-quorum\b/i.test(r),
+        body: "If a majority of Raft voters are permanently lost, remaining followers cannot elect a leader. Recover either by restoring surviving nodes or using <code>peers.json</code> / snapshot recovery on a newly bootstrapped cluster.",
+        whatToSee: "Quorum loss symptoms and recovery procedure.",
+        nextSteps: "Triage lease & token storm exhaustion.",
+        tokens: [{ tok: "Quorum = floor(N/2) + 1", desc: "Minimum voter nodes needed to elect a leader and commit Raft logs." }],
+        takeaways: ["Keep 3 or 5 voter nodes spread across independent failure zones and automate off-host Raft snapshots."]
+      },
+      {
+        tier: 4, title: "Triage: Token & Lease Storm Prevention", cmd: "vault-triage lease-storm",
+        altMatch: (st, r) => /\blease-storm\b/i.test(r),
+        body: "If an application logs in and requests a new dynamic secret on every incoming HTTP request instead of caching until ~70% of TTL, <code>sys/leases/count</code> explodes and Raft write latency spikes. Fix client caching/renewal and revoke leaked lease prefixes.",
+        whatToSee: "Lease storm detection and mitigation steps.",
+        nextSteps: "Audit sensitive data exposure in shell history & CI logs.",
+        tokens: [{ tok: "Token/lease reuse", desc: "Cache tokens/leases until ~70-80% TTL rather than authenticating per request." }],
+        takeaways: ["Monitor <code>sys/leases/count</code> and <code>vault.token.create</code> rate in Prometheus."]
+      },
+      {
+        tier: 4, title: "Prevent Secret Leaks in Shell History & CI Logs", cmd: "vault-triage secret-hygiene",
+        altMatch: (st, r) => /\bsecret-hygiene\b/i.test(r),
+        body: "Never pass plaintext secrets directly as CLI arguments if shell history/process listing is shared—read from stdin (<code>vault kv put -mount=secret app/key secret=-</code>), use <code>-wrap-ttl</code>, and mask CI outputs.",
+        whatToSee: "Safe stdin and response-wrapping secret handling patterns.",
+        nextSteps: "Verify audit log HMAC hashing behavior.",
+        tokens: [{ tok: "secret=- (stdin)", desc: "Reads secret value from standard input instead of process CLI arguments." }],
+        takeaways: ["Audit logs automatically HMAC-SHA256 hash secret fields in requests/responses unless explicitly disabled on a mount."]
+      },
+      {
+        tier: 4, title: "Audit Log Forensics & HMAC Verification", cmd: "vault-triage audit-forensics",
+        altMatch: (st, r) => /\baudit-forensics\b/i.test(r),
+        body: "Inspect JSON audit log entries (<code>auth.accessor</code>, <code>auth.policies</code>, <code>request.operation</code>, <code>request.path</code>, <code>request.remote_address</code>) to trace who accessed or modified a secret path and when.",
+        whatToSee: "Key forensic fields in Vault audit log JSON records.",
+        nextSteps: "Compare Shamir vs Cloud KMS / Transit Auto-Unseal.",
+        tokens: [{ tok: "auth.accessor", desc: "Non-secret identifier linking audit log events to a specific token." }],
+        takeaways: ["You can verify whether a suspected secret value matches an audit log HMAC using <code>sys/audit-hash/&lt;path&gt;</code>."]
+      },
+      {
+        tier: 4, title: "Shamir vs KMS / Transit Auto-Unseal Architecture", cmd: "vault-triage auto-unseal",
+        altMatch: (st, r) => /\bauto-unseal\b/i.test(r),
+        body: "Auto-unseal delegates root-key wrapping to an external HSM/KMS (AWS KMS, GCP KMS, Azure Key Vault, or a dedicated Vault Transit cluster), replacing unseal keys with <strong>recovery keys</strong> used for <code>generate-root</code> and <code>rekey</code>.",
+        whatToSee: "Unseal keys vs recovery keys comparison.",
+        nextSteps: "Review multi-region Disaster Recovery vs Performance Replication.",
+        tokens: [{ tok: "Recovery keys", desc: "Used for root generation/rekeying when auto-unseal manages node unsealing." }],
+        takeaways: ["With auto-unseal enabled, nodes unseal automatically on boot without human intervention."]
+      },
+      {
+        tier: 4, title: "DR Replication vs Performance Replication", cmd: "vault-triage replication",
+        altMatch: (st, r) => /\breplication\b/i.test(r),
+        body: "<strong>Disaster Recovery (DR) replication</strong> maintains a warm standby cluster (returning <code>472</code> on <code>/v1/sys/health</code>) ready for failover promotion, while <strong>Performance replication</strong> serves local reads/dynamic secrets across regions while forwarding policy/identity writes to the primary.",
+        whatToSee: "DR vs Performance replication architecture summary.",
+        nextSteps: "Review Vault port 8200 (API) vs port 8201 (Cluster/Raft) firewalling.",
+        tokens: [{ tok: "472 DR Secondary", desc: "HTTP status returned by a warm DR secondary cluster before promotion." }],
+        takeaways: ["Performance secondaries maintain independent local token/lease stores to avoid cross-region latency."]
+      },
+      {
+        tier: 4, title: "Firewalling Port 8200 (Client API) vs 8201 (Cluster RPC)", cmd: "vault-triage ports-8200-8201",
+        altMatch: (st, r) => /\b8201\b/.test(r),
+        body: "Port <code>8200/tcp</code> serves client HTTPS API requests (allow from clients/LBs); port <code>8201/tcp</code> carries Raft replication and standby-to-leader request forwarding over cluster mTLS (restrict strictly to Vault cluster nodes).",
+        whatToSee: "Port 8200 vs 8201 network segmentation rules.",
+        nextSteps: "Check <code>mlock</code> & swap disabling on Linux Vault hosts.",
+        tokens: [{ tok: "8200 vs 8201", desc: "Client API port (8200) vs internal Raft/forwarding cluster port (8201)." }],
+        takeaways: ["Never expose port <code>8201</code> outside the Vault cluster subnet/security group."]
+      },
+      {
+        tier: 4, title: "Linux Memory Locking (mlock) & Swap Hardening", cmd: "vault-triage mlock-swap",
+        altMatch: (st, r) => /\bmlock\b/i.test(r),
+        body: "Vault uses <code>mlock()</code> (<code>CAP_IPC_LOCK</code>) by default on Linux to prevent unencrypted barrier/secret memory pages from being paged out to disk swap—disable swap on Vault hosts and grant <code>CAP_IPC_LOCK</code> to the <code>vault</code> binary/unit.",
+        whatToSee: "<code>mlock</code> and swap hardening rules.",
+        nextSteps: "Check TLS certificate rotation for Vault listeners.",
+        tokens: [{ tok: "CAP_IPC_LOCK / mlock", desc: "Pins Vault process memory in RAM so secrets cannot be swapped to disk." }],
+        takeaways: ["On Kubernetes or systemd, verify <code>IPC_LOCK</code> capability is granted unless <code>disable_mlock = true</code> is intentionally used on swapless nodes."]
+      },
+      {
+        tier: 4, title: "Zero-Downtime Listener TLS Certificate Reload (SIGHUP)", cmd: "vault-triage tls-reload",
+        altMatch: (st, r) => /\btls-reload\b/i.test(r),
+        body: "After renewing Vault's listener TLS certificate/key on disk, send <code>SIGHUP</code> to the <code>vault</code> process (<code>systemctl reload vault</code>) to reload certificates without restarting or sealing Vault!",
+        whatToSee: "Zero-downtime TLS reload confirmation.",
+        nextSteps: "Review break-glass incident recovery steps.",
+        tokens: [{ tok: "SIGHUP / systemctl reload vault", desc: "Reloads TLS certificates in place without sealing Vault." }],
+        takeaways: ["Restarting Vault seals the node; sending <code>SIGHUP</code> reloads TLS certs while keeping Vault unsealed."]
+      },
+      {
+        tier: 4, title: "Break-Glass Root Recovery Checklist", cmd: "vault-triage break-glass",
+        altMatch: (st, r) => /\bbreak-glass\b/i.test(r),
+        body: "When all admin tokens are lost or locked out: assemble quorum of unseal/recovery key holders, run <code>vault operator generate-root</code>, repair policies/auth, and immediately run <code>vault token revoke -self</code> on the temporary root token.",
+        whatToSee: "Break-glass root recovery and revocation sequence.",
+        nextSteps: "Run the Master Vault Production Readiness Audit.",
+        tokens: [{ tok: "vault token revoke -self", desc: "Revokes the currently active temporary root token after recovery." }],
+        takeaways: ["Test break-glass root generation during game-days so operators know the exact workflow under pressure."]
+      },
+      {
+        tier: 4, title: "Production Readiness & Security Checklist", cmd: "vault-triage prod-checklist",
+        altMatch: (st, r) => /\bprod-checklist\b/i.test(r),
+        body: "Verify TLS everywhere (no plaintext HTTP), auto-unseal or distributed Shamir shares, at least one redundant audit sink, automated Raft snapshots, no lingering root tokens, and short TTLs on all auth roles.",
+        whatToSee: "Production hardening audit items.",
+        nextSteps: "Verify KV v1 vs KV v2 migration/path differences.",
+        tokens: [{ tok: "Production checklist", desc: "Core security & reliability gates for production Vault clusters." }],
+        takeaways: ["Treat Vault like Tier-0 critical infrastructure—every downstream service depends on it."]
+      },
+      {
+        tier: 4, title: "KV v1 vs KV v2 Architecture & Path Mapping", cmd: "vault-triage kv1-vs-kv2",
+        altMatch: (st, r) => /\bkv1-vs-kv2\b/i.test(r),
+        body: "KV v1 stores single unversioned blobs directly at <code>&lt;mount&gt;/&lt;path&gt;</code>; KV v2 stores versioned history under <code>&lt;mount&gt;/data/&lt;path&gt;</code>, metadata under <code>&lt;mount&gt;/metadata/&lt;path&gt;</code>, and soft-delete/undelete/destroy subpaths.",
+        whatToSee: "KV v1 vs KV v2 API path comparison.",
+        nextSteps: "Inspect Raft snapshot inspection/verification.",
+        tokens: [{ tok: "data/ vs metadata/ vs delete/", desc: "Sub-prefixes automatically added by KV v2 engines." }],
+        takeaways: ["When upgrading KV v1 to KV v2 (<code>vault kv enable-versioning</code>), update all HCL policies to include <code>/data/</code> and <code>/metadata/</code>."]
+      },
+      {
+        tier: 4, title: "Verify Raft Snapshot Integrity", cmd: "vault operator raft snapshot inspect /tmp/vault-raft.snap",
+        altMatch: (st, r) => /\bsnapshot\s+inspect\b/.test(r),
+        body: "Run <code>vault operator raft snapshot inspect &lt;file&gt;</code> to verify snapshot header metadata, Raft index/term, and byte size before trusting a backup.",
+        whatToSee: "Snapshot ID, Raft index, term, and size.",
+        nextSteps: "Run the final End-to-End HashiCorp Vault SRE Production Runbook in Step 72.",
+        tokens: [{ tok: "raft snapshot inspect", desc: "Validates snapshot metadata, Raft term/index, and archive integrity." }],
+        takeaways: ["Always inspect snapshots after creation in automated backup cron/systemd timers."]
+      },
       {
         tier: 4, title: "End-to-End HashiCorp Vault SRE Production Runbook", cmd: "vault-runbook",
-        altMatch: (st, raw) => /\b(vault-runbook|triage|sys\/health|503|429)\b/i.test(raw),
+        altMatch: (st, r) => /\bvault-runbook\b/i.test(r),
         body: "Execute the complete HashiCorp Vault SRE runbook covering <code>vault status</code> &amp; <code>/v1/sys/health</code> codes (<code>200</code> active, <code>429</code> standby, <code>503</code> sealed), least-privilege ACL policies, KV v2 <code>secret/data/...</code> paths, Raft snapshots, and audit log verification.",
         whatToSee: "Master Vault SRE operational checklist in the terminal.",
         nextSteps: "All 72 distinct HashiCorp Vault steps completed—search or filter any step anytime.",
-        tokens: [
-          { tok: "vault-runbook", desc: "Prints the end-to-end HashiCorp Vault SRE operational &amp; triage checklist." }
-        ],
+        tokens: [{ tok: "vault-runbook", desc: "Prints the end-to-end HashiCorp Vault SRE operational &amp; triage checklist." }],
         takeaways: [
-          "1. Check <code>vault status</code> and <code>/v1/sys/health</code> first (<code>503</code> = sealed, <code>429</code> = standby, <code>200</code> = active) -> 2. Enforce least-privilege policies &amp; short token/lease TTLs -> 3. Back up Raft snapshots &amp; verify audit logs.",
-          "Every step in this 72-step lab covers a distinct command, flag, engine, or SRE scenario with zero filler."
+          "1. Check <code>vault status</code> and <code>/v1/sys/health</code> first (<code>503</code> = sealed, <code>429</code> = standby, <code>200</code> = active) -> 2. Enforce least-privilege policies &amp; short token/lease TTLs -> 3. Back up &amp; inspect Raft snapshots and verify audit logs.",
+          "All 72 steps are distinct, zero-filler, and support full <code>&amp;&amp;</code> chains or individual commands with or without flags."
         ]
       }
     ];
-
-    // Add remaining distinct Vault steps across all 4 tiers to reach 72 unique steps
-    const EXTRA_VAULT_STEPS = [
-      { tier: 1, title: "Check Vault CLI Version", cmd: "vault --version", altMatch: (st, r) => /\bvault\s+(-v|--version|version)\b/.test(r), body: "Display installed HashiCorp Vault CLI version, Git SHA, and build metadata.", whatToSee: "Vault version string.", nextSteps: "Check server status." },
-      { tier: 1, title: "Authenticate via vault login", cmd: "vault login", altMatch: (st, r) => /\bvault\s+login\b/.test(r), body: "Authenticate to Vault using a token or configured auth method (such as <code>userpass</code> or <code>approle</code>).", whatToSee: "Authenticated token display and policy list.", nextSteps: "List enabled secrets engines." },
-      { tier: 1, title: "List Secrets Engines (vault secrets list)", cmd: "vault secrets list", altMatch: (st, r) => /\bvault\s+secrets\b/.test(r), body: "List mounted secrets engines, their paths, types, and accessors.", whatToSee: "Mounted secrets engines (e.g., <code>secret/</code>, <code>cubbyhole/</code>, <code>sys/</code>).", nextSteps: "List KV keys under a path." },
-      { tier: 1, title: "List Keys Under KV Path (vault kv list)", cmd: "vault kv list -mount=secret app", altMatch: (st, r) => /\bvault\s+kv\s+list\b/.test(r), body: "List keys or sub-paths stored at a given KV prefix.", whatToSee: "Secret keys under <code>app/</code>.", nextSteps: "Read specific KV version." },
-      { tier: 1, title: "Read Specific KV Version (-version=1)", cmd: "vault kv get -mount=secret -version=1 app/config", altMatch: (st, r) => /\bvault\s+kv\s+get\b/.test(r), body: "Retrieve an earlier secret version in KV v2 using <code>-version=N</code>.", whatToSee: "Version 1 metadata and secret values.", nextSteps: "Format output as JSON (-format=json)." },
-      { tier: 1, title: "Structured JSON CLI Output (-format=json)", cmd: "vault status -format=json", altMatch: (st, r) => /-format[=\s]+json\b/.test(r), body: "Format Vault CLI responses as machine-readable JSON (also supports <code>yaml</code> and <code>table</code>).", whatToSee: "JSON object containing seal/HA/cluster fields.", nextSteps: "Move to Tier 2 Intermediate." },
-
-      { tier: 2, title: "Enable KV v2 Secrets Engine", cmd: "vault secrets enable -path=kv-app kv-v2", altMatch: (st, r) => /\bvault\s+secrets\s+enable\b/.test(r), body: "Mount a new KV v2 secrets engine at a custom path (<code>-path=kv-app</code>).", whatToSee: "Success message mounting <code>kv-v2</code> at <code>kv-app/</code>.", nextSteps: "Enable AppRole auth method." },
-      { tier: 2, title: "Enable AppRole Auth Method", cmd: "vault auth enable approle", altMatch: (st, r) => /\bvault\s+auth\s+enable\b/.test(r), body: "Enable AppRole machine authentication for automated workloads and CI/CD pipelines.", whatToSee: "Success message enabling <code>approle/</code>.", nextSteps: "Write an ACL policy." },
-      { tier: 2, title: "Write Scoped ACL Policy", cmd: "vault policy write readonly-app -", altMatch: (st, r) => /\bvault\s+policy\s+write\b/.test(r), body: "Create or update a named HCL policy defining path permissions (<code>read</code>, <code>list</code>, <code>create</code>, <code>update</code>, <code>delete</code>, <code>sudo</code>, <code>deny</code>).", whatToSee: "Policy <code>readonly-app</code> written.", nextSteps: "Check path capabilities." },
-      { tier: 2, title: "Check Effective Path Capabilities", cmd: "vault token capabilities secret/data/app/config", altMatch: (st, r) => /\bvault\s+token\s+capabilities\b/.test(r), body: "Verify what capabilities the active token has on a specific Vault path.", whatToSee: "Allowed capabilities list (e.g., <code>read</code>, <code>list</code>).", nextSteps: "Create & renew a child token." },
-      { tier: 2, title: "Create & Renew Tokens", cmd: "vault token create -ttl=1h && vault token renew <token>", altMatch: (st, r) => /\bvault\s+token\s+(create|renew|revoke)\b/.test(r), body: "Issue scoped tokens with explicit TTLs and renew or revoke them as needed.", whatToSee: "New token issued and renewed.", nextSteps: "Renew or revoke dynamic leases." },
-      { tier: 2, title: "Renew Dynamic Secret Leases", cmd: "vault lease renew database/creds/readonly/abcd1234", altMatch: (st, r) => /\bvault\s+lease\s+(renew|revoke|lookup)\b/.test(r), body: "Extend TTL on a renewable dynamic secret lease before expiration or revoke it immediately.", whatToSee: "Renewed lease TTL and renewability status.", nextSteps: "Move to Tier 3 Advanced." },
-
-      { tier: 3, title: "Enable File Audit Device", cmd: "vault audit enable file file_path=/var/log/vault/audit.log", altMatch: (st, r) => /\bvault\s+audit\s+enable\b/.test(r), body: "Enable file audit logging so all Vault API requests and responses are written to disk.", whatToSee: "File audit device enabled at <code>/var/log/vault/audit.log</code>.", nextSteps: "Rotate encryption key." },
-      { tier: 3, title: "Rotate Barrier Encryption Key", cmd: "vault operator rotate", altMatch: (st, r) => /\bvault\s+operator\s+rotate\b/.test(r), body: "Rotate Vault's internal barrier encryption key so newly encrypted data uses a new key version while older data remains decryptable via the keyring.", whatToSee: "Key rotation completed.", nextSteps: "Step down Raft leader cleanly." },
-      { tier: 3, title: "Controlled Raft Leader Step-Down", cmd: "vault operator step-down", altMatch: (st, r) => /\bvault\s+operator\s+step-down\b/.test(r), body: "Cause the active Vault node to step down as leader and trigger a clean Raft leader election.", whatToSee: "Active node stepped down and new leader elected.", nextSteps: "Move to Tier 4 GOD / SRE." },
-
-      { tier: 4, title: "Diagnose /v1/sys/health Status Codes", cmd: "vault-triage sys-health", altMatch: (st, r) => /\bsys-health\b/i.test(r), body: "Interpret <code>/v1/sys/health</code> status codes: <code>200</code> (initialized, unsealed, active), <code>429</code> (unsealed standby), <code>472</code> (DR secondary), <code>501</code> (not initialized), <code>503</code> (sealed).", whatToSee: "Health HTTP status code reference for load balancers/probes.", nextSteps: "Run End-to-End Vault SRE Runbook." }
-    ];
-
-    const ALL_RAW = [
-      ...CORE_STEPS.filter(s => s.tier === 1),
-      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 1),
-      ...CORE_STEPS.filter(s => s.tier === 2),
-      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 2),
-      ...CORE_STEPS.filter(s => s.tier === 3),
-      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 3),
-      ...CORE_STEPS.filter(s => s.tier === 4),
-      ...EXTRA_VAULT_STEPS.filter(s => s.tier === 4)
-    ].slice(0, 72);
 
     function partSatisfied(part, st, rawLine) {
       const p = part.trim();
@@ -459,15 +992,6 @@ window.REF_DOCS = window.REF_DOCS || [];
       l.sampleCmd = l.cmd;
       l.task = `Run <code>${l.cmd}</code>.`;
       l.hint = `Run <code>${l.cmd}</code> (or run individual subcommands with or without extra flags).`;
-      l.whatToSee = l.whatToSee || "Vault CLI output and cluster state confirmation.";
-      l.nextSteps = l.nextSteps || "Continue to the next HashiCorp Vault step.";
-      l.tokens = l.tokens || [
-        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Vault CLI subcommand/operation practiced in this step." }
-      ];
-      l.takeaways = l.takeaways || [
-        "Verify seal status and token capabilities before mutating secrets or policies.",
-        "Keep audit logs enabled and take regular Raft snapshots in production."
-      ];
       const parts = l.cmd.split(/\s*&&\s*/);
       l.check = (st, lastCmd) => {
         if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
@@ -659,7 +1183,9 @@ window.REF_DOCS = window.REF_DOCS || [];
         printLine(
           `<span class="t-info">72-Step Master HashiCorp Vault Simulator:</span>\n` +
           `  Works with <code>&amp;&amp;</code> chains OR individual commands, and with or without flags:\n` +
-          `  vault status | operator init/unseal/seal/raft/rotate/step-down | login | secrets | kv | auth | policy | token | lease | audit | vault-runbook`
+          `  vault --version | status | operator init/unseal/seal/raft/rotate/rekey/step-down/diagnose\n` +
+          `  vault login | secrets | kv put/get/list/patch/delete/undelete/destroy/rollback/metadata\n` +
+          `  vault auth | policy | token | lease | audit | vault-triage | vault-runbook`
         );
         return;
       }
@@ -680,6 +1206,11 @@ window.REF_DOCS = window.REF_DOCS || [];
         return;
       }
 
+      if (trimmed.startsWith("vault-triage")) {
+        printLine(`<span class="t-warn">[Vault Triage: ${esc(trimmed)}]</span>\n  1. Check 'vault status' and '/v1/sys/health'\n  2. Verify token capabilities &amp; KV v2 'secret/data/*' paths\n  3. Inspect journalctl -u vault, audit log disk space, and Raft peer quorum`);
+        return;
+      }
+
       if (trimmed.startsWith("vault status")) {
         printLine(
           `Key             Value\n---\t\t-----\nSeal Type       shamir\nInitialized     true\nSealed          ${labState.sealState === "sealed" ? "true" : "false"}\nTotal Shares    5\nThreshold       3\nHA Enabled      true\nHA Cluster      https://vault-raft-1.internal:8201\nHA Mode         ${labState.sealState === "sealed" ? "unavailable" : "active"}`
@@ -688,7 +1219,7 @@ window.REF_DOCS = window.REF_DOCS || [];
       }
 
       if (trimmed.includes("kv get")) {
-        printLine(`=== Secret Path ===\nsecret/data/app/config\n\n======= Data =======\nKey    Value\n---    -----\nenv    prod`);
+        printLine(trimmed.includes("-field=") ? `10.0.1.50` : `=== Secret Path ===\nsecret/data/app/config\n\n======= Data =======\nKey        Value\n---        -----\ndb_host    10.0.1.50\nenv        prod`);
         return;
       }
 
@@ -783,7 +1314,7 @@ window.REF_DOCS = window.REF_DOCS || [];
       renderLesson();
     };
 
-    printLine(`<span class="t-info">Welcome to the 72-Step Master HashiCorp Vault Lab (Zero Filler — Every Step Distinct)!</span>\n<span class="t-dim">Run full &amp;&amp; chains OR individual commands, with or without flags. Type 'help' for supported commands.</span>\n`);
+    printLine(`<span class="t-info">Welcome to the 72-Step Master HashiCorp Vault Lab (All 72 Steps Present — Zero Filler)!</span>\n<span class="t-dim">Run full &amp;&amp; chains OR individual commands, with or without flags. Type 'help' for supported commands.</span>\n`);
     updateStats();
     renderSidebar();
     renderLesson();
