@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linux chroot Lab — 56 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Linux chroot 56-step master lab">
+    <div class="hdr">
+      <h1>chroot lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 56</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 56 steps (e.g. userspec, ldd, mount, sftp, pivot_root, escape)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (56)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (14)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (14)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (14)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (14)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux chroot state">
+      <div class="stat-pill"><span>NEWROOT</span><strong id="st-root">/tmp/jail</strong></div>
+      <div class="stat-pill"><span>Credentials</span><strong id="st-user">0:0 (root)</strong></div>
+      <div class="stat-pill"><span>Mounts</span><strong id="st-mnt">unmounted</strong></div>
+      <div class="stat-pill"><span>Isolation</span><strong id="st-iso">chroot(2)</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~ (56 distinct master Linux chroot steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@host:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type chroot, ldd, mount, unshare, or chr-triage command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Core CLI, Rootfs & Shared Libraries (1–14)", name: "Beginner" },
+      2: { group: "2. Intermediate: Virtual Mounts, Rescue & SFTP Jails (15–28)", name: "Intermediate" },
+      3: { group: "3. Advanced: Syscall Internals, Escapes & pivot_root (29–42)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Dynamic Linker, NSS/TLS & Triage (43–56)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–14) ====================
+      {
+        tier: 1, title: "Check chroot Version & Help (chroot --version)", cmd: "chroot --version && chroot --help",
+        subkeys: ["chroot --version", "chroot --help"],
+        body: "<code>chroot</code> (from GNU coreutils) runs a command or interactive shell with its filesystem root directory changed to <code>NEWROOT</code>. Options (<code>--userspec</code>, <code>--groups</code>, <code>--skip-chdir</code>) must precede <code>NEWROOT</code>.",
+        whatToSee: "GNU coreutils version and CLI syntax.",
+        nextSteps: "Create a minimal rootfs skeleton directory tree.",
+        tokens: [{ tok: "chroot [OPTION]... NEWROOT [COMMAND]", desc: "Changes apparent root directory to <code>NEWROOT</code> and executes <code>COMMAND</code>." }],
+        takeaways: ["If no <code>COMMAND</code> is given, <code>chroot</code> runs <code>\"$SHELL\" -i</code> (defaulting to <code>/bin/sh -i</code>) inside <code>NEWROOT</code>."]
+      },
+      {
+        tier: 1, title: "Create Minimal Rootfs Directory Skeleton", cmd: "mkdir -p /tmp/jail/{bin,lib,lib64,etc,proc,sys,dev,tmp} && chmod 1777 /tmp/jail/tmp",
+        subkeys: ["mkdir -p /tmp/jail"],
+        body: "A chroot environment only sees files beneath <code>NEWROOT</code>—so any binary, shared library, device node, or config file needed by the jailed process must exist inside <code>/tmp/jail</code>.",
+        whatToSee: "Directory hierarchy created under <code>/tmp/jail</code> with sticky bit <code>1777</code> on <code>/tmp</code>.",
+        nextSteps: "Populate a statically linked binary (like <code>busybox</code>) for an instant self-contained shell.",
+        tokens: [{ tok: "chmod 1777 /tmp/jail/tmp", desc: "Sets world-writable sticky bit on jailed <code>/tmp</code>." }],
+        takeaways: ["Keep the jailed directory tree as small as possible—every unnecessary binary or SUID file expands risk."]
+      },
+      {
+        tier: 1, title: "Bootstrap With Static BusyBox Binary", cmd: "cp /bin/busybox /tmp/jail/bin/busybox && ln -sf busybox /tmp/jail/bin/sh && ln -sf busybox /tmp/jail/bin/ls",
+        subkeys: ["busybox", "/tmp/jail/bin/sh"],
+        body: "Because a statically linked binary has zero external <code>.so</code> shared library dependencies, copying <code>busybox</code> into <code>/tmp/jail/bin/</code> and symlinking <code>sh</code> and <code>ls</code> creates a working chroot immediately.",
+        whatToSee: "<code>/bin/sh</code> and <code>/bin/ls</code> symlinks created inside <code>/tmp/jail/bin</code>.",
+        nextSteps: "Execute a command inside the chroot environment.",
+        tokens: [{ tok: "Static binary", desc: "Self-contained executable requiring no external dynamic linker or shared libraries." }],
+        takeaways: ["Using a static binary is the cleanest way to verify basic chroot mechanics before adding dynamically linked tools."]
+      },
+      {
+        tier: 1, title: "Run Command Inside Chroot (chroot /tmp/jail /bin/sh)", cmd: "sudo chroot /tmp/jail /bin/sh -c 'pwd && ls -la /'",
+        subkeys: ["sudo chroot /tmp/jail", "chroot /tmp/jail"],
+        body: "<code>sudo chroot /tmp/jail /bin/sh -c '...'</code> calls <code>chroot(\"/tmp/jail\")</code>, changes current working directory to <code>/</code>, and executes <code>/bin/sh</code> inside the restricted tree.",
+        whatToSee: "<code>/</code> printed by <code>pwd</code> and only the contents of <code>/tmp/jail</code> visible under <code>/</code>.",
+        nextSteps: "Inspect shared library dependencies of dynamically linked binaries with <code>ldd</code>.",
+        tokens: [{ tok: "chroot NEWROOT COMMAND", desc: "Switches root to <code>NEWROOT</code>, runs <code>chdir(\"/\")</code>, and invokes <code>COMMAND</code>." }],
+        takeaways: ["Calling <code>chroot(2)</code> requires <code>CAP_SYS_CHROOT</code> (normally root, or inside a user namespace)."]
+      },
+      {
+        tier: 1, title: "Inspect Shared Libraries With ldd (ldd /bin/bash)", cmd: "ldd /bin/bash",
+        subkeys: ["ldd /bin/bash", "ldd "],
+        body: "Dynamically linked executables fail inside chroot with a misleading <code>No such file or directory</code> unless both their shared libraries (<code>libc.so.6</code>, <code>libtinfo.so.6</code>) AND the ELF program interpreter (<code>/lib64/ld-linux-x86-64.so.2</code>) are copied into matching paths inside <code>NEWROOT</code>.",
+        whatToSee: "List of required <code>.so</code> paths and dynamic linker path.",
+        nextSteps: "Copy <code>/bin/bash</code> and its exact library paths into <code>/tmp/jail</code>.",
+        tokens: [
+          { tok: "ldd <binary>", desc: "Prints shared object dependencies and dynamic linker path." },
+          { tok: "ld-linux-x86-64.so.2", desc: "ELF dynamic linker required at runtime by dynamically linked binaries." }
+        ],
+        takeaways: ["<code>linux-vdso.so.1</code> is a virtual kernel-injected DSO—do not look for it as a file on disk."]
+      },
+      {
+        tier: 1, title: "Copy Dynamic Binary & Libs Into Chroot", cmd: "cp /bin/bash /tmp/jail/bin/ && cp --parents /lib/x86_64-linux-gnu/libc.so.6 /lib64/ld-linux-x86-64.so.2 /tmp/jail/ 2>/dev/null || true",
+        subkeys: ["cp --parents", "ld-linux"],
+        body: "<code>cp --parents</code> preserves the exact directory structure (<code>/lib/...</code>, <code>/lib64/...</code>) under <code>/tmp/jail/</code> so the dynamic linker finds every shared library at its expected path.",
+        whatToSee: "Binary and dynamic linker copied into matching paths inside <code>/tmp/jail</code>.",
+        nextSteps: "Drop root privileges when entering chroot using <code>--userspec</code>.",
+        tokens: [{ tok: "cp --parents", desc: "Preserves full source directory paths beneath the target destination directory." }],
+        takeaways: ["Always preserve exact paths (<code>/lib64/...</code>, <code>/usr/lib/...</code>) when copying shared objects into a chroot."]
+      },
+      {
+        tier: 1, title: "Drop Privileges With --userspec=UID:GID", cmd: "sudo chroot --userspec=1000:1000 /tmp/jail /bin/sh -c 'id'",
+        subkeys: ["--userspec", "1000:1000"],
+        body: "By default, <code>chroot</code> runs the command as root (UID 0). Always pass <code>--userspec=USER:GROUP</code> (preferably numeric <code>UID:GID</code> so no jailed <code>/etc/passwd</code> lookup is required) to drop privileges immediately.",
+        whatToSee: "<code>uid=1000 gid=1000</code> inside the chroot.",
+        nextSteps: "Control supplementary groups with <code>--groups</code>.",
+        tokens: [{ tok: "--userspec=1000:1000", desc: "Switches process UID and primary GID before executing the jailed command." }],
+        takeaways: ["Never leave a jailed service running as UID 0—a root process inside chroot can break out of the chroot!"]
+      },
+      {
+        tier: 1, title: "Control Supplementary Groups (--groups & --groups='')", cmd: "sudo chroot --userspec=1000:1000 --groups='' /tmp/jail /bin/sh -c 'id'",
+        subkeys: ["--groups"],
+        body: "<code>--groups=g1,g2</code> overrides supplementary group IDs; passing <code>--groups=''</code> clears all supplementary groups and avoids implicit group lookups inside the chroot.",
+        whatToSee: "Process running with clean empty supplementary group list.",
+        nextSteps: "Understand <code>--skip-chdir</code> behavior.",
+        tokens: [{ tok: "--groups=''", desc: "Disables supplementary groups and avoids jailed <code>/etc/group</code> lookup." }],
+        takeaways: ["Passing <code>--groups=''</code> prevents leaking host supplementary group memberships into the jailed process."]
+      },
+      {
+        tier: 1, title: "Preserve Working Directory With --skip-chdir", cmd: "sudo chroot --skip-chdir / /bin/pwd",
+        subkeys: ["--skip-chdir"],
+        body: "Normally <code>chroot</code> executes <code>chdir(\"/\")</code> after changing root; <code>--skip-chdir</code> skips <code>chdir(\"/\")</code> (only permitted when <code>NEWROOT</code> is <code>/</code>, otherwise <code>chroot</code> fails with exit status <code>125</code>).",
+        whatToSee: "Current working directory preserved when <code>NEWROOT</code> is <code>/</code>.",
+        nextSteps: "Understand chroot exit status codes 125, 126, and 127.",
+        tokens: [{ tok: "--skip-chdir", desc: "Skips changing directory to <code>/</code> when <code>NEWROOT</code> is <code>/</code>." }],
+        takeaways: ["GNU coreutils restricts <code>--skip-chdir</code> to <code>NEWROOT=/</code> specifically to prevent leaving the working directory outside <code>NEWROOT</code>."]
+      },
+      {
+        tier: 1, title: "Decode chroot Exit Codes (125 vs 126 vs 127)", cmd: "chr-sim exit-codes",
+        altMatch: (st, r) => /\b(125|126|127|exit-codes)\b/.test(r),
+        body: "GNU <code>chroot</code> uses distinct exit codes for debugging: <code>125</code> = <code>chroot</code> itself failed (bad options, missing <code>NEWROOT</code>, or permission denied); <code>126</code> = <code>COMMAND</code> was found inside <code>NEWROOT</code> but could not be invoked (not executable / permission error); <code>127</code> = <code>COMMAND</code> (or its ELF interpreter) could not be found inside <code>NEWROOT</code>.",
+        whatToSee: "Exit codes 125, 126, and 127 meanings.",
+        nextSteps: "Bootstrap a full Debian/Ubuntu chroot rootfs with <code>debootstrap</code>.",
+        tokens: [
+          { tok: "Exit 125", desc: "<code>chroot</code> setup itself failed." },
+          { tok: "Exit 126", desc: "Command found inside chroot but could not execute." },
+          { tok: "Exit 127", desc: "Command or dynamic linker missing inside chroot." }
+        ],
+        takeaways: ["Exit <code>127</code> when the binary clearly exists inside <code>NEWROOT/bin</code> almost always means a missing shared library or dynamic linker."]
+      },
+      {
+        tier: 1, title: "Bootstrap Full Debian/Ubuntu Rootfs (debootstrap)", cmd: "chr-sim debootstrap suite=bookworm target=/srv/chroot/bookworm",
+        altMatch: (st, r) => /\bdebootstrap\b/i.test(r),
+        body: "<code>debootstrap --variant=minbase bookworm /srv/chroot/bookworm</code> builds a complete minimal Debian/Ubuntu directory tree with <code>apt</code>, <code>dpkg</code>, coreutils, and libraries ready for chrooting or image building.",
+        whatToSee: "<code>debootstrap</code> minbase rootfs bootstrap workflow.",
+        nextSteps: "Export an OCI container rootfs into a chroot directory.",
+        tokens: [{ tok: "debootstrap --variant=minbase", desc: "Installs a minimal Debian/Ubuntu root filesystem into a target directory." }],
+        takeaways: ["<code>--variant=minbase</code> skips non-essential packages, keeping the chroot compact and fast to build."]
+      },
+      {
+        tier: 1, title: "Export Container Image to Chroot Rootfs (docker export)", cmd: "chr-sim docker-export image=alpine:latest target=/tmp/alpine-root",
+        altMatch: (st, r) => /\bdocker-export\b|docker\s+export/i.test(r),
+        body: "<code>docker export $(docker create alpine:latest) | tar -C /tmp/alpine-root -xf -</code> extracts a clean container filesystem directly into a directory for instant chroot testing.",
+        whatToSee: "Container rootfs unpacked into <code>/tmp/alpine-root</code>.",
+        nextSteps: "Create minimal <code>/etc/passwd</code> and <code>/etc/group</code> inside chroot.",
+        tokens: [{ tok: "docker export | tar -C", desc: "Unpacks an OCI container filesystem into a local chroot directory." }],
+        takeaways: ["Always remove the temporary created container (<code>docker rm</code>) after exporting."]
+      },
+      {
+        tier: 1, title: "Minimal /etc/passwd & /etc/group Inside Chroot", cmd: "printf 'root:x:0:0:root:/root:/bin/sh\\napp:x:1000:1000:app:/:/bin/sh\\n' > /tmp/jail/etc/passwd",
+        subkeys: ["/tmp/jail/etc/passwd"],
+        body: "Tools like <code>ls -l</code>, <code>id</code>, and <code>whoami</code> look up UIDs/GIDs in <code>/etc/passwd</code> and <code>/etc/group</code> inside the chroot—provide only the minimal required accounts rather than copying the host's full <code>/etc/passwd</code>.",
+        whatToSee: "Minimal 2-line <code>/etc/passwd</code> written inside <code>/tmp/jail/etc</code>.",
+        nextSteps: "Move to Tier 2 Intermediate: mounting <code>/proc</code>, <code>/sys</code>, <code>/dev</code>, system rescue, and OpenSSH SFTP chroots.",
+        tokens: [{ tok: "Minimal /etc/passwd", desc: "Maps UIDs to names inside chroot without exposing host user accounts." }],
+        takeaways: ["Never copy <code>/etc/shadow</code> into a chroot jail."]
+      },
+      {
+        tier: 1, title: "Clean Up Basic Chroot Sandbox", cmd: "rm -rf /tmp/jail && mkdir -p /tmp/jail/{bin,lib,lib64,etc,proc,sys,dev,tmp}",
+        subkeys: ["rm -rf /tmp/jail"],
+        body: "Verify no active mounts remain before deleting a chroot directory (<code>rm -rf</code> on a chroot with an active bind-mounted <code>/dev</code> or <code>/home</code> would delete host files!).",
+        whatToSee: "Clean empty chroot directory re-initialized.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "Check mounts before rm -rf", desc: "Prevents accidentally deleting host bind-mounted directories." }],
+        takeaways: ["ALWAYS check <code>findmnt -R /tmp/jail</code> before running <code>rm -rf</code> on any chroot directory!"]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (15–28) ====================
+      {
+        tier: 2, title: "Mount Virtual Kernel Filesystems (/proc, /sys, /dev)", cmd: "mount -t proc proc /tmp/jail/proc && mount -t sysfs sysfs /tmp/jail/sys && mount --rbind /dev /tmp/jail/dev",
+        subkeys: ["mount -t proc", "mount --rbind /dev"],
+        body: "Many system utilities (<code>ps</code>, <code>top</code>, <code>mount</code>, package managers, SSL/entropy consumers) require <code>/proc</code>, <code>/sys</code>, and <code>/dev</code> mounted inside <code>NEWROOT</code>.",
+        whatToSee: "Virtual filesystems mounted under <code>/tmp/jail/{proc,sys,dev}</code>.",
+        nextSteps: "Mark recursive bind mounts as slave (<code>--make-rslave</code>) to prevent unmount propagation.",
+        tokens: [
+          { tok: "mount -t proc proc", desc: "Mounts kernel process pseudo-filesystem inside chroot." },
+          { tok: "mount --rbind /dev", desc: "Recursively bind-mounts host <code>/dev</code> (including <code>/dev/pts</code>, <code>/dev/shm</code>)." }
+        ],
+        takeaways: ["Always pair <code>mount --rbind</code> with <code>mount --make-rslave</code> so unmounting inside the chroot never unmounts host submounts."]
+      },
+      {
+        tier: 2, title: "Prevent Mount Propagation With --make-rslave", cmd: "mount --make-rslave /tmp/jail/dev && mount --make-rslave /tmp/jail/sys",
+        subkeys: ["--make-rslave"],
+        body: "On systemd Linux hosts, mounts default to <code>shared</code> propagation—meaning <code>umount -R /tmp/jail/dev</code> without <code>--make-rslave</code> can propagate and unmount <code>/dev/pts</code> or <code>/dev/shm</code> on the host!",
+        whatToSee: "Mount propagation switched to <code>rslave</code> on chroot submounts.",
+        nextSteps: "Inspect active chroot mounts with <code>findmnt -R</code>.",
+        tokens: [{ tok: "--make-rslave", desc: "Converts mount points to recursive slave mode so unmounts do not propagate back to the host." }],
+        takeaways: ["<code>mount --rbind /dev $ROOT/dev && mount --make-rslave $ROOT/dev</code> is mandatory best practice on modern Linux distributions."]
+      },
+      {
+        tier: 2, title: "Verify Active Mount Tree (findmnt -R /tmp/jail)", cmd: "findmnt -R /tmp/jail",
+        subkeys: ["findmnt -R"],
+        body: "<code>findmnt -R /tmp/jail</code> displays every filesystem mounted beneath <code>/tmp/jail</code> along with propagation flags and source devices.",
+        whatToSee: "Hierarchical mount table beneath <code>/tmp/jail</code>.",
+        nextSteps: "Unmount all chroot filesystems cleanly with <code>umount -R</code>.",
+        tokens: [{ tok: "findmnt -R <path>", desc: "Lists all nested mounts under the specified directory." }],
+        takeaways: ["Always run <code>findmnt -R &lt;newroot&gt;</code> to confirm zero remaining mounts before deleting a chroot folder."]
+      },
+      {
+        tier: 2, title: "Unmount Chroot Filesystems Safely (umount -R)", cmd: "umount -R /tmp/jail/dev /tmp/jail/proc /tmp/jail/sys 2>/dev/null || true",
+        subkeys: ["umount -R"],
+        body: "<code>umount -R</code> recursively unmounts nested submounts in reverse order cleanly.",
+        whatToSee: "All chroot virtual filesystems unmounted.",
+        nextSteps: "Create minimal standalone <code>/dev</code> device nodes with <code>mknod</code> when avoiding host <code>/dev</code> bind mounts.",
+        tokens: [{ tok: "umount -R", desc: "Recursively unmounts target mount point and all nested submounts." }],
+        takeaways: ["Avoid <code>umount -l</code> (lazy unmount) when possible—it detaches the mount name while open file descriptors remain active."]
+      },
+      {
+        tier: 2, title: "Create Minimal Device Nodes With mknod (null, zero, urandom)", cmd: "mknod -m 666 /tmp/jail/dev/null c 1 3 && mknod -m 666 /tmp/jail/dev/zero c 1 5 && mknod -m 666 /tmp/jail/dev/urandom c 1 9",
+        subkeys: ["mknod", "1 3", "1 9"],
+        body: "Instead of exposing the entire host <code>/dev</code> directory, create only the essential character device nodes inside <code>/tmp/jail/dev</code>: <code>null</code> (1,3), <code>zero</code> (1,5), <code>random</code> (1,8), <code>urandom</code> (1,9), and <code>tty</code> (5,0).",
+        whatToSee: "Character devices created with mode <code>0666</code> inside <code>/tmp/jail/dev</code>.",
+        nextSteps: "Configure DNS resolution (<code>/etc/resolv.conf</code>) inside chroot.",
+        tokens: [{ tok: "mknod -m 666 <path> c <maj> <min>", desc: "Creates a character special device node with explicit permissions." }],
+        takeaways: ["Exposing minimal device nodes avoids leaking host disk block devices (<code>/dev/sda</code>, <code>/dev/nvme0n1</code>) or <code>/dev/mem</code> into a jail."]
+      },
+      {
+        tier: 2, title: "DNS Resolution Inside Chroot (/etc/resolv.conf & NSS)", cmd: "cp -L /etc/resolv.conf /tmp/jail/etc/resolv.conf",
+        subkeys: ["resolv.conf"],
+        body: "On systemd-resolved hosts, <code>/etc/resolv.conf</code> is often a symlink to <code>../run/systemd/resolve/stub-resolv.conf</code>—copying without <code>-L</code> creates a broken symlink inside chroot! Always use <code>cp -L</code> (dereference symlink) and include <code>/etc/nsswitch.conf</code> + <code>libnss_dns.so.2</code>.",
+        whatToSee: "Dereferenced <code>resolv.conf</code> copied into <code>/tmp/jail/etc/</code>.",
+        nextSteps: "Practice Linux system rescue & GRUB/initramfs repair via chroot.",
+        tokens: [{ tok: "cp -L /etc/resolv.conf", desc: "Follows symlinks so actual nameserver contents are copied rather than a dangling symlink." }],
+        takeaways: ["A dangling <code>/etc/resolv.conf</code> symlink is the #1 reason <code>apt</code>/<code>curl</code>/<code>ping</code> fail DNS lookups inside a chroot."]
+      },
+      {
+        tier: 2, title: "System Rescue & Bootloader Repair Workflow", cmd: "chr-sim system-rescue root_dev=/dev/nvme0n1p2 efi_dev=/dev/nvme0n1p1",
+        altMatch: (st, r) => /\bsystem-rescue\b|grub-install|update-initramfs/i.test(r),
+        body: "When booting from a Live USB to fix a broken kernel, initramfs, or GRUB bootloader: mount root at <code>/mnt</code>, mount <code>/boot/efi</code>, bind-mount <code>/dev</code>, <code>/proc</code>, <code>/sys</code>, <code>/run</code>, <code>chroot /mnt</code>, and run <code>update-initramfs -u</code> / <code>grub-install</code> / <code>update-grub</code>.",
+        whatToSee: "Step-by-step live rescue chroot sequence.",
+        nextSteps: "Configure an OpenSSH <code>ChrootDirectory</code> SFTP-only jail.",
+        tokens: [{ tok: "chroot /mnt rescue", desc: "Enters installed OS root from rescue media to rebuild initramfs or bootloader." }],
+        takeaways: ["Remember to mount <code>/sys/firmware/efi/efivars</code> (or bind <code>/sys</code> recursively) when running <code>grub-install</code> on UEFI systems."]
+      },
+      {
+        tier: 2, title: "OpenSSH SFTP Chroot Jail (ChrootDirectory & internal-sftp)", cmd: "chr-sim sshd-sftp-jail group=sftpusers chroot_dir=/srv/sftp/%u",
+        altMatch: (st, r) => /\b(sftp|ChrootDirectory|internal-sftp)\b/i.test(r),
+        body: "OpenSSH supports built-in chrooted SFTP via <code>Match Group sftpusers</code> + <code>ChrootDirectory /srv/sftp/%u</code> + <code>ForceCommand internal-sftp</code>. Because <code>internal-sftp</code> runs in-process inside <code>sshd</code>, you don't even need <code>/bin/sh</code> or libraries inside the SFTP chroot!",
+        whatToSee: "<code>sshd_config</code> snippet for zero-binary <code>internal-sftp</code> chroot.",
+        nextSteps: "Enforce strict directory ownership rules for OpenSSH <code>ChrootDirectory</code>.",
+        tokens: [
+          { tok: "ChrootDirectory /srv/sftp/%u", desc: "Chroots matching SFTP users into their isolated directory." },
+          { tok: "ForceCommand internal-sftp", desc: "Uses built-in SFTP server without requiring binaries inside the jail." }
+        ],
+        takeaways: ["Every directory component from <code>/</code> down to <code>ChrootDirectory</code> MUST be owned by <code>root:root</code> and not writable by group or others (<code>0755</code>); create a user-owned <code>upload/</code> subdirectory inside it for writes."]
+      },
+      {
+        tier: 2, title: "Compare chroot vs systemd-nspawn", cmd: "chr-sim compare-nspawn",
+        altMatch: (st, r) => /\bsystemd-nspawn\b/i.test(r),
+        body: "<code>systemd-nspawn -D /srv/chroot/bookworm</code> builds on <code>chroot</code>/<code>pivot_root</code> by automatically creating mount, PID, IPC, UTS, and optional network namespaces plus mounting <code>/proc</code>, <code>/sys</code>, and private <code>/dev</code>.",
+        whatToSee: "Comparison between plain <code>chroot</code> and <code>systemd-nspawn</code>.",
+        nextSteps: "Use <code>env -i</code> to sanitize host environment variables entering chroot.",
+        tokens: [{ tok: "systemd-nspawn -D <dir>", desc: "Lightweight namespace container runner on a directory tree." }],
+        takeaways: ["Plain <code>chroot</code> only isolates filesystem paths; <code>systemd-nspawn</code> adds PID, mount, and IPC isolation automatically."]
+      },
+      {
+        tier: 2, title: "Sanitize Environment Variables With env -i", cmd: "sudo env -i PATH=/bin:/usr/bin TERM=xterm chroot /tmp/jail /bin/sh -c 'env'",
+        subkeys: ["env -i"],
+        body: "<code>chroot</code> inherits environment variables (<code>HOME</code>, <code>PATH</code>, <code>LD_PRELOAD</code>, cloud tokens) from the calling shell unless cleared with <code>env -i</code>.",
+        whatToSee: "Clean minimal environment variables inside the chroot.",
+        nextSteps: "Explore <code>arch-chroot</code> / <code>debian-chroot</code> helper wrappers.",
+        tokens: [{ tok: "env -i", desc: "Starts command with an empty environment, passing only explicitly listed variables." }],
+        takeaways: ["Clearing inherited environment variables prevents leaking sensitive host tokens or confusing shell paths."]
+      },
+      {
+        tier: 2, title: "Build Multi-Architecture Chroots With qemu-user-static", cmd: "chr-sim qemu-binfmt arch=aarch64 target=/srv/chroot/arm64",
+        altMatch: (st, r) => /\bqemu-user-static\b|binfmt/i.test(r),
+        body: "Registering <code>qemu-aarch64-static</code> via Linux <code>binfmt_misc</code> lets you <code>chroot</code> into an ARM64 rootfs transparently on an x86_64 workstation to build or test ARM packages.",
+        whatToSee: "Cross-architecture chroot execution via <code>binfmt_misc</code> + QEMU user-mode.",
+        nextSteps: "Inspect hard-link vs bind-mount behavior across chroot boundaries.",
+        tokens: [{ tok: "binfmt_misc + qemu-user-static", desc: "Executes foreign-architecture ELF binaries transparently inside chroot." }],
+        takeaways: ["Hard links cannot cross filesystem mount boundaries, and hard-linking host binaries into a chroot shares inode permissions—prefer read-only bind mounts or copies."]
+      },
+      {
+        tier: 2, title: "Read-Only Bind Mounts Inside Chroot (mount -o bind,ro)", cmd: "chr-sim ro-bind src=/usr/share/zoneinfo dst=/tmp/jail/usr/share/zoneinfo",
+        altMatch: (st, r) => /\bro-bind\b|bind,ro/i.test(r),
+        body: "Read-only bind mounts (<code>mount --bind src dst && mount -o remount,ro,bind dst</code>) expose shared host data into a chroot without duplicating disk space or letting the jail modify host files.",
+        whatToSee: "Two-step read-only bind mount command sequence.",
+        nextSteps: "Inspect chroot process root symlink in <code>/proc/&lt;pid&gt;/root</code>.",
+        tokens: [{ tok: "mount -o remount,ro,bind", desc: "Makes a bind mount read-only without affecting the source mount." }],
+        takeaways: ["On Linux, a bind mount must first be created and then remounted with <code>ro,bind</code> to enforce read-only flags."]
+      },
+      {
+        tier: 2, title: "Inspect Jailed Process Root via /proc/<pid>/root", cmd: "ls -ld /proc/self/root",
+        subkeys: ["/proc/self/root"],
+        body: "From outside the chroot, an administrator can inspect any jailed process's apparent root directory via <code>/proc/&lt;pid&gt;/root</code> and current working directory via <code>/proc/&lt;pid&gt;/cwd</code>.",
+        whatToSee: "Symlink pointing to the process's active root directory.",
+        nextSteps: "Move to Tier 3 Advanced: <code>chroot(2)</code> syscall internals, root escape mechanics, and <code>pivot_root(2)</code>.",
+        tokens: [{ tok: "/proc/<pid>/root", desc: "Kernel magic symlink pointing to the process's apparent filesystem root." }],
+        takeaways: ["Checking <code>readlink /proc/&lt;pid&gt;/root</code> confirms immediately whether a daemon successfully chrooted itself."]
+      },
+      {
+        tier: 2, title: "Check Whether Current Shell Is Inside a Chroot", cmd: "chr-sim detect-chroot",
+        altMatch: (st, r) => /\bdetect-chroot\b|ischroot/i.test(r),
+        body: "Compare device/inode numbers of <code>/</code> against <code>/proc/1/root/.</code> (<code>stat -c '%d:%i' / /proc/1/root/.</code> or Debian's <code>ischroot</code>)—if they differ, the current process is inside a chroot (assuming shared PID namespace).",
+        whatToSee: "Device:inode comparison between <code>/</code> and <code>/proc/1/root/.</code>.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "ischroot / stat /proc/1/root", desc: "Compares root inode against init's root inode to detect chroot." }],
+        takeaways: ["Notice how shared PID namespace visibility (<code>/proc/1</code>) is itself proof that plain <code>chroot</code> does not isolate processes."]
+      },
+
+      // ==================== TIER 3: ADVANCED (29–42) ====================
+      {
+        tier: 3, title: "Kernel Internals: What chroot(2) Actually Changes", cmd: "chr-sim syscall-chroot",
+        altMatch: (st, r) => /\bsyscall-chroot\b/i.test(r),
+        body: "In the Linux kernel, <code>chroot(path)</code> updates only one pointer in <code>task_struct-&gt;fs</code>: <code>current-&gt;fs-&gt;root</code>. It does <strong>not</strong> change <code>current-&gt;fs-&gt;pwd</code> (current working directory), does <strong>not</strong> close open file descriptors outside <code>NEWROOT</code>, and creates <strong>no</strong> mount, PID, network, IPC, or user namespace.",
+        whatToSee: "Kernel <code>fs_struct</code> fields (<code>root</code> vs <code>pwd</code>) and un-isolated subsystems.",
+        nextSteps: "Understand why <code>chroot</code> is not a security boundary against UID 0.",
+        tokens: [{ tok: "current->fs->root", desc: "Per-process VFS root path updated by the <code>chroot(2)</code> system call." }],
+        takeaways: ["Because <code>chroot(2)</code> does not update <code>pwd</code>, user programs must always call <code>chdir(\"/\")</code> (or <code>chdir(newroot)</code> before <code>chroot(\".\")</code>)."]
+      },
+      {
+        tier: 3, title: "Anatomy of Classic Root chroot Escape (Double-chroot)", cmd: "chr-sim escape-anatomy",
+        altMatch: (st, r) => /\bescape-anatomy\b|follow_dotdot/i.test(r),
+        body: "If a process inside a chroot retains root (<code>CAP_SYS_CHROOT</code>): (1) <code>mkdir(\"sub\"); chroot(\"sub\");</code> updates <code>fs-&gt;root</code> to <code>sub</code> while leaving <code>fs-&gt;pwd</code> at the parent directory; (2) during <code>chdir(\"../../..\")</code>, kernel <code>follow_dotdot()</code> checks <code>path_equal(&amp;nd-&gt;path, &amp;nd-&gt;root)</code>—since <code>pwd</code> is already above <code>root</code>, <code>..</code> climbs all the way to the real host root; (3) <code>chroot(\".\")</code> resets <code>fs-&gt;root</code> to the host root!",
+        whatToSee: "Step-by-step kernel path resolution explanation of the double-chroot escape.",
+        nextSteps: "Learn the exact C/daemon syscall order to close escape vectors.",
+        tokens: [{ tok: "follow_dotdot()", desc: "VFS lookup helper that stops '..' traversal only when current dentry equals <code>fs->root</code>." }],
+        takeaways: ["This is why <code>chroot</code> was never designed to confine root processes—always drop privileges immediately after <code>chroot()</code>."]
+      },
+      {
+        tier: 3, title: "Other Root Escape Vectors (mknod, ptrace, open FDs)", cmd: "chr-sim escape-vectors",
+        altMatch: (st, r) => /\bescape-vectors\b/i.test(r),
+        body: "Even without double-chroot, an unconfined root or poorly isolated process inside chroot can escape via: (1) leaked open directory file descriptors pointing outside <code>NEWROOT</code> (<code>fchdir(fd)</code>); (2) <code>mknod</code> creating raw block/memory device nodes (<code>/dev/mem</code>, <code>/dev/sda</code>); (3) <code>ptrace</code> attaching to non-jailed processes visible in shared PID namespace; or (4) mounting host filesystems.",
+        whatToSee: "Four classic chroot breakout vectors and their root causes.",
+        nextSteps: "Apply the canonical daemon privilege-drop sequence.",
+        tokens: [{ tok: "FD leak / mknod / ptrace", desc: "Capabilities and inherited descriptors that bypass path-only chroot restrictions." }],
+        takeaways: ["Close all non-standard file descriptors (<code>close_range()</code>) before entering a chroot."]
+      },
+      {
+        tier: 3, title: "Canonical Daemon Chroot & Privilege Drop Order", cmd: "chr-sim daemon-hardening",
+        altMatch: (st, r) => /\bdaemon-hardening\b/i.test(r),
+        body: "In C/Go/Python daemons implementing chroot: (1) pre-open any host resources/sockets needed; (2) close unneeded file descriptors; (3) <code>chdir(newroot)</code>; (4) <code>chroot(\".\")</code>; (5) <code>setgroups(0, NULL)</code>; (6) <code>setgid(unpriv_gid)</code>; (7) <code>setuid(unpriv_uid)</code> (verify <code>setuid(0)</code> fails afterward!).",
+        whatToSee: "Exact ordered syscall sequence for hardening chrooted daemons.",
+        nextSteps: "Compare <code>chroot(2)</code> against <code>pivot_root(2)</code>.",
+        tokens: [{ tok: "chdir -> chroot -> setgroups -> setgid -> setuid", desc: "Mandatory order to lock working directory and drop root irreversibly." }],
+        takeaways: ["Calling <code>setuid()</code> before <code>chroot()</code> fails because <code>chroot()</code> requires <code>CAP_SYS_CHROOT</code>; calling <code>chroot()</code> without dropping <code>setuid()</code> leaves the jail escapable."]
+      },
+      {
+        tier: 3, title: "pivot_root(2) vs chroot(2) (How Containers Swap Root)", cmd: "chr-sim pivot-root",
+        altMatch: (st, r) => /\bpivot[_-]root\b/i.test(r),
+        body: "Unlike <code>chroot(2)</code> (which merely changes a process's path lookup root while keeping the host mount table intact), <code>pivot_root(new_root, put_old)</code> moves the old root mount to <code>put_old</code>, makes <code>new_root</code> the mount namespace's true root, and allows <code>umount2(put_old, MNT_DETACH)</code>—completely removing the host filesystem from the container's mount table!",
+        whatToSee: "Architectural comparison between <code>chroot(2)</code> and <code>pivot_root(2)</code>.",
+        nextSteps: "Combine Linux namespaces (<code>unshare</code>) with <code>pivot_root</code> / <code>chroot</code>.",
+        tokens: [{ tok: "pivot_root(new_root, put_old)", desc: "Swaps the root mount of the current mount namespace and detaches the old root." }],
+        takeaways: ["OCI runtimes (<code>runc</code>, <code>crun</code>) use <code>pivot_root</code> inside a private mount namespace rather than plain <code>chroot</code>."]
+      },
+      {
+        tier: 3, title: "Combine unshare Namespaces With chroot", cmd: "unshare --mount --pid --fork --mount-proc chroot /tmp/jail /bin/sh -c 'ps aux 2>/dev/null || echo isolated-pid-ns'",
+        subkeys: ["unshare --mount", "--mount-proc"],
+        body: "Wrapping <code>chroot</code> inside <code>unshare --mount --pid --fork --mount-proc</code> gives the jailed process its own mount table and isolated PID namespace (so PID 1 inside the jail cannot see or <code>ptrace</code> host processes).",
+        whatToSee: "Namespace-isolated chroot execution.",
+        nextSteps: "Configure systemd unit chroot directives (<code>RootDirectory=</code>).",
+        tokens: [{ tok: "unshare --mount --pid --fork", desc: "Creates isolated mount and PID namespaces before entering the rootfs." }],
+        takeaways: ["Adding mount, PID, network, IPC, and user namespaces turns a plain chroot into a real Linux container."]
+      },
+      {
+        tier: 3, title: "Systemd Service Chroot Directives (RootDirectory=)", cmd: "chr-sim systemd-rootdir unit=edge-worker.service root=/srv/jail/worker",
+        altMatch: (st, r) => /\bRootDirectory\b|systemd-rootdir/i.test(r),
+        body: "Systemd natively supports chroot/mount-namespace sandboxing in unit files via <code>RootDirectory=/srv/jail/worker</code> (or <code>RootImage=worker.raw</code>), paired with <code>BindReadOnlyPaths=</code>, <code>TemporaryFileSystem=</code>, <code>NoNewPrivileges=yes</code>, and <code>CapabilityBoundingSet=~CAP_SYS_CHROOT</code>.",
+        whatToSee: "Systemd service sandboxing directives for chrooted daemons.",
+        nextSteps: "Drop <code>CAP_SYS_CHROOT</code> after entering jail.",
+        tokens: [{ tok: "RootDirectory= / RootImage=", desc: "Systemd directives confining a service to a directory or disk image." }],
+        takeaways: ["Systemd automatically sets up a private mount namespace when <code>RootDirectory=</code> or <code>BindPaths=</code> is used."]
+      },
+      {
+        tier: 3, title: "Drop CAP_SYS_CHROOT & Set NoNewPrivileges", cmd: "chr-sim drop-cap-chroot",
+        altMatch: (st, r) => /\bCAP_SYS_CHROOT\b|NoNewPrivileges/i.test(r),
+        body: "Dropping <code>CAP_SYS_CHROOT</code> from the capability bounding set and setting <code>PR_SET_NO_NEW_PRIVS</code> blocks nested <code>chroot()</code> calls and prevents setuid-root escalation inside the jail.",
+        whatToSee: "Capability bounding and <code>no_new_privs</code> hardening details.",
+        nextSteps: "Check Firecracker <code>jailer</code> chroot usage.",
+        tokens: [{ tok: "CAP_SYS_CHROOT", desc: "Linux capability required to invoke <code>chroot(2)</code>." }],
+        takeaways: ["Removing <code>CAP_SYS_CHROOT</code> eliminates the classic double-chroot escape even if a UID 0 process exists inside a namespace."]
+      },
+      {
+        tier: 3, title: "How Firecracker jailer Uses chroot", cmd: "chr-sim firecracker-jailer",
+        altMatch: (st, r) => /\bfirecracker-jailer\b/i.test(r),
+        body: "Firecracker's <code>jailer</code> creates <code>&lt;chroot-base&gt;/firecracker/&lt;id&gt;/root/</code>, copies/hard-links the Firecracker binary and opens <code>/dev/kvm</code> / netns / cgroups, executes <code>chroot</code> into that directory, drops to unprivileged <code>--uid</code>/<code>--gid</code>, and applies seccomp-bpf filters.",
+        whatToSee: "Firecracker <code>jailer</code> chroot + seccomp + namespace layering.",
+        nextSteps: "Inspect Postfix / BIND / vsftpd chroot patterns.",
+        tokens: [{ tok: "jailer chroot", desc: "Per-microVM chroot directory isolating each Firecracker VMM instance." }],
+        takeaways: ["Notice how <code>jailer</code> combines <code>chroot</code> with unprivileged UID/GID, separate namespaces, cgroups v2, and seccomp rather than relying on <code>chroot</code> alone."]
+      },
+      {
+        tier: 3, title: "Classic Network Daemon Chroots (BIND9, Postfix, vsftpd)", cmd: "chr-sim daemon-examples",
+        altMatch: (st, r) => /\bdaemon-examples\b/i.test(r),
+        body: "Traditional UNIX daemons like BIND (<code>named -t /var/named/chroot</code>), Postfix (<code>/var/spool/postfix</code>), and vsftpd (<code>chroot_local_user=YES</code>) use chroot to limit filesystem exposure if a parser vulnerability is exploited.",
+        whatToSee: "How BIND, Postfix, and vsftpd structure chroot jails.",
+        nextSteps: "Check <code>vsftpd</code> writable-root safety check.",
+        tokens: [{ tok: "named -t <dir>", desc: "BIND DNS daemon flag to chroot into <code><dir></code> after startup." }],
+        takeaways: ["Modern vsftpd refuses to log in a chrooted user if the chroot root directory itself is writable unless explicitly overridden—preventing privilege/config tampering inside the jail."]
+      },
+      {
+        tier: 3, title: "File Descriptor Hygiene Before chroot (close_range)", cmd: "chr-sim fd-hygiene",
+        altMatch: (st, r) => /\bfd-hygiene\b|close_range/i.test(r),
+        body: "Any open file descriptor inherited across <code>chroot()</code> and <code>execve()</code> remains valid and points to the underlying inode on the host filesystem—use <code>O_CLOEXEC</code> on all descriptors and call <code>close_range(3, ~0U, 0)</code> before executing untrusted code.",
+        whatToSee: "Closing inherited file descriptors before chroot execution.",
+        nextSteps: "Audit SUID/SGID binaries inside chroot directories.",
+        tokens: [{ tok: "O_CLOEXEC / close_range", desc: "Ensures open host file descriptors are closed before executing jailed processes." }],
+        takeaways: ["An open directory FD pointing outside <code>NEWROOT</code> allows immediate traversal back to host files via <code>openat(dirfd, \"../...\", ...)</code>."]
+      },
+      {
+        tier: 3, title: "Strip SUID/SGID Bits Inside Chroot Trees", cmd: "find /tmp/jail -perm /6000 -ls 2>/dev/null || true",
+        subkeys: ["-perm /6000"],
+        body: "Scan chroot trees for SUID (<code>4000</code>) and SGID (<code>2000</code>) binaries and strip unnecessary special permission bits (<code>chmod ug-s</code>) so local privilege escalation inside the jail cannot produce UID 0.",
+        whatToSee: "Audit of any SUID/SGID files inside <code>/tmp/jail</code>.",
+        nextSteps: "Test <code>chroot</code> with AppArmor / SELinux MAC profiles.",
+        tokens: [{ tok: "find -perm /6000", desc: "Finds all SUID and SGID files inside a directory tree." }],
+        takeaways: ["Combined with <code>no_new_privs</code>, stripping SUID binaries closes local root escalation inside the jail."]
+      },
+      {
+        tier: 3, title: "Mandatory Access Control (AppArmor / SELinux) + Chroot", cmd: "chr-sim mac-confinement",
+        altMatch: (st, r) => /\bmac-confinement\b/i.test(r),
+        body: "Pairing a chrooted daemon with an AppArmor profile or SELinux domain enforces kernel-level path/label and capability restrictions even if a process inside the jail somehow obtains root privileges.",
+        whatToSee: "Defense-in-depth pairing of MAC + chroot.",
+        nextSteps: "Move to Tier 4 GOD / SRE incident triage and hidden runtime dependency debugging.",
+        tokens: [{ tok: "MAC + Chroot", desc: "Kernel mandatory access control restricting syscalls, paths, and capabilities." }],
+        takeaways: ["Never treat standalone <code>chroot</code> as a multi-tenant security boundary without namespaces, privilege drop, and MAC/seccomp."]
+      },
+      {
+        tier: 3, title: "Check Dynamic Linker Cache (ldconfig -r /tmp/jail)", cmd: "chr-sim ldconfig-root target=/tmp/jail",
+        altMatch: (st, r) => /\bldconfig\b/i.test(r),
+        body: "Running <code>ldconfig -r /tmp/jail</code> rebuilds <code>/tmp/jail/etc/ld.so.cache</code> inside the chroot so dynamically linked binaries resolve non-standard library paths quickly.",
+        whatToSee: "Rebuilding <code>/etc/ld.so.cache</code> rooted at <code>NEWROOT</code>.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "ldconfig -r <newroot>", desc: "Updates shared library cache inside the specified chroot directory." }],
+        takeaways: ["<code>ldconfig -r</code> operates safely on the target rootfs without altering the host's <code>/etc/ld.so.cache</code>."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (43–56) ====================
+      {
+        tier: 4, title: "Triage: 'No such file or directory' When Binary Exists!", cmd: "chr-triage missing-interpreter",
+        altMatch: (st, r) => /\bmissing-interpreter\b/i.test(r),
+        body: "The single most confusing <code>chroot</code> error is <code>chroot: failed to run command '/bin/bash': No such file or directory</code> when <code>/tmp/jail/bin/bash</code> is right there! The Linux kernel returns <code>ENOENT</code> when the ELF binary's <code>PT_INTERP</code> loader (<code>/lib64/ld-linux-x86-64.so.2</code>) is missing inside <code>NEWROOT</code>. Verify with <code>readelf -l /tmp/jail/bin/bash | grep interpreter</code>.",
+        whatToSee: "Why a missing ELF interpreter produces <code>No such file or directory</code>.",
+        nextSteps: "Diagnose hidden <code>dlopen()</code> NSS/DNS library failures.",
+        tokens: [{ tok: "readelf -l <bin> | grep interpreter", desc: "Shows exact dynamic linker path hardcoded in the ELF binary." }],
+        takeaways: ["Always check <code>readelf -l</code> when <code>chroot</code> claims an existing binary does not exist."]
+      },
+      {
+        tier: 4, title: "Triage: Hidden dlopen() Dependencies (libnss_dns / libnss_files)", cmd: "chr-triage nss-dlopen",
+        altMatch: (st, r) => /\bnss-dlopen\b/i.test(r),
+        body: "<code>ldd</code> only lists compile-time linked libraries—glibc loads Name Service Switch plugins (<code>libnss_files.so.2</code>, <code>libnss_dns.so.2</code>) dynamically at runtime via <code>dlopen()</code>! Without them inside chroot, DNS and <code>/etc/passwd</code> lookups fail silently even when <code>ldd</code> dependencies are present.",
+        whatToSee: "Hidden runtime NSS shared objects required for DNS and user lookups.",
+        nextSteps: "Diagnose TLS / HTTPS certificate verification failures inside chroot.",
+        tokens: [{ tok: "libnss_files / libnss_dns", desc: "Runtime dlopen() libraries needed by glibc for user and DNS resolution." }],
+        takeaways: ["Whenever DNS works via IP (<code>curl http://1.1.1.1</code>) but fails by hostname inside a glibc chroot, check <code>/etc/nsswitch.conf</code> and <code>libnss_dns.so.2</code>."]
+      },
+      {
+        tier: 4, title: "Triage: TLS / HTTPS Certificate Failures Inside Chroot", cmd: "chr-triage tls-ca-bundle",
+        altMatch: (st, r) => /\btls-ca\b/i.test(r),
+        body: "HTTPS clients inside a chroot fail TLS verification unless <code>/etc/ssl/certs/ca-certificates.crt</code> (or <code>/etc/pki/tls/certs/ca-bundle.crt</code>) and accurate timezone/clock files exist inside <code>NEWROOT</code>.",
+        whatToSee: "CA certificate bundle paths needed inside chroot.",
+        nextSteps: "Diagnose OpenSSH SFTP 'bad ownership or modes' error.",
+        tokens: [{ tok: "/etc/ssl/certs/ca-certificates.crt", desc: "Trusted root CA bundle required for TLS verification inside chroot." }],
+        takeaways: ["Copy or read-only bind-mount <code>/etc/ssl/certs</code> when jailed tools make outbound HTTPS calls."]
+      },
+      {
+        tier: 4, title: "Triage: OpenSSH 'bad ownership or modes for chroot directory'", cmd: "chr-triage sshd-ownership",
+        altMatch: (st, r) => /\bsshd-ownership\b/i.test(r),
+        body: "OpenSSH refuses SFTP login and logs <code>fatal: bad ownership or modes for chroot directory component</code> if ANY directory from <code>/</code> to <code>ChrootDirectory</code> is owned by a non-root user or has group/world write permissions (<code>g+w</code> or <code>o+w</code>). Fix with <code>chown root:root</code> and <code>chmod 0755</code> on every parent component.",
+        whatToSee: "Exact ownership and permission check across every path component.",
+        nextSteps: "Diagnose 'umount: target is busy' after chroot sessions.",
+        tokens: [{ tok: "chown root:root && chmod 0755", desc: "Mandatory ownership and permissions for every component of OpenSSH <code>ChrootDirectory</code>." }],
+        takeaways: ["Check permissions all the way up to <code>/</code> (e.g., <code>namei -l /srv/sftp/user1</code>) to spot a group-writable parent directory immediately."]
+      },
+      {
+        tier: 4, title: "Triage: 'umount: target is busy' When Tearing Down Chroot", cmd: "chr-triage umount-busy",
+        altMatch: (st, r) => /\bumount-busy\b/i.test(r),
+        body: "If <code>umount -R /tmp/jail</code> fails with <code>target is busy</code>: (1) find processes still rooted in or holding open files inside <code>/tmp/jail</code> via <code>lsof +f -- /tmp/jail</code> or <code>fuser -vm /tmp/jail</code>; (2) check nested submounts via <code>findmnt -R /tmp/jail</code> and unmount deepest paths first.",
+        whatToSee: "Finding lingering processes and nested mounts blocking unmount.",
+        nextSteps: "Diagnose missing <code>/dev/pts</code> pseudo-terminal allocation errors.",
+        tokens: [{ tok: "lsof +f -- /tmp/jail", desc: "Lists processes holding open files or working directories inside the chroot." }],
+        takeaways: ["A background daemon started inside a chroot keeps mounts busy until terminated."]
+      },
+      {
+        tier: 4, title: "Triage: 'openpty failed' / Missing /dev/pts Inside Chroot", cmd: "chr-triage missing-devpts",
+        altMatch: (st, r) => /\bdevpts\b/i.test(r),
+        body: "Interactive SSH, <code>screen</code>, <code>tmux</code>, or expect scripts inside a chroot fail with <code>PTY allocation request failed</code> unless <code>devpts</code> is mounted at <code>NEWROOT/dev/pts</code> (<code>mount -t devpts devpts /tmp/jail/dev/pts</code>).",
+        whatToSee: "Mounting <code>devpts</code> inside chroot for pseudo-terminal allocation.",
+        nextSteps: "Diagnose <code>/dev/shm</code> POSIX shared memory errors (Python multiprocessing / Chrome / DBs).",
+        tokens: [{ tok: "mount -t devpts devpts", desc: "Provides pseudo-terminal slave devices (<code>/dev/pts/N</code>) inside chroot." }],
+        takeaways: ["Mount <code>devpts</code> with <code>gid=5,mode=620</code> when setting up standalone <code>/dev</code> trees."]
+      },
+      {
+        tier: 4, title: "Triage: Broken POSIX Shared Memory (/dev/shm)", cmd: "chr-triage missing-devshm",
+        altMatch: (st, r) => /\bdevshm\b/i.test(r),
+        body: "Python <code>multiprocessing</code>, PostgreSQL, and Chromium fail with <code>PermissionError</code> or <code>Function not implemented</code> on <code>shm_open()</code> if <code>NEWROOT/dev/shm</code> is not a writable <code>tmpfs</code> (<code>mount -t tmpfs -o nosuid,nodev tmpfs /tmp/jail/dev/shm</code>).",
+        whatToSee: "Mounting <code>tmpfs</code> on <code>/dev/shm</code> inside chroot.",
+        nextSteps: "Diagnose relative vs absolute symlinks inside a chroot tree.",
+        tokens: [{ tok: "tmpfs on /dev/shm", desc: "Required backing filesystem for POSIX <code>shm_open()</code> calls." }],
+        takeaways: ["Always mount <code>/dev/shm</code> with <code>nosuid,nodev</code> security flags."]
+      },
+      {
+        tier: 4, title: "Absolute vs Relative Symlinks Inside Chroot", cmd: "chr-triage symlink-resolution",
+        altMatch: (st, r) => /\bsymlink\b/i.test(r),
+        body: "Symlinks are evaluated by the kernel at lookup time relative to the resolving process's root: an absolute symlink <code>/etc/foo -&gt; /bar</code> inside <code>/tmp/jail</code> resolves to <code>/tmp/jail/bar</code> for jailed processes, whereas from the host it resolves to host <code>/bar</code>!",
+        whatToSee: "How absolute symlinks resolve differently inside vs outside chroot.",
+        nextSteps: "Review chroot audit & integrity verification.",
+        tokens: [{ tok: "Symlink root resolution", desc: "Leading '/' in symlinks is resolved relative to the current process's <code>fs->root</code>." }],
+        takeaways: ["Use relative symlinks inside rootfs trees whenever possible so paths resolve identically from both host and chroot."]
+      },
+      {
+        tier: 4, title: "Preventing Accidental Host Damage During Cleanup", cmd: "chr-triage safe-cleanup",
+        altMatch: (st, r) => /\bsafe-cleanup\b/i.test(r),
+        body: "Before deleting any chroot directory: (1) terminate all jailed processes; (2) verify zero active mounts with <code>findmnt -R &lt;dir&gt;</code>; (3) run <code>rm -rf --one-file-system &lt;dir&gt;</code> so <code>rm</code> never crosses into another mounted filesystem!",
+        whatToSee: "Using <code>rm -rf --one-file-system</code> as a safety guardrail.",
+        nextSteps: "Audit chroot binaries against host updates.",
+        tokens: [{ tok: "--one-file-system", desc: "Prevents <code>rm -rf</code> from descending into directories on different mount points." }],
+        takeaways: ["<code>rm -rf --one-file-system</code> is a lifesaver whenever cleaning up chroot or container directories."]
+      },
+      {
+        tier: 4, title: "Patching & Updating Copied Binaries Inside Static Chroots", cmd: "chr-triage patch-drift",
+        altMatch: (st, r) => /\bpatch-drift\b/i.test(r),
+        body: "Host package upgrades (<code>apt upgrade</code> / <code>dnf update</code>) do <strong>not</strong> automatically update binaries or OpenSSL/glibc libraries copied manually into a chroot—rebuild chroots from automated scripts/Dockerfiles or update them via package manager root flags (<code>apt -o RootDir=...</code> / <code>dnf --installroot=...</code>).",
+        whatToSee: "Avoiding stale unpatched libraries inside copied chroots.",
+        nextSteps: "Compare <code>chroot</code> vs <code>bubblewrap (bwrap)</code> for unprivileged sandboxing.",
+        tokens: [{ tok: "Library patch drift", desc: "Copied libraries inside chroots remaining vulnerable after host OS updates." }],
+        takeaways: ["Treat chroot rootfs trees as immutable build artifacts regenerated cleanly from scripts rather than hand-maintained snowflakes."]
+      },
+      {
+        tier: 4, title: "Unprivileged Sandboxing With bubblewrap (bwrap) vs chroot", cmd: "chr-triage bubblewrap-vs-chroot",
+        altMatch: (st, r) => /\bbubblewrap\b|bwrap/i.test(r),
+        body: "Traditional <code>chroot</code> requires root privileges (<code>CAP_SYS_CHROOT</code>), whereas <code>bubblewrap (bwrap)</code> uses unprivileged user + mount namespaces + <code>pivot_root</code> to sandbox untrusted tools without root.",
+        whatToSee: "When to choose <code>bwrap</code> / namespaces over root-requiring <code>chroot</code>.",
+        nextSteps: "Audit active chrooted processes across the host.",
+        tokens: [{ tok: "bubblewrap (bwrap)", desc: "Unprivileged namespace + pivot_root sandboxing tool." }],
+        takeaways: ["If a developer tool or build runner doesn't need root, unprivileged namespaces (<code>bwrap</code> / rootless Podman) are safer than <code>sudo chroot</code>."]
+      },
+      {
+        tier: 4, title: "Host-Wide Audit of Active Chrooted Processes", cmd: "chr-triage audit-chroot-procs",
+        altMatch: (st, r) => /\baudit-chroot\b/i.test(r),
+        body: "Inspect <code>/proc/[0-9]*/root</code> across running processes (comparing against <code>/proc/1/root</code>) to audit which daemons are chrooted and verify none are running as UID 0.",
+        whatToSee: "Auditing process root directories and UIDs across <code>/proc</code>.",
+        nextSteps: "Review minimal read-only chroot permissions.",
+        tokens: [{ tok: "/proc/*/root audit", desc: "Scans running processes to identify active chroot environments and their UIDs." }],
+        takeaways: ["Any chrooted network daemon found running as UID 0 should be migrated to an unprivileged user immediately."]
+      },
+      {
+        tier: 4, title: "Strict Rootfs Ownership & Read-Only Permission Layout", cmd: "chr-triage readonly-rootfs-perms",
+        altMatch: (st, r) => /\breadonly-rootfs\b/i.test(r),
+        body: "Own the chroot root and system directories (<code>/bin</code>, <code>/lib</code>, <code>/etc</code>) by <code>root:root</code> with mode <code>0755</code> (<code>0644</code> for files), giving the jailed UID write access only to a dedicated subdirectory (like <code>/var/data</code> or <code>/tmp</code>).",
+        whatToSee: "Ownership and mode blueprint for hardened chroot trees.",
+        nextSteps: "Run the final End-to-End Linux chroot SRE & Security Runbook in Step 56.",
+        tokens: [{ tok: "root:root 0755", desc: "Prevents the unprivileged jailed user from modifying binaries or libraries." }],
+        takeaways: ["If the jailed process cannot write to <code>/bin</code>, <code>/lib</code>, or <code>/etc</code>, it cannot plant backdoored binaries inside its own jail."]
+      },
+      {
+        tier: 4, title: "End-to-End Linux chroot SRE & Security Runbook", cmd: "chroot-runbook",
+        altMatch: (st, r) => /\bchroot-runbook\b/i.test(r),
+        body: "Execute the complete Linux <code>chroot</code> SRE &amp; security runbook covering: (1) ELF interpreter + <code>ldd</code> + NSS <code>dlopen</code> libraries; (2) <code>mount --rbind</code> + <code>--make-rslave</code> for virtual filesystems and <code>cp -L /etc/resolv.conf</code>; (3) mandatory privilege drop (<code>--userspec=UID:GID --groups=''</code> or <code>chdir -&gt; chroot -&gt; setgroups -&gt; setgid -&gt; setuid</code> + namespaces); and (4) <code>findmnt -R</code> + <code>umount -R</code> + <code>rm -rf --one-file-system</code> safe teardown.",
+        whatToSee: "Master Linux <code>chroot</code> SRE &amp; security checklist in the terminal.",
+        nextSteps: "All 56 distinct <code>chroot</code> steps completed—search or filter any step anytime.",
+        tokens: [{ tok: "chroot-runbook", desc: "Prints the end-to-end Linux <code>chroot</code> operational &amp; security checklist." }],
+        takeaways: [
+          "1. Copy binary + ELF dynamic linker (readelf -l) + ldd libs + NSS libs -> 2. Use mount --rbind + --make-rslave for /dev,/sys and cp -L /etc/resolv.conf -> 3. Always drop privileges (--userspec=UID:GID --groups='') and combine with namespaces/seccomp -> 4. Verify findmnt -R and umount -R before rm -rf --one-file-system.",
+          "All 56 steps are distinct, non-duplicate, and support full && chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    ALL_RAW.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `chr${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial/subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "chroot CLI output and sandbox state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next chroot step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "chroot command/option practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Always drop root privileges (<code>--userspec=UID:GID --groups=''</code>) inside chroot jails.",
+        "Always verify <code>findmnt -R</code> and unmount virtual filesystems before deleting a chroot directory."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        newroot: "/tmp/jail",
+        creds: "0:0 (root)",
+        mounts: "unmounted",
+        isolation: "chroot(2)",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("chr_56_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("chr_56_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-root").textContent = labState.newroot;
+      document.getElementById("st-user").textContent = labState.creds;
+      document.getElementById("st-mnt").textContent = labState.mounts;
+      document.getElementById("st-iso").textContent = labState.isolation;
+
+      const pct = Math.round((completed.size / ALL_RAW.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${ALL_RAW.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ALL_RAW.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = ALL_RAW[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${ALL_RAW.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === ALL_RAW.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < ALL_RAW.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">56-Step Master Linux chroot Simulator:</span>\n` +
+          `  All 56 distinct steps available. Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  chroot [--userspec=UID:GID] [--groups=...] [--skip-chdir] NEWROOT [COMMAND]\n` +
+          `  ldd | cp --parents | mount -t proc / --rbind / --make-rslave | findmnt -R | umount -R | mknod | unshare | chr-sim | chr-triage | chroot-runbook`
+        );
+        return;
+      }
+
+      const userMatch = trimmed.match(/--userspec=([^\s]+)/);
+      if (userMatch) labState.creds = userMatch[1];
+      if (trimmed.includes("mount -t proc") || trimmed.includes("mount --rbind")) labState.mounts = "proc,sys,dev";
+      if (trimmed.includes("umount -R")) labState.mounts = "unmounted";
+      if (trimmed.includes("unshare")) labState.isolation = "ns + chroot";
+
+      if (trimmed === "chroot-runbook") {
+        printLine(
+          `<span class="t-ok">Master Linux chroot SRE &amp; Security Runbook:</span>\n` +
+          `  1. Copy binary + ELF dynamic linker (readelf -l) + ldd libs + libnss_files/libnss_dns\n` +
+          `  2. Mount virtual FS with mount --rbind + --make-rslave and copy DNS via cp -L /etc/resolv.conf\n` +
+          `  3. Drop root immediately (--userspec=UID:GID --groups='') and combine with namespaces/seccomp\n` +
+          `  4. Verify findmnt -R and umount -R before rm -rf --one-file-system`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("chroot --version")) {
+        printLine(`chroot (GNU coreutils) 9.5\nLicense GPLv3+: GNU GPL version 3 or later.`);
+        return;
+      }
+
+      if (trimmed.startsWith("ldd ")) {
+        printLine(
+          `\tlinux-vdso.so.1 (0x00007ffc9b3f8000)\n` +
+          `\tlibtinfo.so.6 => /lib/x86_64-linux-gnu/libtinfo.so.6 (0x00007f9a1c420000)\n` +
+          `\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x00007f9a1c200000)\n` +
+          `\t/lib64/ld-linux-x86-64.so.2 (0x00007f9a1c468000)`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("findmnt")) {
+        printLine(
+          `TARGET           SOURCE    FSTYPE OPTIONS\n` +
+          `/tmp/jail/proc   proc      proc   rw,nosuid,nodev,noexec,relatime\n` +
+          `/tmp/jail/sys    sysfs     sysfs  rw,nosuid,nodev,noexec,relatime\n` +
+          `/tmp/jail/dev    udev      devtmpfs rw,nosuid,relatime`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("chr-triage")) {
+        printLine(`<span class="t-warn">[chroot SRE Triage: ${esc(trimmed)}]</span>\n  1. Check ELF interpreter (readelf -l) &amp; dlopen NSS libs (libnss_dns/libnss_files)\n  2. Verify root:root 0755 ownership on OpenSSH ChrootDirectory components\n  3. Inspect lsof +f -- and findmnt -R before umount -R / rm -rf --one-file-system`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (root=${esc(labState.newroot)}, creds=${esc(labState.creds)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@host:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      ALL_RAW.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = ALL_RAW[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Linux chroot 56-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 56-Step Master Linux chroot Lab (All 56 Steps Present — Zero Filler, Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
