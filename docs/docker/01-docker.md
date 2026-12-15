@@ -16,3 +16,7 @@ it should be much easier to understand how features within the Linux kernel, con
 Go through the following for more understanding:
 
 > https://medium.com/@saschagrunert/demystifying-containers-part-i-kernel-space-2c53d6979504
+
+---
+
+ containers are only isolated groups of processes running on a single host, which fulfill a set of “common” features
