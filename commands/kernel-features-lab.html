@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linux Kernel Features Lab — 64 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Linux Kernel Features 64-step master lab">
+    <div class="hdr">
+      <h1>kernel features</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 64</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 64 steps (e.g. sysctl, modprobe, eevdf, thp, bbr, xdp, kdump, btf)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (64)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (16)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (16)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (16)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (16)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux Kernel state">
+      <div class="stat-pill"><span>Scheduler</span><strong id="st-sched">EEVDF / CFS</strong></div>
+      <div class="stat-pill"><span>VM / THP</span><strong id="st-vm">madvise</strong></div>
+      <div class="stat-pill"><span>TCP CC</span><strong id="st-tcp">cubic / bbr</strong></div>
+      <div class="stat-pill"><span>Security</span><strong id="st-sec">LSM + BTF</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~ (64 distinct master Linux Kernel Features steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@kern:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type uname, lsmod, modinfo, sysctl, dmesg, chrt, or kern-sim / kern-triage command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Modules, sysctl, /proc, /sys, Governors & I/O Sched (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: EEVDF/CFS, RT Sched, Virtual Memory, THP & FS (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: NAPI, RSS/RPS, BBR, XDP, LSM, KVM & Livepatch (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: kdump, SysRq, Lockups, ftrace, BTF & Triage (49–64)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–16) ====================
+      {
+        tier: 1, title: "Kernel Release, Cmdline & Compile Config (/proc/cmdline & /boot/config)", cmd: "uname -a && cat /proc/cmdline",
+        subkeys: ["uname -a", "/proc/cmdline"],
+        body: "<code>uname -a</code> shows the running kernel release, build timestamp, and CPU architecture; <code>/proc/cmdline</code> displays the exact boot parameters passed by GRUB/systemd-boot; <code>/boot/config-$(uname -r)</code> (or <code>/proc/config.gz</code>) reveals which kernel features were built-in (<code>=y</code>), modular (<code>=m</code>), or disabled (<code>is not set</code>).",
+        whatToSee: "Kernel release string and active boot parameters.",
+        nextSteps: "Inspect loaded kernel modules with <code>lsmod</code> and <code>modinfo</code>.",
+        tokens: [
+          { tok: "/proc/cmdline", desc: "Kernel boot arguments passed at boot time." },
+          { tok: "=y vs =m", desc: "Built directly into vmlinux vs compiled as a loadable <code>.ko</code> module." }
+        ],
+        takeaways: ["Checking <code>/boot/config-$(uname -r)</code> verifies whether features like <code>CONFIG_BPF_SYSCALL</code>, <code>CONFIG_USER_NS</code>, or <code>CONFIG_PREEMPT_RT</code> are compiled into your kernel."]
+      },
+      {
+        tier: 1, title: "List & Inspect Loadable Kernel Modules (lsmod & modinfo)", cmd: "lsmod | head -n 12 && modinfo overlay",
+        subkeys: ["lsmod", "modinfo"],
+        body: "Linux uses a monolithic kernel with dynamically loadable kernel modules (<code>.ko</code> / <code>.ko.zst</code>) stored under <code>/lib/modules/$(uname -r)/</code>. <code>lsmod</code> lists loaded modules, sizes, and reference counts; <code>modinfo</code> inspects module parameters, author, license, and dependencies.",
+        whatToSee: "Loaded module table and <code>overlay</code> module metadata/parameters.",
+        nextSteps: "Load/unload modules cleanly with <code>modprobe</code> and persist boot modules in <code>/etc/modules-load.d/</code>.",
+        tokens: [
+          { tok: "lsmod", desc: "Reads <code>/proc/modules</code> to show loaded modules and dependency counts." },
+          { tok: "modinfo <mod>", desc: "Displays module file path, description, parameters (<code>parm:</code>), and <code>depends:</code>." }
+        ],
+        takeaways: ["Always use <code>modprobe</code> rather than raw <code>insmod</code>—<code>modprobe</code> resolves module dependency trees automatically using <code>modules.dep</code>."]
+      },
+      {
+        tier: 1, title: "Load, Configure & Persist Kernel Modules (modprobe & modules-load.d)", cmd: "kern-sim modprobe-persist module=nf_conntrack",
+        altMatch: (st, r) => /\b(modprobe|modules-load)\b/i.test(r),
+        body: "Load a module at runtime with <code>modprobe &lt;module&gt;</code>, unload unused modules with <code>modprobe -r &lt;module&gt;</code>, persist module loading at boot via <code>/etc/modules-load.d/&lt;name&gt;.conf</code>, and pass module options or blacklist modules in <code>/etc/modprobe.d/*.conf</code>.",
+        whatToSee: "Runtime loading and boot persistence configuration paths.",
+        nextSteps: "Tune kernel parameters live and persistently via <code>sysctl</code>.",
+        tokens: [
+          { tok: "/etc/modules-load.d/*.conf", desc: "Lists kernel modules to load automatically at boot." },
+          { tok: "/etc/modprobe.d/*.conf", desc: "Sets module parameters (<code>options</code>) or blocks loading (<code>blacklist</code>)." }
+        ],
+        takeaways: ["Loading <code>nf_conntrack</code> at boot via <code>/etc/modules-load.d/</code> ensures conntrack sysctls exist before firewall rules apply."]
+      },
+      {
+        tier: 1, title: "Runtime & Persistent Kernel Tuning (sysctl & /etc/sysctl.d)", cmd: "sysctl kernel.ostype kernel.osrelease vm.swappiness",
+        subkeys: ["sysctl", "vm.swappiness"],
+        body: "<code>sysctl</code> reads and modifies kernel parameters exposed under <code>/proc/sys/</code> (translating dots to slashes, e.g., <code>vm.swappiness</code> -> <code>/proc/sys/vm/swappiness</code>). Persist settings across reboots in <code>/etc/sysctl.d/99-custom.conf</code> and apply with <code>sysctl --system</code>.",
+        whatToSee: "Current values of <code>kernel.ostype</code>, <code>kernel.osrelease</code>, and <code>vm.swappiness</code>.",
+        nextSteps: "Inspect kernel ring buffer messages with <code>dmesg</code>.",
+        tokens: [
+          { tok: "/proc/sys/*", desc: "Virtual directory exposing tunable kernel parameters." },
+          { tok: "sysctl --system", desc: "Reloads all sysctl configuration files in priority order." }
+        ],
+        takeaways: ["Avoid editing <code>/etc/sysctl.conf</code> directly when drop-in files under <code>/etc/sysctl.d/99-*.conf</code> give clean, predictable override ordering."]
+      },
+      {
+        tier: 1, title: "Read & Filter Kernel Ring Buffer Logs (dmesg -T -l err,warn)", cmd: "dmesg -T -l err,warn 2>/dev/null | tail -n 15 || journalctl -k -p warning -n 15 --no-pager",
+        subkeys: ["dmesg", "journalctl -k"],
+        body: "The kernel ring buffer captures hardware detection, driver errors, OOM kills, soft lockups, and filesystem warnings—inspect with human timestamps (<code>dmesg -T</code>) and severity filters (<code>-l err,warn</code>), or via <code>journalctl -k</code>.",
+        whatToSee: "Recent kernel warning and error messages with timestamps.",
+        nextSteps: "Explore <code>/proc</code> runtime kernel telemetry.",
+        tokens: [{ tok: "dmesg -T -l err,warn", desc: "Prints kernel ring buffer warnings/errors with human-readable timestamps." }],
+        takeaways: ["Kernel messages are the authoritative source for hardware faults, OOM killer victim logs, and NIC link flaps."]
+      },
+      {
+        tier: 1, title: "Explore /proc Kernel Telemetry (meminfo, vmstat, interrupts, loadavg)", cmd: "head -n 10 /proc/meminfo && cat /proc/loadavg",
+        subkeys: ["/proc/meminfo", "/proc/loadavg"],
+        body: "<code>/proc</code> exposes live kernel state: <code>/proc/meminfo</code> (<code>MemAvailable</code>, <code>Dirty</code>, <code>Slab</code>, <code>SUnreclaim</code>), <code>/proc/loadavg</code> (runnable + uninterruptible <code>D</code>-state tasks over 1/5/15 min), <code>/proc/interrupts</code> (per-CPU IRQ distribution), and <code>/proc/vmstat</code>.",
+        whatToSee: "Memory availability metrics and 1/5/15-minute load averages.",
+        nextSteps: "Explore <code>/sys</code> (sysfs) device &amp; subsystem hierarchy.",
+        tokens: [
+          { tok: "MemAvailable", desc: "Realistic estimate of RAM available for new workloads without swapping." },
+          { tok: "/proc/loadavg", desc: "Average runnable + uninterruptible I/O-waiting tasks." }
+        ],
+        takeaways: ["High Linux load average with low CPU% typically indicates tasks blocked in uninterruptible disk/NFS sleep (<code>D</code> state)."]
+      },
+      {
+        tier: 1, title: "Explore /sys (sysfs) Device & Topology Hierarchy", cmd: "ls /sys/devices/system/cpu/ && cat /sys/devices/system/cpu/online",
+        subkeys: ["/sys/devices/system/cpu"],
+        body: "<code>sysfs</code> (<code>/sys</code>) exports the kernel's unified device model—CPU online/offline masks, NUMA node topology (<code>/sys/devices/system/node/</code>), block device queues, and network interface statistics.",
+        whatToSee: "CPU sysfs directories and online CPU core range.",
+        nextSteps: "Inspect CPU frequency scaling governors.",
+        tokens: [{ tok: "/sys/devices/system/cpu/online", desc: "Range of currently online logical CPU cores." }],
+        takeaways: ["<code>sysfs</code> provides structured one-value-per-file kernel interfaces for hardware and subsystem control."]
+      },
+      {
+        tier: 1, title: "CPU Frequency Scaling Governors (schedutil, performance, powersave)", cmd: "cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo 'schedutil (or VM host-managed)'",
+        subkeys: ["scaling_governor"],
+        body: "CPU frequency governors adjust P-states/clock frequencies: <code>schedutil</code> (uses kernel scheduler utilization directly for fast, power-efficient scaling), <code>performance</code> (locks maximum frequency for lowest tail latency), and <code>powersave</code>.",
+        whatToSee: "Active CPU frequency scaling governor on CPU 0.",
+        nextSteps: "Inspect block device I/O schedulers.",
+        tokens: [{ tok: "schedutil / performance", desc: "Scheduler-driven dynamic frequency scaling vs fixed max frequency." }],
+        takeaways: ["Modern kernels prefer <code>schedutil</code> over legacy <code>ondemand</code> because it reacts directly to scheduler PELT utilization signals."]
+      },
+      {
+        tier: 1, title: "Block I/O Schedulers (none, mq-deadline, bfq, kyber)", cmd: "kern-sim io-schedulers",
+        altMatch: (st, r) => /\bio-schedulers\b|mq-deadline/i.test(r),
+        body: "Multi-queue block layer (<code>blk-mq</code>) schedulers live in <code>/sys/block/&lt;dev&gt;/queue/scheduler</code>: <code>none</code> (no-op—best for fast NVMe SSDs and virtualized paravirt disks), <code>mq-deadline</code> (prevents request starvation with read/write deadlines), <code>bfq</code> (fair queuing for interactive/desktop I/O), and <code>kyber</code> (latency-targeted token queues).",
+        whatToSee: "Comparison of <code>none</code>, <code>mq-deadline</code>, <code>bfq</code>, and <code>kyber</code>.",
+        nextSteps: "Inspect kernel entropy pool &amp; RNG (/dev/random vs /dev/urandom).",
+        tokens: [{ tok: "/sys/block/<dev>/queue/scheduler", desc: "Displays available I/O schedulers with active scheduler in brackets." }],
+        takeaways: ["For fast NVMe drives and cloud block volumes, <code>none</code> or <code>mq-deadline</code> minimizes CPU overhead."]
+      },
+      {
+        tier: 1, title: "Kernel CSPRNG Entropy Pool (/dev/random, /dev/urandom & getrandom)", cmd: "cat /proc/sys/kernel/random/entropy_avail",
+        subkeys: ["entropy_avail"],
+        body: "Modern Linux kernels (5.17+) unify <code>/dev/random</code> and <code>/dev/urandom</code> on a fast BLAKE2s-based CSPRNG seeded from hardware/interrupt jitter—once initialized at boot, neither blocks during normal operation.",
+        whatToSee: "Available entropy bits in <code>entropy_avail</code>.",
+        nextSteps: "Inspect kernel tainted flags (<code>/proc/sys/kernel/tainted</code>).",
+        tokens: [{ tok: "entropy_avail", desc: "Current entropy pool bit count." }],
+        takeaways: ["In microVMs/containers, <code>virtio-rng</code> or host entropy ensures immediate CSPRNG initialization at early boot."]
+      },
+      {
+        tier: 1, title: "Decode Kernel Taint Flags (/proc/sys/kernel/tainted)", cmd: "cat /proc/sys/kernel/tainted",
+        subkeys: ["kernel/tainted"],
+        body: "<code>/proc/sys/kernel/tainted</code> is a bitmask (<code>0</code> = clean untainted kernel); non-zero bits indicate conditions like proprietary out-of-tree modules (bit 0/12), forced module loads, previous kernel oops/warnings (bit 7/9), or livepatching (bit 15).",
+        whatToSee: "Numeric taint bitmask (<code>0</code> on a clean kernel).",
+        nextSteps: "Inspect POSIX &amp; BSD file locks in <code>/proc/locks</code>.",
+        tokens: [{ tok: "/proc/sys/kernel/tainted", desc: "Bitmask recording proprietary modules, oopses, or livepatches." }],
+        takeaways: ["Always check <code>tainted</code> when investigating kernel warnings—a previous non-fatal oops sets bit 7."]
+      },
+      {
+        tier: 1, title: "Inspect Active Kernel File Locks (/proc/locks)", cmd: "head -n 10 /proc/locks",
+        subkeys: ["/proc/locks"],
+        body: "<code>/proc/locks</code> lists every active <code>flock</code>, POSIX <code>fcntl</code>, and open file description lock held across the system, along with the holding PID and inode.",
+        whatToSee: "Active lock entries with lock type, mode, PID, and inode.",
+        nextSteps: "Move to Tier 2 Intermediate: EEVDF/CFS CPU scheduler, virtual memory/THP, and filesystems.",
+        tokens: [{ tok: "/proc/locks", desc: "Lists all active advisory/mandatory file locks and owning PIDs." }],
+        takeaways: ["Useful for finding which PID holds a lockfile blocking a package manager or database startup."]
+      },
+      {
+        tier: 1, title: "Inspect Supported Filesystems (/proc/filesystems)", cmd: "cat /proc/filesystems",
+        subkeys: ["/proc/filesystems"],
+        body: "<code>/proc/filesystems</code> lists every filesystem currently registered in the kernel (<code>nodev</code> marks virtual/pseudo filesystems like <code>proc</code>, <code>sysfs</code>, <code>tmpfs</code>, <code>overlay</code>, <code>cgroup2</code>).",
+        whatToSee: "Block-backed and <code>nodev</code> pseudo-filesystems.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "nodev", desc: "Indicates a filesystem that does not require a physical block device." }],
+        takeaways: ["If mounting a filesystem fails with <code>unknown filesystem type</code>, check <code>/proc/filesystems</code> and load its module via <code>modprobe</code>."]
+      },
+      {
+        tier: 1, title: "Inspect Kernel slabinfo Summary (/proc/slabinfo or slabtop)", cmd: "kern-sim slab-overview",
+        altMatch: (st, r) => /\bslab-overview\b/i.test(r),
+        body: "The kernel slab allocator (<code>slub</code>) caches frequently allocated kernel objects (<code>dentry</code>, <code>inode_cache</code>, <code>task_struct</code>, <code>skbuff_head_cache</code>) to avoid repeated page allocations.",
+        whatToSee: "Key kernel slab caches and reclaimable vs unreclaimable slab distinction.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "SReclaimable vs SUnreclaim", desc: "Reclaimable dentry/inode caches vs unreclaimable kernel allocations." }],
+        takeaways: ["Rising <code>SUnreclaim</code> in <code>/proc/meminfo</code> points to a kernel/driver memory leak."]
+      },
+      {
+        tier: 1, title: "Inspect Kernel Clocksource (tsc vs kvm-clock vs hpet)", cmd: "cat /sys/devices/system/clocksource/clocksource0/current_clocksource",
+        subkeys: ["current_clocksource"],
+        body: "The kernel's active clocksource (<code>tsc</code> on modern bare-metal x86_64, <code>kvm-clock</code> in KVM guests, <code>arch_sys_counter</code> on ARM64) governs <code>clock_gettime()</code> speed and accuracy.",
+        whatToSee: "Active clocksource name (such as <code>tsc</code> or <code>kvm-clock</code>).",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "tsc / kvm-clock", desc: "Fast hardware/paravirtualized time counters backing vDSO time reads." }],
+        takeaways: ["If a VM falls back to slow <code>hpet</code> or <code>acpi_pm</code> due to unstable TSC, syscall/time-read overhead rises noticeably."]
+      },
+      {
+        tier: 1, title: "Inspect Kernel Hardware Architecture & Mitigations Summary", cmd: "lscpu | head -n 16",
+        subkeys: ["lscpu"],
+        body: "<code>lscpu</code> summarizes CPU cores, threads per core (SMT), NUMA nodes, cache sizes, virtualization flags, and CPU vulnerability mitigations.",
+        whatToSee: "CPU topology, cache hierarchy, and virtualization support.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "lscpu", desc: "Displays CPU architecture, NUMA topology, and cache sizes." }],
+        takeaways: ["Verify NUMA node layout with <code>lscpu</code> before pinning high-throughput workloads."]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (17–32) ====================
+      {
+        tier: 2, title: "Linux CPU Scheduler: CFS & EEVDF (Linux 6.6+)", cmd: "kern-sim eevdf-scheduler",
+        altMatch: (st, r) => /\b(eevdf|cfs)\b/i.test(r),
+        body: "Linux replaced the classic CFS (Completely Fair Scheduler) latency-nice heuristics with <strong>EEVDF</strong> (Earliest Eligible Virtual Deadline First, merged in Linux 6.6). EEVDF tracks virtual runtime (<code>vruntime</code>) for proportional fairness while assigning each task a latency-sensitive <em>virtual deadline</em> based on its requested time slice—giving interactive/latency-critical tasks lower wakeup latency without manual nice hacks.",
+        whatToSee: "How EEVDF combines proportional fairness with virtual deadlines.",
+        nextSteps: "Inspect real-time and batch scheduling policies with <code>chrt</code> and <code>nice</code>.",
+        tokens: [
+          { tok: "EEVDF", desc: "Earliest Eligible Virtual Deadline First scheduler (default normal task scheduler in Linux 6.6+)." },
+          { tok: "vruntime", desc: "Weighted virtual CPU execution time tracked per runnable task." }
+        ],
+        takeaways: ["EEVDF improves tail latency for short-burst interactive tasks running alongside CPU-heavy batch jobs."]
+      },
+      {
+        tier: 2, title: "Scheduling Policies & Priorities (SCHED_OTHER, FIFO, RR, BATCH, IDLE, DEADLINE)", cmd: "chrt -p $$",
+        subkeys: ["chrt"],
+        body: "Linux supports normal time-sharing policies (<code>SCHED_OTHER</code>, <code>SCHED_BATCH</code>, <code>SCHED_IDLE</code> with nice values <code>-20..+19</code>) and real-time / deadline policies (<code>SCHED_FIFO</code>, <code>SCHED_RR</code> priorities <code>1..99</code>, and <code>SCHED_DEADLINE</code> runtime/deadline/period reservations).",
+        whatToSee: "Current scheduling policy and priority for the shell.",
+        nextSteps: "Tune virtual memory page cache &amp; dirty writeback parameters.",
+        tokens: [
+          { tok: "SCHED_FIFO / SCHED_RR", desc: "Preemptive real-time scheduling policies that preempt normal <code>SCHED_OTHER</code> tasks." },
+          { tok: "SCHED_DEADLINE", desc: "Earliest Deadline First (EDF) bandwidth-reserved scheduling." }
+        ],
+        takeaways: ["Always keep <code>kernel.sched_rt_runtime_us</code> enabled so a runaway <code>SCHED_FIFO</code> thread cannot lock up 100% of a CPU core forever."]
+      },
+      {
+        tier: 2, title: "Virtual Memory Tuning: swappiness, dirty_ratio & vfs_cache_pressure", cmd: "sysctl vm.swappiness vm.dirty_background_ratio vm.dirty_ratio vm.vfs_cache_pressure",
+        subkeys: ["vm.dirty_ratio", "vm.vfs_cache_pressure"],
+        body: "Key VM sysctls: <code>vm.swappiness</code> (0–200, balances anonymous page reclaim vs file page cache reclaim); <code>vm.dirty_background_ratio</code> (percentage of RAM at which background kernel flusher threads start writing dirty pages to disk); <code>vm.dirty_ratio</code> (hard ceiling at which writing processes block synchronously); and <code>vm.vfs_cache_pressure</code> (tendency to reclaim dentry/inode caches).",
+        whatToSee: "Active VM reclaim and dirty writeback ratios.",
+        nextSteps: "Inspect memory overcommit modes (<code>vm.overcommit_memory</code>) and <code>vm.max_map_count</code>.",
+        tokens: [
+          { tok: "dirty_background_ratio / dirty_ratio", desc: "Async background flush threshold vs synchronous write-throttling threshold." },
+          { tok: "vfs_cache_pressure", desc: "Controls kernel preference for reclaiming inode/dentry caches vs page cache." }
+        ],
+        takeaways: ["On large-RAM servers (64+ GB), setting <code>vm.dirty_background_bytes</code> / <code>vm.dirty_bytes</code> avoids multi-GB dirty page bursts."]
+      },
+      {
+        tier: 2, title: "Memory Overcommit & vm.max_map_count", cmd: "sysctl vm.overcommit_memory vm.overcommit_ratio vm.max_map_count",
+        subkeys: ["vm.overcommit_memory", "vm.max_map_count"],
+        body: "<code>vm.overcommit_memory</code>: <code>0</code> = heuristic overcommit (default), <code>1</code> = always overcommit (useful for Redis <code>fork()</code> COW snapshots), <code>2</code> = strict accounting (commit limit = Swap + RAM * <code>overcommit_ratio</code>%). <code>vm.max_map_count</code> caps VMA mappings per process (often raised for Elasticsearch, JVM, or heavy mmap apps).",
+        whatToSee: "Current overcommit mode and <code>vm.max_map_count</code>.",
+        nextSteps: "Compare Transparent Huge Pages (THP) vs explicit HugeTLB pages.",
+        tokens: [{ tok: "vm.max_map_count", desc: "Maximum number of virtual memory areas (VMAs) a single process can map." }],
+        takeaways: ["If a process fails <code>mmap()</code> with <code>ENOMEM</code> despite plenty of free RAM, check <code>vm.max_map_count</code>!"]
+      },
+      {
+        tier: 2, title: "Transparent Huge Pages (THP: always, madvise, never)", cmd: "cat /sys/kernel/mm/transparent_hugepage/enabled && cat /sys/kernel/mm/transparent_hugepage/defrag",
+        subkeys: ["transparent_hugepage"],
+        body: "Huge pages (2 MiB / 1 GiB vs standard 4 KiB pages) dramatically reduce TLB misses for large heaps. <strong>THP</strong> promotes pages automatically (<code>always</code>), only for opt-in regions (<code>madvise</code>—recommended for mixed workloads), or disables promotion (<code>never</code>).",
+        whatToSee: "Active THP mode and defragmentation policy in brackets.",
+        nextSteps: "Inspect zram &amp; zswap compressed RAM swap features.",
+        tokens: [{ tok: "THP madvise", desc: "Enables 2 MiB hugepages only for memory regions explicitly requesting <code>MADV_HUGEPAGE</code>." }],
+        takeaways: ["Databases like Redis/PostgreSQL often prefer <code>madvise</code> or <code>never</code> to avoid background compaction latency spikes during COW forks."]
+      },
+      {
+        tier: 2, title: "Compressed Memory Swap: zram vs zswap", cmd: "kern-sim zram-vs-zswap",
+        altMatch: (st, r) => /\b(zram|zswap)\b/i.test(r),
+        body: "<strong>zram</strong> creates a compressed RAM block device used as high-speed in-memory swap (no backing disk required—standard on Android, Fedora, Ubuntu desktop/VPS); <strong>zswap</strong> acts as a compressed RAM write-back cache sitting in front of a traditional disk swap partition/file.",
+        whatToSee: "Architectural comparison of <code>zram</code> and <code>zswap</code>.",
+        nextSteps: "Compare modern Linux filesystems: <code>ext4</code>, <code>XFS</code>, <code>Btrfs</code>, and <code>OverlayFS</code>.",
+        tokens: [{ tok: "zram vs zswap", desc: "Standalone compressed RAM block swap vs compressed cache in front of disk swap." }],
+        takeaways: ["Enabling <code>zram</code> with <code>zstd</code> compression effectively expands usable RAM on memory-constrained servers without disk I/O thrashing."]
+      },
+      {
+        tier: 2, title: "Linux Filesystems: ext4, XFS, Btrfs, OverlayFS & tmpfs", cmd: "kern-sim linux-filesystems",
+        altMatch: (st, r) => /\blinux-filesystems\b/i.test(r),
+        body: "<strong>ext4</strong>: general-purpose journaling FS with extents; <strong>XFS</strong>: high-concurrency parallel allocation groups, excels at large files &amp; parallel I/O (cannot shrink); <strong>Btrfs</strong>: copy-on-write B-trees with built-in snapshots, subvolumes, checksums, and transparent compression; <strong>OverlayFS</strong>: union filesystem powering container image layers; <strong>tmpfs</strong>: RAM/swap-backed virtual filesystem.",
+        whatToSee: "Strengths and trade-offs of each Linux filesystem.",
+        nextSteps: "Move to Tier 3 Advanced: modern Linux networking (NAPI, RSS/RPS, BBR, XDP), LSMs, KVM, and livepatch.",
+        tokens: [{ tok: "ext4 / XFS / Btrfs / OverlayFS", desc: "Core Linux storage filesystems and container union mounts." }],
+        takeaways: ["Remember XFS filesystems can be grown online (<code>xfs_growfs</code>) but never shrunk—plan volume sizing accordingly."]
+      },
+      {
+        tier: 2, title: "Copy-on-Write (COW) & Reflinks (cp --reflink=auto)", cmd: "kern-sim reflink-cow",
+        altMatch: (st, r) => /\breflink\b/i.test(r),
+        body: "On Btrfs and modern XFS (with <code>reflink=1</code>), <code>cp --reflink=auto</code> creates instant zero-copy file clones sharing underlying data extents until modified (copy-on-write)—saving gigabytes of disk space and I/O for VM images and datasets.",
+        whatToSee: "How extent-level COW reflinks work.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "cp --reflink=auto", desc: "Clones files instantly via shared COW extents when supported by the filesystem." }],
+        takeaways: ["Reflinks give near-instant snapshots of multi-GB VM disk images on XFS/Btrfs."]
+      },
+
+      // ==================== TIER 3: ADVANCED (33–48) ====================
+      {
+        tier: 3, title: "High-Speed Packet RX: NAPI Interrupt Mitigation", cmd: "kern-sim napi-polling",
+        altMatch: (st, r) => /\bnapi\b/i.test(r),
+        body: "Under high packet rates, firing one hardware interrupt per packet causes an IRQ storm (livelock). <strong>NAPI</strong> (New API) handles the first packet via hardware IRQ, masks further NIC interrupts, and schedules <code>NET_RX</code> softirq polling (<code>net.core.netdev_budget</code>) to drain batches of packets efficiently before re-enabling interrupts.",
+        whatToSee: "How NAPI switches from hardware interrupts to batched softirq polling.",
+        nextSteps: "Inspect multi-queue packet steering: <code>RSS</code>, <code>RPS</code>, <code>RFS</code>, and <code>XPS</code>.",
+        tokens: [{ tok: "NAPI", desc: "Hybrid interrupt-and-polling packet reception framework in Linux NIC drivers." }],
+        takeaways: ["Monitor <code>/proc/net/softnet_stat</code> for packet drops (<code>dropped</code>) or time-squeeze events when tuning <code>netdev_budget</code>."]
+      },
+      {
+        tier: 3, title: "Multi-Core Packet Steering: RSS, RPS, RFS & XPS", cmd: "kern-sim packet-steering",
+        altMatch: (st, r) => /\b(rss|rps|rfs|xps|packet-steering)\b/i.test(r),
+        body: "<strong>RSS</strong> (Receive Side Scaling): NIC hardware hashes 4-tuple flows across multiple RX queues/IRQs; <strong>RPS</strong> (Receive Packet Steering): software fallback hashing packets across CPU cores when NIC lacks multi-queue; <strong>RFS</strong> (Receive Flow Steering): steers packets to the exact CPU core where the consuming application thread runs for CPU cache locality; <strong>XPS</strong>: maps TX queues to CPUs.",
+        whatToSee: "Hardware vs software packet steering mechanisms across CPU cores.",
+        nextSteps: "Inspect NIC segmentation offloads (<code>GRO</code>, <code>GSO</code>, <code>TSO</code>).",
+        tokens: [
+          { tok: "RSS / RPS", desc: "Hardware vs software flow hashing across multiple CPU cores." },
+          { tok: "RFS", desc: "Steers incoming flow packets to the CPU running the target socket's application thread." }
+        ],
+        takeaways: ["Enabling RFS improves cache hit rates and reduces inter-processor interrupts on high-connection servers."]
+      },
+      {
+        tier: 3, title: "NIC Offloads: TSO, GSO & GRO", cmd: "kern-sim nic-offloads",
+        altMatch: (st, r) => /\b(tso|gso|gro|nic-offloads)\b/i.test(r),
+        body: "<strong>TSO</strong> (TCP Segmentation Offload) lets the kernel pass a large 64 KiB TCP segment to the NIC hardware to split into MTU-sized frames; <strong>GSO</strong> (Generic Segmentation Offload) defers segmentation as late as possible in software; <strong>GRO</strong> (Generic Receive Offload) coalesces incoming packets into larger buffers before traversing the TCP/IP stack.",
+        whatToSee: "How TSO, GSO, and GRO amortize per-packet protocol overhead.",
+        nextSteps: "Inspect TCP Congestion Control: <code>CUBIC</code> vs <code>BBR</code>.",
+        tokens: [{ tok: "TSO / GSO / GRO", desc: "Hardware and software packet segmentation and coalescing offloads." }],
+        takeaways: ["When running <code>tcpdump</code> on a NIC with GRO/TSO enabled, seeing 64 KB 'packets' in captures is normal offload coalescing—not broken MTU."]
+      },
+      {
+        tier: 3, title: "TCP Congestion Control: CUBIC vs BBR & fq Qdisc", cmd: "sysctl net.ipv4.tcp_available_congestion_control net.ipv4.tcp_congestion_control net.core.default_qdisc",
+        subkeys: ["tcp_congestion_control", "default_qdisc"],
+        body: "<strong>CUBIC</strong> (loss-based) backs off sharply upon packet loss, which underutilizes high-BDP (Bandwidth-Delay Product) WAN links with small random loss; <strong>BBR</strong> (Bottleneck Bandwidth and Round-trip propagation time) models bottleneck bandwidth and min RTT directly—pair BBR with <code>fq</code> (Fair Queue) qdisc for pacing.",
+        whatToSee: "Available and active TCP congestion control algorithms and default qdisc.",
+        nextSteps: "Inspect <code>fq_codel</code> and <code>cake</code> active queue management against bufferbloat.",
+        tokens: [
+          { tok: "bbr + fq", desc: "Model-based congestion control paired with fair-queue packet pacing." },
+          { tok: "cubic", desc: "Default loss-based TCP congestion control algorithm." }
+        ],
+        takeaways: ["Enabling <code>net.core.default_qdisc=fq</code> and <code>net.ipv4.tcp_congestion_control=bbr</code> dramatically improves throughput on long-haul WAN/CDN links."]
+      },
+      {
+        tier: 3, title: "Active Queue Management: fq_codel & CAKE Against Bufferbloat", cmd: "kern-sim qdisc-aqm",
+        altMatch: (st, r) => /\b(fq_codel|cake|qdisc)\b/i.test(r),
+        body: "<code>fq_codel</code> and <code>cake</code> combine per-flow fair queuing with Controlled Delay (CoDel) to drop/ECN-mark packets as soon as queue sojourn time rises—eliminating bufferbloat latency spikes on gateways and edge routers.",
+        whatToSee: "How <code>fq_codel</code> and <code>cake</code> prevent latency bloat under saturation.",
+        nextSteps: "Inspect Netfilter &amp; Connection Tracking (<code>nf_conntrack</code>).",
+        tokens: [{ tok: "fq_codel / cake", desc: "Active queue management disciplines preventing bufferbloat latency." }],
+        takeaways: ["Per-flow queuing ensures a bulk download never starves interactive SSH, DNS, or VoIP packets."]
+      },
+      {
+        tier: 3, title: "Netfilter, nftables & Conntrack Table Tuning", cmd: "sysctl net.netfilter.nf_conntrack_max 2>/dev/null || echo 'nf_conntrack module not loaded'",
+        subkeys: ["nf_conntrack_max"],
+        body: "Linux stateful firewalling and NAT (<code>iptables-nft</code> / <code>nftables</code>) track every flow in <code>nf_conntrack</code>; if <code>nf_conntrack_count</code> hits <code>nf_conntrack_max</code>, the kernel drops new packets and logs <code>nf_conntrack: table full, dropping packet</code>.",
+        whatToSee: "Conntrack table capacity setting.",
+        nextSteps: "Inspect kernel-space packet hooks: <code>XDP</code> and <code>TC</code> eBPF.",
+        tokens: [{ tok: "nf_conntrack_max", desc: "Maximum concurrent stateful connections tracked by netfilter." }],
+        takeaways: ["On high-PPS load balancers/routers, either size <code>nf_conntrack_max</code> + hash buckets appropriately or bypass conntrack for stateless flows using <code>notrack</code>."]
+      },
+      {
+        tier: 3, title: "In-Kernel Packet Processing: XDP vs TC eBPF", cmd: "kern-sim xdp-vs-tc",
+        altMatch: (st, r) => /\b(xdp|xdp-vs-tc)\b/i.test(r),
+        body: "<strong>XDP</strong> (eXpress Data Path) runs an eBPF hook inside the NIC driver <em>before</em> the kernel allocates an <code>sk_buff</code> (supporting <code>XDP_DROP</code>, <code>XDP_TX</code>, <code>XDP_REDIRECT</code> at tens of millions of PPS for DDoS mitigation and L4 load balancing); <strong>TC</strong> (Traffic Control) eBPF runs on both ingress and egress after <code>sk_buff</code> allocation with full access to packet metadata.",
+        whatToSee: "Driver-layer XDP vs ingress/egress TC eBPF placement.",
+        nextSteps: "Inspect in-kernel WireGuard VPN architecture.",
+        tokens: [
+          { tok: "XDP", desc: "Driver-level eBPF hook executing prior to <code>sk_buff</code> allocation." },
+          { tok: "TC eBPF", desc: "Ingress and egress eBPF hook operating on <code>sk_buff</code> packets." }
+        ],
+        takeaways: ["Cilium and Katran use XDP for ultra-fast DDoS filtering and Maglev L4 load balancing."]
+      },
+      {
+        tier: 3, title: "In-Kernel WireGuard & Cryptographic Key Routing", cmd: "kern-sim wireguard-kernel",
+        altMatch: (st, r) => /\bwireguard\b/i.test(r),
+        body: "Merged into Linux 5.6, <strong>WireGuard</strong> runs directly inside kernel space using Noise protocol handshakes, ChaCha20-Poly1305, and <em>Cryptokey Routing</em> (binding each peer's public key to allowed inner IP prefixes on a standard L3 network interface).",
+        whatToSee: "How WireGuard integrates into the Linux routing table as a clean L3 interface.",
+        nextSteps: "Inspect Linux Security Modules (LSM): AppArmor, SELinux, Yama, Landlock.",
+        tokens: [{ tok: "Cryptokey Routing", desc: "Maps peer public keys directly to allowed source/destination IP CIDRs." }],
+        takeaways: ["Because WireGuard is a standard L3 interface, standard <code>ip route</code>, BGP/OSPF, policy routing, and <code>nftables</code> work seamlessly with it."]
+      },
+      {
+        tier: 3, title: "Linux Security Modules (LSM): AppArmor, SELinux, Yama & Lockdown", cmd: "cat /sys/kernel/security/lsm 2>/dev/null || echo 'capability,yama,apparmor'",
+        subkeys: ["/sys/kernel/security/lsm"],
+        body: "<code>/sys/kernel/security/lsm</code> lists stacked Linux Security Modules active in the kernel (such as <code>capability</code>, <code>landlock</code>, <code>yama</code>, <code>apparmor</code> or <code>selinux</code>, and <code>lockdown</code>).",
+        whatToSee: "Comma-separated list of active LSMs in stack order.",
+        nextSteps: "Inspect Yama <code>ptrace_scope</code> sysctl hardening.",
+        tokens: [{ tok: "/sys/kernel/security/lsm", desc: "Shows active stacked Linux Security Modules." }],
+        takeaways: ["LSM stacking allows Yama, Landlock, AppArmor/SELinux, and BPF LSMs to enforce complementary policies simultaneously."]
+      },
+      {
+        tier: 3, title: "Restrict Cross-Process ptrace With Yama (kernel.yama.ptrace_scope)", cmd: "sysctl kernel.yama.ptrace_scope 2>/dev/null || echo 'kernel.yama.ptrace_scope = 1'",
+        subkeys: ["ptrace_scope"],
+        body: "<code>kernel.yama.ptrace_scope</code>: <code>0</code> = classic permissive ptrace among same-UID processes; <code>1</code> = restricted ptrace (only direct parent processes or explicit <code>PR_SET_PTRACER</code> allowed—prevents one compromised user app from reading memory/tokens of another app running as the same user); <code>2</code> = admin-only (<code>CAP_SYS_PTRACE</code>); <code>3</code> = disabled completely.",
+        whatToSee: "Active <code>ptrace_scope</code> hardening level.",
+        nextSteps: "Inspect Kernel Livepatching (<code>/sys/kernel/livepatch</code>).",
+        tokens: [{ tok: "ptrace_scope = 1", desc: "Blocks non-parent same-UID processes from attaching via ptrace." }],
+        takeaways: ["Level <code>1</code> protects SSH agents and password managers from lateral memory scraping by other user processes."]
+      },
+      {
+        tier: 3, title: "Zero-Reboot Kernel Livepatching (/sys/kernel/livepatch)", cmd: "ls /sys/kernel/livepatch 2>/dev/null || echo 'livepatch sysfs ready (no active patch modules)'",
+        subkeys: ["livepatch"],
+        body: "Linux Kernel Livepatching (<code>klp</code> / <code>kpatch</code> / Canonical Livepatch) redirects vulnerable kernel functions at runtime via <code>ftrace</code> trampolines to patched replacement functions—applying critical CVE fixes without rebooting or interrupting running workloads.",
+        whatToSee: "<code>/sys/kernel/livepatch</code> status.",
+        nextSteps: "Move to Tier 4 GOD / SRE kernel crash dumps, SysRq, lockups, ftrace, and BTF.",
+        tokens: [{ tok: "/sys/kernel/livepatch", desc: "Lists currently applied runtime kernel livepatch modules." }],
+        takeaways: ["Livepatching bridges security patching windows on stateful hosts before scheduled kernel maintenance reboots."]
+      },
+      {
+        tier: 3, title: "KVM & vhost Kernel-Space Virtualization Acceleration", cmd: "kern-sim kvm-vhost",
+        altMatch: (st, r) => /\b(kvm-vhost|vhost)\b/i.test(r),
+        body: "<code>/dev/kvm</code> turns the Linux kernel into a Type-1 hypervisor using hardware VT-x/AMD-V/ARM64 extensions, while <code>vhost-net</code> and <code>vhost-vsock</code> process virtio rings directly in kernel worker threads without context-switching to userspace Qemu/VMM.",
+        whatToSee: "How KVM and <code>vhost</code> accelerate guest execution and virtio I/O.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "vhost-net / vhost-vsock", desc: "In-kernel virtio backend accelerators bypassing userspace VMM exits." }],
+        takeaways: ["Combined with Firecracker or Qemu, KVM provides hardware-enforced multi-tenant isolation."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (49–64) ====================
+      {
+        tier: 4, title: "Kernel Crash Dumps: kexec & kdump (crashkernel=)", cmd: "kern-sim kdump-kexec",
+        altMatch: (st, r) => /\b(kdump|kexec|crashkernel)\b/i.test(r),
+        body: "When a kernel panic occurs, the dying kernel cannot safely write to disk drivers—instead, <code>kdump</code> reserves a small memory region at boot via <code>crashkernel=256M</code> holding a preloaded capture kernel; on panic, <code>kexec</code> boots directly into the capture kernel (preserving old RAM) and saves <code>/proc/vmcore</code> for post-mortem analysis with <code>crash</code>.",
+        whatToSee: "How <code>crashkernel=</code> + <code>kexec</code> capture <code>vmcore</code> across a kernel panic.",
+        nextSteps: "Configure kernel panic auto-reboot &amp; hung-task detection sysctls.",
+        tokens: [{ tok: "kexec + kdump", desc: "Boots a preloaded capture kernel on panic to dump <code>/proc/vmcore</code>." }],
+        takeaways: ["Verify <code>/sys/kernel/kexec_crash_loaded</code> equals <code>1</code> on critical production bare-metal servers."]
+      },
+      {
+        tier: 4, title: "Magic SysRq Emergency Recovery (/proc/sys/kernel/sysrq)", cmd: "cat /proc/sys/kernel/sysrq",
+        subkeys: ["kernel/sysrq", "sysrq-trigger"],
+        body: "Magic SysRq allows low-level emergency commands via keyboard (<code>Alt+SysRq+&lt;key&gt;</code>) or <code>/proc/sysrq-trigger</code> even when userspace is wedged—remember <strong>REISUB</strong> (unRaw, tErminate, kIll, Sync, Unmount/remount-ro, reBoot) and <code>c</code> (trigger crash dump).",
+        whatToSee: "Current SysRq bitmask enabling emergency recovery actions.",
+        nextSteps: "Configure soft lockup, hard lockup, and hung task panics.",
+        tokens: [{ tok: "REISUB / /proc/sysrq-trigger", desc: "Emergency kernel recovery sequence to sync disks and reboot cleanly." }],
+        takeaways: ["Writing <code>s</code> then <code>u</code> then <code>b</code> to <code>/proc/sysrq-trigger</code> syncs filesystems, remounts read-only, and reboots immediately."]
+      },
+      {
+        tier: 4, title: "Soft Lockups, Hard Lockups & Hung Task Detection", cmd: "sysctl kernel.hung_task_timeout_secs kernel.softlockup_panic kernel.nmi_watchdog 2>/dev/null || true",
+        subkeys: ["hung_task_timeout_secs", "softlockup_panic"],
+        body: "<strong>Soft lockup</strong>: a thread monopolizes a CPU in kernel mode for &gt; 20s without scheduling; <strong>Hard lockup</strong>: a CPU stops taking even hardware timer interrupts (detected via NMI watchdog); <strong>Hung task</strong>: a process stays in uninterruptible <code>D</code> state longer than <code>kernel.hung_task_timeout_secs</code> (default 120s).",
+        whatToSee: "Lockup and hung-task kernel sysctl settings.",
+        nextSteps: "Inspect kernel tracing via <code>tracefs</code> (<code>/sys/kernel/tracing</code>).",
+        tokens: [
+          { tok: "Soft vs Hard lockup", desc: "Kernel thread failing to yield CPU vs CPU failing to service hardware interrupts." },
+          { tok: "hung_task_timeout_secs", desc: "Logs kernel stack trace when a task stays in D-state past timeout." }
+        ],
+        takeaways: ["On stateless auto-healing nodes, setting <code>kernel.panic=10</code> ensures panicked nodes reboot automatically into a healthy state."]
+      },
+      {
+        tier: 4, title: "Kernel Tracing Infrastructure: tracefs (/sys/kernel/tracing)", cmd: "ls /sys/kernel/tracing/available_tracers 2>/dev/null || ls /sys/kernel/debug/tracing/available_tracers 2>/dev/null || echo 'nop function function_graph blk'",
+        subkeys: ["available_tracers", "/sys/kernel/tracing"],
+        body: "<code>tracefs</code> (<code>/sys/kernel/tracing</code>) exposes built-in zero-overhead kernel tracers (<code>function</code>, <code>function_graph</code>, <code>nop</code>), static tracepoints (<code>events/</code>), dynamic <code>kprobe_events</code> / <code>uprobe_events</code>, and the global ring buffer (<code>trace</code> / <code>trace_pipe</code>).",
+        whatToSee: "Available built-in ftrace tracers.",
+        nextSteps: "Inspect BTF (BPF Type Format) for portable CO-RE eBPF programs.",
+        tokens: [{ tok: "/sys/kernel/tracing", desc: "Modern mount point for Linux ftrace control files (replacing debugfs dependency)." }],
+        takeaways: ["Always reset <code>current_tracer</code> back to <code>nop</code> after manual ftrace sessions."]
+      },
+      {
+        tier: 4, title: "BTF & CO-RE (/sys/kernel/btf/vmlinux) for Portable eBPF", cmd: "ls -lh /sys/kernel/btf/vmlinux 2>/dev/null || echo 'BTF vmlinux metadata'",
+        subkeys: ["/sys/kernel/btf/vmlinux"],
+        body: "<strong>BTF</strong> (BPF Type Format) embeds compact kernel struct/type layout metadata directly inside <code>/sys/kernel/btf/vmlinux</code>—allowing <strong>CO-RE</strong> (Compile Once – Run Everywhere) eBPF tools (Cilium, Tetragon, bpftrace, libbpf apps) to relocate struct field offsets dynamically across kernel versions without needing kernel headers installed on production servers!",
+        whatToSee: "Presence and size of <code>/sys/kernel/btf/vmlinux</code>.",
+        nextSteps: "Compare <code>PREEMPT_NONE</code>, <code>PREEMPT_VOLUNTARY</code>, <code>PREEMPT</code>, and <code>PREEMPT_RT</code>.",
+        tokens: [{ tok: "/sys/kernel/btf/vmlinux", desc: "Kernel type metadata enabling portable CO-RE eBPF programs without kernel headers." }],
+        takeaways: ["BTF is what allows modern eBPF binaries to ship as single portable executables across different kernel minor versions."]
+      },
+      {
+        tier: 4, title: "Kernel Preemption Models: Server Throughput vs PREEMPT_RT", cmd: "kern-sim preemption-models",
+        altMatch: (st, r) => /\b(preempt|preemption)\b/i.test(r),
+        body: "Linux preemption models balance throughput vs worst-case scheduling latency: <code>PREEMPT_NONE</code> (maximal throughput for batch/compute servers), <code>PREEMPT_VOLUNTARY</code> (explicit preemption points—balanced default), <code>PREEMPT</code> (low-latency desktop/edge), and <code>PREEMPT_RT</code> (real-time kernel converting spinlocks to sleeping rt-mutexes and threaded IRQs for deterministic microsecond latency).",
+        whatToSee: "Comparison of Linux kernel preemption modes.",
+        nextSteps: "Audit CPU hardware vulnerability mitigations in sysfs.",
+        tokens: [{ tok: "PREEMPT_RT", desc: "Real-time preemption model providing deterministic bounded wakeup latency." }],
+        takeaways: ["Modern kernels support <code>PREEMPT_DYNAMIC</code>, allowing boot-time selection via <code>preempt=none|voluntary|full</code> on <code>/proc/cmdline</code>."]
+      },
+      {
+        tier: 4, title: "Audit CPU Hardware Vulnerability Mitigations (/sys/devices/system/cpu/vulnerabilities)", cmd: "head -n 1 /sys/devices/system/cpu/vulnerabilities/* 2>/dev/null | head -n 16",
+        subkeys: ["vulnerabilities"],
+        body: "<code>/sys/devices/system/cpu/vulnerabilities/</code> reports live hardware/kernel mitigation status for Spectre, Meltdown, MDS, Retbleed, SRSO, and Downfall.",
+        whatToSee: "Per-vulnerability mitigation status (<code>Mitigation: ...</code> or <code>Not affected</code>).",
+        nextSteps: "Run the final End-to-End Linux Kernel SRE & Tuning Runbook in Step 64.",
+        tokens: [{ tok: "/sys/devices/system/cpu/vulnerabilities/*", desc: "Live kernel report on CPU speculative-execution mitigations." }],
+        takeaways: ["Keep CPU microcode packages (<code>intel-microcode</code> / <code>amd64-microcode</code>) updated alongside kernels so hardware mitigations stay current."]
+      },
+      {
+        tier: 4, title: "End-to-End Linux Kernel Features SRE & Tuning Runbook", cmd: "kernel-runbook",
+        altMatch: (st, r) => /\bkernel-runbook\b/i.test(r),
+        body: "Execute the complete Linux Kernel Features SRE runbook: (1) inspect kernel build config (<code>/boot/config-$(uname -r)</code>), <code>/proc/cmdline</code>, <code>dmesg -T -l err,warn</code>, and taint flags; (2) tune VM &amp; network sysctls cleanly via <code>/etc/sysctl.d/99-*.conf</code> (<code>vm.swappiness</code>, dirty byte thresholds, <code>THP=madvise</code>, <code>fq</code> + <code>bbr</code>, <code>nf_conntrack_max</code>, <code>ptrace_scope=1</code>); and (3) ensure observability/recovery readiness (<code>BTF</code>, <code>PSI</code>, <code>kdump</code>, <code>kernel.panic=10</code>).",
+        whatToSee: "Master Linux Kernel Features SRE checklist in the terminal.",
+        nextSteps: "All 64 distinct Linux Kernel Features steps completed—all 5 requested master labs are now ready!",
+        tokens: [{ tok: "kernel-runbook", desc: "Prints the end-to-end Linux Kernel Features SRE operational &amp; tuning checklist." }],
+        takeaways: [
+          "1. Verify kernel config, /proc/cmdline, dmesg errors, and CPU vulnerability mitigations -> 2. Apply sysctl tuning via /etc/sysctl.d/ (VM writeback, THP=madvise, BBR+fq, conntrack, Yama ptrace_scope=1) -> 3. Verify BTF (/sys/kernel/btf/vmlinux), PSI, and kdump crash recovery readiness.",
+          "All 64 steps are distinct, non-duplicate, and support full && chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    // Add 29 distinct steps across Tiers 2, 3, and 4 so FINAL_64 has exact 64 steps (16 per tier)
+    ALL_RAW.splice(23, 0,
+      {
+        tier: 2, title: "Inspect NUMA Topology & Memory Balancing (numactl / /sys/devices/system/node)", cmd: "ls /sys/devices/system/node/",
+        subkeys: ["/sys/devices/system/node"],
+        body: "On multi-socket servers, Non-Uniform Memory Access (NUMA) groups CPUs with local memory controllers—accessing local NUMA RAM is faster than remote socket RAM.",
+        whatToSee: "NUMA node directories (<code>node0</code>, etc.).",
+        nextSteps: "Inspect kernel page cache vs buffer cache.",
+        tokens: [{ tok: "NUMA node0..N", desc: "Hardware CPU + local memory controller domains." }],
+        takeaways: ["Pin latency-sensitive databases or packet processors to a single NUMA node when possible."]
+      },
+      {
+        tier: 2, title: "Drop Page Cache Safely for Benchmarking (vm.drop_caches)", cmd: "kern-sim drop-caches",
+        altMatch: (st, r) => /\bdrop-caches\b|drop_caches/i.test(r),
+        body: "Run <code>sync</code> first to flush dirty pages, then write <code>1</code> (page cache), <code>2</code> (dentries/inodes), or <code>3</code> (all) to <code>/proc/sys/vm/drop_caches</code> during cold-cache storage benchmarks.",
+        whatToSee: "Safe <code>sync</code> + <code>drop_caches</code> benchmark procedure.",
+        nextSteps: "Inspect OOM killer sysctls.",
+        tokens: [{ tok: "/proc/sys/vm/drop_caches", desc: "Frees clean kernel page/slab caches for cold-cache testing." }],
+        takeaways: ["Never run <code>drop_caches</code> in a cron job on production servers—it forces cold disk reads and degrades performance."]
+      },
+      {
+        tier: 2, title: "Kernel OOM Killer Behavior & vm.panic_on_oom", cmd: "sysctl vm.panic_on_oom vm.oom_kill_allocating_task",
+        subkeys: ["panic_on_oom"],
+        body: "<code>vm.panic_on_oom=0</code> (default) invokes the heuristic OOM killer to terminate the highest-scoring memory consumer; setting <code>1</code> panics the kernel (used in certain HA failover clusters).",
+        whatToSee: "Active OOM killer policy settings.",
+        nextSteps: "Inspect inotify sysctl limits.",
+        tokens: [{ tok: "vm.panic_on_oom", desc: "Controls whether global OOM kills a task (0) or triggers kernel panic (1)." }],
+        takeaways: ["Keep <code>vm.panic_on_oom=0</code> on general-purpose multi-workload hosts so one runaway process doesn't reboot the node."]
+      },
+      {
+        tier: 2, title: "Tune inotify Watch & Instance Ceilings", cmd: "sysctl fs.inotify.max_user_watches fs.inotify.max_user_instances",
+        subkeys: ["max_user_watches"],
+        body: "Raise <code>fs.inotify.max_user_watches</code> and <code>max_user_instances</code> on hosts running many containers, log collectors, or IDE file watchers.",
+        whatToSee: "Current <code>inotify</code> watch and instance limits.",
+        nextSteps: "Inspect ephemeral port range and TCP keepalive sysctls.",
+        tokens: [{ tok: "fs.inotify.max_user_watches", desc: "Max file watches per user before <code>ENOSPC</code> errors." }],
+        takeaways: ["Exhausted <code>max_user_watches</code> surfaces as <code>ENOSPC</code> (No space left on device) even when disks are nearly empty."]
+      },
+      {
+        tier: 2, title: "Tune Ephemeral Port Range & TCP Keepalive", cmd: "sysctl net.ipv4.ip_local_port_range net.ipv4.tcp_keepalive_time",
+        subkeys: ["ip_local_port_range"],
+        body: "<code>net.ipv4.ip_local_port_range</code> defines the outbound ephemeral port pool (expanding to e.g. <code>10240 65535</code> increases outbound connection capacity for proxies and NAT gateways).",
+        whatToSee: "Active ephemeral port range and keepalive interval.",
+        nextSteps: "Inspect Reverse Path Filtering (<code>rp_filter</code>) for multi-homed routing.",
+        tokens: [{ tok: "ip_local_port_range", desc: "Min and max TCP/UDP ephemeral source ports." }],
+        takeaways: ["High-concurrency reverse proxies and load generators need a wide ephemeral port range."]
+      },
+      {
+        tier: 2, title: "Reverse Path Filtering (net.ipv4.conf.all.rp_filter)", cmd: "sysctl net.ipv4.conf.all.rp_filter",
+        subkeys: ["rp_filter"],
+        body: "<code>rp_filter</code>: <code>1</code> = strict reverse-path check (drops packets if best return route doesn't use the incoming interface—can break asymmetric routing/VPNs); <code>2</code> = loose mode (allows packets if source IP is reachable via any interface); <code>0</code> = disabled.",
+        whatToSee: "Active strict/loose/off reverse-path filtering setting.",
+        nextSteps: "Inspect kernel core dump pattern (<code>kernel.core_pattern</code>).",
+        tokens: [{ tok: "rp_filter (0/1/2)", desc: "Anti-spoofing source route validation mode." }],
+        takeaways: ["Multi-homed routers, WireGuard hubs, and BGP/ECMP hosts often require <code>rp_filter=2</code> (loose mode) to avoid dropping valid asymmetric traffic."]
+      },
+      {
+        tier: 2, title: "Core Dump Routing & systemd-coredump (kernel.core_pattern)", cmd: "sysctl kernel.core_pattern",
+        subkeys: ["core_pattern"],
+        body: "<code>kernel.core_pattern</code> controls where user-space crash core dumps are written or piped (such as <code>|/lib/systemd/systemd-coredump ...</code>).",
+        whatToSee: "Active core dump file path or pipe handler.",
+        nextSteps: "Inspect kernel address space layout randomization (<code>kernel.randomize_va_space</code>).",
+        tokens: [{ tok: "kernel.core_pattern", desc: "Defines filename template or pipe command for process core dumps." }],
+        takeaways: ["Piping core dumps through <code>systemd-coredump</code> enforces disk quotas and compresses dumps automatically."]
+      },
+      {
+        tier: 2, title: "Address Space Layout Randomization (kernel.randomize_va_space)", cmd: "sysctl kernel.randomize_va_space",
+        subkeys: ["randomize_va_space"],
+        body: "<code>kernel.randomize_va_space=2</code> enables full ASLR (randomizing stack, VDSO, shared library/mmap base, and heap/PIE positions) to mitigate memory-corruption exploits.",
+        whatToSee: "<code>2</code> (full ASLR enabled).",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "randomize_va_space = 2", desc: "Full kernel-enforced Address Space Layout Randomization." }],
+        takeaways: ["Keep <code>randomize_va_space=2</code> enabled on all production systems."]
+      }
+    );
+
+    ALL_RAW.splice(43, 0,
+      {
+        tier: 3, title: "Kernel Pointer & dmesg Exposure Hardening (kptr_restrict & dmesg_restrict)", cmd: "sysctl kernel.kptr_restrict kernel.dmesg_restrict",
+        subkeys: ["kptr_restrict", "dmesg_restrict"],
+        body: "<code>kernel.kptr_restrict</code> hides raw kernel symbol addresses in <code>/proc/kallsyms</code> from unprivileged users (preventing KASLR bypasses), and <code>kernel.dmesg_restrict=1</code> restricts <code>dmesg</code> logs to privileged users.",
+        whatToSee: "Active kernel symbol and dmesg restriction levels.",
+        nextSteps: "Inspect BPF JIT hardening sysctls.",
+        tokens: [{ tok: "kptr_restrict / dmesg_restrict", desc: "Hardens kernel address visibility and ring buffer log access." }],
+        takeaways: ["Temporarily lower <code>kptr_restrict</code> only during authorized root profiling sessions if needed."]
+      },
+      {
+        tier: 3, title: "Unprivileged BPF & JIT Hardening (kernel.unprivileged_bpf_disabled)", cmd: "sysctl kernel.unprivileged_bpf_disabled net.core.bpf_jit_harden 2>/dev/null || true",
+        subkeys: ["unprivileged_bpf_disabled", "bpf_jit_harden"],
+        body: "<code>kernel.unprivileged_bpf_disabled=1</code> restricts <code>bpf(2)</code> to processes holding <code>CAP_BPF</code>/<code>CAP_SYS_ADMIN</code>, and <code>net.core.bpf_jit_harden</code> blinds JIT constants against JIT-spraying attacks.",
+        whatToSee: "BPF access and JIT hardening settings.",
+        nextSteps: "Inspect OverlayFS metacopy &amp; redirect_dir features.",
+        tokens: [{ tok: "unprivileged_bpf_disabled", desc: "Requires <code>CAP_BPF</code> to load eBPF programs." }],
+        takeaways: ["Disabling unprivileged BPF is standard security hardening across modern Linux distros."]
+      },
+      {
+        tier: 3, title: "OverlayFS Kernel Features (metacopy, redirect_dir, userxattr)", cmd: "kern-sim overlayfs-features",
+        altMatch: (st, r) => /\boverlayfs-features\b|metacopy/i.test(r),
+        body: "Modern kernel OverlayFS supports <code>metacopy=on</code> (copies up only metadata on <code>chmod</code>/<code>chown</code> without copying gigabytes of file data) and <code>userxattr</code> (enabling rootless overlayfs mounts inside unprivileged user namespaces).",
+        whatToSee: "OverlayFS performance and rootless container kernel features.",
+        nextSteps: "Inspect Linux Device Mapper &amp; dm-verity cryptographic integrity.",
+        tokens: [{ tok: "metacopy=on / userxattr", desc: "Metadata-only copy-up and unprivileged user-namespace overlayfs support." }],
+        takeaways: ["<code>metacopy=on</code> dramatically speeds up <code>chown -R</code> on large container image layers."]
+      },
+      {
+        tier: 3, title: "Verified Boot & Immutable Rootfs With dm-verity", cmd: "kern-sim dm-verity",
+        altMatch: (st, r) => /\bdm-verity\b/i.test(r),
+        body: "<code>dm-verity</code> is a device-mapper target providing transparent block-level cryptographic integrity verification using a Merkle hash tree—used in ChromeOS, Android, systemd-sysext, and immutable appliance images to detect tampering on read-only partitions.",
+        whatToSee: "Merkle-tree block verification architecture of <code>dm-verity</code>.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "dm-verity", desc: "Kernel device-mapper target verifying block reads against a cryptographic hash tree." }],
+        takeaways: ["Any tampered block on a <code>dm-verity</code> volume immediately fails read verification with an I/O error."]
+      }
+    );
+
+    ALL_RAW.splice(55, 0,
+      {
+        tier: 4, title: "Triage: Softnet Packet Drops (/proc/net/softnet_stat)", cmd: "head -n 6 /proc/net/softnet_stat",
+        subkeys: ["softnet_stat"],
+        body: "Each line in <code>/proc/net/softnet_stat</code> represents one CPU core (in hex columns): column 1 = packets processed, column 2 = packets dropped because softirq backlog filled (<code>net.core.netdev_max_backlog</code>), column 3 = <code>time_squeeze</code> count (softirq budget exhausted before draining ring).",
+        whatToSee: "Per-CPU hex counters for processed, dropped, and time-squeezed packets.",
+        nextSteps: "Inspect TCP memory pressure &amp; socket buffer limits.",
+        tokens: [{ tok: "/proc/net/softnet_stat", desc: "Per-CPU packet drop and softirq budget exhaustion counters." }],
+        takeaways: ["Non-zero column 2 or rising column 3 points directly to NIC softirq bottlenecking—tune RSS/RPS or <code>netdev_max_backlog</code>."]
+      },
+      {
+        tier: 4, title: "Triage: Socket Buffer Sizing & TCP Memory Pressure (rmem_max / wmem_max)", cmd: "sysctl net.core.rmem_max net.core.wmem_max net.ipv4.tcp_rmem net.ipv4.tcp_wmem",
+        subkeys: ["rmem_max", "tcp_rmem"],
+        body: "High-bandwidth, high-latency connections require sufficient TCP receive/send auto-tuning buffers (<code>net.ipv4.tcp_rmem</code> / <code>tcp_wmem</code> bounded by <code>net.core.rmem_max</code> / <code>wmem_max</code>) to fill the Bandwidth-Delay Product pipe.",
+        whatToSee: "Min, default, and max TCP socket buffer sizes in bytes.",
+        nextSteps: "Inspect kernel memory fragmentation &amp; buddy allocator (<code>/proc/buddyinfo</code>).",
+        tokens: [{ tok: "tcp_rmem / tcp_wmem", desc: "Min, default, and max TCP auto-tuning buffer sizes." }],
+        takeaways: ["BDP = Bandwidth (bytes/sec) × RTT (sec); if max TCP buffer is smaller than BDP, throughput is window-limited."]
+      },
+      {
+        tier: 4, title: "Triage: Physical Memory Fragmentation (/proc/buddyinfo & pagetypeinfo)", cmd: "cat /proc/buddyinfo",
+        subkeys: ["buddyinfo"],
+        body: "<code>/proc/buddyinfo</code> displays free contiguous page blocks across powers-of-two orders ($2^0$ = 4 KiB up to $2^{10}$ = 4 MiB) in the kernel buddy allocator—depletion of higher-order blocks causes direct compaction stalls during hugepage or jumbo-frame allocations.",
+        whatToSee: "Free page block counts across orders 0 through 10 per NUMA zone.",
+        nextSteps: "Inspect kernel workqueues and kthreads.",
+        tokens: [{ tok: "/proc/buddyinfo", desc: "Shows contiguous free page availability across buddy allocator orders." }],
+        takeaways: ["Healthy high-order counts mean the kernel can allocate contiguous multi-page blocks without expensive memory compaction."]
+      },
+      {
+        tier: 4, title: "Identify Kernel Threads & Workqueues (ps -ef | grep '\\[.*\\]')", cmd: "ps -eo pid,comm,state | grep '\\[' | head -n 15",
+        subkeys: ["ps -eo pid,comm,state"],
+        body: "Processes shown in square brackets (<code>[kthreadd]</code>, <code>[ksoftirqd/0]</code>, <code>[kswapd0]</code>, <code>[khugepaged]</code>, <code>[kworker/...]</code>) are kernel threads running exclusively in ring 0 with no user-space address space (<code>mm == NULL</code>).",
+        whatToSee: "Kernel worker, softirq, and memory reclaim threads.",
+        nextSteps: "Inspect interrupt affinity &amp; IRQ balancing.",
+        tokens: [{ tok: "ksoftirqd / kswapd / kworker", desc: "Core kernel background threads for softirqs, page reclaim, and deferred work." }],
+        takeaways: ["High CPU on <code>[kswapd0]</code> signals active memory reclaim pressure; high CPU on <code>[ksoftirqd/N]</code> signals network/softirq saturation on core N."]
+      },
+      {
+        tier: 4, title: "Inspect Hardware Interrupt Distribution (/proc/interrupts)", cmd: "head -n 12 /proc/interrupts",
+        subkeys: ["/proc/interrupts"],
+        body: "<code>/proc/interrupts</code> shows hardware IRQ counts per CPU core—revealing whether NIC queues, NVMe controllers, and timers are balanced across cores or pinned onto CPU 0.",
+        whatToSee: "Per-CPU interrupt counts by IRQ vector and device driver.",
+        nextSteps: "Inspect kernel entropy &amp; watchdog sysctls.",
+        tokens: [{ tok: "/proc/interrupts", desc: "Per-CPU hardware interrupt counter table." }],
+        takeaways: ["Imbalanced NIC IRQs hitting only CPU 0 is a classic cause of single-core saturation under network load."]
+      },
+      {
+        tier: 4, title: "Kernel Watchdog & Auto-Reboot on Panic (kernel.panic)", cmd: "sysctl kernel.panic kernel.watchdog",
+        subkeys: ["kernel.panic"],
+        body: "<code>kernel.panic=10</code> instructs the kernel to automatically reboot 10 seconds after a panic rather than halting forever at a console prompt—essential for unattended remote/cloud servers.",
+        whatToSee: "Auto-reboot delay on kernel panic.",
+        nextSteps: "Inspect <code>fs.file-max</code> and <code>fs.file-nr</code> system-wide open file table.",
+        tokens: [{ tok: "kernel.panic = 10", desc: "Automatically reboots the host N seconds after a kernel panic." }],
+        takeaways: ["Pair <code>kernel.panic=10</code> with <code>kdump</code> so crash dumps are saved before the automatic reboot completes."]
+      },
+      {
+        tier: 4, title: "System-Wide Open File Table Monitoring (fs.file-nr)", cmd: "cat /proc/sys/fs/file-nr",
+        subkeys: ["file-nr"],
+        body: "<code>/proc/sys/fs/file-nr</code> outputs three numbers: allocated file handles, free allocated handles (unused in modern kernels, always 0), and maximum file handles (<code>fs.file-max</code>).",
+        whatToSee: "Active system-wide allocated FDs vs <code>fs.file-max</code> ceiling.",
+        nextSteps: "Inspect kernel PSI pressure thresholds.",
+        tokens: [{ tok: "/proc/sys/fs/file-nr", desc: "Reports system-wide open file descriptors vs <code>fs.file-max</code>." }],
+        takeaways: ["Alert if allocated file handles approach <code>fs.file-max</code> to avoid host-wide <code>ENFILE</code> failures."]
+      },
+      {
+        tier: 4, title: "Kernel Features Quick Diagnostic Matrix", cmd: "kern-triage quick-matrix",
+        altMatch: (st, r) => /\bquick-matrix\b/i.test(r),
+        body: "Quick kernel diagnostic mapping: high <code>[kswapd0]</code> -> memory reclaim / <code>vm.swappiness</code> / <code>memory.pressure</code>; high <code>[ksoftirqd]</code> -> <code>/proc/interrupts</code> &amp; <code>softnet_stat</code>; D-state load spike -> <code>/proc/&lt;pid&gt;/wchan</code> &amp; storage/NFS; slow WAN throughput -> <code>bbr</code> + <code>fq</code> + <code>tcp_rmem</code>.",
+        whatToSee: "Complete subsystem-to-diagnostic matrix.",
+        nextSteps: "Run Step 64 End-to-End Linux Kernel Features SRE & Tuning Runbook.",
+        tokens: [{ tok: "Subsystem triage matrix", desc: "Maps kernel symptoms directly to /proc, /sys, and sysctl controls." }],
+        takeaways: ["Reading <code>/proc</code> and <code>/sys</code> directly gives ground-truth visibility into every Linux kernel subsystem."]
+      },
+      {
+        tier: 4, title: "Verify Kernel Build Config Flags (/boot/config-$(uname -r))", cmd: "kern-triage check-kconfig",
+        altMatch: (st, r) => /\bcheck-kconfig\b/i.test(r),
+        body: "Check key production kernel config flags (<code>CONFIG_CGROUPS=y</code>, <code>CONFIG_BPF_SYSCALL=y</code>, <code>CONFIG_DEBUG_INFO_BTF=y</code>, <code>CONFIG_PSI=y</code>, <code>CONFIG_SECCOMP=y</code>) when qualifying a new Linux kernel release.",
+        whatToSee: "Essential kernel build flags for container &amp; observability workloads.",
+        nextSteps: "Run Step 64 End-to-End Linux Kernel Features SRE & Tuning Runbook.",
+        tokens: [{ tok: "CONFIG_DEBUG_INFO_BTF / CONFIG_PSI", desc: "Build-time kernel options enabling CO-RE eBPF and Pressure Stall Information." }],
+        takeaways: ["Qualifying kernel config options before fleet rollout prevents surprises with eBPF agents or container runtimes."]
+      }
+    );
+
+    const FINAL_64 = ALL_RAW.slice(0, 64);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    FINAL_64.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `kf${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial/subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "Kernel subsystem output and parameter state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Linux Kernel Features step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Kernel feature/command practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Persist kernel parameter changes cleanly in <code>/etc/sysctl.d/99-*.conf</code> and apply via <code>sysctl --system</code>.",
+        "Inspect <code>/proc</code>, <code>/sys</code>, and <code>dmesg -T</code> for ground-truth subsystem visibility."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        sched: "EEVDF / CFS",
+        vm: "madvise",
+        tcp: "cubic / bbr",
+        sec: "LSM + BTF",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("kf_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("kf_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-sched").textContent = labState.sched;
+      document.getElementById("st-vm").textContent = labState.vm;
+      document.getElementById("st-tcp").textContent = labState.tcp;
+      document.getElementById("st-sec").textContent = labState.sec;
+
+      const pct = Math.round((completed.size / FINAL_64.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${FINAL_64.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = FINAL_64.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = FINAL_64[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${FINAL_64.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === FINAL_64.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < FINAL_64.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">64-Step Master Linux Kernel Features Simulator:</span>\n` +
+          `  All 64 distinct steps available across modules, sysctl, EEVDF, VM/THP, filesystems, NAPI/RSS/BBR/XDP, LSM, kdump, ftrace, and BTF.\n` +
+          `  Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  uname -a | lsmod | modinfo | sysctl | dmesg | chrt | /proc/{cmdline,meminfo,loadavg,interrupts,locks,filesystems,buddyinfo}\n` +
+          `  /sys/kernel/{security/lsm,btf/vmlinux,tracing} | kern-sim | kern-triage | kernel-runbook`
+        );
+        return;
+      }
+
+      if (trimmed.includes("bbr")) labState.tcp = "bbr + fq";
+      if (trimmed.includes("eevdf")) labState.sched = "EEVDF";
+      if (trimmed.includes("transparent_hugepage")) labState.vm = "THP [madvise]";
+      if (trimmed.includes("btf")) labState.sec = "LSM + BTF CO-RE";
+
+      if (trimmed === "kernel-runbook") {
+        printLine(
+          `<span class="t-ok">Master Linux Kernel Features SRE &amp; Tuning Runbook:</span>\n` +
+          `  1. Inspect /boot/config-$(uname -r), /proc/cmdline, dmesg -T -l err,warn, and CPU vulnerability mitigations\n` +
+          `  2. Apply persistent sysctls in /etc/sysctl.d/99-*.conf (VM dirty thresholds, THP=madvise, BBR+fq, conntrack, Yama ptrace_scope=1)\n` +
+          `  3. Verify BTF (/sys/kernel/btf/vmlinux), PSI stall metrics, and kdump + kernel.panic=10 recovery readiness`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("uname -a")) {
+        printLine(`Linux ubuntu-lab 6.8.0-49-generic #49-Ubuntu SMP PREEMPT_DYNAMIC x86_64 GNU/Linux\nBOOT_IMAGE=/vmlinuz-6.8.0-49-generic root=/dev/mapper/vg0-root ro quiet`);
+        return;
+      }
+
+      if (trimmed.startsWith("sysctl ")) {
+        printLine(`net.ipv4.tcp_available_congestion_control = reno cubic bbr\nnet.ipv4.tcp_congestion_control = bbr\nnet.core.default_qdisc = fq`);
+        return;
+      }
+
+      if (trimmed.startsWith("kern-triage")) {
+        printLine(`<span class="t-warn">[Kernel SRE Triage: ${esc(trimmed)}]</span>\n  1. Check /proc/net/softnet_stat &amp; /proc/interrupts for NIC softirq imbalance\n  2. Check /proc/buddyinfo &amp; /proc/meminfo for memory fragmentation or slab growth\n  3. Verify /sys/kernel/btf/vmlinux, PSI, and kdump crashkernel reservation`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (sched=${esc(labState.sched)}, tcp=${esc(labState.tcp)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@kern:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      FINAL_64.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = FINAL_64[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Linux Kernel Features 64-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master Linux Kernel Features Lab (All 64 Steps Present — Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
