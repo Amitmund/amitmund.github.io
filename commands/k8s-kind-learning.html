@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Grail on kind — 210 Non-Duplicate Tasks (21 Tracks × 10 Tasks)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.doc-shell{
+  display:grid;
+  grid-template-columns:305px 1fr;
+  min-height:calc(100vh - 46px);
+}
+.doc-sidebar{
+  background:var(--pan);
+  border-right:1px solid var(--line);
+  padding:14px 12px 36px;
+  position:sticky;
+  top:46px;
+  max-height:calc(100vh - 46px);
+  overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.doc-search{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:8px;outline:none;
+}
+.doc-search:focus{border-color:var(--acc)}
+
+.track-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:6px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12px/1.3 system-ui;
+}
+.track-btn:hover{background:var(--bg)}
+.track-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{
+  font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0;
+}
+
+.doc-main{
+  padding:22px 28px 60px;
+  max-width:1040px;
+}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:10px;
+}
+.doc-main h2{margin:0 0 8px;font:700 22px/1.25 system-ui}
+.doc-main p.lead{margin:0 0 16px;color:var(--mut);font-size:14px}
+
+.task-card{
+  background:var(--pan);border:1px solid var(--line);border-radius:9px;
+  padding:14px 16px;margin:12px 0;
+}
+.task-card.done{border-left:4px solid var(--ok)}
+.task-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.task-title{font:700 14.5px/1.3 system-ui;margin:0}
+.chk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.task-card.done .chk-btn{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.task-desc{margin:4px 0 8px;font-size:13.8px}
+.task-verify{font-size:12.8px;color:var(--mut);margin-top:6px}
+.task-verify strong{color:var(--ok)}
+
+pre{
+  margin:8px 0;padding:10px 12px;border-radius:7px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.3px/1.45 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.doc-pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:24px;padding-top:16px;border-top:1px solid var(--line);
+}
+.doc-pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.doc-pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.doc-pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .doc-shell{grid-template-columns:1fr}
+  .doc-sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc-main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="doc-shell">
+  <aside class="doc-sidebar" aria-label="Kubernetes 210-task tracks">
+    <div class="side-top">
+      <h1>k8s 210 grail</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <input type="search" id="task-filter" class="doc-search" placeholder="Search 210 tasks across 21 tracks..." aria-label="Search tasks">
+    <div id="track-list"></div>
+  </aside>
+
+  <main class="doc-main" id="track-view" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const TRACKS = [
+    {
+      id: "clusters-cp",
+      name: "01. Multi-CP & Offline kind",
+      summary: "Creating single, multi-control-plane, and offline kind clusters with pre-loaded container images.",
+      tasks: [
+        ["Pull kindest/node image while online", "Pull a specific node image version so cluster creation does not hit the network later.", "docker pull kindest/node:v1.37.0 && docker images", "kindest/node image appears in local Docker image list."],
+        ["Pre-pull workload images for offline mode", "Cache lightweight test images locally before disconnecting internet access.", "docker pull nginx:1.27-alpine busybox:1.36", "nginx and busybox images are listed in docker images."],
+        ["Create a named offline kind cluster", "Spin up a cluster named k8s-offline using your cached node image.", "kind create cluster --name k8s-offline --image kindest/node:v1.37.0", "Cluster k8s-offline created and context switched."],
+        ["Load local Docker images into kind nodes", "Import pre-pulled Docker images into the cluster's containerd runtime.", "kind load docker-image nginx:1.27-alpine busybox:1.36 --name k8s-offline", "Images appear inside node containerd image store."],
+        ["Verify images inside kind node containerd", "Inspect containerd images inside the control-plane container.", "docker exec k8s-offline-control-plane crictl images", "Cached workload images are visible to kubelet/containerd."],
+        ["Create a multi-control-plane + worker cluster", "Provision a cluster with multiple control-plane nodes and workers via YAML config.", "kind create cluster --name k8s-ha --config - <<'EOF'\nkind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n  - role: control-plane\n  - role: control-plane\n  - role: worker\nEOF", "Multiple control-plane and worker nodes show Ready."],
+        ["Inspect control-plane vs worker node roles", "List node roles, internal IPs, and Kubernetes versions.", "kubectl get nodes -o wide", "Control-plane and worker roles are clearly shown."],
+        ["Configure extraPortMappings on a kind node", "Map host ports to node container ports for NodePort/Ingress access.", "kind create cluster --name k8s-ports --config - <<'EOF'\nkind: Cluster\napiVersion: kind.x-k8s.io/v1alpha4\nnodes:\n  - role: control-plane\n    extraPortMappings:\n      - containerPort: 30080\n        hostPort: 30080\nEOF", "Host port 30080 forwards to node port 30080."],
+        ["List all active kind clusters", "Check which kind clusters currently exist on the host.", "kind get clusters", "Active cluster names are printed."],
+        ["Delete an unused kind cluster cleanly", "Remove a lab cluster to reclaim CPU, RAM, and containers.", "kind delete cluster --name k8s-ports", "Cluster removed cleanly from kind and kubeconfig."]
+      ]
+    },
+    {
+      id: "contexts-kubeconfig",
+      name: "02. Contexts & Kubeconfig",
+      summary: "Managing clusters, users, contexts, and namespaces inside kubeconfig.",
+      tasks: [
+        ["List all kubectl contexts", "View available contexts and see which one is currently active (*).", "kubectl config get-contexts", "Contexts listed with * marking the current context."],
+        ["Check current active context", "Confirm which cluster context kubectl targets before mutating state.", "kubectl config current-context", "Current context name printed."],
+        ["Switch active kubectl context", "Move between multiple kind clusters/control planes seamlessly.", "kubectl config use-context kind-k8s-offline", "Switched to context kind-k8s-offline."],
+        ["Set default namespace on current context", "Avoid repeating -n <ns> on every command for a working namespace.", "kubectl config set-context --current --namespace=default", "Context updated with namespace default."],
+        ["View merged kubeconfig with secrets masked/checked", "Inspect clusters, contexts, and auth entries in kubeconfig.", "kubectl config view --minify", "Active cluster, user, and context YAML displayed."],
+        ["List configured clusters in kubeconfig", "Check API server endpoints defined in kubeconfig.", "kubectl config get-clusters", "Cluster entries listed."],
+        ["List configured users in kubeconfig", "Inspect client credential/auth entries in kubeconfig.", "kubectl config get-users", "User entries listed."],
+        ["Test custom KUBECONFIG file path", "Use a separate kubeconfig file via KUBECONFIG env var.", "KUBECONFIG=~/.kube/config kubectl get nodes", "Nodes queried using specified kubeconfig path."],
+        ["Rename a context for clarity", "Give a cluster context a clear operational alias.", "kubectl config rename-context kind-k8s-offline offline-main && kubectl config rename-context offline-main kind-k8s-offline", "Context renamed and restored cleanly."],
+        ["Inspect cluster-info endpoints", "Check Kubernetes API server and CoreDNS service endpoints.", "kubectl cluster-info", "Control plane and CoreDNS URLs printed."]
+      ]
+    },
+    {
+      id: "namespaces",
+      name: "03. Namespaces & Scope",
+      summary: "Organizing, labeling, and scoping cluster resources across namespaces.",
+      tasks: [
+        ["List all namespaces with labels", "Inspect system and user namespaces and their labels.", "kubectl get ns --show-labels", "Namespaces such as default and kube-system listed."],
+        ["Create a namespace imperatively", "Create a dedicated namespace for lab practice.", "kubectl create ns lab-ns", "Namespace lab-ns created."],
+        ["Label a namespace", "Add metadata labels used by NetworkPolicies or Pod Security.", "kubectl label ns lab-ns env=practice --overwrite", "Label env=practice applied to lab-ns."],
+        ["Annotate a namespace", "Attach descriptive annotations to a namespace.", "kubectl annotate ns lab-ns owner=sre-lab --overwrite", "Annotation added to lab-ns."],
+        ["List resources across all namespaces (-A)", "Query Pods across every namespace in the cluster.", "kubectl get pods -A", "Pods across default, kube-system, and lab-ns shown."],
+        ["Generate namespace YAML via dry-run", "Export a clean namespace manifest without creating it.", "kubectl create ns demo-dry --dry-run=client -o yaml", "Namespace YAML printed to stdout."],
+        ["Describe a namespace and its status", "Inspect phase, labels, annotations, and resource quotas.", "kubectl describe ns lab-ns", "Namespace details and status shown."],
+        ["Filter resources by field selector", "Query only Running Pods in a namespace.", "kubectl get pods -n kube-system --field-selector=status.phase=Running", "Only Running Pods returned."],
+        ["Check namespaced vs cluster-scoped resources", "Identify which API kinds live inside namespaces vs cluster-wide.", "kubectl api-resources --namespaced=true | head -n 12", "Namespaced resource kinds listed."],
+        ["Delete a test namespace", "Clean up a lab namespace and its contained objects.", "kubectl delete ns lab-ns", "Namespace lab-ns deleted."]
+      ]
+    },
+    {
+      id: "configmaps",
+      name: "04. ConfigMaps",
+      summary: "Injecting non-sensitive configuration from literals, files, and directories.",
+      tasks: [
+        ["Create ConfigMap from literals", "Store key-value configuration settings in a ConfigMap.", "kubectl create cm app-cfg --from-literal=LOG_LEVEL=info --from-literal=WORKERS=2", "ConfigMap app-cfg created."],
+        ["Inspect ConfigMap data and metadata", "View stored keys, values, and creation timestamp.", "kubectl describe cm app-cfg", "LOG_LEVEL and WORKERS values shown."],
+        ["Export ConfigMap as YAML", "Render a ConfigMap manifest to YAML.", "kubectl get cm app-cfg -o yaml", "ConfigMap YAML output shown."],
+        ["Create ConfigMap from a file", "Load file contents as a ConfigMap key.", "printf 'worker_processes 2;\\n' > /tmp/worker.conf && kubectl create cm nginx-frag --from-file=/tmp/worker.conf", "ConfigMap nginx-frag created from file."],
+        ["Mount ConfigMap as files into a Pod", "Expose ConfigMap keys as files inside a container directory.", "kubectl run cfg-pod --image=busybox:1.36 --image-pull-policy=Never --restart=Never --dry-run=client -o yaml | head -n 20", "Pod YAML template generated."],
+        ["Inject ConfigMap keys as environment variables", "Reference ConfigMap keys via envFrom or valueFrom.", "kubectl explain pod.spec.containers.envFrom", "envFrom schema documentation displayed."],
+        ["Update ConfigMap via apply/patch", "Modify a key in an existing ConfigMap.", "kubectl create cm app-cfg --from-literal=LOG_LEVEL=debug --dry-run=client -o yaml | kubectl apply -f -", "ConfigMap app-cfg configured."],
+        ["Set immutable flag behavior on ConfigMap", "Inspect immutability rules preventing accidental edits.", "kubectl explain configmap.immutable", "Immutable field docs displayed."],
+        ["List all ConfigMaps in namespace", "Check ConfigMaps in current namespace.", "kubectl get cm", "app-cfg and nginx-frag listed."],
+        ["Delete test ConfigMaps", "Remove practice ConfigMaps.", "kubectl delete cm app-cfg nginx-frag --ignore-not-found", "ConfigMaps removed."]
+      ]
+    },
+    {
+      id: "secrets",
+      name: "05. Secrets",
+      summary: "Handling sensitive credentials, tokens, and TLS material in Kubernetes.",
+      tasks: [
+        ["Create an opaque generic Secret", "Store sensitive key-value data in a Secret.", "kubectl create secret generic db-sec --from-literal=DB_PASS=local-dev-pass", "Secret db-sec created."],
+        ["List Secrets without printing values", "Verify Secret existence and type.", "kubectl get secret", "db-sec listed with type Opaque."],
+        ["Describe Secret metadata", "Inspect Secret keys and annotations without raw values.", "kubectl describe secret db-sec", "Data key name DB_PASS shown."],
+        ["Decode base64 field in Secret JSON", "Inspect how Secret fields are base64-encoded in API objects.", "kubectl get secret db-sec -o jsonpath='{.data.DB_PASS}' | base64 -d && echo", "Decoded secret value printed."],
+        ["Create a TLS Secret", "Create a kubernetes.io/tls Secret from cert and key files.", "openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/tls.key -out /tmp/tls.crt -days 1 -subj '/CN=local.test' 2>/dev/null && kubectl create secret tls demo-tls --cert=/tmp/tls.crt --key=/tmp/tls.key", "TLS Secret demo-tls created."],
+        ["Inspect Secret type field", "Verify type metadata on generic vs tls Secrets.", "kubectl get secret demo-tls -o jsonpath='{.type}' && echo", "kubernetes.io/tls printed."],
+        ["Inspect Secret volume mount options", "Check file mode/permissions on mounted Secrets.", "kubectl explain pod.spec.containers.volumeMounts", "volumeMounts field documentation shown."],
+        ["Check immutable Secret option", "Inspect immutable field on Secret objects.", "kubectl explain secret.immutable", "Secret immutable field docs shown."],
+        ["Delete practice Secrets", "Clean up test Secrets.", "kubectl delete secret db-sec demo-tls --ignore-not-found", "Secrets deleted."],
+        ["Remove temporary cert/key files", "Clean up temporary local test files.", "rm -f /tmp/tls.crt /tmp/tls.key /tmp/worker.conf", "Temporary files removed."]
+      ]
+    },
+    {
+      id: "pods",
+      name: "06. Pods & Containers",
+      summary: "Running, debugging, inspecting, and managing individual Pods and multi-container patterns.",
+      tasks: [
+        ["Run a Pod using a pre-loaded image", "Start an offline Pod with imagePullPolicy=Never.", "kubectl run web-pod --image=nginx:1.27-alpine --image-pull-policy=Never", "Pod web-pod created."],
+        ["Watch Pod status until Running", "Verify Pod reaches Running and Ready.", "kubectl get pods web-pod -o wide", "Pod web-pod shows Running and a Pod IP."],
+        ["Inspect Pod events and conditions", "Read scheduling, image, and container lifecycle events.", "kubectl describe pod web-pod", "Pod spec, conditions, and Events displayed."],
+        ["Stream container logs", "Read stdout/stderr from a running Pod.", "kubectl logs web-pod --tail=20", "Container logs shown."],
+        ["Execute a command inside a Pod", "Run a diagnostic command inside the container.", "kubectl exec web-pod -- nginx -v", "Nginx version printed from inside Pod."],
+        ["Run a temporary busybox debug Pod", "Launch an ephemeral busybox Pod and remove it on exit.", "kubectl run bb-tmp --image=busybox:1.36 --image-pull-policy=Never --rm -it -- echo offline-ok", "offline-ok printed and temporary Pod deleted."],
+        ["Inspect Pod YAML specification", "Export full Pod manifest as YAML.", "kubectl get pod web-pod -o yaml | head -n 30", "Pod YAML output shown."],
+        ["Extract Pod IPs with jsonpath", "Query Pod names and IPs for scripting.", "kubectl get pods -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.status.podIP}{\"\\n\"}{end}'", "Pod names and IPs printed."],
+        ["Inspect previous container logs flag", "Check --previous flag syntax for crashed container logs.", "kubectl logs --help | grep -A 2 -- '--previous'", "--previous flag help displayed."],
+        ["Delete a standalone Pod", "Remove the test Pod cleanly.", "kubectl delete pod web-pod --ignore-not-found", "Pod web-pod deleted."]
+      ]
+    },
+    {
+      id: "deployments-rs",
+      name: "07. Deployments & ReplicaSets",
+      summary: "Managing stateless workloads, scaling, rolling updates, and rollbacks.",
+      tasks: [
+        ["Generate a Deployment manifest", "Create starter Deployment YAML using dry-run.", "kubectl create deployment web-dep --image=nginx:1.27-alpine --dry-run=client -o yaml > /tmp/web-dep.yaml && cat /tmp/web-dep.yaml", "Deployment YAML written and displayed."],
+        ["Apply Deployment manifest", "Create the Deployment in the cluster.", "kubectl apply -f /tmp/web-dep.yaml", "deployment.apps/web-dep created."],
+        ["Inspect Deployment, ReplicaSet, and Pods", "Verify controller hierarchy and replica counts.", "kubectl get deploy,rs,pods -l app=web-dep", "Deployment, ReplicaSet, and Pod listed."],
+        ["Scale Deployment replicas", "Increase replicas to test scaling.", "kubectl scale deploy/web-dep --replicas=2", "web-dep scaled to 2 replicas."],
+        ["Wait for rollout completion", "Verify rollout status reaches complete state.", "kubectl rollout status deploy/web-dep", "Deployment successfully rolled out."],
+        ["Check rollout revision history", "Inspect recorded revisions for the Deployment.", "kubectl rollout history deploy/web-dep", "Revision history table shown."],
+        ["Update container image on Deployment", "Trigger a rolling update to a new tag/image.", "kubectl set image deploy/web-dep nginx=nginx:1.27-alpine --record=false", "Image updated on Deployment."],
+        ["Rollback Deployment to previous revision", "Revert to the prior rollout revision.", "kubectl rollout undo deploy/web-dep", "Deployment rollback triggered."],
+        ["Pause and resume a Deployment rollout", "Practice pausing/resuming rollout reconciliation.", "kubectl rollout pause deploy/web-dep && kubectl rollout resume deploy/web-dep", "Deployment paused and resumed."],
+        ["Delete Deployment and temp file", "Clean up Deployment and temporary manifest.", "kubectl delete deploy web-dep --ignore-not-found && rm -f /tmp/web-dep.yaml", "Deployment and temp file removed."]
+      ]
+    },
+    {
+      id: "statefulsets-jobs",
+      name: "08. StatefulSets, DaemonSets & Jobs",
+      summary: "Stateful ordinals, per-node daemons, batch Jobs, and scheduled CronJobs.",
+      tasks: [
+        ["Inspect StatefulSet schema", "Check key StatefulSet fields such as serviceName and replicas.", "kubectl explain statefulset.spec", "StatefulSet spec fields displayed."],
+        ["List StatefulSets across cluster", "Query any existing StatefulSets.", "kubectl get sts -A", "StatefulSet list output shown."],
+        ["List DaemonSets across cluster", "Check per-node DaemonSets (such as CNI/kube-proxy).", "kubectl get ds -A", "DaemonSets in kube-system listed."],
+        ["Create a one-off Job", "Run a batch Job to completion using busybox.", "kubectl create job hello-job --image=busybox:1.36 -- /bin/sh -c 'echo job-done'", "Job hello-job created."],
+        ["Inspect Job status and completions", "Check Job completion counters.", "kubectl get jobs hello-job", "Job hello-job listed with completions."],
+        ["Check logs from a Job Pod", "Read output produced by the Job.", "kubectl logs job/hello-job", "job-done printed from Job Pod."],
+        ["Delete completed Job", "Clean up the test Job.", "kubectl delete job hello-job --ignore-not-found", "Job hello-job deleted."],
+        ["Create a CronJob manifest via dry-run", "Generate a scheduled CronJob YAML.", "kubectl create cronjob sample-cj --image=busybox:1.36 --schedule='*/15 * * * *' --dry-run=client -o yaml -- /bin/sh -c 'echo tick'", "CronJob YAML rendered."],
+        ["List CronJobs in namespace", "Check CronJobs in current namespace.", "kubectl get cj", "CronJob list output shown."],
+        ["Inspect CronJob spec fields", "Check schedule and concurrencyPolicy options.", "kubectl explain cronjob.spec", "CronJob spec schema shown."]
+      ]
+    },
+    {
+      id: "services-endpoints",
+      name: "09. Services & EndpointSlices",
+      summary: "ClusterIP, NodePort, LoadBalancer, ExternalName, EndpointSlices, and port-forward.",
+      tasks: [
+        ["Create a backing Pod for Service labs", "Start a Pod labeled tier=svc-lab with imagePullPolicy=Never.", "kubectl run svc-demo --image=nginx:1.27-alpine --image-pull-policy=Never --labels=tier=svc-lab", "Pod svc-demo created."],
+        ["Expose Pod as a ClusterIP Service", "Create a Service matching label tier=svc-lab.", "kubectl expose pod svc-demo --port=80 --target-port=80 --name=svc-demo-ip", "Service svc-demo-ip created."],
+        ["Inspect Service ClusterIP and ports", "View Service type, ClusterIP, and port mapping.", "kubectl get svc svc-demo-ip -o wide", "ClusterIP and port 80/TCP shown."],
+        ["Inspect EndpointSlices backing the Service", "Verify ready Pod endpoints attached to the Service.", "kubectl get endpointslices -l kubernetes.io/service-name=svc-demo-ip", "EndpointSlice lists Pod IP and port 80."],
+        ["Describe Service details", "Check selector, endpoints, and events.", "kubectl describe svc svc-demo-ip", "Selector tier=svc-lab and endpoint IP shown."],
+        ["Expose as a NodePort Service", "Create a NodePort Service to see node port allocation.", "kubectl expose pod svc-demo --type=NodePort --port=8080 --target-port=80 --name=svc-demo-np", "Service svc-demo-np created with 8080:<nodePort>."],
+        ["Inspect allocated NodePort", "Extract the node port number via jsonpath.", "kubectl get svc svc-demo-np -o jsonpath='{.spec.ports[0].nodePort}' && echo", "NodePort number printed."],
+        ["Test port-forward help and usage", "Review kubectl port-forward options.", "kubectl port-forward --help | head -n 15", "port-forward command usage shown."],
+        ["List all Services in namespace", "Check Services in current namespace.", "kubectl get svc", "svc-demo-ip and svc-demo-np listed."],
+        ["Delete Service lab resources", "Remove test Services and Pod.", "kubectl delete svc svc-demo-ip svc-demo-np pod svc-demo --ignore-not-found", "Service lab resources cleaned up."]
+      ]
+    },
+    {
+      id: "cni-dns-networking",
+      name: "10. CNI, Kube-Proxy & DNS",
+      summary: "Cluster networking, CNI plugins, kube-proxy modes, and CoreDNS resolution.",
+      tasks: [
+        ["Inspect CoreDNS Pods and Service", "Check kube-dns Service and CoreDNS Pods in kube-system.", "kubectl get pods,svc -n kube-system -l k8s-app=kube-dns", "kube-dns Service and CoreDNS Pods shown."],
+        ["Check CoreDNS logs", "Inspect recent CoreDNS logs for errors.", "kubectl logs -n kube-system -l k8s-app=kube-dns --tail=20", "CoreDNS log output shown."],
+        ["Test internal DNS resolution from a Pod", "Query kubernetes.default.svc.cluster.local using busybox.", "kubectl run dns-chk --image=busybox:1.36 --image-pull-policy=Never --rm -it -- nslookup kubernetes.default.svc.cluster.local", "DNS query resolves kubernetes Service IP."],
+        ["Inspect /etc/resolv.conf inside a Pod", "Check nameserver and search domains inside a Pod.", "kubectl run res-chk --image=busybox:1.36 --image-pull-policy=Never --rm -it -- cat /etc/resolv.conf", "nameserver and search cluster.local shown."],
+        ["Inspect kube-proxy DaemonSet", "Check kube-proxy status in kube-system.", "kubectl get ds -n kube-system -l k8s-app=kube-proxy", "kube-proxy DaemonSet desired/ready counts shown."],
+        ["Inspect CNI Pods in kube-system", "Check kindnetd or custom CNI Pods.", "kubectl get pods -n kube-system -o wide", "Network/CNI Pods listed with node placement."],
+        ["Inspect Pod IP range per node", "Check PodCIDR assigned to each node.", "kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.spec.podCIDR}{\"\\n\"}{end}'", "Node names and podCIDRs printed."],
+        ["Inspect Service CIDR via cluster-info dump", "Check service cluster IP range configuration.", "kubectl cluster-info dump | grep -m 3 'service-cluster-ip-range' || true", "Service IP range check completed."],
+        ["Test Pod-to-Pod IP reachability", "Check Pod IPs across running Pods.", "kubectl get pods -A -o wide", "Pod IPs and host nodes displayed."],
+        ["Inspect endpoints API object", "Check Endpoints resources across namespaces.", "kubectl get endpoints -A | head -n 15", "Endpoints listed."]
+      ]
+    },
+    {
+      id: "ingress-gateway",
+      name: "11. Ingress & Gateway API",
+      summary: "HTTP/HTTPS routing via Ingress, IngressClass, and Gateway API resources.",
+      tasks: [
+        ["List IngressClasses in cluster", "Check installed Ingress classes.", "kubectl get ingressclass", "IngressClasses listed or none installed message."],
+        ["List Ingresses across namespaces", "Check existing Ingress routing rules.", "kubectl get ingress -A", "Ingress list displayed."],
+        ["Inspect Ingress spec schema", "Check rules, paths, and ingressClassName fields.", "kubectl explain ingress.spec", "Ingress spec fields documented."],
+        ["Generate Ingress YAML via dry-run", "Create a sample Ingress manifest declaratively.", "kubectl create ingress demo-ing --rule='app.local/=web-svc:80' --dry-run=client -o yaml", "Ingress YAML rendered."],
+        ["Check Gateway API CRDs if installed", "Query GatewayClasses if Gateway API CRDs exist.", "kubectl get gatewayclasses 2>/dev/null || echo 'Gateway API CRDs not installed'", "GatewayClass status or message shown."],
+        ["Check Gateway resources if installed", "Query Gateways across namespaces.", "kubectl get gateways -A 2>/dev/null || echo 'No Gateways installed'", "Gateway list or message shown."],
+        ["Check HTTPRoute resources if installed", "Query HTTPRoutes across namespaces.", "kubectl get httproutes -A 2>/dev/null || echo 'No HTTPRoutes installed'", "HTTPRoute list or message shown."],
+        ["Inspect Ingress TLS field schema", "Check how TLS hosts and secretName work on Ingress.", "kubectl explain ingress.spec.tls", "Ingress TLS schema shown."],
+        ["Inspect pathType options on Ingress", "Check Prefix, Exact, and ImplementationSpecific path types.", "kubectl explain ingress.spec.rules.http.paths.pathType", "pathType documentation displayed."],
+        ["Verify cluster-wide networking APIs", "Check networking.k8s.io API group resources.", "kubectl api-resources --api-group=networking.k8s.io", "Ingress and NetworkPolicy resources listed."]
+      ]
+    },
+    {
+      id: "networkpolicy",
+      name: "12. NetworkPolicy & Isolation",
+      summary: "Ingress/egress traffic rules, podSelector, namespaceSelector, and ipBlock.",
+      tasks: [
+        ["List NetworkPolicies across namespaces", "Check existing NetworkPolicy objects.", "kubectl get netpol -A", "NetworkPolicies listed."],
+        ["Inspect NetworkPolicy spec schema", "Check podSelector, policyTypes, ingress, and egress.", "kubectl explain networkpolicy.spec", "NetworkPolicy spec fields displayed."],
+        ["Create a default-deny ingress manifest", "Generate a default-deny ingress policy YAML.", "cat <<'EOF' > /tmp/deny-in.yaml\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-ingress\nspec:\n  podSelector: {}\n  policyTypes:\n    - Ingress\nEOF\ncat /tmp/deny-in.yaml", "Default-deny ingress YAML written and shown."],
+        ["Apply default-deny ingress policy", "Apply the policy to default namespace.", "kubectl apply -f /tmp/deny-in.yaml", "networkpolicy.networking.k8s.io/default-deny-ingress created."],
+        ["Describe applied NetworkPolicy", "Inspect selector and policyTypes on default-deny-ingress.", "kubectl describe netpol default-deny-ingress", "Policy details displayed."],
+        ["Inspect egress rule schema", "Check to/ports fields inside egress rules.", "kubectl explain networkpolicy.spec.egress", "Egress rule schema shown."],
+        ["Inspect ipBlock CIDR rule schema", "Check cidr and except fields in ipBlock.", "kubectl explain networkpolicy.spec.egress.to.ipBlock", "ipBlock schema displayed."],
+        ["Inspect namespaceSelector schema", "Check how namespace labels match in policies.", "kubectl explain networkpolicy.spec.ingress.from.namespaceSelector", "namespaceSelector schema shown."],
+        ["Verify CNI policy enforcement note", "Confirm policy enforcement depends on CNI implementation.", "kubectl get pods -n kube-system", "CNI/system Pods checked."],
+        ["Delete test NetworkPolicy and file", "Clean up default-deny-ingress and temp file.", "kubectl delete netpol default-deny-ingress --ignore-not-found && rm -f /tmp/deny-in.yaml", "Test NetworkPolicy and file removed."]
+      ]
+    },
+    {
+      id: "storage-pv-pvc",
+      name: "13. StorageClass, PV & PVC",
+      summary: "Persistent storage provisioning, claims, access modes, and volume lifecycle.",
+      tasks: [
+        ["List StorageClasses in cluster", "Check available StorageClasses and default class.", "kubectl get sc", "StorageClasses listed (e.g., standard in kind)."],
+        ["Describe default StorageClass", "Inspect provisioner, reclaimPolicy, and volumeBindingMode.", "kubectl describe sc $(kubectl get sc -o jsonpath='{.items[0].metadata.name}' 2>/dev/null) 2>/dev/null || kubectl get sc", "StorageClass details shown."],
+        ["List PersistentVolumes (PVs)", "Check cluster-scoped PersistentVolumes.", "kubectl get pv", "PersistentVolumes listed."],
+        ["List PersistentVolumeClaims (PVCs)", "Check PVCs across all namespaces.", "kubectl get pvc -A", "PVCs listed."],
+        ["Inspect PVC spec schema", "Check accessModes, resources.requests.storage, and storageClassName.", "kubectl explain pvc.spec", "PVC spec fields shown."],
+        ["Inspect PV reclaimPolicy options", "Check Retain, Delete, and Recycle reclaim behaviors.", "kubectl explain pv.spec.persistentVolumeReclaimPolicy", "Reclaim policy documentation shown."],
+        ["Inspect volumeBindingMode options", "Check Immediate vs WaitForFirstConsumer binding.", "kubectl explain storageclass.volumeBindingMode", "volumeBindingMode options shown."],
+        ["Inspect Pod volume mount schema", "Check claimName and mountPath fields.", "kubectl explain pod.spec.volumes.persistentVolumeClaim", "PVC volume fields shown."],
+        ["Check volume expansion field", "Inspect allowVolumeExpansion on StorageClass.", "kubectl explain storageclass.allowVolumeExpansion", "allowVolumeExpansion field docs shown."],
+        ["Verify storage API resources", "List storage.k8s.io resources.", "kubectl api-resources --api-group=storage.k8s.io", "StorageClass, VolumeAttachment, etc. listed."]
+      ]
+    },
+    {
+      id: "scheduling-placement",
+      name: "14. Scheduling, Labels & Taints",
+      summary: "Controlling Pod placement with labels, selectors, taints, tolerations, and affinity.",
+      tasks: [
+        ["Inspect node labels", "View labels attached to cluster nodes.", "kubectl get nodes --show-labels", "Node labels displayed."],
+        ["Add a custom label to a node", "Label a node for targeted scheduling practice.", "kubectl label node $(kubectl get nodes -o jsonpath='{.items[0].metadata.name}') lab-zone=edge --overwrite", "Node labeled with lab-zone=edge."],
+        ["Inspect node taints", "Check taints (such as control-plane NoSchedule) on nodes.", "kubectl describe nodes | grep -E 'Name:|Taints:'", "Node names and taints shown."],
+        ["Inspect Pod nodeSelector schema", "Check nodeSelector field on Pod spec.", "kubectl explain pod.spec.nodeSelector", "nodeSelector docs displayed."],
+        ["Inspect Pod tolerations schema", "Check key, operator, value, and effect fields.", "kubectl explain pod.spec.tolerations", "tolerations schema shown."],
+        ["Inspect nodeAffinity schema", "Check requiredDuringSchedulingIgnoredDuringExecution.", "kubectl explain pod.spec.affinity.nodeAffinity", "nodeAffinity schema shown."],
+        ["Inspect podAntiAffinity schema", "Spread replicas across nodes/zones with anti-affinity.", "kubectl explain pod.spec.affinity.podAntiAffinity", "podAntiAffinity schema shown."],
+        ["Inspect topologySpreadConstraints", "Balance Pods evenly across topology domains.", "kubectl explain pod.spec.topologySpreadConstraints", "topologySpreadConstraints docs shown."],
+        ["Inspect PriorityClass resources", "List cluster PriorityClasses if present.", "kubectl get priorityclasses", "PriorityClasses listed."],
+        ["Remove temporary node label", "Clean up custom test label from node.", "kubectl label node $(kubectl get nodes -o jsonpath='{.items[0].metadata.name}') lab-zone- 2>/dev/null || true", "Temporary node label removed."]
+      ]
+    },
+    {
+      id: "probes-hpa-pdb",
+      name: "15. Probes, HPA & PDB",
+      summary: "Health probes, horizontal autoscaling, and disruption budgets.",
+      tasks: [
+        ["Inspect livenessProbe schema", "Check httpGet, exec, tcpSocket, and timing fields.", "kubectl explain pod.spec.containers.livenessProbe", "livenessProbe fields displayed."],
+        ["Inspect readinessProbe schema", "Check how readiness gates Service traffic.", "kubectl explain pod.spec.containers.readinessProbe", "readinessProbe fields displayed."],
+        ["Inspect startupProbe schema", "Check slow-startup protection probe fields.", "kubectl explain pod.spec.containers.startupProbe", "startupProbe fields displayed."],
+        ["Inspect container resources schema", "Check requests and limits for cpu and memory.", "kubectl explain pod.spec.containers.resources", "resources schema displayed."],
+        ["List HorizontalPodAutoscalers (HPAs)", "Check HPA objects across namespaces.", "kubectl get hpa -A", "HPA list displayed."],
+        ["Inspect HPA spec schema", "Check scaleTargetRef, minReplicas, maxReplicas, and metrics.", "kubectl explain horizontalpodautoscaler.spec", "HPA spec schema shown."],
+        ["List PodDisruptionBudgets (PDBs)", "Check PDBs across namespaces.", "kubectl get pdb -A", "PDB list displayed."],
+        ["Inspect PDB spec schema", "Check minAvailable, maxUnavailable, and selector.", "kubectl explain poddisruptionbudget.spec", "PDB spec schema shown."],
+        ["Check metrics-server availability", "Check if metrics API is registered in cluster.", "kubectl top nodes 2>/dev/null || echo 'metrics-server not installed in kind by default'", "Node metrics or metrics-server note shown."],
+        ["Check Pod metrics availability", "Test kubectl top pods if metrics-server is installed.", "kubectl top pods -A 2>/dev/null || echo 'Install metrics-server to use kubectl top pods'", "Pod metrics or note shown."]
+      ]
+    },
+    {
+      id: "rbac-security",
+      name: "16. RBAC, ServiceAccounts & Security",
+      summary: "Authentication/authorization, ServiceAccounts, roles, bindings, and Pod security.",
+      tasks: [
+        ["List ServiceAccounts in default namespace", "Inspect ServiceAccounts present in namespace.", "kubectl get sa", "default ServiceAccount listed."],
+        ["Test current user permissions with auth can-i", "Check whether current identity can list Pods.", "kubectl auth can-i list pods", "yes or no returned."],
+        ["Impersonate a ServiceAccount permission check", "Test what default ServiceAccount can do in default ns.", "kubectl auth can-i create deployments --as=system:serviceaccount:default:default", "no returned for unprivileged default SA."],
+        ["List Roles and RoleBindings", "Check namespace-scoped RBAC objects.", "kubectl get role,rolebinding -A", "Roles and RoleBindings listed."],
+        ["List ClusterRoles and ClusterRoleBindings", "Check cluster-scoped RBAC objects.", "kubectl get clusterrole,clusterrolebinding | head -n 20", "ClusterRoles and ClusterRoleBindings shown."],
+        ["Inspect Role rules schema", "Check apiGroups, resources, and verbs.", "kubectl explain role.rules", "Role rules schema shown."],
+        ["Inspect Pod securityContext schema", "Check runAsNonRoot, fsGroup, and seccompProfile.", "kubectl explain pod.spec.securityContext", "Pod securityContext schema shown."],
+        ["Inspect container securityContext schema", "Check allowPrivilegeEscalation and capabilities.", "kubectl explain pod.spec.containers.securityContext", "Container securityContext schema shown."],
+        ["Inspect automountServiceAccountToken", "Check token auto-mount setting on ServiceAccounts.", "kubectl explain serviceaccount.automountServiceAccountToken", "automountServiceAccountToken docs shown."],
+        ["Inspect rbac.authorization.k8s.io APIs", "Verify RBAC API group resources.", "kubectl api-resources --api-group=rbac.authorization.k8s.io", "Roles and bindings listed."]
+      ]
+    },
+    {
+      id: "helm-kustomize",
+      name: "17. Helm & Kustomize",
+      summary: "Declarative overlays with Kustomize and chart management with Helm.",
+      tasks: [
+        ["Check Kustomize support in kubectl", "View kubectl kustomize help and flags.", "kubectl kustomize --help | head -n 15", "kubectl kustomize options shown."],
+        ["Create a local Kustomize base & kustomization.yaml", "Build a small Kustomize manifest directory in /tmp.", "mkdir -p /tmp/kust-lab && cat <<'EOF' > /tmp/kust-lab/kustomization.yaml\napiVersion: kustomize.config.k8s.io/v1beta1\nkind: Kustomization\ncommonLabels:\n  app: kust-demo\nEOF\ncat /tmp/kust-lab/kustomization.yaml", "kustomization.yaml created and shown."],
+        ["Render Kustomize output with kubectl kustomize", "Build manifests from the Kustomize directory.", "kubectl kustomize /tmp/kust-lab", "Rendered Kustomize YAML output shown."],
+        ["Dry-run apply Kustomize directory", "Preview applying a Kustomize directory with -k.", "kubectl apply -k /tmp/kust-lab --dry-run=client", "Dry-run output shown."],
+        ["Clean up temporary Kustomize folder", "Remove /tmp/kust-lab.", "rm -rf /tmp/kust-lab", "Temporary Kustomize directory removed."],
+        ["Check if Helm CLI is installed", "Verify helm binary presence.", "command -v helm && helm version --short || echo 'Helm CLI not installed'", "Helm version or status message shown."],
+        ["List Helm releases if Helm is installed", "Check installed Helm releases across namespaces.", "helm list -A 2>/dev/null || echo 'Install Helm to manage charts'", "Helm release list or note shown."],
+        ["Inspect diff command in kubectl", "Check kubectl diff options for comparing manifests.", "kubectl diff --help | head -n 12", "kubectl diff help shown."],
+        ["Inspect apply options for pruning/server-side", "Check kubectl apply flags.", "kubectl apply --help | grep -E 'server-side|dry-run|prune' | head -n 10", "Apply flags displayed."],
+        ["Verify server and client kubectl versions", "Compare client and control-plane API versions.", "kubectl version --short 2>/dev/null || kubectl version", "Client and server versions shown."]
+      ]
+    },
+    {
+      id: "monitoring-events-logs",
+      name: "18. Monitoring, Events & Logs",
+      summary: "Observing cluster activity via Events, container logs, and resource state.",
+      tasks: [
+        ["List recent cluster Events sorted by time", "Inspect recent scheduling, pull, and runtime events.", "kubectl get events -A --sort-by=.lastTimestamp | tail -n 15", "Recent cluster events displayed."],
+        ["Filter Events in a specific namespace", "Check Events inside kube-system.", "kubectl get events -n kube-system --sort-by=.lastTimestamp | tail -n 10", "kube-system events shown."],
+        ["Inspect control-plane Pods in kube-system", "Check apiserver, controller-manager, scheduler, and etcd Pods.", "kubectl get pods -n kube-system", "Control-plane and system Pods listed."],
+        ["Check container restart counts across cluster", "Spot Pods with non-zero restart counts.", "kubectl get pods -A -o custom-columns='NS:.metadata.namespace,NAME:.metadata.name,RESTARTS:.status.containerStatuses[*].restartCount,PHASE:.status.phase'", "Pod restart counts and phases shown."],
+        ["Inspect node conditions (Memory/Disk/PID pressure)", "Check Ready and pressure conditions across nodes.", "kubectl get nodes -o jsonpath='{range .items[*]}{.metadata.name}{\": \"}{range .status.conditions[*]}{.type}={.status}{\" \"}{end}{\"\\n\"}{end}'", "Node conditions printed."],
+        ["Inspect node allocatable CPU and memory", "Check allocatable resources per node.", "kubectl get nodes -o custom-columns='NODE:.metadata.name,CPU:.status.allocatable.cpu,MEM:.status.allocatable.memory'", "Node allocatable CPU and memory shown."],
+        ["Check component/control-plane logs via node", "Inspect kubelet/static pod logs inside kind control-plane.", "docker exec k8s-offline-control-plane ls /var/log/pods 2>/dev/null | head -n 10 || true", "Pod log directories shown."],
+        ["Inspect kubectl describe node output", "View full capacity, allocated resources, and conditions.", "kubectl describe node $(kubectl get nodes -o jsonpath='{.items[0].metadata.name}') | head -n 30", "Node capacity and conditions displayed."],
+        ["Check watch flag on kubectl get", "Inspect --watch option for live updates.", "kubectl get pods --help | grep -A 2 -- '--watch'", "--watch flag help shown."],
+        ["Export cluster resource summary", "List all common workload & network objects in default ns.", "kubectl get all", "Pods, Services, DaemonSets, and Deployments listed."]
+      ]
+    },
+    {
+      id: "incident-triage",
+      name: "19. Incident Triage & Debugging",
+      summary: "Diagnosing Pending, CrashLoopBackOff, ImagePullBackOff, OOMKilled, and routing issues.",
+      tasks: [
+        ["Diagnose Pending Pods workflow", "Check scheduling constraints, resources, and Events.", "kubectl get pods -A --field-selector=status.phase=Pending", "Any Pending Pods listed."],
+        ["Diagnose Failed Pods workflow", "Check Failed Pods across all namespaces.", "kubectl get pods -A --field-selector=status.phase=Failed", "Any Failed Pods listed."],
+        ["Check container termination reasons via jsonpath", "Inspect lastState/state reasons across Pods.", "kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.status.containerStatuses[*].state}{\"\\n\"}{end}' | head -n 12", "Container state details shown."],
+        ["Verify imagePullPolicy on offline Pods", "Check imagePullPolicy values configured on Pods.", "kubectl get pods -A -o jsonpath='{range .items[*]}{.metadata.name}{\"\\t\"}{.spec.containers[*].imagePullPolicy}{\"\\n\"}{end}'", "imagePullPolicy per container shown."],
+        ["Check Service selector vs Pod labels", "Verify labels on a Pod for Service matching.", "kubectl get pods --show-labels", "Pod labels shown."],
+        ["Verify EndpointSlice readiness", "Check EndpointSlices across namespaces.", "kubectl get endpointslices -A", "EndpointSlices listed."],
+        ["Inspect kube-apiserver reachability", "Check raw API healthz endpoint via kubectl.", "kubectl get --raw='/readyz?verbose' 2>/dev/null | head -n 15 || kubectl get --raw='/healthz'", "API server health/ready checks shown."],
+        ["Inspect API server version info", "Check Kubernetes gitVersion and platform.", "kubectl version --output=yaml 2>/dev/null | head -n 15 || kubectl version", "Version details shown."],
+        ["Check node unschedulable status", "See if any node is cordoned.", "kubectl get nodes -o custom-columns='NODE:.metadata.name,SPEC_UNSCHED:.spec.unschedulable,STATUS:.status.conditions[?(@.type==\"Ready\")].status'", "Node unschedulable flags shown."],
+        ["Practice cordon and uncordon safely", "Mark a node unschedulable briefly and restore it.", "N=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}') && kubectl cordon \"$N\" && kubectl uncordon \"$N\"", "Node cordoned and uncordoned cleanly."]
+      ]
+    },
+    {
+      id: "api-custom-resources",
+      name: "20. API Resources, CRDs & Explain",
+      summary: "Exploring Kubernetes API groups, versions, CustomResourceDefinitions, and schemas.",
+      tasks: [
+        ["List all API resources in cluster", "Discover available built-in and custom API kinds.", "kubectl api-resources | head -n 20", "API resources table displayed."],
+        ["List all API versions supported", "Check enabled core and named API groups/versions.", "kubectl api-versions", "API versions listed."],
+        ["List CustomResourceDefinitions (CRDs)", "Check installed CRDs in the cluster.", "kubectl get crds", "CRDs listed or none installed message."],
+        ["Explain top-level Pod fields", "Inspect Pod schema overview.", "kubectl explain pod | head -n 20", "Pod top-level fields shown."],
+        ["Explain Deployment strategy fields", "Inspect RollingUpdate vs Recreate strategy options.", "kubectl explain deployment.spec.strategy", "Deployment strategy schema shown."],
+        ["Explain Service spec fields", "Inspect type, clusterIP, ports, and selector.", "kubectl explain service.spec", "Service spec schema shown."],
+        ["Explain Ingress rule path fields", "Inspect path and backend service fields.", "kubectl explain ingress.spec.rules.http.paths.backend", "Ingress backend schema shown."],
+        ["Explain Job parallelism and completions", "Check batch execution knobs on Job.", "kubectl explain job.spec", "Job spec fields shown."],
+        ["Explain Pod restartPolicy options", "Check Always, OnFailure, and Never.", "kubectl explain pod.spec.restartPolicy", "restartPolicy options shown."],
+        ["Inspect custom-columns output formatting", "Practice custom tabular columns with kubectl.", "kubectl get nodes -o custom-columns=NAME:.metadata.name,INTERNAL_IP:.status.addresses[0].address", "Custom columns output shown."]
+      ]
+    },
+    {
+      id: "offline-docs-workflow",
+      name: "21. Offline Docs & Lab Workflow",
+      summary: "Running local documentation containers and repeatable offline practice loops on kind.",
+      tasks: [
+        ["Create local offline docs directory", "Prepare ~/k8s-offline-lab/docs for local HTML/notes.", "mkdir -p ~/k8s-offline-lab/docs && ls -ld ~/k8s-offline-lab/docs", "Directory ~/k8s-offline-lab/docs exists."],
+        ["Write a local index.html note page", "Create a starter offline reference page.", "echo '<h1>Offline K8s Kind Notes</h1>' > ~/k8s-offline-lab/docs/index.html && cat ~/k8s-offline-lab/docs/index.html", "index.html written and displayed."],
+        ["Run local nginx docs container on 127.0.0.1:8088", "Serve local docs read-only on loopback port 8088.", "docker rm -f k8s-offline-docs 2>/dev/null || true && docker run -d --name k8s-offline-docs --restart unless-stopped -p 127.0.0.1:8088:80 -v ~/k8s-offline-lab/docs:/usr/share/nginx/html:ro nginx:1.27-alpine", "k8s-offline-docs container running on 127.0.0.1:8088."],
+        ["Verify local docs HTTP response", "Test local docs endpoint with curl.", "curl -s http://127.0.0.1:8088 | grep -o 'Offline K8s Kind Notes'", "Offline K8s Kind Notes returned."],
+        ["Verify kind cluster and context health", "Check cluster list and active node status.", "kind get clusters && kubectl get nodes", "Clusters and Ready nodes shown."],
+        ["Test offline Pod creation with imagePullPolicy=Never", "Run a Pod strictly from pre-loaded image.", "kubectl run offline-check --image=busybox:1.36 --image-pull-policy=Never --rm -it -- echo '100% offline ready'", "100% offline ready printed."],
+        ["Check running Docker containers for the lab", "Verify kind node and docs containers.", "docker ps --format 'table {{.Names}}\\t{{.Status}}\\t{{.Ports}}'", "Lab containers listed with status."],
+        ["Stop/start local docs container cleanly", "Practice container lifecycle management on docs server.", "docker stop k8s-offline-docs && docker start k8s-offline-docs", "Docs container stopped and started cleanly."],
+        ["Delete extra practice clusters if needed", "Keep only the primary offline cluster active.", "kind delete cluster --name k8s-ha 2>/dev/null || true", "Extra cluster cleaned up if present."],
+        ["Confirm final clean cluster state", "Verify baseline cluster and Pods are healthy.", "kubectl get nodes && kubectl get pods -A", "Cluster nodes Ready and system Pods healthy."]
+      ]
+    }
+  ];
+
+  let activeTrackIdx = 0;
+  let filterQuery = "";
+  let doneTasks = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("k8s_210_done") || "[]");
+    if (Array.isArray(saved)) doneTasks = new Set(saved);
+  } catch (e) {}
+
+  function saveDone() {
+    try { localStorage.setItem("k8s_210_done", JSON.stringify(Array.from(doneTasks))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_210_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("k8s_210_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function totalTasksCount() {
+    return TRACKS.reduce((sum, t) => sum + t.tasks.length, 0);
+  }
+
+  function renderSidebar() {
+    const q = filterQuery.trim().toLowerCase();
+    const el = document.getElementById("track-list");
+    if (!el) return;
+
+    const total = totalTasksCount();
+    const completedTotal = doneTasks.size;
+
+    const headerInfo = `<div style="padding:2px 6px 10px;font:600 11.5px system-ui;color:var(--mut)">Completed: ${completedTotal} / ${total} tasks</div>`;
+
+    const items = TRACKS.map((tr, tIdx) => {
+      const matchingTasks = tr.tasks
+        .map((tk, kIdx) => ({ tk, kIdx, id: `${tr.id}-${kIdx}` }))
+        .filter(({ tk }) =>
+          !q ||
+          tr.name.toLowerCase().includes(q) ||
+          tk[0].toLowerCase().includes(q) ||
+          tk[1].toLowerCase().includes(q) ||
+          tk[2].toLowerCase().includes(q)
+        );
+      const trDone = tr.tasks.filter((_, kIdx) => doneTasks.has(`${tr.id}-${kIdx}`)).length;
+      return { tr, tIdx, matchingTasks, trDone };
+    }).filter(x => !q || x.matchingTasks.length > 0 || x.tr.name.toLowerCase().includes(q));
+
+    el.innerHTML = headerInfo + items.map(({ tr, tIdx, matchingTasks, trDone }) => {
+      const countLabel = q ? `${matchingTasks.length}/${tr.tasks.length}` : `${trDone}/${tr.tasks.length}`;
+      return `
+        <button type="button" class="track-btn ${tIdx === activeTrackIdx ? "active" : ""}" data-tidx="${tIdx}">
+          <span>${esc(tr.name)}</span>
+          <span class="badge">${countLabel}</span>
+        </button>
+      `;
+    }).join("");
+
+    el.querySelectorAll(".track-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeTrackIdx = Number(btn.dataset.tidx);
+        renderSidebar();
+        renderTrack();
+      };
+    });
+  }
+
+  function renderTrack() {
+    const tr = TRACKS[activeTrackIdx] || TRACKS[0];
+    const q = filterQuery.trim().toLowerCase();
+    const view = document.getElementById("track-view");
+    if (!view) return;
+
+    const startNumber = TRACKS.slice(0, activeTrackIdx).reduce((sum, x) => sum + x.tasks.length, 0) + 1;
+
+    const renderedTasks = tr.tasks
+      .map((tk, kIdx) => ({ tk, kIdx, globalNum: startNumber + kIdx, id: `${tr.id}-${kIdx}` }))
+      .filter(({ tk }) =>
+        !q ||
+        tr.name.toLowerCase().includes(q) ||
+        tk[0].toLowerCase().includes(q) ||
+        tk[1].toLowerCase().includes(q) ||
+        tk[2].toLowerCase().includes(q)
+      );
+
+    view.innerHTML = `
+      <div class="crumb">Track ${activeTrackIdx + 1} of ${TRACKS.length} · ${tr.tasks.length} Tasks (${totalTasksCount()} Total)</div>
+      <h2>${esc(tr.name)}</h2>
+      <p class="lead">${esc(tr.summary)}</p>
+
+      ${renderedTasks.map(({ tk, globalNum, id }) => {
+        const isDone = doneTasks.has(id);
+        return `
+          <div class="task-card ${isDone ? "done" : ""}">
+            <div class="task-head">
+              <h3 class="task-title">#${globalNum}. ${esc(tk[0])}</h3>
+              <button type="button" class="chk-btn" data-id="${id}">${isDone ? "Done ✓" : "Mark Done"}</button>
+            </div>
+            <p class="task-desc">${esc(tk[1])}</p>
+            <pre><code>${esc(tk[2])}</code></pre>
+            <div class="task-verify"><strong>Verify:</strong> ${esc(tk[3])}</div>
+          </div>
+        `;
+      }).join("")}
+
+      <div class="doc-pager">
+        <button type="button" id="prev-tr" ${activeTrackIdx === 0 ? "disabled" : ""}>&larr; Previous Track</button>
+        <button type="button" class="primary" id="next-tr" ${activeTrackIdx === TRACKS.length - 1 ? "disabled" : ""}>Next Track &rarr;</button>
+      </div>
+    `;
+
+    view.querySelectorAll(".chk-btn").forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.id;
+        if (doneTasks.has(id)) doneTasks.delete(id);
+        else doneTasks.add(id);
+        saveDone();
+        renderSidebar();
+        renderTrack();
+      };
+    });
+
+    document.getElementById("prev-tr").onclick = () => {
+      if (activeTrackIdx > 0) { activeTrackIdx--; renderSidebar(); renderTrack(); }
+    };
+    document.getElementById("next-tr").onclick = () => {
+      if (activeTrackIdx < TRACKS.length - 1) { activeTrackIdx++; renderSidebar(); renderTrack(); }
+    };
+  }
+
+  const filterInput = document.getElementById("task-filter");
+  if (filterInput) {
+    filterInput.addEventListener("input", ev => {
+      filterQuery = ev.target.value;
+      renderSidebar();
+      renderTrack();
+    });
+  }
+
+  renderSidebar();
+  renderTrack();
+})();
+</script>
+</body>
+</html>
