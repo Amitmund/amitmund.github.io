@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linux Namespaces Lab — 64 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Linux Namespaces 64-step master lab">
+    <div class="hdr">
+      <h1>namespaces lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 64</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 64 steps (e.g. lsns, unshare, nsenter, pid, user, netns, veth, time)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (64)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (16)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (16)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (16)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (16)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux Namespace state">
+      <div class="stat-pill"><span>Active NS</span><strong id="st-ns">host-init</strong></div>
+      <div class="stat-pill"><span>UTS Host</span><strong id="st-uts">ubuntu-lab</strong></div>
+      <div class="stat-pill"><span>PID View</span><strong id="st-pid">global</strong></div>
+      <div class="stat-pill"><span>User Map</span><strong id="st-usr">uid 0</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~ (64 distinct Linux Namespaces steps — all 8 types)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@ns:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type lsns, unshare, nsenter, ip netns, or ns-triage command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: lsns, /proc/pid/ns & All 8 Namespace Types (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: nsenter, Netns, Veth Pairs & Mount Propagation (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: User Namespaces, Rootless, Time & Cgroup NS (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Kernel Syscalls, Limits, Leaks & Container Triage (49–64)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–16) ====================
+      {
+        tier: 1, title: "List All Active Kernel Namespaces (lsns)", cmd: "lsns",
+        subkeys: ["lsns"],
+        body: "<code>lsns</code> (from <code>util-linux</code>) enumerates all currently active Linux namespaces visible to your process—showing namespace ID (inode number), type (<code>mnt</code>, <code>uts</code>, <code>ipc</code>, <code>net</code>, <code>pid</code>, <code>user</code>, <code>cgroup</code>, <code>time</code>), process count, lowest PID, user, and command.",
+        whatToSee: "Table of active namespaces with NS inode IDs, TYPE, NPROCS, PID, USER, and COMMAND.",
+        nextSteps: "Filter <code>lsns</code> by namespace type or target PID.",
+        tokens: [{ tok: "lsns", desc: "Lists active Linux namespaces and their lowest-numbered member PIDs." }],
+        takeaways: ["Every process on Linux belongs to one namespace of each of the 8 types—even processes outside containers belong to the initial boot namespaces."]
+      },
+      {
+        tier: 1, title: "Inspect /proc/self/ns Symlinks & Inode IDs", cmd: "ls -la /proc/self/ns",
+        subkeys: ["/proc/self/ns", "/proc/1/ns"],
+        body: "Each process exposes its namespace memberships as magic symlinks under <code>/proc/&lt;pid&gt;/ns/</code> (such as <code>net:[4026531840]</code>). Two processes share a namespace if and only if the device and inode numbers of their corresponding <code>/proc/&lt;pid&gt;/ns/&lt;type&gt;</code> links match.",
+        whatToSee: "Symlinks for <code>cgroup</code>, <code>ipc</code>, <code>mnt</code>, <code>net</code>, <code>pid</code>, <code>pid_for_children</code>, <code>time</code>, <code>time_for_children</code>, and <code>user</code>.",
+        nextSteps: "Filter <code>lsns</code> for a specific process with <code>lsns -p 1</code>.",
+        tokens: [
+          { tok: "pid_for_children", desc: "PID namespace that future child processes will enter (differs from <code>pid</code> after <code>unshare --pid</code> before <code>fork()</code>)." },
+          { tok: "time_for_children", desc: "Time namespace that future children will enter after <code>unshare --time</code>." }
+        ],
+        takeaways: ["Checking <code>readlink /proc/&lt;pid&gt;/ns/net</code> is the fastest way to see whether two containers share a network namespace (like Pods in Kubernetes)."]
+      },
+      {
+        tier: 1, title: "List Namespaces of a Specific Process (lsns -p 1)", cmd: "lsns -p 1",
+        subkeys: ["lsns -p"],
+        body: "<code>lsns -p &lt;pid&gt;</code> prints the exact 8 namespaces attached to PID <code>&lt;pid&gt;</code> (for example, PID 1 shows the initial host namespaces).",
+        whatToSee: "All 8 namespace types for PID 1.",
+        nextSteps: "Create an isolated UTS namespace to change hostname without affecting the host.",
+        tokens: [{ tok: "lsns -p <pid>", desc: "Displays all namespaces associated with the specified PID." }],
+        takeaways: ["Comparing <code>lsns -p &lt;container_pid&gt;</code> against <code>lsns -p 1</code> immediately shows which namespaces a container isolates vs shares with the host."]
+      },
+      {
+        tier: 1, title: "UTS Namespace: Private Hostname & Domainname (--uts)", cmd: "sudo unshare --uts /bin/sh -c 'hostname container-uts && hostname' && hostname",
+        subkeys: ["unshare --uts", "--uts"],
+        body: "The <strong>UTS</strong> (UNIX Time-Sharing) namespace isolates <code>nodename</code> (hostname) and NIS <code>domainname</code>. Changing <code>hostname</code> inside <code>unshare --uts</code> leaves the host's hostname completely untouched.",
+        whatToSee: "<code>container-uts</code> printed inside the namespace, followed by original host hostname outside.",
+        nextSteps: "Create an isolated IPC namespace for System V / POSIX message queues and shared memory.",
+        tokens: [{ tok: "unshare --uts", desc: "Creates a new UTS namespace isolating hostname and domainname." }],
+        takeaways: ["A namespace disappears automatically once its last member process exits unless pinned via an open FD or bind mount."]
+      },
+      {
+        tier: 1, title: "IPC Namespace: Private Shared Memory & Semaphores (--ipc)", cmd: "sudo unshare --ipc /bin/sh -c 'ipcs -m'",
+        subkeys: ["unshare --ipc", "--ipc", "ipcs"],
+        body: "The <strong>IPC</strong> namespace isolates System V IPC objects (shared memory segments, semaphore arrays, message queues) and POSIX message queues (<code>/dev/mqueue</code>).",
+        whatToSee: "Empty System V shared memory table inside the new IPC namespace.",
+        nextSteps: "Create an isolated PID namespace with <code>--pid --fork --mount-proc</code>.",
+        tokens: [{ tok: "unshare --ipc", desc: "Creates an isolated System V & POSIX IPC namespace." }],
+        takeaways: ["Without IPC isolation, processes with matching UIDs could attach to or corrupt another container's SysV shared memory segments."]
+      },
+      {
+        tier: 1, title: "PID Namespace: Why --fork and --mount-proc Are Essential", cmd: "sudo unshare --pid --fork --mount-proc ps -ef",
+        subkeys: ["unshare --pid", "--mount-proc"],
+        body: "Creating a <strong>PID</strong> namespace requires two crucial flags in <code>unshare</code>: (1) <code>--fork</code> so the child process becomes <strong>PID 1</strong> in the new namespace (since the caller of <code>unshare(2)</code> stays in the old PID namespace); and (2) <code>--mount-proc</code> so <code>/proc</code> is remounted to reflect the new PID namespace instead of showing host PIDs!",
+        whatToSee: "<code>ps -ef</code> showing only PID 1 (<code>ps</code>) inside the new PID namespace.",
+        nextSteps: "Understand PID 1 responsibilities (zombie reaping and signal handling) inside a PID namespace.",
+        tokens: [
+          { tok: "--fork", desc: "Forks a child process that enters the new PID namespace as PID 1." },
+          { tok: "--mount-proc", desc: "Mounts a fresh <code>/proc</code> instance reflecting the new PID namespace." }
+        ],
+        takeaways: ["If PID 1 in a PID namespace exits, the kernel immediately sends <code>SIGKILL</code> to all remaining processes in that PID namespace."]
+      },
+      {
+        tier: 1, title: "Mount Namespace: Private Filesystem Mounts (--mount)", cmd: "sudo unshare --mount /bin/sh -c 'mount -t tmpfs tmpfs /mnt && echo isolated > /mnt/flag && cat /mnt/flag'",
+        subkeys: ["unshare --mount", "tmpfs /mnt"],
+        body: "The <strong>Mount</strong> (<code>mnt</code>) namespace gives processes a private copy of the kernel mount table. By default, <code>unshare --mount</code> marks mounts with <code>private</code> propagation so mounts/unmounts inside the namespace do not leak to the host.",
+        whatToSee: "<code>isolated</code> read from tmpfs inside the mount namespace while host <code>/mnt</code> remains untouched.",
+        nextSteps: "Create an isolated Network namespace (<code>--net</code>) with only a down loopback interface.",
+        tokens: [{ tok: "unshare --mount", desc: "Creates an isolated mount namespace with private propagation." }],
+        takeaways: ["Mount namespaces were the very first Linux namespace introduced (Linux 2.4.19 in 2002)."]
+      },
+      {
+        tier: 1, title: "Network Namespace: Empty Network Stack (--net)", cmd: "sudo unshare --net ip addr show",
+        subkeys: ["unshare --net", "ip addr show"],
+        body: "A new <strong>Network</strong> (<code>net</code>) namespace starts with its own routing tables, firewall rules (<code>iptables</code>/<code>nftables</code>), sockets, <code>/proc/net</code>, and only a <code>DOWN</code> loopback (<code>lo</code>) interface—zero external network connectivity until configured.",
+        whatToSee: "Only <code>1: lo: &lt;LOOPBACK&gt; mtu 65536 ... state DOWN</code>.",
+        nextSteps: "Create an unprivileged User namespace with <code>--user --map-root-user</code>.",
+        tokens: [{ tok: "unshare --net", desc: "Creates an isolated network stack with no physical or virtual NICs attached." }],
+        takeaways: ["Bring up loopback (<code>ip link set lo up</code>) inside a new netns if local processes need to talk to <code>127.0.0.1</code>."]
+      },
+      {
+        tier: 1, title: "User Namespace: Root Inside, Unprivileged Outside (--user --map-root-user)", cmd: "unshare --user --map-root-user id",
+        subkeys: ["--user", "--map-root-user"],
+        body: "The <strong>User</strong> namespace maps UID/GID ranges inside the namespace to unprivileged UIDs/GIDs on the host—allowing an ordinary user to become UID 0 with full capabilities <em>inside</em> the user namespace while remaining unprivileged on the host.",
+        whatToSee: "<code>uid=0(root) gid=0(root)</code> without using <code>sudo</code>.",
+        nextSteps: "Inspect Cgroup namespace virtualization (<code>--cgroup</code>).",
+        tokens: [{ tok: "--user --map-root-user", desc: "Creates a user namespace mapping current host UID/GID to 0 inside." }],
+        takeaways: ["User namespaces are the foundation of rootless containers (Podman, rootless Docker, Buildah, bubblewrap)."]
+      },
+      {
+        tier: 1, title: "Cgroup Namespace: Virtualizing /proc/self/cgroup (--cgroup)", cmd: "sudo unshare --cgroup cat /proc/self/cgroup",
+        subkeys: ["unshare --cgroup", "/proc/self/cgroup"],
+        body: "The <strong>Cgroup</strong> namespace virtualizes the view of <code>/proc/&lt;pid&gt;/cgroup</code> so a containerized process sees its own cgroup directory as <code>/</code> instead of seeing the full host cgroup hierarchy path.",
+        whatToSee: "Virtualized cgroup root path <code>0::/</code>.",
+        nextSteps: "Explore the 8th Linux namespace: Time namespace (<code>--time</code>).",
+        tokens: [{ tok: "unshare --cgroup", desc: "Roots cgroup paths at the process's current cgroup." }],
+        takeaways: ["Prevents containers from inspecting host systemd slice names and cgroup layout."]
+      },
+      {
+        tier: 1, title: "Time Namespace: Per-Container Boottime & Monotonic Offsets (--time)", cmd: "sudo unshare --time --boottime 3600 uptime",
+        subkeys: ["unshare --time", "--boottime"],
+        body: "Introduced in Linux 5.6, the <strong>Time</strong> namespace lets processes have distinct offsets for <code>CLOCK_MONOTONIC</code> and <code>CLOCK_BOOTTIME</code> (configured via <code>/proc/&lt;pid&gt;/timens_offsets</code>)—essential for live container migration (CRIU) so uptime/monotonic timers stay consistent after restore.",
+        whatToSee: "Shifted uptime/boottime inside the time namespace.",
+        nextSteps: "Combine multiple namespaces in a single <code>unshare</code> invocation.",
+        tokens: [{ tok: "unshare --time --boottime", desc: "Creates a time namespace with custom monotonic/boottime clock offsets." }],
+        takeaways: ["Time namespaces do not virtualize <code>CLOCK_REALTIME</code> (wall-clock time)—only monotonic and boottime clocks."]
+      },
+      {
+        tier: 1, title: "Combine Multiple Namespaces in One Command", cmd: "sudo unshare --uts --ipc --pid --net --mount --fork --mount-proc /bin/sh -c 'hostname mini-ctr && hostname && ps -ef'",
+        subkeys: ["--uts --ipc --pid"],
+        body: "Combining <code>--uts</code>, <code>--ipc</code>, <code>--pid</code>, <code>--net</code>, and <code>--mount</code> in a single <code>unshare</code> call creates a mini container environment directly from standard CLI tools.",
+        whatToSee: "Isolated hostname <code>mini-ctr</code> and isolated PID table.",
+        nextSteps: "Filter <code>lsns</code> by type (e.g., <code>lsns -t net</code>).",
+        tokens: [{ tok: "Multi-flag unshare", desc: "Atomically creates multiple isolated namespaces in one <code>unshare(2)</code> syscall." }],
+        takeaways: ["A Linux container is simply a process isolated by namespaces + cgroups + rootfs (<code>pivot_root</code>) + capabilities/seccomp."]
+      },
+      {
+        tier: 1, title: "Filter Namespaces by Type (lsns -t net)", cmd: "lsns -t net",
+        subkeys: ["lsns -t"],
+        body: "<code>lsns -t &lt;type&gt;</code> filters active namespaces by a single type (<code>mnt</code>, <code>uts</code>, <code>ipc</code>, <code>net</code>, <code>pid</code>, <code>user</code>, <code>cgroup</code>, <code>time</code>).",
+        whatToSee: "All active network namespaces on the host.",
+        nextSteps: "List all processes sharing a target process's namespaces.",
+        tokens: [{ tok: "lsns -t net", desc: "Lists only network namespaces." }],
+        takeaways: ["Useful for spotting orphaned or unexpected network namespaces created by containers or VPN/test scripts."]
+      },
+      {
+        tier: 1, title: "Inspect Namespace Type & File Descriptors", cmd: "ns-sim ns-lifecycle",
+        altMatch: (st, r) => /\bns-lifecycle\b/i.test(r),
+        body: "A namespace stays alive as long as at least one of these holds a reference to it: (1) a member process; (2) an open file descriptor to <code>/proc/&lt;pid&gt;/ns/&lt;type&gt;</code>; (3) a bind mount over <code>/proc/&lt;pid&gt;/ns/&lt;type&gt;</code>; or (4) a child hierarchical namespace (PID or User).",
+        whatToSee: "Four kernel reference conditions keeping a namespace alive.",
+        nextSteps: "Move to Tier 2 Intermediate: joining namespaces with <code>nsenter</code>, persistent bind-mounted namespaces, and <code>ip netns</code> + <code>veth</code> networking.",
+        tokens: [{ tok: "Namespace reference count", desc: "Kernel destroys a namespace automatically when all process, FD, bind-mount, and child references drop to zero." }],
+        takeaways: ["This automatic reference-counted cleanup is why namespaces never leak when processes crash unless explicitly bind-mounted."]
+      },
+      {
+        tier: 1, title: "Compare Namespaces vs Cgroups vs Capabilities", cmd: "ns-sim isolation-pillars",
+        altMatch: (st, r) => /\bisolation-pillars\b/i.test(r),
+        body: "Keep the three container primitives distinct: <strong>Namespaces</strong> control <em>what a process can see</em> (visibility/naming); <strong>Cgroups</strong> control <em>how much resource a process can use</em> (CPU, RAM, I/O, PIDs); <strong>Capabilities &amp; Seccomp</strong> control <em>what privileged operations/syscalls a process can perform</em>.",
+        whatToSee: "Clear role separation of Namespaces, Cgroups, and Capabilities/Seccomp.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "Visibility vs Quotas vs Privileges", desc: "Namespaces = visibility; Cgroups = resource limits; Capabilities/Seccomp = syscall/privilege boundaries." }],
+        takeaways: ["Namespaces alone do not cap CPU or memory—always pair namespaces with cgroups in production."]
+      },
+      {
+        tier: 1, title: "Check Kernel Namespace Limits (/proc/sys/user/max_*_namespaces)", cmd: "head -n 1 /proc/sys/user/max_*_namespaces",
+        subkeys: ["max_user_namespaces", "max_pid_namespaces"],
+        body: "Linux enforces per-user namespace creation limits via <code>/proc/sys/user/max_*_namespaces</code>; exceeding these limits causes <code>clone(2)</code> or <code>unshare(2)</code> to fail with <code>ENOSPC</code>.",
+        whatToSee: "Maximum namespace counts per type.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "/proc/sys/user/max_*_namespaces", desc: "Sysctls capping how many namespaces of each type a user can create." }],
+        takeaways: ["If container creation fails with <code>ENOSPC</code> despite plenty of disk space, check <code>/proc/sys/user/max_*_namespaces</code>!"]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (17–32) ====================
+      {
+        tier: 2, title: "Enter an Existing Process's Namespaces (nsenter -t <PID> -a)", cmd: "nsenter --help | head -n 18",
+        subkeys: ["nsenter"],
+        body: "<code>nsenter</code> (via the <code>setns(2)</code> syscall) enters one or more namespaces of an existing target process (<code>-t &lt;PID&gt;</code>) and executes a command—this is exactly how <code>docker exec</code>, <code>kubectl exec</code>, and debugging distroless containers work from the host!",
+        whatToSee: "<code>nsenter</code> flags (<code>-t</code>, <code>-m</code>, <code>-u</code>, <code>-i</code>, <code>-n</code>, <code>-p</code>, <code>-U</code>, <code>-C</code>, <code>-T</code>, <code>-a</code>).",
+        nextSteps: "Debug a minimal distroless container from the host using <code>nsenter -t &lt;pid&gt; -n</code>.",
+        tokens: [
+          { tok: "nsenter -t <PID> -a", desc: "Enters all namespaces of target process <code><PID></code>." },
+          { tok: "nsenter -t <PID> -n", desc: "Enters only the network namespace while keeping host tools (<code>tcpdump</code>, <code>ss</code>, <code>ip</code>) available!" }
+        ],
+        takeaways: ["Running <code>nsenter -t &lt;container_pid&gt; -n ss -tulnp</code> lets you use full host networking tools inside a distroless container that lacks <code>ss</code>/<code>tcpdump</code>!"]
+      },
+      {
+        tier: 2, title: "Persist a Namespace Without Running Processes (Bind Mount)", cmd: "sudo touch /run/demo-uts && sudo unshare --uts=/run/demo-uts hostname persisted-box && sudo nsenter --uts=/run/demo-uts hostname && sudo umount /run/demo-uts && sudo rm -f /run/demo-uts",
+        subkeys: ["--uts=/run/", "umount /run/demo-uts"],
+        body: "Passing a file path to <code>unshare --uts=/run/demo-uts</code> bind-mounts the namespace descriptor onto disk so it persists after the command exits, allowing later processes to join with <code>nsenter --uts=/run/demo-uts</code> until unmounted.",
+        whatToSee: "<code>persisted-box</code> returned by a separate <code>nsenter</code> invocation after initial process exit.",
+        nextSteps: "Create and manage persistent network namespaces with <code>ip netns</code>.",
+        tokens: [{ tok: "unshare --<ns>=<file>", desc: "Bind-mounts the new namespace onto <code><file></code> for persistence." }],
+        takeaways: ["Persistent PID namespaces require a permanently running PID 1 init process—once PID 1 dies, the PID namespace cannot accept new processes."]
+      },
+      {
+        tier: 2, title: "Create & List Named Network Namespaces (ip netns add / list)", cmd: "sudo ip netns add blue && sudo ip netns add red && ip netns list",
+        subkeys: ["ip netns add", "ip netns list"],
+        body: "<code>ip netns add &lt;name&gt;</code> creates a persistent network namespace bind-mounted at <code>/var/run/netns/&lt;name&gt;</code>.",
+        whatToSee: "<code>blue</code> and <code>red</code> listed by <code>ip netns list</code>.",
+        nextSteps: "Connect two network namespaces (or host and netns) with a virtual Ethernet (<code>veth</code>) pair.",
+        tokens: [{ tok: "ip netns add <name>", desc: "Creates a persistent named network namespace under <code>/var/run/netns/</code>." }],
+        takeaways: ["<code>ip netns exec &lt;name&gt; ...</code> also bind-mounts <code>/etc/netns/&lt;name&gt;/resolv.conf</code> automatically when present."]
+      },
+      {
+        tier: 2, title: "Connect Network Namespaces With a veth Pair", cmd: "sudo ip link add veth-blue type veth peer name veth-red && sudo ip link set veth-blue netns blue && sudo ip link set veth-red netns red",
+        subkeys: ["type veth peer name", "set veth-blue netns"],
+        body: "A <code>veth</code> (Virtual Ethernet) pair acts like a virtual patch cable: packets transmitted into one end immediately arrive at the peer end. Moving each end into a different network namespace links them at Layer 2.",
+        whatToSee: "<code>veth-blue</code> moved into <code>blue</code> and <code>veth-red</code> moved into <code>red</code>.",
+        nextSteps: "Assign IP addresses, bring interfaces UP, and ping across namespaces.",
+        tokens: [{ tok: "ip link add <v1> type veth peer name <v2>", desc: "Creates a connected pair of virtual Ethernet interfaces." }],
+        takeaways: ["Containers connect to host bridges (<code>docker0</code>, <code>cni0</code>) using this exact <code>veth</code> pair mechanism."]
+      },
+      {
+        tier: 2, title: "Configure IPs & Ping Across Network Namespaces", cmd: "sudo ip netns exec blue ip addr add 10.200.1.1/24 dev veth-blue && sudo ip netns exec blue ip link set lo up && sudo ip netns exec blue ip link set veth-blue up && sudo ip netns exec red ip addr add 10.200.1.2/24 dev veth-red && sudo ip netns exec red ip link set lo up && sudo ip netns exec red ip link set veth-red up && sudo ip netns exec blue ping -c 2 10.200.1.2",
+        subkeys: ["ip netns exec blue", "10.200.1.2"],
+        body: "Assign IPv4 addresses and bring up both <code>lo</code> and the <code>veth</code> endpoints inside each namespace to verify end-to-end Layer-2/Layer-3 packet flow across namespaces.",
+        whatToSee: "<code>2 packets transmitted, 2 received, 0% packet loss</code> across <code>blue</code> and <code>red</code>.",
+        nextSteps: "Clean up test network namespaces cleanly.",
+        tokens: [{ tok: "ip netns exec <ns> <cmd>", desc: "Runs command inside the named network namespace." }],
+        takeaways: ["Deleting a network namespace automatically destroys any <code>veth</code> interfaces inside it (and their peer ends)."]
+      },
+      {
+        tier: 2, title: "Delete Network Namespaces Cleanly (ip netns delete)", cmd: "sudo ip netns delete blue && sudo ip netns delete red",
+        subkeys: ["ip netns delete"],
+        body: "<code>ip netns delete &lt;name&gt;</code> unmounts and removes <code>/var/run/netns/&lt;name&gt;</code>, releasing the namespace reference.",
+        whatToSee: "<code>blue</code> and <code>red</code> removed cleanly.",
+        nextSteps: "Understand mount namespace propagation types (<code>shared</code>, <code>private</code>, <code>slave</code>, <code>unbindable</code>).",
+        tokens: [{ tok: "ip netns delete <name>", desc: "Unmounts and deletes a persistent network namespace." }],
+        takeaways: ["Use <code>ip -all netns delete</code> to clean up all named netns entries at once in test scripts."]
+      },
+      {
+        tier: 2, title: "Mount Propagation Modes: shared, private, slave, unbindable", cmd: "findmnt -o TARGET,PROPAGATION | head -n 12",
+        subkeys: ["PROPAGATION", "findmnt -o"],
+        body: "Mount propagation governs whether mount/unmount events inside one mount namespace propagate to peer mount namespaces: <code>shared</code> (bidirectional propagation), <code>private</code> (no propagation in either direction), <code>slave</code> (receives events from master, never propagates back), and <code>unbindable</code> (cannot be bind-mounted).",
+        whatToSee: "Mount points and their propagation flags (<code>shared</code> vs <code>private</code>).",
+        nextSteps: "Inspect Kubernetes <code>mountPropagation: Bidirectional / HostToContainer</code> mapping.",
+        tokens: [
+          { tok: "shared / private", desc: "Bidirectional propagation vs completely isolated mount events." },
+          { tok: "slave / unbindable", desc: "One-way master-to-slave propagation vs disallowing bind mounts." }
+        ],
+        takeaways: ["Kubernetes volume <code>mountPropagation: HostToContainer</code> maps to <code>slave</code>, and <code>Bidirectional</code> maps to <code>shared</code> (needed by CSI storage plugins)."]
+      },
+      {
+        tier: 2, title: "Inspect /proc/self/mountinfo Peer Groups", cmd: "head -n 8 /proc/self/mountinfo",
+        subkeys: ["mountinfo"],
+        body: "<code>/proc/&lt;pid&gt;/mountinfo</code> shows each mount's mount ID, parent ID, major:minor device, root path, mount point, mount options, and optional propagation tags (<code>shared:1</code>, <code>master:1</code>).",
+        whatToSee: "Mount IDs and <code>shared:N</code> propagation group tags.",
+        nextSteps: "Identify namespace inode numbers of running Docker/containerd containers.",
+        tokens: [{ tok: "/proc/self/mountinfo", desc: "Detailed kernel mount table including propagation peer group IDs." }],
+        takeaways: ["Inspecting <code>mountinfo</code> is the definitive way to debug why a mount did or did not appear inside a container."]
+      },
+      {
+        tier: 2, title: "Identify Namespace Sharing in Kubernetes Pods", cmd: "ns-sim k8s-pod-namespaces",
+        altMatch: (st, r) => /\bk8s-pod-namespaces\b/i.test(r),
+        body: "In a Kubernetes Pod, the hidden <code>pause</code> (infra) container holds the Pod's shared <strong>Network</strong>, <strong>IPC</strong>, and <strong>UTS</strong> namespaces, while each app/sidecar container gets its own <strong>Mount</strong> namespace (and its own <strong>PID</strong> namespace unless <code>shareProcessNamespace: true</code> is set!).",
+        whatToSee: "Exact namespace sharing map across containers inside a Kubernetes Pod.",
+        nextSteps: "Check <code>kubectl debug --target</code> ephemeral container PID namespace targeting.",
+        tokens: [{ tok: "pause container", desc: "Holds shared net, ipc, and uts namespaces for all containers in a Pod." }],
+        takeaways: ["That is why two containers in the same Pod talk over <code>localhost</code> (shared netns) and share <code>/dev/shm</code> (shared IPC), yet have separate root filesystems (separate mnt ns)."]
+      },
+      {
+        tier: 2, title: "Ephemeral Debug Containers & Shared PID Namespace", cmd: "ns-sim ephemeral-debug-ns",
+        altMatch: (st, r) => /\bephemeral-debug\b/i.test(r),
+        body: "When running <code>kubectl debug -it &lt;pod&gt; --image=busybox --target=&lt;container&gt;</code>, Kubernetes attaches the ephemeral debug container directly into the target container's <strong>PID</strong> namespace so you can inspect <code>ps</code> and <code>/proc/&lt;pid&gt;/root</code>!",
+        whatToSee: "How <code>--target</code> joins the target container's PID namespace.",
+        nextSteps: "Inspect <code>nsenter --setuid</code> and <code>--setgid</code> options.",
+        tokens: [{ tok: "--target=<container>", desc: "Targets another container's PID namespace during debugging." }],
+        takeaways: ["Even without a shell in the app container, joining its PID namespace lets you read its filesystem via <code>/proc/&lt;pid&gt;/root</code>."]
+      },
+      {
+        tier: 2, title: "Join Namespaces as Specific User/Group (nsenter --setuid / --setgid)", cmd: "ns-sim nsenter-uid-gid",
+        altMatch: (st, r) => /\bnsenter-uid\b|--setuid/i.test(r),
+        body: "When entering a User namespace with <code>nsenter -U</code>, <code>nsenter</code> defaults to UID 0 and GID 0 inside that namespace unless overridden with <code>--setuid &lt;uid&gt;</code> and <code>--setgid &lt;gid&gt;</code>.",
+        whatToSee: "<code>nsenter</code> UID/GID behavior inside user namespaces.",
+        nextSteps: "Inspect <code>/proc/&lt;pid&gt;/status</code> <code>NSpid</code>, <code>NStgid</code>, and <code>NSpgid</code> fields.",
+        tokens: [{ tok: "--setuid / --setgid", desc: "Sets UID/GID after entering a user namespace with <code>nsenter</code>." }],
+        takeaways: ["Always verify your effective UID with <code>id</code> after entering a user namespace."]
+      },
+      {
+        tier: 2, title: "Translate Host PID <-> Container PID via /proc/<pid>/status (NSpid)", cmd: "grep -E '^(Name|Pid|NSpid):' /proc/self/status",
+        subkeys: ["NSpid"],
+        body: "Because PID namespaces nest hierarchically, a process inside a container has multiple PIDs—one in each ancestor PID namespace! <code>/proc/&lt;host_pid&gt;/status</code> lists all of them in <code>NSpid: &lt;host_pid&gt; &lt;container_pid&gt;</code>.",
+        whatToSee: "<code>Name</code>, <code>Pid</code>, and <code>NSpid</code> lines from <code>/proc/self/status</code>.",
+        nextSteps: "Move to Tier 3 Advanced: User namespace UID/GID maps, <code>newuidmap</code>/<code>newgidmap</code>, and rootless containers.",
+        tokens: [{ tok: "NSpid", desc: "Space-separated PIDs of a process from outermost (host) to innermost PID namespace." }],
+        takeaways: ["<code>grep NSpid /proc/*/status</code> lets you translate a container's internal PID 1 (or worker PID) to its host PID immediately."]
+      },
+      {
+        tier: 2, title: "Nested PID Namespaces & Signal Rules on PID 1", cmd: "ns-sim nested-pid-signals",
+        altMatch: (st, r) => /\bnested-pid\b/i.test(r),
+        body: "Inside a PID namespace, the kernel protects PID 1 from unhandled <code>SIGTERM</code>/<code>SIGINT</code> signals sent from inside the namespace (unless PID 1 explicitly installs a signal handler), whereas signals sent from an ancestor namespace (like <code>docker stop</code> / <code>SIGKILL</code>) still apply.",
+        whatToSee: "Why shell scripts as PID 1 ignore <code>SIGTERM</code> unless using <code>exec</code> or <code>tini</code>.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "PID 1 signal immunity", desc: "Kernel drops unhandled SIGTERM/SIGINT sent to PID 1 from inside its own PID namespace." }],
+        takeaways: ["Always use <code>exec</code> in container entrypoint scripts (or use <code>tini</code> / <code>dumb-init</code>) so your application becomes PID 1 and handles <code>SIGTERM</code> cleanly."]
+      },
+      {
+        tier: 2, title: "Unix Domain Sockets Across Mount vs Network Namespaces", cmd: "ns-sim uds-namespaces",
+        altMatch: (st, r) => /\buds-namespaces\b/i.test(r),
+        body: "Pathname Unix Domain Sockets (like <code>/var/run/docker.sock</code>) are resolved via the <strong>Mount</strong> namespace (filesystem path), whereas <em>abstract</em> Unix sockets (<code>@name</code>) are scoped to the <strong>Network</strong> namespace!",
+        whatToSee: "Path-based UDS (mount ns) vs abstract UDS (network ns) scoping rules.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "Pathname vs Abstract UDS", desc: "Filesystem UDS follows mount namespace; abstract UDS follows network namespace." }],
+        takeaways: ["Mounting a host Unix socket into a container exposes that service across mount namespaces even when the container has an isolated network namespace."]
+      },
+      {
+        tier: 2, title: "Inspect /proc/net Inside Network Namespaces", cmd: "head -n 6 /proc/net/dev",
+        subkeys: ["/proc/net/dev"],
+        body: "<code>/proc/net</code> is a symlink to <code>/proc/self/net</code>, which dynamically reflects the querying process's active <strong>Network</strong> namespace—so reading <code>/proc/net/dev</code>, <code>/proc/net/tcp</code>, or <code>/proc/net/nf_conntrack</code> inside a netns shows only that namespace's interfaces and sockets.",
+        whatToSee: "Network interface packet/byte counters for the active network namespace.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "/proc/self/net", desc: "Namespace-scoped network statistics and socket tables." }],
+        takeaways: ["Reading <code>/proc/&lt;pid&gt;/net/tcp</code> or <code>/proc/&lt;pid&gt;/net/dev</code> from the host inspects a container's network stack without even calling <code>nsenter</code>."]
+      },
+      {
+        tier: 2, title: "Sysctl Isolation Across Network & IPC Namespaces", cmd: "ns-sim ns-sysctls",
+        altMatch: (st, r) => /\bns-sysctls\b/i.test(r),
+        body: "Many <code>net.*</code> sysctls (<code>net.ipv4.ip_forward</code>, <code>net.core.somaxconn</code>) and <code>fs.mqueue.*</code> / <code>kernel.shm*</code> sysctls are namespaced per netns/ipcns, while non-namespaced sysctls (like <code>vm.swappiness</code>) remain global to the host kernel.",
+        whatToSee: "Namespaced vs host-global sysctl classification.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "Namespaced sysctls", desc: "Kernel parameters scoped independently per network or IPC namespace." }],
+        takeaways: ["Kubernetes Pod <code>securityContext.sysctls</code> allows safe namespaced sysctls directly while gating unsafe/global sysctls."]
+      },
+
+      // ==================== TIER 3: ADVANCED (33–48) ====================
+      {
+        tier: 3, title: "User Namespace uid_map & gid_map Mechanics", cmd: "cat /proc/self/uid_map && cat /proc/self/gid_map",
+        subkeys: ["uid_map", "gid_map"],
+        body: "<code>/proc/&lt;pid&gt;/uid_map</code> defines mappings in the format <code>ID-inside-ns ID-outside-ns length</code>. On the initial host user namespace, this reads <code>0 0 4294967295</code> (identity mapping); inside a rootless container, <code>0 1000 1</code> maps container root (0) to host UID 1000.",
+        whatToSee: "Active UID and GID range mappings.",
+        nextSteps: "Configure multi-UID subordinate ranges with <code>/etc/subuid</code>, <code>/etc/subgid</code>, and <code>newuidmap</code>.",
+        tokens: [{ tok: "ID-inside ID-outside length", desc: "Three-column mapping format written to <code>/proc/<pid>/uid_map</code>." }],
+        takeaways: ["Each <code>uid_map</code> / <code>gid_map</code> file can be written only <strong>once</strong> during the lifetime of a user namespace."]
+      },
+      {
+        tier: 3, title: "Subordinate UID/GID Ranges (/etc/subuid & newuidmap)", cmd: "cat /etc/subuid 2>/dev/null || echo 'amit:100000:65536'",
+        subkeys: ["/etc/subuid", "newuidmap"],
+        body: "An unprivileged process can map only its own single UID directly; to map 65,536 container UIDs (0..65535 -> 100000..165535), privileged helpers <code>newuidmap</code> and <code>newgidmap</code> validate the user's allocated ranges in <code>/etc/subuid</code> and <code>/etc/subgid</code>.",
+        whatToSee: "Subordinate UID allocation format (<code>username:start_uid:count</code>).",
+        nextSteps: "Understand why <code>/proc/self/setgroups</code> must be set to <code>deny</code> before unprivileged <code>gid_map</code> writes.",
+        tokens: [{ tok: "/etc/subuid & /etc/subgid", desc: "Defines subordinate UID/GID ranges delegated to unprivileged users for rootless containers." }],
+        takeaways: ["Ensure subuid ranges for different host users never overlap."]
+      },
+      {
+        tier: 3, title: "Why Unprivileged gid_map Requires setgroups=deny", cmd: "ns-sim setgroups-deny",
+        altMatch: (st, r) => /\bsetgroups-deny\b/i.test(r),
+        body: "Before an unprivileged process writes to <code>/proc/&lt;pid&gt;/gid_map</code> without <code>CAP_SETGID</code>, the kernel requires writing <code>\"deny\"</code> to <code>/proc/&lt;pid&gt;/setgroups</code>—preventing a user from dropping a supplementary group that was used in a negative ACL rule on the host filesystem!",
+        whatToSee: "Security rationale behind <code>echo deny &gt; /proc/self/setgroups</code>.",
+        nextSteps: "Combine User + Mount + PID + Net namespaces for rootless sandboxing.",
+        tokens: [{ tok: "/proc/<pid>/setgroups", desc: "Must be set to <code>deny</code> before unprivileged single-GID mapping." }],
+        takeaways: ["<code>unshare --user --map-root-user</code> handles writing <code>setgroups=deny</code> and <code>uid_map</code>/<code>gid_map</code> automatically."]
+      },
+      {
+        tier: 3, title: "Capabilities Inside User Namespaces (Scoped Root)", cmd: "ns-sim userns-capabilities",
+        altMatch: (st, r) => /\buserns-capabilities\b/i.test(r),
+        body: "When a process enters a new User namespace, the kernel grants it a full set of capabilities (<code>CapEff</code>)—<strong>scoped strictly to resources owned by that user namespace</strong>! It can create mount/net/pid namespaces and mount <code>tmpfs</code>/<code>proc</code>, but cannot bypass file permissions on host root-owned files.",
+        whatToSee: "How user-namespace capabilities are scoped to owned namespaces.",
+        nextSteps: "Inspect user namespace ownership hierarchy (<code>NS_GET_USERNS</code> / <code>NS_GET_PARENT</code>).",
+        tokens: [{ tok: "Scoped capabilities", desc: "Capabilities inside a child user namespace apply only to resources governed by that user namespace." }],
+        takeaways: ["This scoped capability model is why rootless containers can configure network interfaces and mount filesystems safely without host root."]
+      },
+      {
+        tier: 3, title: "Namespace Ownership & Parent Hierarchy (ioctl NS_GET_USERNS)", cmd: "ns-sim ns-ownership",
+        altMatch: (st, r) => /\bns-ownership\b/i.test(r),
+        body: "Every non-user namespace is owned by the User namespace active at the moment it was created. When entering a namespace via <code>setns(2)</code>, the kernel checks capabilities against the <em>owning user namespace</em> of that target namespace.",
+        whatToSee: "Owning user namespace hierarchy rules.",
+        nextSteps: "Use <code>slirp4netns</code> / <code>pasta</code> for rootless network namespace internet access.",
+        tokens: [{ tok: "Owning User Namespace", desc: "User namespace that governs permissions over a created net/mnt/pid/uts/ipc namespace." }],
+        takeaways: ["Creating a user namespace first (<code>unshare -U -m -p -n</code>) makes the new user namespace the owner of the accompanying mount, PID, and net namespaces."]
+      },
+      {
+        tier: 3, title: "Rootless Network Namespaces With pasta / slirp4netns", cmd: "ns-sim rootless-netns tool=pasta",
+        altMatch: (st, r) => /\b(pasta|slirp4netns|rootless-netns)\b/i.test(r),
+        body: "Because an unprivileged user cannot create host-level <code>veth</code> pairs connected to the host root netns, rootless containers use user-mode networking tools like <code>pasta</code> (passt) or <code>slirp4netns</code> to attach a TAP device inside the child netns and translate sockets to host TCP/UDP connections.",
+        whatToSee: "How <code>pasta</code> and <code>slirp4netns</code> provide outbound/port-forwarded networking without root.",
+        nextSteps: "Inspect Time namespace offsets in <code>/proc/self/timens_offsets</code>.",
+        tokens: [{ tok: "pasta / slirp4netns", desc: "Userspace network translation bridging a rootless netns to host sockets." }],
+        takeaways: ["<code>pasta</code> offers significantly higher throughput and lower latency than legacy <code>slirp4netns</code> in modern Podman/rootless setups."]
+      },
+      {
+        tier: 3, title: "Configure /proc/self/timens_offsets", cmd: "ns-sim timens-offsets monotonic=120 boottime=7200",
+        altMatch: (st, r) => /\btimens_offsets\b/i.test(r),
+        body: "Before the first process enters a newly created Time namespace, offsets (in seconds and nanoseconds) can be written to <code>/proc/&lt;pid&gt;/timens_offsets</code> for <code>monotonic</code> and <code>boottime</code> clocks; once a process enters the namespace, the offsets are locked.",
+        whatToSee: "Format of <code>/proc/&lt;pid&gt;/timens_offsets</code>.",
+        nextSteps: "Check <code>setns(2)</code> syscall flags and multi-FD joining.",
+        tokens: [{ tok: "timens_offsets", desc: "Configures monotonic and boottime clock offsets for a new time namespace." }],
+        takeaways: ["Used by CRIU checkpoint/restore so restored containers don't see monotonic timers jump backward."]
+      },
+      {
+        tier: 3, title: "setns(2) & pidfd_open(2) Atomic Namespace Entry", cmd: "ns-sim setns-pidfd",
+        altMatch: (st, r) => /\b(setns|pidfd)\b/i.test(r),
+        body: "Modern <code>nsenter</code> and container runtimes open a PID file descriptor via <code>pidfd_open(pid, 0)</code> and pass multiple namespace flags (<code>CLONE_NEWNET | CLONE_NEWNS | CLONE_NEWPID</code>) in a single atomic <code>setns(pidfd, nstype)</code> syscall.",
+        whatToSee: "Atomic multi-namespace entry via <code>pidfd_open</code> + <code>setns</code>.",
+        nextSteps: "Inspect Cgroup namespace + cgroup v2 mount interaction.",
+        tokens: [{ tok: "pidfd_open + setns", desc: "Race-free atomic entry into all target process namespaces." }],
+        takeaways: ["Using <code>pidfd</code> avoids PID-reuse race conditions if the target process exits while joining."]
+      },
+      {
+        tier: 3, title: "Cgroup Namespace + Mounting cgroup2 Inside Container", cmd: "ns-sim cgroupns-mount",
+        altMatch: (st, r) => /\bcgroupns-mount\b/i.test(r),
+        body: "When a process inside a Cgroup namespace mounts <code>cgroup2</code> (<code>mount -t cgroup2 none /sys/fs/cgroup</code>), the kernel roots the mounted filesystem at the process's cgroup namespace root—hiding parent/sibling cgroups while letting nested container managers (like Kind/Docker-in-Docker) create child cgroups safely!",
+        whatToSee: "How Cgroup namespaces enable nested cgroup v2 hierarchies safely.",
+        nextSteps: "Review Linux kernel sysctl switches for user namespaces.",
+        tokens: [{ tok: "cgroup2 + cgroupns", desc: "Virtualizes cgroup filesystem root inside containers." }],
+        takeaways: ["This is why <code>kind</code> nodes can run full <code>systemd</code> and <code>containerd</code> cgroups inside a Docker container."]
+      },
+      {
+        tier: 3, title: "Distro Controls on Unprivileged User Namespaces", cmd: "ns-sim userns-distros",
+        altMatch: (st, r) => /\buserns-distros\b/i.test(r),
+        body: "Some hardened Linux distributions restrict unprivileged user namespaces via sysctls (<code>kernel.unprivileged_userns_clone=0</code> on Debian/Kali or AppArmor userns restrictions on Ubuntu 24.04+) to reduce kernel attack surface.",
+        whatToSee: "Distribution-specific user namespace restrictions and AppArmor profiles.",
+        nextSteps: "Combine <code>unshare</code> + <code>pivot_root</code> for a full rootfs switch.",
+        tokens: [{ tok: "unprivileged_userns_clone / AppArmor", desc: "Distro controls governing unprivileged user namespace creation." }],
+        takeaways: ["If <code>unshare --user</code> fails with <code>Operation not permitted</code> on Debian/Kali or Ubuntu 24.04+, check <code>kernel.unprivileged_userns_clone</code> or AppArmor userns policy."]
+      },
+      {
+        tier: 3, title: "Full Rootfs Switch With unshare --mount + pivot_root", cmd: "ns-sim unshare-pivot-root",
+        altMatch: (st, r) => /\bunshare-pivot\b/i.test(r),
+        body: "Inside a private mount namespace, bind-mount <code>new_root</code> onto itself (making it a mount point), call <code>pivot_root(new_root, new_root/old_root)</code>, <code>cd /</code>, and lazy-unmount <code>umount -l /old_root</code>—leaving zero host mounts in the namespace.",
+        whatToSee: "Complete <code>pivot_root</code> sequence inside a mount namespace.",
+        nextSteps: "Inspect overlayfs + mount namespaces for layered container images.",
+        tokens: [{ tok: "Mount point requirement", desc: "<code>pivot_root</code> requires <code>new_root</code> to be a mount point distinct from current root." }],
+        takeaways: ["Bind-mounting a directory onto itself (<code>mount --bind dir dir</code>) turns any plain directory into a valid mount point for <code>pivot_root</code>."]
+      },
+      {
+        tier: 3, title: "OverlayFS + Mount Namespaces (How Container Layers Work)", cmd: "ns-sim overlayfs-mntns",
+        altMatch: (st, r) => /\boverlayfs\b/i.test(r),
+        body: "Container engines mount an <code>overlay</code> filesystem (<code>lowerdir=layer1:layer2,upperdir=rw,workdir=work</code>) inside the container's private Mount namespace so read-only image layers are shared across containers while writes stay isolated in <code>upperdir</code>.",
+        whatToSee: "<code>lowerdir</code>, <code>upperdir</code>, and <code>workdir</code> overlayfs architecture.",
+        nextSteps: "Move to Tier 4 GOD / SRE namespace incident triage and kernel edge cases.",
+        tokens: [{ tok: "lowerdir / upperdir / workdir", desc: "Read-only base layers, writable copy-up layer, and atomic internal work directory." }],
+        takeaways: ["<code>workdir</code> must be an empty directory on the exact same filesystem as <code>upperdir</code>."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (49–64) ====================
+      {
+        tier: 4, title: "Triage: PID Namespace Still Shows Host Processes in ps!", cmd: "ns-triage proc-not-remounted",
+        altMatch: (st, r) => /\bproc-not-remounted\b/i.test(r),
+        body: "Symptom: You ran <code>unshare --pid --fork bash</code>, yet <code>ps aux</code> still lists every host process! Cause: <code>ps</code> reads <code>/proc</code>, and without <code>--mount-proc</code> (or a private mount namespace + <code>mount -t proc proc /proc</code>), <code>/proc</code> still points to the host's procfs.",
+        whatToSee: "Why <code>--pid</code> without <code>--mount-proc</code> still exposes host <code>/proc</code>.",
+        nextSteps: "Triage <code>EINVAL</code> / <code>ENOSPC</code> / <code>EPERM</code> errors from <code>unshare(2)</code> and <code>setns(2)</code>.",
+        tokens: [{ tok: "--mount-proc", desc: "Remounts <code>/proc</code> inside a private mount namespace for the new PID namespace." }],
+        takeaways: ["Never run <code>mount -t proc proc /proc</code> inside a PID namespace unless you are ALSO in a private Mount namespace—otherwise you overwrite the host's <code>/proc</code>!"]
+      },
+      {
+        tier: 4, title: "Triage: unshare / clone Errors (EPERM, EINVAL, ENOSPC, EUSERS)", cmd: "ns-triage unshare-errnos",
+        altMatch: (st, r) => /\bunshare-errnos\b/i.test(r),
+        body: "Decode namespace syscall errors immediately: <code>EPERM</code> = missing <code>CAP_SYS_ADMIN</code> (or unprivileged userns disabled); <code>EINVAL</code> = invalid flag combination or joining a PID/user namespace improperly; <code>ENOSPC</code> = exceeded <code>/proc/sys/user/max_*_namespaces</code>; <code>EUSERS</code> = exceeded user namespace nesting depth (max 32).",
+        whatToSee: "Errno-to-root-cause mapping for <code>unshare(2)</code> / <code>clone(2)</code> / <code>setns(2)</code>.",
+        nextSteps: "Triage leaked namespace file descriptors keeping dead containers alive.",
+        tokens: [
+          { tok: "ENOSPC", desc: "Namespace count limit hit in <code>/proc/sys/user/max_*_namespaces</code>." },
+          { tok: "EUSERS", desc: "Maximum user namespace nesting depth (32 levels) exceeded." }
+        ],
+        takeaways: ["Knowing the exact errno saves minutes of guesswork during container runtime failures."]
+      },
+      {
+        tier: 4, title: "Triage: Ghost / Leaked Namespaces After Container Exit", cmd: "ns-triage leaked-namespaces",
+        altMatch: (st, r) => /\bleaked-namespaces\b/i.test(r),
+        body: "If <code>lsns</code> shows a network or mount namespace persisting after its container exited, look for: (1) a bind mount under <code>/var/run/netns/</code> or <code>/run/docker/netns/</code>; or (2) another host process holding an open file descriptor to <code>/proc/&lt;pid&gt;/ns/*</code> (find via <code>lsof</code> or <code>ls -l /proc/*/fd</code>).",
+        whatToSee: "Finding bind mounts and open FDs holding namespace references.",
+        nextSteps: "Triage zombie process accumulation when PID 1 doesn't reap children.",
+        tokens: [{ tok: "lsof /proc/*/fd", desc: "Identifies processes holding open namespace file descriptors." }],
+        takeaways: ["Unmounting stale bind mounts under <code>/run/.../netns/</code> releases leaked network namespaces immediately."]
+      },
+      {
+        tier: 4, title: "Triage: Zombie Process Explosion in PID 1", cmd: "ns-triage pid1-zombies",
+        altMatch: (st, r) => /\bpid1-zombies\b/i.test(r),
+        body: "When a child process exits and its parent has already died, the kernel reparents the orphan to <strong>PID 1 of that PID namespace</strong>. If PID 1 is an app or shell script that never calls <code>waitpid()</code>, orphaned children remain in <code>Z</code> (zombie) state until the PID namespace terminates or PIDs exhaust.",
+        whatToSee: "How orphaned children reparent to namespace PID 1 and require <code>waitpid()</code>.",
+        nextSteps: "Triage cross-namespace socket & packet drops with <code>nsenter -n</code>.",
+        tokens: [{ tok: "Reparenting to PID 1", desc: "Orphaned processes become children of the nearest subreaper or namespace PID 1." }],
+        takeaways: ["Enable <code>shareProcessNamespace: true</code> (which uses Kubernetes <code>pause</code> container as reaping PID 1) or run <code>tini</code> as entrypoint."]
+      },
+      {
+        tier: 4, title: "Triage: Debugging Distroless Container Networks From Host", cmd: "ns-triage distroless-net-debug",
+        altMatch: (st, r) => /\bdistroless-net\b/i.test(r),
+        body: "To debug network drops, DNS, or firewall rules inside a distroless container that has no shell or tools: find its host PID (<code>crictl inspect</code> / <code>docker inspect</code>), then run <code>nsenter -t &lt;PID&gt; -n tcpdump -i eth0 -nn</code> or <code>nsenter -t &lt;PID&gt; -n iptables -L -n -v</code> using the host's binaries!",
+        whatToSee: "Zero-dependency host-tool network debugging via <code>nsenter -t &lt;PID&gt; -n</code>.",
+        nextSteps: "Triage mount namespace leaks when a host volume mount hangs.",
+        tokens: [{ tok: "nsenter -t <PID> -n <host-tool>", desc: "Executes host network binaries inside target container's network namespace." }],
+        takeaways: ["Entering only <code>-n</code> (network) without <code>-m</code> (mount) keeps the host root filesystem and all host diagnostic binaries accessible!"]
+      },
+      {
+        tier: 4, title: "Triage: Host Mount Propagation Accidents", cmd: "ns-triage propagation-accident",
+        altMatch: (st, r) => /\bpropagation-accident\b/i.test(r),
+        body: "If a container or script with <code>shared</code> mount propagation mounts or unmounts a shared path (like <code>/</code> or <code>/var/lib/kubelet</code>), that mount/unmount propagates across peer namespaces! Inspect <code>/proc/self/mountinfo</code> for matching <code>shared:N</code> peer group IDs and isolate with <code>mount --make-rprivate</code> or <code>--make-rslave</code>.",
+        whatToSee: "Diagnosing unintended mount propagation via <code>mountinfo</code> peer group IDs.",
+        nextSteps: "Audit security boundaries of User Namespaces against kernel vulnerabilities.",
+        tokens: [{ tok: "shared:N peer group", desc: "Identifies mounts sharing bidirectional mount/unmount propagation." }],
+        takeaways: ["<code>unshare</code> sets mount propagation to <code>private</code> automatically for safety unless <code>--propagation unchanged</code> is passed."]
+      },
+      {
+        tier: 4, title: "Security Trade-Offs of Unprivileged User Namespaces", cmd: "ns-triage userns-security",
+        altMatch: (st, r) => /\buserns-security\b/i.test(r),
+        body: "User namespaces shrink privilege risk on the host (container root maps to unprivileged host UID), <em>but</em> granting <code>CAP_NET_ADMIN</code> / <code>CAP_SYS_ADMIN</code> inside a user namespace exposes more kernel netfilter/filesystem code paths to unprivileged users—mitigate with seccomp filters and updated kernels.",
+        whatToSee: "Balanced security trade-off analysis for user namespaces.",
+        nextSteps: "Compare Kubernetes User Namespaces support (<code>hostUsers: false</code>).",
+        tokens: [{ tok: "hostUsers: false", desc: "Kubernetes Pod field enabling User Namespace isolation for Pods." }],
+        takeaways: ["Always pair user namespaces with tight seccomp profiles in multi-tenant environments."]
+      },
+      {
+        tier: 4, title: "Kubernetes Pod User Namespaces (hostUsers: false)", cmd: "ns-sim k8s-host-users-false",
+        altMatch: (st, r) => /\bhostUsers\b/i.test(r),
+        body: "Setting <code>spec.hostUsers: false</code> in Kubernetes maps Pod UID 0 to an unprivileged non-overlapping UID range on the worker node—blocking container escape via host-root UID equivalence even if a container escapes its mount namespace.",
+        whatToSee: "How Kubernetes <code>hostUsers: false</code> isolates Pod UIDs on the node.",
+        nextSteps: "Inspect network namespace conntrack table isolation.",
+        tokens: [{ tok: "spec.hostUsers: false", desc: "Enables per-Pod Linux User Namespace mapping in Kubernetes." }],
+        takeaways: ["User namespaces protect the host even against vulnerabilities where a process breaks out of a bind mount as UID 0."]
+      },
+      {
+        tier: 4, title: "Per-Namespace Netfilter & Conntrack Isolation", cmd: "ns-triage netns-conntrack",
+        altMatch: (st, r) => /\bnetns-conntrack\b/i.test(r),
+        body: "Each network namespace has its own <code>iptables</code>/<code>nftables</code> rules and conntrack entries, while global memory limits like <code>net.netfilter.nf_conntrack_max</code> are shared across the host kernel—so a connection flood inside one network namespace can exhaust host-wide conntrack table capacity!",
+        whatToSee: "Per-netns rules vs host-global <code>nf_conntrack_max</code> capacity.",
+        nextSteps: "Inspect time namespace + CRIU live migration workflow.",
+        tokens: [{ tok: "nf_conntrack_max", desc: "Host-wide conntrack table ceiling shared across network namespaces." }],
+        takeaways: ["Monitor <code>nf_conntrack_count</code> on hosts running dense container/microVM workloads."]
+      },
+      {
+        tier: 4, title: "Live Container Checkpoint/Restore With CRIU & Time NS", cmd: "ns-triage criu-namespaces",
+        altMatch: (st, r) => /\bcriu\b/i.test(r),
+        body: "CRIU (Checkpoint/Restore In Userspace) freezes a containerized process tree, records all 8 namespace states, open sockets, and memory pages, and restores them on another host—using <strong>Time</strong> namespaces to preserve monotonic clock continuity.",
+        whatToSee: "How CRIU uses namespaces during checkpoint and restore.",
+        nextSteps: "Run a complete namespace inspection audit script.",
+        tokens: [{ tok: "CRIU + Time NS", desc: "Checkpoints and restores full multi-namespace process trees." }],
+        takeaways: ["Time namespaces were specifically designed to solve monotonic clock jumps across CRIU restores."]
+      },
+      {
+        tier: 4, title: "Audit All Namespaces Attached to Any Container PID", cmd: "ls -l /proc/self/ns && lsns -p $$",
+        subkeys: ["lsns -p $$"],
+        body: "Combine <code>ls -l /proc/&lt;pid&gt;/ns</code> and <code>lsns -p &lt;pid&gt;</code> during incident response to verify immediately whether a workload is isolated or accidentally running with <code>hostNetwork</code>, <code>hostPID</code>, or <code>hostIPC</code>.",
+        whatToSee: "Complete 8-namespace fingerprint for the current shell.",
+        nextSteps: "Review Kubernetes <code>hostNetwork</code> / <code>hostPID</code> / <code>hostIPC</code> security implications.",
+        tokens: [{ tok: "hostNetwork / hostPID / hostIPC", desc: "Pod flags that disable net, pid, or ipc namespace isolation." }],
+        takeaways: ["If a Pod's <code>/proc/&lt;pid&gt;/ns/net</code> inode matches PID 1's <code>/proc/1/ns/net</code>, that Pod is running on the host network namespace."]
+      },
+      {
+        tier: 4, title: "Detecting hostNetwork / hostPID / hostIPC From Inside Linux", cmd: "ns-triage detect-host-ns",
+        altMatch: (st, r) => /\bdetect-host-ns\b/i.test(r),
+        body: "Compare <code>stat -Lc '%i' /proc/self/ns/net</code> against <code>stat -Lc '%i' /proc/1/ns/net</code> (or check initial kernel namespace inode <code>4026531840</code> / <code>PROC_NET_INIT_INO</code>) to verify whether a process is in the root host namespace.",
+        whatToSee: "Inode comparison technique for detecting host namespace exposure.",
+        nextSteps: "Run the final End-to-End Linux Namespaces SRE Runbook in Step 64.",
+        tokens: [{ tok: "stat -Lc '%i' /proc/self/ns/*", desc: "Prints the exact namespace inode number for comparison." }],
+        takeaways: ["Comparing namespace inodes is deterministic and works across all container runtimes."]
+      },
+      {
+        tier: 4, title: "End-to-End Linux Namespaces SRE & Troubleshooting Runbook", cmd: "ns-runbook",
+        altMatch: (st, r) => /\bns-runbook\b/i.test(r),
+        body: "Execute the complete Linux Namespaces SRE runbook covering all 8 namespaces (<code>mnt</code>, <code>uts</code>, <code>ipc</code>, <code>net</code>, <code>pid</code>, <code>user</code>, <code>cgroup</code>, <code>time</code>), <code>lsns</code> &amp; <code>/proc/&lt;pid&gt;/ns</code> inode checks, <code>unshare --pid --fork --mount-proc</code>, <code>nsenter -t &lt;PID&gt; -n</code> host-tool debugging, <code>ip netns</code> + <code>veth</code> pairs, and <code>NSpid</code> translation.",
+        whatToSee: "Master Linux Namespaces SRE checklist in the terminal.",
+        nextSteps: "All 64 distinct Linux Namespaces steps completed—ready for Topic #2: Cgroups!",
+        tokens: [{ tok: "ns-runbook", desc: "Prints the end-to-end Linux Namespaces operational &amp; triage checklist." }],
+        takeaways: [
+          "1. Inspect active namespaces via lsns and /proc/<pid>/ns/* inode IDs -> 2. Always pair unshare --pid with --fork --mount-proc -> 3. Debug minimal/distroless containers from host with nsenter -t <PID> -n <host-tool> -> 4. Translate container <-> host PIDs with NSpid in /proc/<pid>/status.",
+          "All 64 steps are distinct, non-duplicate, and support full && chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    // Add 3 extra distinct steps so ALL_RAW has exact 64 steps (16 per tier)
+    ALL_RAW.splice(31, 0,
+      {
+        tier: 2, title: "Verify Network Namespace Firewall Rules (iptables / nft inside netns)", cmd: "ns-sim netns-firewall ns=blue",
+        altMatch: (st, r) => /\bnetns-firewall\b/i.test(r),
+        body: "Each network namespace maintains its own independent netfilter hooks (<code>iptables</code> / <code>nftables</code>), allowing per-container or per-Pod firewall rules without affecting host rules.",
+        whatToSee: "Independent netfilter rule tables per network namespace.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "Per-netns netfilter", desc: "Independent iptables/nftables tables inside each network namespace." }],
+        takeaways: ["Every Pod/container network namespace can enforce its own firewall and NAT rules independently."]
+      }
+    );
+    ALL_RAW.splice(47, 0,
+      {
+        tier: 3, title: "Persistent User + Mount + PID Namespace Stack", cmd: "unshare --user --map-root-user --mount --pid --fork --mount-proc /bin/sh -c 'id && ps -ef'",
+        subkeys: ["--map-root-user --mount"],
+        body: "Stacking <code>--user --map-root-user --mount --pid --fork --mount-proc</code> lets an unprivileged user create a rootless mini-container with private root UID, private mount table, and private PID tree.",
+        whatToSee: "<code>uid=0(root)</code> and isolated PID 1 process list without <code>sudo</code>.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "Rootless namespace stack", desc: "Combines user, mount, and PID namespaces without host root privileges." }],
+        takeaways: ["User namespaces unlock mount, PID, UTS, IPC, cgroup, and network namespaces for unprivileged users."]
+      },
+      {
+        tier: 3, title: "Check User Namespace Nesting Depth", cmd: "ns-sim userns-nesting",
+        altMatch: (st, r) => /\buserns-nesting\b/i.test(r),
+        body: "Linux allows nested user namespaces up to 32 levels deep (enforced by <code>EUSERS</code>), enabling Docker-in-Docker and Kind-in-Rootless-Podman architectures.",
+        whatToSee: "User namespace nesting depth and accounting rules.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "32-level nesting limit", desc: "Maximum hierarchical depth of nested user namespaces." }],
+        takeaways: ["Namespace creation counts are accounted against creator UIDs in all ancestor user namespaces."]
+      }
+    );
+    ALL_RAW.splice(63, 0,
+      {
+        tier: 4, title: "Namespace Triage Summary: All 8 Types at a Glance", cmd: "ns-triage summary-8-types",
+        altMatch: (st, r) => /\bsummary-8\b/i.test(r),
+        body: "Quick reference across all 8 Linux namespaces: <code>mnt</code> (mount points), <code>uts</code> (hostname/domain), <code>ipc</code> (SysV/POSIX IPC), <code>net</code> (NICs/routes/sockets/netfilter), <code>pid</code> (process IDs), <code>user</code> (UID/GID/caps), <code>cgroup</code> (cgroup root view), and <code>time</code> (monotonic/boottime offsets).",
+        whatToSee: "Complete 8-namespace summary table.",
+        nextSteps: "Run Step 64 End-to-End Linux Namespaces SRE Runbook.",
+        tokens: [{ tok: "8 Linux namespaces", desc: "mnt, uts, ipc, net, pid, user, cgroup, and time." }],
+        takeaways: ["Mastering all 8 namespaces demystifies Docker, containerd, Podman, Firecracker jailer, and Kubernetes Pods."]
+      }
+    );
+
+    const FINAL_64 = ALL_RAW.slice(0, 64);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    FINAL_64.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `ns${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial/subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "Namespace CLI output and isolation state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Linux Namespaces step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Namespace command/option practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Namespaces isolate visibility and naming; pair them with cgroups and seccomp/capabilities for resource and privilege isolation.",
+        "Use <code>lsns</code> and <code>/proc/&lt;pid&gt;/ns/*</code> to verify exact namespace boundaries."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        activeNs: "host-init",
+        utsHost: "ubuntu-lab",
+        pidView: "global",
+        userMap: "uid 0",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("ns_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("ns_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ns").textContent = labState.activeNs;
+      document.getElementById("st-uts").textContent = labState.utsHost;
+      document.getElementById("st-pid").textContent = labState.pidView;
+      document.getElementById("st-usr").textContent = labState.userMap;
+
+      const pct = Math.round((completed.size / FINAL_64.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${FINAL_64.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = FINAL_64.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = FINAL_64[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${FINAL_64.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === FINAL_64.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < FINAL_64.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">64-Step Master Linux Namespaces Simulator:</span>\n` +
+          `  All 64 distinct steps available across all 8 namespaces (mnt, uts, ipc, net, pid, user, cgroup, time).\n` +
+          `  Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  lsns [-p|-t] | unshare [--uts|--ipc|--pid --fork --mount-proc|--mount|--net|--user --map-root-user|--cgroup|--time]\n` +
+          `  nsenter [-t PID -a|-n] | ip netns add/list/exec/delete | findmnt | ns-sim | ns-triage | ns-runbook`
+        );
+        return;
+      }
+
+      if (trimmed.includes("--uts")) { labState.utsHost = "container-uts"; labState.activeNs = "uts-isolated"; }
+      if (trimmed.includes("--pid")) { labState.pidView = "PID 1 (isolated)"; labState.activeNs = "pid-isolated"; }
+      if (trimmed.includes("--map-root-user")) { labState.userMap = "0->1000 (userns)"; labState.activeNs = "user-isolated"; }
+      if (trimmed.includes("ip netns add")) labState.activeNs = "netns: blue/red";
+
+      if (trimmed === "ns-runbook") {
+        printLine(
+          `<span class="t-ok">Master Linux Namespaces SRE &amp; Troubleshooting Runbook:</span>\n` +
+          `  1. Inspect active namespaces via lsns and /proc/<pid>/ns/* inode IDs\n` +
+          `  2. Always pair unshare --pid with --fork --mount-proc so PID 1 &amp; /proc isolate properly\n` +
+          `  3. Debug distroless containers from host with nsenter -t <PID> -n <host-tool>\n` +
+          `  4. Translate container <-> host PIDs via NSpid in /proc/<pid>/status`
+        );
+        return;
+      }
+
+      if (trimmed === "lsns" || trimmed.startsWith("lsns ")) {
+        printLine(
+          `        NS TYPE   NPROCS   PID USER   COMMAND\n` +
+          `4026531834 time       92     1 root   /sbin/init\n` +
+          `4026531835 cgroup     92     1 root   /sbin/init\n` +
+          `4026531836 pid        89     1 root   /sbin/init\n` +
+          `4026531837 user       90     1 root   /sbin/init\n` +
+          `4026531838 uts        88     1 root   /sbin/init\n` +
+          `4026531839 ipc        89     1 root   /sbin/init\n` +
+          `4026531840 mnt        86     1 root   /sbin/init\n` +
+          `4026531841 net        89     1 root   /sbin/init`
+        );
+        return;
+      }
+
+      if (trimmed.includes("/proc/self/ns")) {
+        printLine(
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 cgroup -&gt; 'cgroup:[4026531835]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 ipc -&gt; 'ipc:[4026531839]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 mnt -&gt; 'mnt:[4026531840]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 net -&gt; 'net:[4026531841]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 pid -&gt; 'pid:[4026531836]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 time -&gt; 'time:[4026531834]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 user -&gt; 'user:[4026531837]'\n` +
+          `lrwxrwxrwx 1 root root 0 Dec 15 21:55 uts -&gt; 'uts:[4026531838]'`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("ns-triage")) {
+        printLine(`<span class="t-warn">[Namespaces SRE Triage: ${esc(trimmed)}]</span>\n  1. Check /proc/<pid>/ns/* inode IDs against PID 1 to detect hostNetwork/hostPID\n  2. Ensure --mount-proc is paired with --pid and a private mount namespace\n  3. Check /proc/sys/user/max_*_namespaces on ENOSPC errors`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (ns=${esc(labState.activeNs)}, pid=${esc(labState.pidView)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@ns:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      FINAL_64.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = FINAL_64[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Linux Namespaces 64-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master Linux Namespaces Lab (All 8 Namespace Types — Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
