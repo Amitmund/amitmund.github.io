@@ -9,3 +9,10 @@ https://medium.com/@saschagrunert/demystifying-containers-part-ii-container-runt
 https://medium.com/@saschagrunert/demystifying-containers-part-iii-container-images-244865de6fef
 
 ---
+
+
+it should be much easier to understand how features within the Linux kernel, container tools, runtimes, software defined networks and orchestration software like Kubernetes are designed and how they work under the hood.
+
+Go through the following for more understanding:
+
+> https://medium.com/@saschagrunert/demystifying-containers-part-i-kernel-space-2c53d6979504
