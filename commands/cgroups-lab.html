@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linux Cgroups Lab — 64 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Linux Cgroups 64-step master lab">
+    <div class="hdr">
+      <h1>cgroups lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 64</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 64 steps (e.g. cgroup2, cpu.max, memory.max, pids.max, psi, oom)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (64)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (16)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (16)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (16)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (16)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux Cgroups v2 state">
+      <div class="stat-pill"><span>Hierarchy</span><strong id="st-ver">cgroup v2</strong></div>
+      <div class="stat-pill"><span>CPU Cap</span><strong id="st-cpu">max 100000</strong></div>
+      <div class="stat-pill"><span>Mem Max</span><strong id="st-mem">max (host)</strong></div>
+      <div class="stat-pill"><span>PIDs Max</span><strong id="st-pids">max</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:/sys/fs/cgroup (64 distinct master Linux Cgroups steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@cg:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type cgroup2 path, systemd-run, or cg-triage command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: Hierarchy, Controllers, CPU, Memory & PIDs (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: PSI, I/O Throttling, Systemd Slices & Reclaim (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: No-Internal-Process Rule, OOM Group & Delegation (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: CPU Throttling, OOMKill 137, Leaks & Triage (49–64)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–16) ====================
+      {
+        tier: 1, title: "Verify Cgroup v2 Mount & Filesystem Type (/sys/fs/cgroup)", cmd: "stat -fc %T /sys/fs/cgroup && cat /sys/fs/cgroup/cgroup.controllers",
+        subkeys: ["/sys/fs/cgroup", "cgroup.controllers"],
+        body: "Modern Linux distributions use unified <strong>cgroup v2</strong> mounted at <code>/sys/fs/cgroup</code> (filesystem type <code>cgroup2fs</code>). <code>cgroup.controllers</code> lists controllers available in the root cgroup (such as <code>cpu</code>, <code>cpuset</code>, <code>io</code>, <code>memory</code>, <code>pids</code>, <code>hugetlb</code>, <code>rdma</code>, <code>misc</code>).",
+        whatToSee: "<code>cgroup2fs</code> and space-separated available controller names.",
+        nextSteps: "Inspect your own process's cgroup membership via <code>/proc/self/cgroup</code>.",
+        tokens: [
+          { tok: "cgroup2fs", desc: "Unified cgroup v2 virtual filesystem mounted at <code>/sys/fs/cgroup</code>." },
+          { tok: "cgroup.controllers", desc: "Lists controllers available to be enabled in child cgroups." }
+        ],
+        takeaways: ["Unlike cgroup v1 (which mounted separate hierarchies per controller), cgroup v2 uses a single unified hierarchy."]
+      },
+      {
+        tier: 1, title: "Inspect Process Cgroup Membership (/proc/self/cgroup)", cmd: "cat /proc/self/cgroup",
+        subkeys: ["/proc/self/cgroup"],
+        body: "In cgroup v2, <code>/proc/&lt;pid&gt;/cgroup</code> contains a single unified line starting with <code>0::/&lt;path&gt;</code> showing where the process sits in the hierarchy.",
+        whatToSee: "<code>0::/...</code> path for the current shell.",
+        nextSteps: "Create a custom child cgroup directory under <code>/sys/fs/cgroup</code>.",
+        tokens: [{ tok: "0::<path>", desc: "Cgroup v2 hierarchy path for the process (<code>0::</code> denotes unified v2)." }],
+        takeaways: ["Every process on Linux belongs to a leaf or non-leaf cgroup in the tree."]
+      },
+      {
+        tier: 1, title: "Create a Child Cgroup & Assign a PID (cgroup.procs)", cmd: "mkdir -p /sys/fs/cgroup/lab-demo && echo $$ > /sys/fs/cgroup/lab-demo/cgroup.procs && cat /sys/fs/cgroup/lab-demo/cgroup.procs",
+        subkeys: ["cgroup.procs", "/sys/fs/cgroup/lab-demo"],
+        body: "Creating a subdirectory under <code>/sys/fs/cgroup</code> creates a child cgroup; writing a PID into <code>cgroup.procs</code> moves that process (and its threads) into the cgroup.",
+        whatToSee: "Current shell PID written to and read back from <code>cgroup.procs</code>.",
+        nextSteps: "Enable child controllers via <code>cgroup.subtree_control</code>.",
+        tokens: [{ tok: "cgroup.procs", desc: "Lists PIDs in the cgroup; writing a PID moves the process into this cgroup." }],
+        takeaways: ["Threads of a multi-threaded process always live in the same cgroup."]
+      },
+      {
+        tier: 1, title: "Enable Child Controllers With cgroup.subtree_control", cmd: "echo '+cpu +memory +pids' > /sys/fs/cgroup/lab-demo/cgroup.subtree_control && cat /sys/fs/cgroup/lab-demo/cgroup.subtree_control",
+        subkeys: ["cgroup.subtree_control", "+cpu", "+memory"],
+        body: "<code>cgroup.subtree_control</code> enables controllers (prefixed with <code>+</code> or disabled with <code>-</code>) for <em>child</em> sub-cgroups—not for tasks directly inside the parent directory itself.",
+        whatToSee: "<code>+cpu +memory +pids</code> active in <code>cgroup.subtree_control</code>.",
+        nextSteps: "Set CPU quota and period in <code>cpu.max</code>.",
+        tokens: [{ tok: "cgroup.subtree_control", desc: "Delegates controllers down to direct child cgroups." }],
+        takeaways: ["You can only enable controllers in <code>subtree_control</code> that are already enabled in the parent's <code>subtree_control</code>."]
+      },
+      {
+        tier: 1, title: "Cap CPU Bandwidth With cpu.max (Quota & Period)", cmd: "echo '50000 100000' > /sys/fs/cgroup/lab-demo/cpu.max && cat /sys/fs/cgroup/lab-demo/cpu.max",
+        subkeys: ["cpu.max", "50000 100000"],
+        body: "<code>cpu.max</code> has the format <code>&lt;quota&gt; &lt;period&gt;</code> in microseconds (default period <code>100000</code> µs = 100 ms). <code>50000 100000</code> allows up to 50 ms of CPU time per 100 ms period = <strong>0.5 CPU cores</strong> (or <code>max</code> for unlimited).",
+        whatToSee: "<code>50000 100000</code> written to <code>cpu.max</code>.",
+        nextSteps: "Adjust relative CPU scheduling weight via <code>cpu.weight</code>.",
+        tokens: [
+          { tok: "<quota> <period>", desc: "Max microseconds of CPU time allowed per period window (e.g., 50000 / 100000 = 0.5 CPU)." },
+          { tok: "max", desc: "Disables quota enforcement (unlimited within available CPUs)." }
+        ],
+        takeaways: ["In Kubernetes, container <code>limits.cpu</code> maps directly to <code>cpu.max</code> quota/period."]
+      },
+      {
+        tier: 1, title: "Relative CPU Scheduling Share (cpu.weight)", cmd: "echo 200 > /sys/fs/cgroup/lab-demo/cpu.weight && cat /sys/fs/cgroup/lab-demo/cpu.weight",
+        subkeys: ["cpu.weight"],
+        body: "<code>cpu.weight</code> (range <code>1</code> to <code>10000</code>, default <code>100</code>) sets proportional CPU share among competing sibling cgroups when CPUs are contended.",
+        whatToSee: "<code>200</code> written to <code>cpu.weight</code>.",
+        nextSteps: "Pin allowed CPU cores and NUMA memory nodes via <code>cpuset.cpus</code> and <code>cpuset.mems</code>.",
+        tokens: [{ tok: "cpu.weight", desc: "Proportional weight (1..10000, default 100) for contending cgroups." }],
+        takeaways: ["Weights only matter during CPU contention—an idle sibling won't cap a busy cgroup."]
+      },
+      {
+        tier: 1, title: "Pin CPU Cores & Memory Nodes (cpuset.cpus & cpuset.mems)", cmd: "echo '0-1' > /sys/fs/cgroup/lab-demo/cpuset.cpus && echo '0' > /sys/fs/cgroup/lab-demo/cpuset.mems",
+        subkeys: ["cpuset.cpus", "cpuset.mems"],
+        body: "<code>cpuset.cpus</code> restricts tasks to specific logical CPU cores (e.g., <code>0-1</code>), and <code>cpuset.mems</code> restricts allowed NUMA memory nodes (e.g., <code>0</code>).",
+        whatToSee: "CPU and memory node pinning applied.",
+        nextSteps: "Enforce hard memory ceiling with <code>memory.max</code>.",
+        tokens: [
+          { tok: "cpuset.cpus", desc: "Allowed CPU core list/ranges for tasks in the cgroup." },
+          { tok: "cpuset.mems", desc: "Allowed NUMA memory nodes for page allocations." }
+        ],
+        takeaways: ["Use <code>cpuset.cpus.effective</code> and <code>cpuset.mems.effective</code> to verify what the kernel actually applied."]
+      },
+      {
+        tier: 1, title: "Hard Memory Limit With memory.max", cmd: "echo 268435456 > /sys/fs/cgroup/lab-demo/memory.max && cat /sys/fs/cgroup/lab-demo/memory.max",
+        subkeys: ["memory.max", "268435456"],
+        body: "<code>memory.max</code> sets the hard memory limit in bytes (e.g., <code>268435456</code> = 256 MiB). Exceeding <code>memory.max</code> when reclaim cannot free enough memory triggers the cgroup OOM killer (or OOM-kills the offending process).",
+        whatToSee: "<code>268435456</code> (256 MiB) set in <code>memory.max</code>.",
+        nextSteps: "Set a soft reclaim target / memory pressure watermark with <code>memory.high</code>.",
+        tokens: [{ tok: "memory.max", desc: "Hard memory ceiling in bytes; triggers OOM kill if breached." }],
+        takeaways: ["In Kubernetes, container <code>limits.memory</code> sets <code>memory.max</code>."]
+      },
+      {
+        tier: 1, title: "Soft Throttle Watermark With memory.high", cmd: "echo 201326592 > /sys/fs/cgroup/lab-demo/memory.high && cat /sys/fs/cgroup/lab-demo/memory.high",
+        subkeys: ["memory.high"],
+        body: "<code>memory.high</code> is a throttle threshold (in bytes) below <code>memory.max</code>: crossing <code>memory.high</code> throttles allocations and forces direct memory reclaim rather than immediately OOM-killing.",
+        whatToSee: "<code>201326592</code> (192 MiB) written to <code>memory.high</code>.",
+        nextSteps: "Inspect current memory consumption in <code>memory.current</code>.",
+        tokens: [{ tok: "memory.high", desc: "Memory throttle limit triggering reclaim/throttling before hard OOM." }],
+        takeaways: ["Setting <code>memory.high</code> below <code>memory.max</code> smooths memory spikes and avoids sudden OOM kills."]
+      },
+      {
+        tier: 1, title: "Read Live Memory Usage (memory.current & memory.stat)", cmd: "cat /sys/fs/cgroup/lab-demo/memory.current && head -n 10 /sys/fs/cgroup/lab-demo/memory.stat",
+        subkeys: ["memory.current", "memory.stat"],
+        body: "<code>memory.current</code> shows current bytes charged to the cgroup; <code>memory.stat</code> breaks down anonymous memory (<code>anon</code>), page cache (<code>file</code>), kernel slab (<code>slab</code>), and active/inactive page counts.",
+        whatToSee: "Byte count in <code>memory.current</code> and detailed breakdown in <code>memory.stat</code>.",
+        nextSteps: "Cap swap usage with <code>memory.swap.max</code>.",
+        tokens: [
+          { tok: "memory.current", desc: "Total memory currently charged to the cgroup in bytes." },
+          { tok: "memory.stat", desc: "Detailed breakdown of anon, file cache, slab, and reclaim stats." }
+        ],
+        takeaways: ["A high <code>file</code> value in <code>memory.stat</code> is page cache that can often be reclaimed, whereas high <code>anon</code> is heap/stack/anonymous memory."]
+      },
+      {
+        tier: 1, title: "Cap Swap Usage With memory.swap.max", cmd: "echo 0 > /sys/fs/cgroup/lab-demo/memory.swap.max 2>/dev/null || true",
+        subkeys: ["memory.swap.max"],
+        body: "<code>memory.swap.max</code> caps swap usage in bytes (<code>0</code> disables swap for that cgroup, <code>max</code> allows full swap capacity).",
+        whatToSee: "Swap cap configured to <code>0</code> (when swap controller is active).",
+        nextSteps: "Cap process/thread count with <code>pids.max</code> to stop fork bombs.",
+        tokens: [{ tok: "memory.swap.max", desc: "Maximum swap space (in bytes) usable by the cgroup." }],
+        takeaways: ["Setting <code>memory.swap.max = 0</code> prevents latency-sensitive workloads from swapping out to disk."]
+      },
+      {
+        tier: 1, title: "Prevent Fork Bombs With pids.max", cmd: "echo 128 > /sys/fs/cgroup/lab-demo/pids.max && cat /sys/fs/cgroup/lab-demo/pids.max",
+        subkeys: ["pids.max", "pids.current"],
+        body: "<code>pids.max</code> limits the maximum number of PIDs/threads allowed in the cgroup subtree (<code>pids.current</code> shows active count); <code>fork(2)</code>/<code>clone(2)</code> fails with <code>EAGAIN</code> once reached.",
+        whatToSee: "<code>128</code> set in <code>pids.max</code> and status bar PIDs Max updated.",
+        nextSteps: "Move to Tier 2 Intermediate: Pressure Stall Information (PSI), I/O bandwidth/IOPS limits, and systemd slices.",
+        tokens: [{ tok: "pids.max", desc: "Caps total tasks/threads in the cgroup subtree." }],
+        takeaways: ["Always set <code>pids.max</code> on untrusted or multi-tenant workloads to contain thread leaks and fork bombs."]
+      },
+      {
+        tier: 1, title: "Inspect cpu.stat Throttling & Usage Counters", cmd: "cat /sys/fs/cgroup/lab-demo/cpu.stat",
+        subkeys: ["cpu.stat"],
+        body: "<code>cpu.stat</code> reports <code>usage_usec</code>, <code>user_usec</code>, <code>system_usec</code>, and (when quota-capped) <code>nr_periods</code>, <code>nr_throttled</code>, and <code>throttled_usec</code>.",
+        whatToSee: "CPU usage and throttle counters.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "nr_throttled / throttled_usec", desc: "Number of periods throttled and cumulative time tasks waited on quota." }],
+        takeaways: ["Rising <code>nr_throttled</code> means your CPU quota is too tight for bursty CPU traffic."]
+      },
+      {
+        tier: 1, title: "Inspect pids.current Live Task Count", cmd: "cat /sys/fs/cgroup/lab-demo/pids.current",
+        subkeys: ["pids.current"],
+        body: "<code>pids.current</code> reports the live number of processes and threads currently inside the cgroup subtree.",
+        whatToSee: "Current active task count.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "pids.current", desc: "Live count of PIDs/threads in the cgroup." }],
+        takeaways: ["Compare <code>pids.current</code> against <code>pids.max</code> to spot approaching thread exhaustion."]
+      },
+      {
+        tier: 1, title: "Move Process Back to Root Cgroup & Remove Empty Dir", cmd: "echo $$ > /sys/fs/cgroup/cgroup.procs && rmdir /sys/fs/cgroup/lab-demo 2>/dev/null || true",
+        subkeys: ["rmdir /sys/fs/cgroup/lab-demo"],
+        body: "To delete a cgroup directory, first move any processes out (<code>cgroup.procs</code> must be empty) and ensure no child sub-cgroups exist; then <code>rmdir</code> removes it cleanly (never use <code>rm -rf</code> on <code>/sys/fs/cgroup</code>).",
+        whatToSee: "Process returned to root cgroup and empty cgroup directory removed with <code>rmdir</code>.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "rmdir on empty cgroup", desc: "Removes an empty cgroup directory with no active PIDs or sub-cgroups." }],
+        takeaways: ["Use <code>rmdir</code> (not <code>rm -rf</code>) to remove cgroup directories."]
+      },
+      {
+        tier: 1, title: "Compare Cgroup v1 vs Cgroup v2", cmd: "cg-sim v1-vs-v2",
+        altMatch: (st, r) => /\bv1-vs-v2\b/i.test(r),
+        body: "Cgroup v2 fixes major design flaws of v1: single unified tree instead of disjoint per-controller trees, atomic controller enablement via <code>subtree_control</code>, <code>memory.high</code> throttling, Pressure Stall Information (PSI), and no-internal-process task placement rules.",
+        whatToSee: "Key improvements of cgroup v2 over cgroup v1.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "Unified hierarchy", desc: "Single cgroup v2 tree across CPU, memory, I/O, and PIDs." }],
+        takeaways: ["Kubernetes uses cgroup v2 by default on modern Linux distributions."]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (17–32) ====================
+      {
+        tier: 2, title: "Pressure Stall Information (PSI: cpu.pressure, memory.pressure, io.pressure)", cmd: "cat /proc/pressure/cpu && cat /proc/pressure/memory && cat /proc/pressure/io",
+        subkeys: ["/proc/pressure/cpu", "/proc/pressure/memory", "/proc/pressure/io", "pressure"],
+        body: "<strong>PSI</strong> (Pressure Stall Information) measures real task stall time caused by resource contention—reporting <code>some</code> (at least one task stalled) and <code>full</code> (all runnable tasks stalled simultaneously) percentages over 10s, 60s, and 300s windows plus cumulative <code>total</code> microseconds.",
+        whatToSee: "<code>some avg10=... avg60=... avg300=... total=...</code> for CPU, memory, and I/O.",
+        nextSteps: "Inspect per-cgroup PSI files (<code>memory.pressure</code>, <code>cpu.pressure</code>, <code>io.pressure</code>).",
+        tokens: [
+          { tok: "some", desc: "Percentage of time at least one task was stalled waiting on the resource." },
+          { tok: "full", desc: "Percentage of time all non-idle tasks were stalled simultaneously (severe bottleneck)." }
+        ],
+        takeaways: ["PSI reveals contention even when raw CPU or memory utilization percentages look deceptively moderate."]
+      },
+      {
+        tier: 2, title: "Block I/O Bandwidth & IOPS Limits (io.max)", cmd: "cg-sim io-max dev='259:0' rbps=10485760 wbps=5242880 riops=500 wiops=200",
+        altMatch: (st, r) => /\bio\.max\b|io-max/i.test(r),
+        body: "In cgroup v2, <code>io.max</code> configures per-device (<code>major:minor</code>) read/write byte rate limits (<code>rbps</code>, <code>wbps</code>) and IOPS limits (<code>riops</code>, <code>wiops</code>) inside a cgroup.",
+        whatToSee: "<code>259:0 rbps=10485760 wbps=5242880 riops=500 wiops=200</code> format.",
+        nextSteps: "Inspect per-cgroup I/O stats in <code>io.stat</code>.",
+        tokens: [{ tok: "io.max (<maj>:<min> rbps=... wbps=...)", desc: "Throttles per-device read/write bytes and IOPS for the cgroup." }],
+        takeaways: ["Find block device <code>major:minor</code> IDs with <code>lsblk</code> or <code>stat -c '%t:%T' /dev/nvme0n1</code>."]
+      },
+      {
+        tier: 2, title: "Inspect Block I/O Counters (io.stat)", cmd: "cg-sim io-stat",
+        altMatch: (st, r) => /\bio\.stat\b|io-stat/i.test(r),
+        body: "<code>io.stat</code> reports per-device cumulative bytes read (<code>rbytes</code>), written (<code>wbytes</code>), I/O operations (<code>rios</code>, <code>wios</code>), and discard metrics for the cgroup.",
+        whatToSee: "Per-device <code>rbytes</code>, <code>wbytes</code>, <code>rios</code>, and <code>wios</code> counters.",
+        nextSteps: "Configure proportional I/O weight via <code>io.weight</code>.",
+        tokens: [{ tok: "io.stat", desc: "Shows cumulative read/write bytes and I/O operation counts per block device." }],
+        takeaways: ["Useful for attributing disk I/O load to specific services, slices, or containers."]
+      },
+      {
+        tier: 2, title: "Proportional Block I/O Weight (io.weight)", cmd: "cg-sim io-weight weight=150",
+        altMatch: (st, r) => /\bio\.weight\b|io-weight/i.test(r),
+        body: "<code>io.weight</code> (default <code>100</code>, range <code>1..10000</code>) sets relative I/O scheduling weight across contending cgroups.",
+        whatToSee: "<code>io.weight</code> configuration and behavior.",
+        nextSteps: "Inspect systemd slice/scope cgroup integration with <code>systemd-cgls</code>.",
+        tokens: [{ tok: "io.weight", desc: "Relative block I/O weight across competing cgroups." }],
+        takeaways: ["I/O weight takes effect when multiple cgroups contend for the same underlying block device."]
+      },
+      {
+        tier: 2, title: "Inspect Systemd Cgroup Tree (systemd-cgls)", cmd: "systemd-cgls --no-pager | head -n 22",
+        subkeys: ["systemd-cgls"],
+        body: "On systemd hosts, systemd owns the cgroup v2 tree—organizing units into <code>system.slice</code>, <code>user.slice</code>, and <code>machine.slice</code>. <code>systemd-cgls</code> visualizes the live hierarchy and PIDs.",
+        whatToSee: "Systemd slice/service/scope hierarchy and assigned PIDs.",
+        nextSteps: "Monitor live CPU/memory/I/O usage per cgroup with <code>systemd-cgtop</code>.",
+        tokens: [{ tok: "systemd-cgls", desc: "Recursively displays the systemd control group hierarchy and processes." }],
+        takeaways: ["Let systemd manage slices/units rather than manually modifying systemd-owned cgroup directories under normal operation."]
+      },
+      {
+        tier: 2, title: "Live Cgroup Resource Top (systemd-cgtop)", cmd: "systemd-cgtop -n 1 --batch",
+        subkeys: ["systemd-cgtop"],
+        body: "<code>systemd-cgtop</code> shows real-time CPU%, memory usage, input/output block rates, and task counts grouped by cgroup.",
+        whatToSee: "Top cgroups ranked by CPU/memory/I/O consumption.",
+        nextSteps: "Run a transient command inside a resource-capped systemd scope with <code>systemd-run</code>.",
+        tokens: [{ tok: "systemd-cgtop", desc: "Live top-style resource usage view across cgroups." }],
+        takeaways: ["<code>-n 1 --batch</code> prints a single non-interactive snapshot—great for scripts and quick checks."]
+      },
+      {
+        tier: 2, title: "Run Transient Scope With Memory & CPU Limits (systemd-run)", cmd: "systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% -- true",
+        subkeys: ["systemd-run", "MemoryMax=", "CPUQuota="],
+        body: "<code>systemd-run --scope -p MemoryMax=256M -p CPUQuota=50% &lt;cmd&gt;</code> launches a transient systemd scope unit with cgroup v2 memory and CPU limits applied automatically.",
+        whatToSee: "Transient scope unit created and executed with limits.",
+        nextSteps: "Inspect memory pressure events via <code>memory.events</code>.",
+        tokens: [
+          { tok: "MemoryMax=256M", desc: "Systemd property setting cgroup v2 <code>memory.max</code> to 256 MiB." },
+          { tok: "CPUQuota=50%", desc: "Systemd property setting cgroup v2 CPU quota to 50% of one core." }
+        ],
+        takeaways: ["<code>systemd-run</code> is a clean way to test cgroup limits on commands without hand-editing <code>/sys/fs/cgroup</code>."]
+      },
+      {
+        tier: 2, title: "Inspect Memory Pressure & OOM Counters (memory.events)", cmd: "cg-sim memory-events",
+        altMatch: (st, r) => /\bmemory\.events\b|memory-events/i.test(r),
+        body: "<code>memory.events</code> counts key memory lifecycle events in the cgroup: <code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, and <code>oom_kill</code>—proving whether memory limits were hit or processes were OOM-killed.",
+        whatToSee: "<code>low</code>, <code>high</code>, <code>max</code>, <code>oom</code>, and <code>oom_kill</code> event counters.",
+        nextSteps: "Understand memory protection with <code>memory.min</code> and <code>memory.low</code>.",
+        tokens: [{ tok: "oom_kill in memory.events", desc: "Number of processes killed inside this cgroup due to memory exhaustion." }],
+        takeaways: ["Checking <code>memory.events</code> tells you definitively if a process died due to cgroup <code>memory.max</code>."]
+      },
+      {
+        tier: 2, title: "Memory Protection: memory.min vs memory.low", cmd: "cg-sim memory-protection min=64M low=128M",
+        altMatch: (st, r) => /\bmemory\.(min|low)\b|memory-protection/i.test(r),
+        body: "<code>memory.min</code> sets hard memory protection (reclaim avoids touching pages below <code>memory.min</code> even under pressure); <code>memory.low</code> sets best-effort protection (reclaimed only after unprotected memory is exhausted).",
+        whatToSee: "Difference between hard (<code>memory.min</code>) and best-effort (<code>memory.low</code>) memory protection.",
+        nextSteps: "Inspect swap usage via <code>memory.swap.current</code>.",
+        tokens: [
+          { tok: "memory.min", desc: "Hard protection floor below which kernel avoids reclaiming cgroup memory." },
+          { tok: "memory.low", desc: "Soft protection floor reclaimed only after unprotected cgroups are reclaimed." }
+        ],
+        takeaways: ["Use <code>memory.low</code>/<code>min</code> carefully so protected workloads don't starve critical system/control-plane memory."]
+      },
+      {
+        tier: 2, title: "Monitor Swap Consumption (memory.swap.current)", cmd: "cg-sim swap-current",
+        altMatch: (st, r) => /\bswap\.current\b|swap-current/i.test(r),
+        body: "<code>memory.swap.current</code> shows bytes of swap space currently used by tasks in the cgroup.",
+        whatToSee: "Current swap bytes charged to the cgroup.",
+        nextSteps: "Inspect kernel memory slab charging in cgroup v2.",
+        tokens: [{ tok: "memory.swap.current", desc: "Current swap bytes used by the cgroup." }],
+        takeaways: ["High swap usage on latency-sensitive services often causes tail-latency spikes during page-ins."]
+      },
+      {
+        tier: 2, title: "Kernel Slab Memory Accounting in Cgroup v2", cmd: "cg-sim slab-accounting",
+        altMatch: (st, r) => /\bslab\b/i.test(r),
+        body: "Cgroup v2 accounts kernel slab memory (<code>slab</code> / <code>slab_reclaimable</code> / <code>slab_unreclaimable</code> in <code>memory.stat</code>) directly toward the cgroup's memory usage—preventing workloads from leaking kernel slab memory outside their memory limit.",
+        whatToSee: "How kernel slab allocations are charged to cgroups.",
+        nextSteps: "Inspect Kubernetes QoS classes (Guaranteed, Burstable, BestEffort) and cgroups.",
+        tokens: [{ tok: "Slab accounting", desc: "Charges kernel slab allocations to the allocating cgroup's memory accounting." }],
+        takeaways: ["Workloads creating thousands of dentries, inodes, or sockets can accumulate slab memory alongside user heap."]
+      },
+      {
+        tier: 2, title: "Kubernetes QoS Classes & Cgroup Mapping", cmd: "cg-sim k8s-qos",
+        altMatch: (st, r) => /\bk8s-qos\b/i.test(r),
+        body: "Kubernetes maps Pod resource requests/limits to cgroups: <strong>Guaranteed</strong> (<code>requests == limits</code> for CPU &amp; memory), <strong>Burstable</strong> (at least one request/limit set, not Guaranteed), and <strong>BestEffort</strong> (no requests or limits set—first to be OOM-killed under host memory pressure!).",
+        whatToSee: "How Kubernetes QoS classes relate to cgroup limits and OOM priority.",
+        nextSteps: "Move to Tier 3 Advanced: No-Internal-Process rule, group OOM killing, and cgroup delegation.",
+        tokens: [{ tok: "Guaranteed / Burstable / BestEffort", desc: "Kubernetes QoS tiers governing scheduling and OOM eviction order." }],
+        takeaways: ["<code>BestEffort</code> Pods have no memory limits/requests and are evicted first when host memory runs low."]
+      },
+      {
+        tier: 2, title: "Inspect Cgroup File Permissions & Ownership", cmd: "ls -la /sys/fs/cgroup/cgroup.* 2>/dev/null || ls -la /sys/fs/cgroup",
+        subkeys: ["ls -la /sys/fs/cgroup"],
+        body: "Inspect file permissions on cgroup control files (<code>cgroup.procs</code>, <code>cgroup.subtree_control</code>, <code>cpu.max</code>, <code>memory.max</code>) to understand who can read counters vs tune limits.",
+        whatToSee: "Control files and permissions under <code>/sys/fs/cgroup</code>.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "Control files", desc: "Virtual kernel files exposing state and accepting configuration values." }],
+        takeaways: ["Most cgroup limit files are writable by root (or delegated owners when cgroup delegation is configured)."]
+      },
+      {
+        tier: 2, title: "Check Available vs Subtree Controllers", cmd: "cat /sys/fs/cgroup/cgroup.controllers",
+        subkeys: ["cgroup.controllers"],
+        body: "Distinguish <code>cgroup.controllers</code> (controllers available in the cgroup) from <code>cgroup.subtree_control</code> (controllers enabled for child cgroups).",
+        whatToSee: "Available controllers in the root cgroup.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "controllers vs subtree_control", desc: "Available capabilities vs active child-delegated controllers." }],
+        takeaways: ["Enabling a controller in <code>subtree_control</code> creates the corresponding resource limit/stat files inside child cgroups."]
+      },
+      {
+        tier: 2, title: "Inspect Peak Memory Usage (memory.peak)", cmd: "cg-sim memory-peak",
+        altMatch: (st, r) => /\bmemory\.peak\b|memory-peak/i.test(r),
+        body: "<code>memory.peak</code> (available in newer kernels) records the peak historical memory usage of the cgroup since creation or reset—helpful for sizing <code>memory.max</code> accurately with safety headroom.",
+        whatToSee: "Peak memory high-water mark in bytes.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "memory.peak", desc: "Maximum memory usage observed by the cgroup." }],
+        takeaways: ["Size memory limits above observed <code>memory.peak</code> plus burst/cache headroom."]
+      },
+      {
+        tier: 2, title: "Inspect CPU Idle / Contention Metrics", cmd: "cg-sim cpu-pressure-detail",
+        altMatch: (st, r) => /\bcpu-pressure\b/i.test(r),
+        body: "Inspecting <code>cpu.pressure</code> alongside <code>cpu.stat</code> distinguishes CPU saturation (tasks waiting for runnable CPU) from simple CPU utilization.",
+        whatToSee: "CPU pressure stall format.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "cpu.pressure", desc: "PSI stall metrics for CPU scheduling delays." }],
+        takeaways: ["80% CPU utilization with near-zero PSI stall is healthy; 80% CPU with rising <code>some</code>/<code>full</code> stall signals queuing."]
+      },
+
+      // ==================== TIER 3: ADVANCED (33–48) ====================
+      {
+        tier: 3, title: "No-Internal-Process Rule in Cgroup v2", cmd: "cg-sim no-internal-process",
+        altMatch: (st, r) => /\bno-internal-process\b|EBUSY/i.test(r),
+        body: "In cgroup v2, a non-leaf cgroup that has child sub-cgroups with controllers enabled cannot have processes directly in its own <code>cgroup.procs</code>—attempting to enable a controller in <code>subtree_control</code> when processes reside in the parent fails with <code>EBUSY</code>! Move processes into a leaf sub-cgroup (such as a <code>leaf/</code> child).",
+        whatToSee: "Why cgroup v2 enforces the no-internal-process rule for resource distribution.",
+        nextSteps: "Configure group-level OOM killing via <code>memory.oom.group</code>.",
+        tokens: [{ tok: "EBUSY on subtree_control", desc: "Occurs when enabling controllers on a cgroup that has active tasks and child cgroups." }],
+        takeaways: ["Put actual workload processes in leaf cgroups and use intermediate cgroups for hierarchy and limits."]
+      },
+      {
+        tier: 3, title: "Atomic Group OOM Killing (memory.oom.group)", cmd: "cg-sim oom-group enabled=1",
+        altMatch: (st, r) => /\boom\.group\b|oom-group/i.test(r),
+        body: "Setting <code>memory.oom.group = 1</code> tells the kernel to OOM-kill <strong>all processes in the cgroup together</strong> as a unit when an OOM occurs in that cgroup—preventing half-dead worker pools or orphaned child processes when a multi-process app runs out of memory.",
+        whatToSee: "Atomic multi-process OOM behavior with <code>memory.oom.group=1</code>.",
+        nextSteps: "Configure per-process OOM score adjustment (<code>oom_score_adj</code>).",
+        tokens: [{ tok: "memory.oom.group", desc: "Kills all tasks in the cgroup atomically on cgroup OOM." }],
+        takeaways: ["Ideal for tightly coupled worker/supervisor process groups where partial survival causes inconsistent state."]
+      },
+      {
+        tier: 3, title: "Process OOM Score Adjustment (/proc/<pid>/oom_score_adj)", cmd: "cat /proc/self/oom_score_adj",
+        subkeys: ["oom_score_adj"],
+        body: "<code>/proc/&lt;pid&gt;/oom_score_adj</code> (range <code>-1000</code> to <code>+1000</code>) biases the kernel OOM killer's victim selection—lower values protect critical daemons, while positive values make non-critical workers preferred OOM targets.",
+        whatToSee: "Current <code>oom_score_adj</code> value for the shell.",
+        nextSteps: "Delegate cgroup subtrees safely to non-root users/containers.",
+        tokens: [{ tok: "oom_score_adj", desc: "Adjusts a process's OOM killer badness score (-1000..+1000)." }],
+        takeaways: ["Be cautious setting <code>-1000</code> (OOM-immune)—an unkillable memory-leaking process can stall the host."]
+      },
+      {
+        tier: 3, title: "Cgroup Delegation to Non-Root / Container Runtimes", cmd: "cg-sim cgroup-delegation",
+        altMatch: (st, r) => /\bdelegat/i.test(r),
+        body: "To delegate a cgroup v2 directory to a non-root user or container runtime: <code>chown</code> the directory and its <code>cgroup.procs</code>, <code>cgroup.subtree_control</code>, and <code>cgroup.threads</code> files to that user—keeping controller limit files (<code>memory.max</code>, <code>cpu.max</code>) owned by root so the delegate can organize sub-cgroups without raising its own ceiling!",
+        whatToSee: "Safe cgroup v2 delegation ownership model.",
+        nextSteps: "Understand thread-level vs process-level cgroups (<code>cgroup.threads</code>).",
+        tokens: [{ tok: "Delegated cgroup", desc: "User owns directory & procs/subtree_control while parent limit files stay root-owned." }],
+        takeaways: ["Because limit files remain owned by root, a delegated user cannot bypass its memory or CPU cap."]
+      },
+      {
+        tier: 3, title: "Thread-Mode Cgroups (cgroup.threads & threaded mode)", cmd: "cg-sim cgroup-threads",
+        altMatch: (st, r) => /\bcgroup\.threads\b|cgroup-threads/i.test(r),
+        body: "While standard cgroup v2 operates at process granularity (<code>cgroup.procs</code>), enabling <code>threaded</code> mode (<code>echo threaded &gt; cgroup.type</code>) allows individual threads (TIDs) of a process to be placed in different sub-cgroups via <code>cgroup.threads</code> (useful for real-time/audio/latency threads).",
+        whatToSee: "Threaded cgroup mode vs domain process mode.",
+        nextSteps: "Inspect freezer controller (<code>cgroup.freeze</code>) for pausing tasks.",
+        tokens: [{ tok: "cgroup.threads / cgroup.type", desc: "Allows thread-level assignment in threaded cgroup subtrees." }],
+        takeaways: ["Most container and service workloads use standard domain process mode (<code>domain</code>)."]
+      },
+      {
+        tier: 3, title: "Freeze & Thaw Cgroup Tasks (cgroup.freeze)", cmd: "cg-sim cgroup-freeze state=0",
+        altMatch: (st, r) => /\bcgroup\.freeze\b|cgroup-freeze/i.test(r),
+        body: "Writing <code>1</code> to <code>cgroup.freeze</code> suspends all tasks in the cgroup cleanly without killing them; writing <code>0</code> thaws them back to runnable state.",
+        whatToSee: "Freezing and thawing tasks via <code>cgroup.freeze</code>.",
+        nextSteps: "Inspect <code>pids.events</code> for fork rejections.",
+        tokens: [{ tok: "cgroup.freeze (0/1)", desc: "Suspends or resumes all processes in the cgroup." }],
+        takeaways: ["<code>cgroup.freeze</code> is cleaner and more reliable than sending <code>SIGSTOP</code> manually to every PID."]
+      },
+      {
+        tier: 3, title: "Check Fork Rejection Counters (pids.events)", cmd: "cg-sim pids-events",
+        altMatch: (st, r) => /\bpids\.events\b|pids-events/i.test(r),
+        body: "<code>pids.events</code> reports <code>max</code>—the count of times a task creation (<code>fork</code>/<code>clone</code>) inside the cgroup was rejected because <code>pids.max</code> was reached.",
+        whatToSee: "<code>max</code> rejection counter from <code>pids.events</code>.",
+        nextSteps: "Tune system-wide PID ceiling (<code>/proc/sys/kernel/pid_max</code>).",
+        tokens: [{ tok: "pids.events (max)", desc: "Counts failed process/thread creations caused by hitting <code>pids.max</code>." }],
+        takeaways: ["Non-zero <code>max</code> in <code>pids.events</code> indicates a thread/process limit hit."]
+      },
+      {
+        tier: 3, title: "Inspect System-Wide PID Limit (/proc/sys/kernel/pid_max)", cmd: "cat /proc/sys/kernel/pid_max",
+        subkeys: ["/proc/sys/kernel/pid_max"],
+        body: "<code>/proc/sys/kernel/pid_max</code> sets the host-wide upper bound on PID numbers—ensure it is large enough for busy hosts and container workloads.",
+        whatToSee: "Current system-wide <code>pid_max</code> value.",
+        nextSteps: "Inspect hugepage / hugetlb cgroup limits.",
+        tokens: [{ tok: "/proc/sys/kernel/pid_max", desc: "Kernel sysctl defining maximum PID value on the host." }],
+        takeaways: ["If a host runs thousands of threads/containers, verify <code>pid_max</code> and cgroup <code>pids.max</code> together."]
+      },
+      {
+        tier: 3, title: "HugeTLB Controller Limits (hugetlb.<size>.max)", cmd: "cg-sim hugetlb-limits",
+        altMatch: (st, r) => /\bhugetlb\b/i.test(r),
+        body: "When workloads use 2 MiB or 1 GiB hugepages, the <code>hugetlb</code> controller enforces per-cgroup hugepage budgets (<code>hugetlb.2MB.max</code>, <code>hugetlb.2MB.current</code>) separately from standard page-charged <code>memory.max</code>.",
+        whatToSee: "How <code>hugetlb</code> hugepage budgets work in cgroup v2.",
+        nextSteps: "Inspect RDMA cgroup controller (<code>rdma.max</code>).",
+        tokens: [{ tok: "hugetlb.<size>.max", desc: "Caps hugepage allocation of a given page size for the cgroup." }],
+        takeaways: ["Hugepage allocations are tracked under the <code>hugetlb</code> controller rather than standard <code>memory.current</code>."]
+      },
+      {
+        tier: 3, title: "RDMA Resource Limits (rdma.max)", cmd: "cg-sim rdma-limits",
+        altMatch: (st, r) => /\brdma\b/i.test(r),
+        body: "The <code>rdma</code> controller caps RDMA/InfiniBand/RoCE device resources (such as <code>hca_handle</code> and <code>hca_object</code>) per cgroup.",
+        whatToSee: "RDMA controller resource cap format.",
+        nextSteps: "Inspect systemd unit resource directives (<code>CPUWeight</code>, <code>MemoryHigh</code>, <code>TasksMax</code>).",
+        tokens: [{ tok: "rdma.max", desc: "Limits RDMA device handles/objects per cgroup." }],
+        takeaways: ["Relevant on high-performance compute, storage, or GPU/RDMA cluster nodes."]
+      },
+      {
+        tier: 3, title: "Systemd Service Unit Cgroup Directives", cmd: "cg-sim systemd-directives",
+        altMatch: (st, r) => /\bsystemd-directives\b|CPUQuota|MemoryMax/i.test(r),
+        body: "In systemd service/slice units, configure cgroup v2 controls declaratively using <code>CPUQuota=</code>, <code>CPUWeight=</code>, <code>MemoryHigh=</code>, <code>MemoryMax=</code>, <code>TasksMax=</code>, and <code>IOWeight=</code>.",
+        whatToSee: "Key systemd unit directives mapped to cgroup v2 files.",
+        nextSteps: "Inspect Kubernetes <code>kubelet</code> cgroup driver (<code>systemd</code> vs <code>cgroupfs</code>).",
+        tokens: [{ tok: "MemoryMax / TasksMax / CPUQuota", desc: "Declarative systemd unit resource limits backed by cgroup v2." }],
+        takeaways: ["Using <code>systemd</code> as the cgroup driver ensures kubelet and systemd do not fight over cgroup ownership."]
+      },
+      {
+        tier: 3, title: "Kubelet Cgroup Driver Alignment (systemd vs cgroupfs)", cmd: "cg-sim kubelet-cgroup-driver",
+        altMatch: (st, r) => /\bkubelet-cgroup\b|cgroup-driver/i.test(r),
+        body: "On systemd hosts, set both <code>kubelet</code> and container runtime (<code>containerd</code>) to use the <code>systemd</code> cgroup driver (<code>SystemdCgroup = true</code> in containerd) so systemd and containerd share a single cgroup manager.",
+        whatToSee: "Why kubelet and containerd must use matching cgroup drivers.",
+        nextSteps: "Move to Tier 4 GOD / SRE cgroup incident triage and production runbooks.",
+        tokens: [{ tok: "SystemdCgroup = true", desc: "Configures containerd to manage container cgroups through systemd." }],
+        takeaways: ["Mismatched cgroup drivers between kubelet and container runtime cause resource accounting drift and node issues."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (49–64) ====================
+      {
+        tier: 4, title: "Triage: Container Killed With Exit Code 137 (OOMKilled)", cmd: "cg-triage oomkilled-137",
+        altMatch: (st, r) => /\b(137|oomkilled|oomkilled-137)\b/i.test(r),
+        body: "Exit code <code>137</code> (<code>128 + 9</code> = <code>SIGKILL</code>) on a container frequently points to an OOM kill—either from hitting the cgroup's <code>memory.max</code> (or <code>memory.swap.max</code>) limit or host-wide memory pressure. Check <code>memory.events</code> (<code>oom_kill</code>), <code>dmesg -T | grep -i -E 'oom|killed process'</code>, and Kubernetes Pod status reason <code>OOMKilled</code>.",
+        whatToSee: "How to distinguish cgroup limit OOM kills from host-wide memory exhaustion.",
+        nextSteps: "Triage silent CPU throttling causing high p99 latency.",
+        tokens: [{ tok: "Exit 137 / oom_kill", desc: "Process killed by kernel OOM killer (often due to cgroup memory limit)." }],
+        takeaways: ["Always check both <code>memory.events</code> (<code>oom_kill</code>) and kernel <code>dmesg</code> logs when diagnosing Exit 137."]
+      },
+      {
+        tier: 4, title: "Triage: High p99 Latency From Hidden CPU Throttling", cmd: "cg-triage cpu-throttling",
+        altMatch: (st, r) => /\bcpu-throttling\b|throttled/i.test(r),
+        body: "A service can have low average CPU usage across a minute yet suffer p99/p999 latency spikes if short request bursts hit <code>cpu.max</code> quota every 100 ms period! Check <code>cpu.stat</code> (<code>nr_throttled</code>, <code>throttled_usec</code>) and <code>cpu.pressure</code>.",
+        whatToSee: "Why bursty workloads get throttled even at modest average CPU.",
+        nextSteps: "Triage node memory/disk/PID pressure conditions.",
+        tokens: [{ tok: "throttled_usec", desc: "Total time runnable tasks were delayed by CPU quota enforcement." }],
+        takeaways: ["If a latency-sensitive service has high <code>nr_throttled</code>, raise or remove its CPU quota limit (while keeping requests set for scheduling)."]
+      },
+      {
+        tier: 4, title: "Triage: Node MemoryPressure, DiskPressure & PIDPressure", cmd: "cg-triage node-pressure",
+        altMatch: (st, r) => /\bnode-pressure\b/i.test(r),
+        body: "When host memory, disk space/inodes, or PIDs run low, kubelet raises node pressure conditions (<code>MemoryPressure</code>, <code>DiskPressure</code>, <code>PIDPressure</code>) and evicts Pods based on QoS class and resource usage.",
+        whatToSee: "How host resource pressure triggers Pod eviction.",
+        nextSteps: "Triage page cache vs anonymous memory bloat.",
+        tokens: [{ tok: "MemoryPressure / PIDPressure", desc: "Node conditions indicating resource exhaustion on the host." }],
+        takeaways: ["Reserve headroom for host OS and kubelet/system daemons via <code>system-reserved</code> and <code>kube-reserved</code>."]
+      },
+      {
+        tier: 4, title: "Triage: Page Cache vs Anonymous Memory in Cgroups", cmd: "cg-triage anon-vs-file",
+        altMatch: (st, r) => /\banon-vs-file\b/i.test(r),
+        body: "In cgroup v2 <code>memory.stat</code>, <code>anon</code> is process heap/stack/anonymous allocations (cannot simply be dropped without swap/OOM), whereas <code>file</code> is clean/dirty file page cache. Large sequential file reads/writes can inflate <code>file</code> cache unless managed or bounded.",
+        whatToSee: "Interpreting <code>anon</code> vs <code>file</code> in <code>memory.stat</code>.",
+        nextSteps: "Triage swap thrashing & high I/O wait.",
+        tokens: [{ tok: "anon vs file", desc: "Anonymous process memory vs filesystem page cache in <code>memory.stat</code>." }],
+        takeaways: ["Inspect <code>anon</code> vs <code>file</code> before increasing <code>memory.max</code>—sometimes an unbuffered log/backup scan is just filling page cache."]
+      },
+      {
+        tier: 4, title: "Triage: Swap Thrashing & Memory Reclaim Stalls", cmd: "cg-triage swap-thrashing",
+        altMatch: (st, r) => /\bswap-thrash\b/i.test(r),
+        body: "When memory is tight and swap is enabled, thrashing occurs if working sets exceed RAM—causing frequent page-ins/page-outs, rising <code>memory.pressure</code> (<code>full</code>), and high I/O wait.",
+        whatToSee: "Signs of swap thrashing and how to diagnose with PSI + <code>vmstat</code>.",
+        nextSteps: "Triage PID / thread exhaustion inside a cgroup.",
+        tokens: [{ tok: "PSI memory full", desc: "All runnable tasks stalled on memory reclaim/paging." }],
+        takeaways: ["Check <code>/proc/pressure/memory</code> <code>full</code> percentage during memory slowdowns."]
+      },
+      {
+        tier: 4, title: "Triage: Thread / PID Exhaustion (EAGAIN on clone/fork)", cmd: "cg-triage pids-exhaustion",
+        altMatch: (st, r) => /\bpids-exhaust\b/i.test(r),
+        body: "If applications fail with <code>pthread_create failed: Resource temporarily unavailable</code> or <code>fork: retry: Resource temporarily unavailable</code>, check <code>pids.current</code> vs <code>pids.max</code> and <code>pids.events</code> (<code>max</code>) for the process's cgroup.",
+        whatToSee: "Diagnosing <code>EAGAIN</code> thread creation errors via <code>pids.current</code> and <code>pids.max</code>.",
+        nextSteps: "Triage leaked cgroups keeping directories non-removable.",
+        tokens: [{ tok: "EAGAIN on thread spawn", desc: "Common symptom when <code>pids.current</code> hits <code>pids.max</code>." }],
+        takeaways: ["Goroutine/thread leaks in daemons often surface as <code>pids.max</code> exhaustion before memory runs out."]
+      },
+      {
+        tier: 4, title: "Triage: Stale / Lingering Cgroups & Zombie Processes", cmd: "cg-triage stale-cgroups",
+        altMatch: (st, r) => /\bstale-cgroup\b/i.test(r),
+        body: "If a cgroup cannot be removed with <code>rmdir</code>, check <code>cgroup.procs</code> and child subdirectories—unreaped child processes or background workers keep the cgroup populated.",
+        whatToSee: "Checking <code>cgroup.procs</code> and sub-cgroups before <code>rmdir</code>.",
+        nextSteps: "Check cgroup v2 vs v1 availability on hosts.",
+        tokens: [{ tok: "cgroup.procs check", desc: "Verifies whether any active PIDs remain inside the cgroup." }],
+        takeaways: ["Ensure supervisors reap child processes cleanly so cgroups tear down without leftover tasks."]
+      },
+      {
+        tier: 4, title: "Detecting Cgroup v1 vs Cgroup v2 on a Host", cmd: "cg-triage detect-cg-version",
+        altMatch: (st, r) => /\bdetect-cg\b/i.test(r),
+        body: "Check <code>stat -fc %T /sys/fs/cgroup</code>: <code>cgroup2fs</code> means unified cgroup v2 is active; <code>tmpfs</code> with per-controller subdirectories (<code>cpu</code>, <code>memory</code>, <code>blkio</code>) indicates legacy cgroup v1 (or hybrid).",
+        whatToSee: "Filesystem check distinguishing cgroup v2 from cgroup v1.",
+        nextSteps: "Review best practices for setting CPU & memory limits.",
+        tokens: [{ tok: "stat -fc %T /sys/fs/cgroup", desc: "Identifies whether <code>/sys/fs/cgroup</code> is <code>cgroup2fs</code> (v2) or legacy." }],
+        takeaways: ["Always verify cgroup version before scripting direct writes to <code>/sys/fs/cgroup</code>."]
+      },
+      {
+        tier: 4, title: "SRE Best Practices: CPU Requests vs Limits", cmd: "cg-triage cpu-requests-limits",
+        altMatch: (st, r) => /\bcpu-requests\b/i.test(r),
+        body: "Many SRE teams set CPU <code>requests</code> for fair scheduling while omitting or carefully tuning CPU <code>limits</code> on latency-sensitive services to avoid unnecessary <code>cpu.max</code> throttling during bursty traffic.",
+        whatToSee: "Trade-off between CPU requests (scheduling) and CPU limits (throttling).",
+        nextSteps: "SRE best practices for memory requests & limits.",
+        tokens: [{ tok: "Requests vs Limits", desc: "Scheduler reservation/weight vs hard cgroup enforcement ceiling." }],
+        takeaways: ["Measure actual p99 latency and <code>cpu.stat</code> throttling before enforcing strict CPU quotas on critical services."]
+      },
+      {
+        tier: 4, title: "SRE Best Practices: Memory Requests & Limits", cmd: "cg-triage mem-requests-limits",
+        altMatch: (st, r) => /\bmem-requests\b/i.test(r),
+        body: "Always set explicit memory limits for workloads so a memory leak in one service is contained within its cgroup rather than taking down the entire host node.",
+        whatToSee: "Why memory limits are essential for blast-radius containment.",
+        nextSteps: "Monitor cgroups with PSI and node metrics.",
+        tokens: [{ tok: "Blast-radius containment", desc: "Isolating memory leaks to one cgroup instead of exhausting host RAM." }],
+        takeaways: ["A container OOM kill is far preferable to a whole-node outage."]
+      },
+      {
+        tier: 4, title: "Correlating PSI With Application Latency Spikes", cmd: "cg-triage psi-latency",
+        altMatch: (st, r) => /\bpsi-latency\b/i.test(r),
+        body: "When API latency spikes correlate with rising <code>/proc/pressure/cpu</code>, <code>/proc/pressure/memory</code>, or <code>/proc/pressure/io</code>, you have direct kernel proof of host resource contention rather than application-only slowness.",
+        whatToSee: "Correlating PSI stall metrics with service latency.",
+        nextSteps: "Audit system slices (<code>system.slice</code>, <code>user.slice</code>) on Linux hosts.",
+        tokens: [{ tok: "PSI correlation", desc: "Matching kernel stall percentages against application latency metrics." }],
+        takeaways: ["Exporting PSI metrics alongside CPU/memory metrics gives much clearer capacity visibility."]
+      },
+      {
+        tier: 4, title: "Systemd Slice Isolation (system.slice vs user.slice)", cmd: "cg-triage slice-isolation",
+        altMatch: (st, r) => /\bslice-isolation\b/i.test(r),
+        body: "Systemd isolates background services under <code>system.slice</code> and interactive user sessions under <code>user.slice</code>—allowing you to cap runaway user processes or background units independently via slice drop-in configs.",
+        whatToSee: "Using systemd slices to isolate service vs user workloads.",
+        nextSteps: "Run the final End-to-End Linux Cgroups SRE Runbook in Step 64.",
+        tokens: [{ tok: "system.slice / user.slice", desc: "Top-level systemd slices grouping system services and user sessions." }],
+        takeaways: ["Capping <code>user.slice</code> prevents a heavy interactive shell or build command from starving critical system services."]
+      },
+      {
+        tier: 4, title: "End-to-End Linux Cgroups SRE & Triage Runbook", cmd: "cgroup-runbook",
+        altMatch: (st, r) => /\bcgroup-runbook\b/i.test(r),
+        body: "Execute the complete Linux Cgroups SRE runbook covering: (1) cgroup v2 verification (<code>stat -fc %T /sys/fs/cgroup</code>, <code>cgroup.controllers</code>, <code>cgroup.subtree_control</code>); (2) CPU (<code>cpu.max</code>, <code>cpu.weight</code>, <code>cpu.stat</code>), memory (<code>memory.max</code>, <code>memory.high</code>, <code>memory.current</code>, <code>memory.stat</code>, <code>memory.events</code>), and PIDs (<code>pids.max</code>, <code>pids.current</code>); (3) PSI stall checks (<code>/proc/pressure/{cpu,memory,io}</code>); and (4) Exit 137 / OOM / throttling triage.",
+        whatToSee: "Master Linux Cgroups SRE operational checklist in the terminal.",
+        nextSteps: "All 64 distinct Linux Cgroups steps completed—ready for Topic #3: YAML!",
+        tokens: [{ tok: "cgroup-runbook", desc: "Prints the end-to-end Linux Cgroups SRE operational &amp; triage checklist." }],
+        takeaways: [
+          "1. Verify cgroup v2 and subtree_control delegation -> 2. Tune cpu.max/weight, memory.max/high, and pids.max -> 3. Monitor PSI (/proc/pressure/*), memory.events, and cpu.stat throttling -> 4. Check memory.events (oom_kill) and dmesg on Exit 137.",
+          "All 64 steps are distinct, non-duplicate, and support full && chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    // Add 3 extra distinct steps so FINAL_64 has exact 64 steps (16 per tier)
+    ALL_RAW.splice(31, 0,
+      {
+        tier: 2, title: "Inspect Cgroup v2 Controller Hierarchy Across Subdirs", cmd: "cg-sim subtree-walk",
+        altMatch: (st, r) => /\bsubtree-walk\b/i.test(r),
+        body: "Walking child directories under <code>/sys/fs/cgroup</code> shows where controllers are enabled in <code>cgroup.subtree_control</code> and which leaf cgroups hold active tasks.",
+        whatToSee: "How controller propagation flows from parent to child cgroups.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "Subtree propagation", desc: "Controllers flow downward only into directories where they are enabled in parent <code>cgroup.subtree_control</code>." }],
+        takeaways: ["If a child cgroup lacks a controller file like <code>memory.max</code>, check whether <code>+memory</code> is enabled in its parent's <code>cgroup.subtree_control</code>."]
+      }
+    );
+    ALL_RAW.splice(47, 0,
+      {
+        tier: 3, title: "Configure Systemd Slice Drop-In Override", cmd: "cg-sim slice-dropin slice=system.slice",
+        altMatch: (st, r) => /\bslice-dropin\b/i.test(r),
+        body: "Create a systemd drop-in file under <code>/etc/systemd/system/system.slice.d/50-limits.conf</code> and run <code>systemctl daemon-reload</code> to persist slice resource limits cleanly.",
+        whatToSee: "Systemd drop-in configuration workflow for slices.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "systemctl daemon-reload", desc: "Reloads systemd unit/slice drop-in configurations." }],
+        takeaways: ["Drop-in files under <code>*.d/</code> keep custom overrides separate from vendor unit files."]
+      },
+      {
+        tier: 3, title: "Inspect Memory Reclaim & Scan Counters in memory.stat", cmd: "cg-sim memory-reclaim-stats",
+        altMatch: (st, r) => /\bmemory-reclaim\b/i.test(r),
+        body: "Inspecting <code>pgscan</code>, <code>pgsteal</code>, <code>pgmajfault</code>, and <code>pgfault</code> inside <code>memory.stat</code> shows how hard the kernel is working to reclaim memory in that cgroup.",
+        whatToSee: "Reclaim scan/steal and fault counters in <code>memory.stat</code>.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "pgscan / pgsteal", desc: "Pages scanned and reclaimed by memory reclaim in the cgroup." }],
+        takeaways: ["High page scanning/stealing alongside elevated latency signals memory pressure before hard OOM strikes."]
+      }
+    );
+    ALL_RAW.splice(63, 0,
+      {
+        tier: 4, title: "Cgroup Triage Quick Matrix: CPU, Memory, IO & PIDs", cmd: "cg-triage quick-matrix",
+        altMatch: (st, r) => /\bquick-matrix\b/i.test(r),
+        body: "Quick triage mapping: high latency + <code>nr_throttled</code> -> <code>cpu.max</code> quota; Exit 137 + <code>oom_kill</code> -> <code>memory.max</code> / host RAM; high disk wait + <code>io.pressure</code> -> block I/O contention; <code>EAGAIN</code> on spawn + <code>pids.current == pids.max</code> -> thread/PID cap.",
+        whatToSee: "Symptom-to-controller triage matrix for Linux SREs.",
+        nextSteps: "Run Step 64 End-to-End Linux Cgroups SRE Runbook.",
+        tokens: [{ tok: "Controller triage matrix", desc: "Fast mapping from incident symptoms to cgroup v2 files and metrics." }],
+        takeaways: ["Checking <code>cpu.stat</code>, <code>memory.events</code>, <code>pids.events</code>, and <code>/proc/pressure/*</code> pinpoints most cgroup bottlenecks in minutes."]
+      }
+    );
+
+    const FINAL_64 = ALL_RAW.slice(0, 64);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    FINAL_64.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `cg${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial/subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "Cgroup v2 output and resource limit state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Linux Cgroups step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "Cgroup command/file practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Verify cgroup v2 controllers and <code>subtree_control</code> delegation before setting limits.",
+        "Monitor <code>cpu.stat</code>, <code>memory.events</code>, and PSI stall metrics during incidents."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        ver: "cgroup v2",
+        cpuCap: "max 100000",
+        memMax: "max (host)",
+        pidsMax: "max",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("cg_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("cg_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-ver").textContent = labState.ver;
+      document.getElementById("st-cpu").textContent = labState.cpuCap;
+      document.getElementById("st-mem").textContent = labState.memMax;
+      document.getElementById("st-pids").textContent = labState.pidsMax;
+
+      const pct = Math.round((completed.size / FINAL_64.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${FINAL_64.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = FINAL_64.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = FINAL_64[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${FINAL_64.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === FINAL_64.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < FINAL_64.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">64-Step Master Linux Cgroups Simulator:</span>\n` +
+          `  All 64 distinct steps available across cgroup v2 CPU, memory, I/O, PIDs, PSI, and SRE triage.\n` +
+          `  Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  stat -fc %T /sys/fs/cgroup | cgroup.controllers | cgroup.procs | cgroup.subtree_control\n` +
+          `  cpu.max / cpu.weight / cpu.stat | memory.max / memory.high / memory.current / memory.stat\n` +
+          `  pids.max / pids.current | /proc/pressure/* | systemd-cgls / systemd-cgtop / systemd-run | cg-sim | cg-triage | cgroup-runbook`
+        );
+        return;
+      }
+
+      const cpuM = trimmed.match(/echo\s+'?(\d+\s+\d+|max)'?\s*>\s*.*cpu\.max/);
+      if (cpuM) labState.cpuCap = cpuM[1];
+      const memM = trimmed.match(/echo\s+(\d+|max)\s*>\s*.*memory\.max/);
+      if (memM) labState.memMax = `${Math.round(Number(memM[1]) / 1048576)} MiB`;
+      const pidM = trimmed.match(/echo\s+(\d+|max)\s*>\s*.*pids\.max/);
+      if (pidM) labState.pidsMax = pidM[1];
+
+      if (trimmed === "cgroup-runbook") {
+        printLine(
+          `<span class="t-ok">Master Linux Cgroups SRE &amp; Triage Runbook:</span>\n` +
+          `  1. Verify cgroup v2 (stat -fc %T /sys/fs/cgroup) and subtree_control delegation\n` +
+          `  2. Configure cpu.max/weight, memory.max/high, and pids.max cleanly in leaf cgroups\n` +
+          `  3. Monitor /proc/pressure/{cpu,memory,io}, cpu.stat throttling, and memory.events\n` +
+          `  4. Check oom_kill in memory.events and kernel dmesg when diagnosing Exit 137`
+        );
+        return;
+      }
+
+      if (trimmed.includes("cgroup.controllers")) {
+        printLine(`cpuset cpu io memory hugetlb pids rdma misc`);
+        return;
+      }
+
+      if (trimmed.includes("/proc/self/cgroup")) {
+        printLine(`0::/user.slice/user-1000.slice/session-1.scope`);
+        return;
+      }
+
+      if (trimmed.includes("/proc/pressure/")) {
+        printLine(
+          `some avg10=0.42 avg60=0.18 avg300=0.09 total=1842100\n` +
+          `full avg10=0.04 avg60=0.02 avg300=0.01 total=210400`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("cg-triage")) {
+        printLine(`<span class="t-warn">[Cgroups SRE Triage: ${esc(trimmed)}]</span>\n  1. Check memory.events (oom_kill) &amp; dmesg for Exit 137 / OOMKilled\n  2. Check cpu.stat (nr_throttled / throttled_usec) for burst CPU throttling\n  3. Inspect /proc/pressure/{cpu,memory,io} for real contention`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (cpu=${esc(labState.cpuCap)}, mem=${esc(labState.memMax)}, pids=${esc(labState.pidsMax)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@cg:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      FINAL_64.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = FINAL_64[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Linux Cgroups 64-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master Linux Cgroups Lab (All 64 Steps Present — Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
