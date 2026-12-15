@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Interactive Linux System Calls Lab — 64 Distinct Steps (Beginner to GOD Level)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--term:#070d19;--termt:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--danger:#b91c1c;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--term:#050914;--termt:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--danger:#f87171;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:285px minmax(360px, 495px) 1fr;
+  min-height:calc(100vh - 46px);
+}
+.app > nav{
+  border-right:1px solid var(--line);
+  padding:12px 10px 28px;
+  background:var(--pan);
+  overflow:auto;
+  max-height:calc(100vh - 46px);
+  position:sticky;
+  top:46px;
+}
+.hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+h1{font:700 15px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0;letter-spacing:-.02em}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg);flex-shrink:0}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-wrap{padding:6px 6px 10px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.prog-top{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-bar{height:6px;background:var(--bg);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .25s ease}
+
+.filter-controls{padding:0 4px 8px;display:flex;flex-direction:column;gap:6px}
+.step-search{
+  width:100%;padding:6px 9px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.step-search:focus{border-color:var(--acc)}
+.tier-pills{display:flex;gap:4px;flex-wrap:wrap}
+.tier-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.tier-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.app > nav h2{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:12px 8px 5px}
+.app > nav .l{display:flex;flex-direction:column;gap:2px}
+.app > nav button.cmd-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:5px 8px;cursor:pointer;color:var(--ink);font:500 12px/1.28 system-ui;
+}
+.app > nav button.cmd-btn:hover{background:var(--bg)}
+.app > nav button.cmd-btn.on{background:var(--accs);color:var(--acc);font-weight:700}
+.cnt{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+.app > nav button.cmd-btn.done .cnt{background:var(--oks);color:var(--ok)}
+
+.lesson-pane{
+  border-right:1px solid var(--line);
+  padding:18px 20px 40px;
+  background:var(--pan);
+  overflow-y:auto;
+  max-height:calc(100vh - 46px);
+}
+.step-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:8px;
+}
+.lesson-pane h2{margin:0 0 8px;font:700 19px/1.25 system-ui}
+.lesson-pane p{margin:0 0 11px;font-size:14px;color:var(--ink)}
+.lesson-pane code{font:12.5px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.path-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:10px 12px;margin:10px 0;font-size:13px;
+}
+.path-row{margin:5px 0}
+.path-row strong{color:var(--acc);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+.task-box{
+  background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:8px;padding:12px 14px;margin:12px 0;
+}
+.task-box.completed{border-left-color:var(--ok);background:rgba(15,118,110,.07)}
+.task-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.task-hdr strong{font:700 12.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--acc)}
+.task-box.completed .task-hdr strong{color:var(--ok)}
+.task-cmd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--term);color:#93c5fd;padding:8px 10px;border-radius:6px;
+  font:12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;
+  word-break:break-all;
+}
+.run-snippet-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:5px;
+  padding:4px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.run-snippet-btn:hover{filter:brightness(1.1)}
+
+.concept-card{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 13px;margin:12px 0;font-size:13.5px;
+}
+.concept-card h4{margin:0 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.concept-card ul{margin:4px 0 0;padding-left:18px}
+.concept-card li{margin:4px 0}
+
+.tok-grid{display:grid;grid-template-columns:1fr;gap:6px;margin-top:6px}
+.tok-item{
+  background:var(--pan);border:1px solid var(--line);border-radius:6px;
+  padding:6px 9px;font-size:12.5px;line-height:1.4;
+}
+.tok-item code{color:var(--acc);font-weight:700}
+
+.nav-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+}
+.nav-footer button{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:7px;padding:7px 13px;font:600 13px system-ui;cursor:pointer;
+}
+.nav-footer button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.nav-footer button:disabled{opacity:.45;cursor:not-allowed}
+
+.work-pane{
+  display:flex;flex-direction:column;
+  background:var(--bg);
+  min-width:0;
+  max-height:calc(100vh - 46px);
+}
+.state-strip{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  padding:10px 14px;background:var(--pan);border-bottom:1px solid var(--line);
+}
+.stat-pill{
+  background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 10px;
+}
+.stat-pill span{display:block;font:700 10px system-ui;text-transform:uppercase;color:var(--mut)}
+.stat-pill strong{font:700 13px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.term-wrap{
+  flex:1;display:flex;flex-direction:column;margin:12px;
+  background:var(--term);border:1px solid #24324d;border-radius:10px;
+  overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,.22);min-height:360px;
+}
+.term-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 12px;background:#0f172a;border-bottom:1px solid #1e293b;
+  font:600 12px ui-monospace,Menlo,Consolas,monospace;color:#94a3b8;
+}
+.dots{display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+.dot.r{background:#ef4444}.dot.y{background:#f59e0b}.dot.g{background:#10b981}
+.term-actions{display:flex;gap:6px}
+.term-actions button{
+  border:1px solid #334155;background:#1e293b;color:#cbd5e1;
+  border-radius:5px;padding:3px 8px;font:600 11px system-ui;cursor:pointer;
+}
+.term-actions button:hover{border-color:#60a5fa;color:#fff}
+
+.term-out{
+  flex:1;padding:12px 14px;overflow-y:auto;
+  font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--termt);white-space:pre-wrap;word-break:break-word;
+}
+.t-prompt{color:#34d399;font-weight:700}
+.t-cmd{color:#f8fafc}
+.t-info{color:#93c5fd}
+.t-ok{color:#2dd4bf}
+.t-warn{color:#fbbf24}
+.t-err{color:#f87171}
+.t-dim{color:#64748b}
+
+.term-in-row{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 12px;background:#0b1324;border-top:1px solid #1e293b;
+}
+.term-in-row label{
+  color:#34d399;font:700 13px ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;
+}
+.term-in-row input{
+  flex:1;background:transparent;border:0;outline:none;color:#f8fafc;
+  font:13.5px ui-monospace,Menlo,Consolas,monospace;min-width:0;
+}
+#term-submit-btn{
+  border:0;background:var(--acc);color:#fff;border-radius:6px;
+  padding:6px 12px;font:600 12.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+#term-submit-btn:hover{filter:brightness(1.1)}
+
+@media (max-width:1060px){
+  .app{grid-template-columns:235px 1fr}
+  .lesson-pane,.work-pane{max-height:none}
+  .work-pane{grid-column:2}
+}
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  .work-pane{grid-column:1}
+  .state-strip{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <nav id="nav" aria-label="Linux System Calls 64-step master lab">
+    <div class="hdr">
+      <h1>syscalls lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-top">
+        <span>Lab Progress</span>
+        <span id="prog-text">0 / 64</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="prog-fill"></div></div>
+    </div>
+    <div class="filter-controls">
+      <input type="search" id="step-search" class="step-search" placeholder="Filter all 64 steps (e.g. strace, openat, mmap, epoll, clone3, io_uring, seccomp)..." aria-label="Filter steps">
+      <div class="tier-pills" role="group" aria-label="Filter by tier">
+        <button type="button" class="tier-btn active" data-tier="ALL">All (64)</button>
+        <button type="button" class="tier-btn" data-tier="1">1. Beg (16)</button>
+        <button type="button" class="tier-btn" data-tier="2">2. Int (16)</button>
+        <button type="button" class="tier-btn" data-tier="3">3. Adv (16)</button>
+        <button type="button" class="tier-btn" data-tier="4">4. GOD (16)</button>
+      </div>
+    </div>
+    <div id="nav-groups"></div>
+  </nav>
+
+  <section class="lesson-pane" id="lesson-pane" aria-label="Lesson instructions"></section>
+
+  <main class="work-pane" id="main">
+    <div class="state-strip" aria-label="Simulated Linux System Call state">
+      <div class="stat-pill"><span>ABI / Mode</span><strong id="st-abi">x86_64 ring-3</strong></div>
+      <div class="stat-pill"><span>Tracer</span><strong id="st-trc">strace / perf</strong></div>
+      <div class="stat-pill"><span>I/O Mux</span><strong id="st-io">epoll</strong></div>
+      <div class="stat-pill"><span>Seccomp</span><strong id="st-sec">unfiltered</strong></div>
+    </div>
+
+    <div class="term-wrap" id="term-wrap">
+      <div class="term-bar">
+        <div class="dots">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span style="margin-left:6px">root@ubuntu-lab:~ (64 distinct master Linux System Calls steps)</span>
+        </div>
+        <div class="term-actions">
+          <button type="button" id="btn-help">help</button>
+          <button type="button" id="btn-clear">clear</button>
+          <button type="button" id="btn-reset-lab">reset lab</button>
+        </div>
+      </div>
+      <div class="term-out" id="term-out"></div>
+      <div class="term-in-row">
+        <label for="term-input">root@sys:~#</label>
+        <input type="text" id="term-input" autocomplete="off" spellcheck="false" placeholder="Type strace, ausyscall, ltrace, perf trace, or sys-sim / sys-triage command...">
+        <button type="button" id="term-submit-btn">Submit</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+window.REF_DOCS = window.REF_DOCS || [];
+</script>
+<script src="md-docs.js" onerror="void(0)"></script>
+
+<script>
+(function () {
+  function initLab() {
+    const TIER_META = {
+      1: { group: "1. Beginner: ABI, strace Basics, File & Process Syscalls (1–16)", name: "Beginner" },
+      2: { group: "2. Intermediate: Memory, Sockets, epoll, Signals & IPC (17–32)", name: "Intermediate" },
+      3: { group: "3. Advanced: io_uring, clone3, pidfd, eBPF & Seccomp (33–48)", name: "Advanced" },
+      4: { group: "4. GOD / SRE: Errnos, Production Tracing & Overhead Triage (49–64)", name: "GOD / SRE" }
+    };
+
+    const ALL_RAW = [
+      // ==================== TIER 1: BEGINNER (1–16) ====================
+      {
+        tier: 1, title: "User Space (Ring 3) to Kernel (Ring 0) Syscall Boundary & vDSO", cmd: "sys-sim ring-transition",
+        altMatch: (st, r) => /\bring-transition\b|vdso/i.test(r),
+        body: "Applications run in unprivileged user mode (ring 3) and invoke kernel services via architecture-specific syscall instructions (<code>syscall</code> on x86_64, <code>svc #0</code> on ARM64) passing the syscall number in a register (<code>rax</code> on x86_64, <code>x8</code> on ARM64) and returning negative <code>-errno</code> on error. Read-only queries like <code>clock_gettime()</code> and <code>gettimeofday()</code> avoid ring transitions altogether via the kernel-mapped <strong>vDSO</strong> page.",
+        whatToSee: "Register calling convention and vDSO fast-path explanation.",
+        nextSteps: "Look up syscall numbers and names with <code>ausyscall</code> or kernel headers.",
+        tokens: [
+          { tok: "syscall / svc #0", desc: "CPU instructions transitioning execution from user mode into the kernel syscall dispatcher." },
+          { tok: "vDSO", desc: "Virtual Dynamic Shared Object mapped into user space for zero-syscall time reads." }
+        ],
+        takeaways: ["Because vDSO calls stay in user space, <code>strace</code> does not see <code>clock_gettime()</code> calls served via vDSO."]
+      },
+      {
+        tier: 1, title: "Map Syscall Names & Numbers (ausyscall --dump)", cmd: "ausyscall --dump 2>/dev/null | head -n 15 || grep -E '^#define __NR_' /usr/include/asm/unistd_64.h 2>/dev/null | head -n 15",
+        subkeys: ["ausyscall", "__NR_"],
+        body: "Every Linux syscall has a numeric ID (<code>__NR_read = 0</code>, <code>__NR_write = 1</code>, <code>__NR_openat = 257</code> on x86_64). Note that syscall numbers differ across architectures (x86_64 vs ARM64).",
+        whatToSee: "Syscall numbers paired with canonical kernel syscall names.",
+        nextSteps: "Trace a command's system calls with <code>strace</code>.",
+        tokens: [{ tok: "ausyscall --dump", desc: "Prints the architecture's syscall number-to-name table." }],
+        takeaways: ["Never hardcode raw syscall numbers in seccomp policies across architectures—always check the target CPU architecture."]
+      },
+      {
+        tier: 1, title: "Trace Command Syscalls With strace (strace ls /)", cmd: "strace -e trace=openat,read,write,close ls / >/dev/null",
+        subkeys: ["strace -e", "openat,read,write"],
+        body: "<code>strace</code> attaches via <code>ptrace(2)</code> and prints each syscall name, decoded arguments, and return value (or <code>-1 ERRNO</code>). Filtering with <code>-e trace=...</code> keeps output focused.",
+        whatToSee: "<code>openat(...) = 3</code>, <code>read(3, ...)</code>, and <code>close(3) = 0</code> calls.",
+        nextSteps: "Summarize syscall counts and time spent with <code>strace -c</code>.",
+        tokens: [{ tok: "strace -e trace=...", desc: "Filters traced syscalls to specific names or groups (<code>file</code>, <code>network</code>, <code>process</code>, <code>memory</code>)." }],
+        takeaways: ["C libraries wrap syscalls: <code>fopen()</code> in C calls <code>openat(2)</code> under the hood on modern glibc."]
+      },
+      {
+        tier: 1, title: "Summarize Syscall Counts & Time (strace -c)", cmd: "strace -c ls -la /usr/bin >/dev/null",
+        subkeys: ["strace -c"],
+        body: "<code>strace -c</code> aggregates call counts, total time, microseconds per call, and error counts per syscall—quickly revealing where a command spends kernel time.",
+        whatToSee: "Summary table sorted by % time with <code>calls</code>, <code>errors</code>, and <code>syscall</code> columns.",
+        nextSteps: "Follow child processes across <code>fork</code>/<code>clone</code>/<code>execve</code> with <code>strace -f</code>.",
+        tokens: [{ tok: "strace -c", desc: "Counts time, calls, and errors for each system call." }],
+        takeaways: ["High <code>errors</code> on <code>openat</code> or <code>access</code> during startup usually reflects library/config search path probing."]
+      },
+      {
+        tier: 1, title: "Trace Child Processes & Threads (strace -f -ff)", cmd: "strace -f -e trace=process /bin/sh -c 'true'",
+        subkeys: ["strace -f", "trace=process"],
+        body: "Without <code>-f</code>, <code>strace</code> traces only the parent process. Passing <code>-f</code> follows all child processes/threads created via <code>fork</code>, <code>vfork</code>, and <code>clone</code>; <code>-ff -o trace.out</code> writes a separate log file per PID.",
+        whatToSee: "<code>clone(...)</code>, <code>execve(\"/bin/true\", ...)</code>, and <code>wait4(...)</code> across parent and child PIDs.",
+        nextSteps: "Measure per-syscall execution duration with <code>strace -T</code> and timestamps with <code>-tt</code>.",
+        tokens: [
+          { tok: "-f", desc: "Follows child processes and threads created by traced tasks." },
+          { tok: "trace=process", desc: "Filters to process lifecycle syscalls (<code>fork</code>, <code>clone</code>, <code>execve</code>, <code>exit_group</code>, <code>wait4</code>)." }
+        ],
+        takeaways: ["Always pass <code>-f</code> when tracing multi-threaded Go/Java/Python apps or wrapper shell scripts."]
+      },
+      {
+        tier: 1, title: "Measure Syscall Duration (-T) & Microsecond Timestamps (-tt)", cmd: "strace -tt -T -e trace=nanosleep,clock_nanosleep sleep 0.1",
+        subkeys: ["-tt -T", "clock_nanosleep"],
+        body: "<code>-tt</code> prefixes every syscall line with microsecond wall-clock timestamps, and <code>-T</code> appends <code>&lt;0.100xxx&gt;</code> showing exact time spent inside the kernel for that syscall.",
+        whatToSee: "Timestamped <code>clock_nanosleep</code> showing ~<code>&lt;0.100...&gt;</code> seconds duration.",
+        nextSteps: "Inspect file descriptor syscalls: <code>openat</code>, <code>read</code>, <code>write</code>, <code>lseek</code>, <code>close</code>.",
+        tokens: [
+          { tok: "-tt", desc: "Prints microsecond-resolution timestamps on each line." },
+          { tok: "-T", desc: "Prints time spent inside each syscall in seconds." }
+        ],
+        takeaways: ["<code>-T</code> pinpoints slow blocking syscalls (such as <code>fsync</code>, <code>connect</code>, <code>futex</code>, or <code>read</code>)."]
+      },
+      {
+        tier: 1, title: "File Descriptor Lifecycle: openat, read, write, lseek, close", cmd: "sys-sim fd-lifecycle",
+        altMatch: (st, r) => /\bfd-lifecycle\b|openat/i.test(r),
+        body: "Linux kernels allocate the lowest available non-negative integer file descriptor (<code>0</code>=stdin, <code>1</code>=stdout, <code>2</code>=stderr, <code>3+</code>=opened files/sockets). Modern libc uses <code>openat(AT_FDCWD, path, flags, mode)</code> instead of legacy <code>open()</code> to support directory-relative race-free lookups.",
+        whatToSee: "File descriptor allocation and <code>openat</code> flags (<code>O_RDONLY</code>, <code>O_CREAT</code>, <code>O_CLOEXEC</code>).",
+        nextSteps: "Inspect file metadata syscalls (<code>statx</code> / <code>newfstatat</code>).",
+        tokens: [
+          { tok: "openat(dirfd, path, flags, mode)", desc: "Opens a file relative to <code>dirfd</code> (or current working directory via <code>AT_FDCWD</code>)." },
+          { tok: "O_CLOEXEC", desc: "Automatically closes the FD on <code>execve()</code> to prevent descriptor leaks." }
+        ],
+        takeaways: ["Always open descriptors with <code>O_CLOEXEC</code> in multi-threaded programs so spawned child processes do not inherit stray FDs."]
+      },
+      {
+        tier: 1, title: "File Metadata & Directory Listing (statx, newfstatat, getdents64)", cmd: "strace -e trace=statx,newfstatat,getdents64 ls /tmp >/dev/null",
+        subkeys: ["getdents64", "statx"],
+        body: "<code>ls</code> reads directory entries via <code>getdents64(2)</code> and queries inode metadata (size, mode, UID/GID, mtime) via <code>statx(2)</code> or <code>newfstatat(2)</code>.",
+        whatToSee: "<code>getdents64</code> reading directory entries and <code>statx</code>/<code>newfstatat</code> metadata calls.",
+        nextSteps: "Inspect file descriptor duplication (<code>dup2</code> / <code>dup3</code>) used in shell pipelines.",
+        tokens: [{ tok: "getdents64(fd, dirp, count)", desc: "Reads raw directory entries from an open directory file descriptor." }],
+        takeaways: ["Slow <code>ls</code> on directories with millions of files is usually caused by repeated <code>statx</code> calls per entry (<code>ls -U</code> skips sorting/stat)."]
+      },
+      {
+        tier: 1, title: "Shell Redirection & Pipelines: pipe2 & dup3", cmd: "strace -f -e trace=pipe2,dup2,dup3 /bin/sh -c 'echo hi | cat' >/dev/null",
+        subkeys: ["pipe2", "dup3"],
+        body: "Shell pipelines (<code>cmd1 | cmd2</code>) call <code>pipe2(fds, O_CLOEXEC)</code> to create a unidirectional kernel ring buffer pair, fork two children, and use <code>dup2</code>/<code>dup3</code> to wire <code>fds[1]</code> onto stdout (FD 1) of <code>cmd1</code> and <code>fds[0]</code> onto stdin (FD 0) of <code>cmd2</code>.",
+        whatToSee: "<code>pipe2([3, 4], ...)</code> followed by <code>dup2</code>/<code>dup3</code> onto FDs 0 and 1.",
+        nextSteps: "Inspect process creation and execution: <code>clone</code>, <code>execve</code>, and <code>wait4</code>.",
+        tokens: [
+          { tok: "pipe2(pipefd, flags)", desc: "Creates a read/write file descriptor pair backed by a kernel pipe buffer." },
+          { tok: "dup3(oldfd, newfd, flags)", desc: "Duplicates <code>oldfd</code> onto <code>newfd</code> atomically with <code>O_CLOEXEC</code> support." }
+        ],
+        takeaways: ["Pipes have a default kernel buffer capacity (typically 64 KiB on Linux); writes block once the buffer fills until the reader drains it."]
+      },
+      {
+        tier: 1, title: "Process Execution & Reaping: clone, execve, wait4, exit_group", cmd: "sys-sim process-syscalls",
+        altMatch: (st, r) => /\bprocess-syscalls\b|execve/i.test(r),
+        body: "On Linux, <code>fork()</code> and <code>pthread_create()</code> are both implemented via <code>clone(2)</code>/<code>clone3(2)</code> with different sharing flags (<code>CLONE_VM</code>, <code>CLONE_FILES</code>, <code>CLONE_THREAD</code>). <code>execve()</code> replaces the process's address space with a new binary while keeping its PID and non-<code>O_CLOEXEC</code> FDs; <code>wait4()</code> reaps exited children and prevents zombies.",
+        whatToSee: "How <code>clone</code>, <code>execve</code>, <code>wait4</code>, and <code>exit_group</code> work together.",
+        nextSteps: "Inspect file sync syscalls (<code>fsync</code> vs <code>fdatasync</code>).",
+        tokens: [
+          { tok: "execve(pathname, argv, envp)", desc: "Replaces current process image with a new executable." },
+          { tok: "exit_group(status)", desc: "Terminates all threads in a process group cleanly." }
+        ],
+        takeaways: ["Threads in Linux are simply tasks created with <code>clone()</code> sharing address space (<code>CLONE_VM</code>) and file descriptor table (<code>CLONE_FILES</code>)."]
+      },
+      {
+        tier: 1, title: "Durability Syscalls: fsync vs fdatasync vs sync_file_range", cmd: "sys-sim fsync-durability",
+        altMatch: (st, r) => /\bfsync\b|fdatasync/i.test(r),
+        body: "<code>write(2)</code> copies data into the kernel page cache and returns immediately before disk persistence. <code>fsync(fd)</code> flushes both dirty file pages and inode metadata to storage; <code>fdatasync(fd)</code> flushes dirty data pages plus only metadata needed for retrieval (like file size), avoiding extra metadata writes on overwrite workloads (used by databases and WAL logs).",
+        whatToSee: "Comparison of buffered <code>write</code>, <code>fdatasync</code>, and <code>fsync</code>.",
+        nextSteps: "Compare library call tracing (<code>ltrace</code>) vs syscall tracing (<code>strace</code>).",
+        tokens: [
+          { tok: "fsync(fd)", desc: "Flushes modified file data and all inode metadata to disk." },
+          { tok: "fdatasync(fd)", desc: "Flushes file data and essential size metadata (faster for preallocated WAL files)." }
+        ],
+        takeaways: ["Even after <code>fsync()</code>, directory entry creation (such as a newly created file or rename) requires <code>fsync()</code> on the parent directory FD for full crash durability."]
+      },
+      {
+        tier: 1, title: "Compare Library Calls (ltrace) vs System Calls (strace)", cmd: "sys-sim ltrace-vs-strace",
+        altMatch: (st, r) => /\bltrace\b/i.test(r),
+        body: "<code>ltrace</code> intercepts dynamic userspace library calls (such as <code>malloc</code>, <code>strlen</code>, <code>SSL_write</code>, <code>printf</code>), whereas <code>strace</code> intercepts user-to-kernel system calls (<code>brk</code>, <code>mmap</code>, <code>write</code>).",
+        whatToSee: "Difference between userspace libc/OpenSSL calls and kernel syscalls.",
+        nextSteps: "Inspect <code>fcntl(2)</code> descriptor control operations.",
+        tokens: [{ tok: "ltrace vs strace", desc: "Userspace shared-library call tracer vs kernel syscall boundary tracer." }],
+        takeaways: ["One <code>printf()</code> loop in userspace often buffers in stdio and triggers a single <code>write(2)</code> syscall."]
+      },
+      {
+        tier: 1, title: "File Descriptor Flags & Locks: fcntl & flock", cmd: "sys-sim fcntl-flock",
+        altMatch: (st, r) => /\b(fcntl|flock)\b/i.test(r),
+        body: "<code>fcntl(2)</code> manipulates open file descriptors—setting <code>O_NONBLOCK</code> (<code>F_SETFL</code>), <code>FD_CLOEXEC</code> (<code>F_SETFD</code>), or advisory byte-range locks (<code>F_SETLK</code>)—while <code>flock(2)</code> applies whole-file advisory locks.",
+        whatToSee: "<code>F_SETFL</code> (<code>O_NONBLOCK</code>) and <code>F_SETFD</code> (<code>FD_CLOEXEC</code>) operations.",
+        nextSteps: "Inspect filesystem links and atomic rename (<code>renameat2</code>).",
+        tokens: [{ tok: "fcntl(fd, F_SETFL, O_NONBLOCK)", desc: "Switches a socket or pipe file descriptor into non-blocking I/O mode." }],
+        takeaways: ["<code>FD_CLOEXEC</code> is a per-descriptor flag, whereas <code>O_NONBLOCK</code> is a file-description flag shared across <code>dup()</code>ed descriptors."]
+      },
+      {
+        tier: 1, title: "Atomic File Replacement With renameat2(2)", cmd: "sys-sim renameat2",
+        altMatch: (st, r) => /\brenameat2?\b/i.test(r),
+        body: "Writing to a temporary file on the same filesystem, calling <code>fsync()</code>, and calling <code>renameat2(AT_FDCWD, tmp, AT_FDCWD, target, 0)</code> atomically replaces <code>target</code> without readers ever seeing a half-written file (<code>RENAME_NOREPLACE</code> fails safely if destination exists).",
+        whatToSee: "Atomic write-temp -> fsync -> rename pattern.",
+        nextSteps: "Inspect open file descriptors of any process via <code>/proc/&lt;pid&gt;/fd</code> and <code>fdinfo</code>.",
+        tokens: [{ tok: "RENAME_NOREPLACE", desc: "Flag to <code>renameat2</code> preventing accidental overwrite of an existing target file." }],
+        takeaways: ["<code>renameat2</code> is atomic only within the same filesystem mount; across filesystems it returns <code>EXDEV</code>."]
+      },
+      {
+        tier: 1, title: "Inspect Live Process File Descriptors (/proc/self/fd & fdinfo)", cmd: "ls -la /proc/self/fd && cat /proc/self/fdinfo/0",
+        subkeys: ["/proc/self/fd", "fdinfo"],
+        body: "<code>/proc/&lt;pid&gt;/fd</code> lists every open file descriptor symlinked to its target file/socket/pipe, and <code>/proc/&lt;pid&gt;/fdinfo/&lt;fd&gt;</code> reveals current file offset (<code>pos</code>), open flags (<code>flags</code>), and mount ID (<code>mnt_id</code>).",
+        whatToSee: "Open FD symlinks and <code>pos</code> / <code>flags</code> / <code>mnt_id</code> metadata.",
+        nextSteps: "Move to Tier 2 Intermediate: memory mapping (<code>mmap</code>), sockets, <code>epoll</code>, signals, and IPC syscalls.",
+        tokens: [{ tok: "/proc/<pid>/fdinfo/<fd>", desc: "Exposes file offset, open flags, and inotify/epoll watch details." }],
+        takeaways: ["Checking <code>/proc/&lt;pid&gt;/fdinfo/&lt;fd&gt;</code> lets you see if a slow log parser or backup process is advancing its read offset."]
+      },
+      {
+        tier: 1, title: "Check Per-Process Open FD Limits (getrlimit / prlimit)", cmd: "prlimit --nofile --pid=$$",
+        subkeys: ["prlimit", "--nofile"],
+        body: "<code>prlimit(2)</code> queries or updates soft and hard resource limits (such as <code>RLIMIT_NOFILE</code> max open file descriptors); exceeding <code>RLIMIT_NOFILE</code> causes <code>openat</code>/<code>accept4</code>/<code>socket</code> to fail with <code>EMFILE</code>.",
+        whatToSee: "Soft and hard <code>NOFILE</code> limits for the current shell.",
+        nextSteps: "Move to Tier 2 Intermediate.",
+        tokens: [{ tok: "RLIMIT_NOFILE / EMFILE", desc: "Per-process open FD limit; exceeding it triggers <code>EMFILE</code> (Too many open files)." }],
+        takeaways: ["<code>EMFILE</code> means per-process <code>RLIMIT_NOFILE</code> was hit; <code>ENFILE</code> means the host-wide kernel file table limit was hit."]
+      },
+
+      // ==================== TIER 2: INTERMEDIATE (17–32) ====================
+      {
+        tier: 2, title: "Virtual Memory Allocation: mmap, munmap, mprotect & brk", cmd: "strace -e trace=mmap,mprotect,munmap,brk /bin/true",
+        subkeys: ["trace=mmap", "mprotect", "brk"],
+        body: "Process memory allocators request pages from the kernel via <code>brk(2)</code> (heap expansion) and <code>mmap(2)</code> (anonymous pages or file-backed mappings), change page permissions (<code>PROT_READ</code>, <code>PROT_WRITE</code>, <code>PROT_EXEC</code>) via <code>mprotect(2)</code>, and release pages via <code>munmap(2)</code>.",
+        whatToSee: "Dynamic linker mapping shared libraries with <code>mmap</code> and <code>mprotect</code>.",
+        nextSteps: "Inspect memory advisory hints with <code>madvise(2)</code>.",
+        tokens: [
+          { tok: "mmap(addr, len, prot, flags, fd, offset)", desc: "Maps files or anonymous memory pages into virtual address space." },
+          { tok: "mprotect(addr, len, prot)", desc: "Changes read/write/execute permissions on memory pages (e.g., W^X enforcement)." }
+        ],
+        takeaways: ["<code>mmap()</code> reserves virtual address space lazily—physical RAM frames are faulted in only when pages are touched."]
+      },
+      {
+        tier: 2, title: "Memory Reclaim & Hugepage Hints: madvise(2)", cmd: "sys-sim madvise",
+        altMatch: (st, r) => /\bmadvise\b/i.test(r),
+        body: "Modern allocators (jemalloc, tcmalloc, glibc malloc, Go runtime) call <code>madvise(addr, len, advice)</code> with <code>MADV_DONTNEED</code> or <code>MADV_FREE</code> to return unused physical RAM pages back to the kernel without unmapping virtual address ranges, or <code>MADV_HUGEPAGE</code> to opt into Transparent Huge Pages.",
+        whatToSee: "<code>MADV_DONTNEED</code> vs <code>MADV_FREE</code> behavior.",
+        nextSteps: "Inspect zero-copy file/socket transfers (<code>sendfile</code> and <code>splice</code>).",
+        tokens: [{ tok: "MADV_DONTNEED", desc: "Immediately frees physical pages backing an anonymous mapping while keeping virtual address space mapped." }],
+        takeaways: ["Under memory pressure, kernel reclaims <code>MADV_FREE</code> pages lazily, whereas <code>MADV_DONTNEED</code> drops RSS immediately."]
+      },
+      {
+        tier: 2, title: "Zero-Copy Data Transfer: sendfile(2) & splice(2)", cmd: "sys-sim zero-copy",
+        altMatch: (st, r) => /\b(sendfile|splice|zero-copy)\b/i.test(r),
+        body: "Instead of copying data from kernel page cache -> user buffer -> kernel socket buffer (<code>read</code> + <code>write</code>), <code>sendfile(out_fd, in_fd, offset, count)</code> copies directly from page cache to socket inside kernel space, and <code>splice(2)</code> moves data between two file descriptors via a kernel pipe without user-space copies.",
+        whatToSee: "How <code>sendfile</code> and <code>splice</code> eliminate user-space memory copies.",
+        nextSteps: "Trace TCP/UDP socket lifecycle syscalls.",
+        tokens: [
+          { tok: "sendfile(out_fd, in_fd, ...)", desc: "Transfers file data directly to a socket in kernel space." },
+          { tok: "splice(fd_in, ..., fd_out, ...)", desc: "Moves data between an FD and a pipe without copying to user space." }
+        ],
+        takeaways: ["Nginx, Caddy, and Kafka use <code>sendfile</code> heavily for high-throughput static file and log serving."]
+      },
+      {
+        tier: 2, title: "Network Socket Lifecycle: socket, bind, listen, accept4, connect", cmd: "sys-sim socket-lifecycle",
+        altMatch: (st, r) => /\bsocket-lifecycle\b|accept4/i.test(r),
+        body: "Server sockets call <code>socket(AF_INET6, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0)</code> -> <code>setsockopt(SO_REUSEADDR)</code> -> <code>bind()</code> -> <code>listen(fd, backlog)</code> -> <code>accept4(..., SOCK_NONBLOCK | SOCK_CLOEXEC)</code>; clients call <code>socket()</code> -> <code>connect()</code>.",
+        whatToSee: "Complete server and client socket syscall sequence.",
+        nextSteps: "Understand <code>SO_REUSEADDR</code> vs <code>SO_REUSEPORT</code> socket options.",
+        tokens: [
+          { tok: "accept4(fd, addr, len, flags)", desc: "Accepts connection and sets <code>SOCK_NONBLOCK | SOCK_CLOEXEC</code> atomically." },
+          { tok: "listen(fd, backlog)", desc: "Marks socket passive and sets max pending accept queue length." }
+        ],
+        takeaways: ["Using <code>accept4()</code> saves two extra <code>fcntl()</code> syscalls per accepted connection."]
+      },
+      {
+        tier: 2, title: "Socket Options: SO_REUSEADDR vs SO_REUSEPORT", cmd: "sys-sim setsockopt-reuse",
+        altMatch: (st, r) => /\b(SO_REUSEADDR|SO_REUSEPORT|setsockopt)\b/i.test(r),
+        body: "<code>SO_REUSEADDR</code> allows a restarting server to re-bind a port whose previous sockets are still in <code>TIME_WAIT</code>; <code>SO_REUSEPORT</code> allows multiple worker processes/threads (same UID) to bind separate listening sockets on the exact same IP:port with kernel-level hash load-balancing across accept queues.",
+        whatToSee: "Comparison of <code>SO_REUSEADDR</code> and <code>SO_REUSEPORT</code>.",
+        nextSteps: "Compare I/O multiplexing: <code>select</code> vs <code>poll</code> vs <code>epoll</code>.",
+        tokens: [
+          { tok: "SO_REUSEADDR", desc: "Permits binding over lingering <code>TIME_WAIT</code> connections." },
+          { tok: "SO_REUSEPORT", desc: "Enables multiple sockets on the same IP:port with per-socket accept queues." }
+        ],
+        takeaways: ["Nginx and Envoy use <code>SO_REUSEPORT</code> to eliminate single-accept-queue lock contention across worker processes."]
+      },
+      {
+        tier: 2, title: "Scalable Event Multiplexing: epoll_create1, epoll_ctl, epoll_wait", cmd: "sys-sim epoll-internals",
+        altMatch: (st, r) => /\bepoll\b/i.test(r),
+        body: "Unlike <code>select(2)</code> (limited to 1024 FDs and $O(N)$ bitmap scans) and <code>poll(2)</code> ($O(N)$ array copy on every call), <code>epoll</code> maintains an in-kernel red-black tree of monitored FDs (<code>epoll_ctl</code>) and a ready list returned in $O(\text{ready})$ time by <code>epoll_wait(2)</code>.",
+        whatToSee: "Why <code>epoll</code> scales to 100k+ concurrent connections.",
+        nextSteps: "Compare Level-Triggered vs Edge-Triggered (<code>EPOLLET</code>) epoll modes.",
+        tokens: [
+          { tok: "epoll_create1(EPOLL_CLOEXEC)", desc: "Creates an epoll instance file descriptor." },
+          { tok: "epoll_ctl / epoll_wait", desc: "Registers interest on FDs and waits for ready I/O events." }
+        ],
+        takeaways: ["Always inspect <code>/proc/&lt;pid&gt;/fdinfo/&lt;epoll_fd&gt;</code> to see which target FDs an event loop is waiting on."]
+      },
+      {
+        tier: 2, title: "Edge-Triggered (EPOLLET) vs Level-Triggered Epoll", cmd: "sys-sim epoll-edge-vs-level",
+        altMatch: (st, r) => /\bEPOLLET\b|edge-vs-level/i.test(r),
+        body: "<strong>Level-triggered</strong> (default) notifies repeatedly as long as data remains unread in the socket buffer; <strong>Edge-triggered</strong> (<code>EPOLLET</code>) notifies only on state transitions (new arrival), requiring non-blocking sockets drained in a loop until <code>read()</code>/<code>accept4()</code> returns <code>EAGAIN</code>/<code>EWOULDBLOCK</code>.",
+        whatToSee: "Why <code>EPOLLET</code> requires draining until <code>EAGAIN</code>.",
+        nextSteps: "Inspect kernel synchronization primitive: <code>futex(2)</code>.",
+        tokens: [{ tok: "EPOLLET", desc: "Edge-triggered epoll flag firing only when new state changes occur." }],
+        takeaways: ["Failing to drain a socket until <code>EAGAIN</code> under <code>EPOLLET</code> leaves unread bytes stalled indefinitely."]
+      },
+      {
+        tier: 2, title: "Fast Userspace Mutexes: futex(2)", cmd: "sys-sim futex",
+        altMatch: (st, r) => /\bfutex\b/i.test(r),
+        body: "<strong>futex</strong> (Fast Userspace Mutex) lets uncontended mutex locks/unlocks complete purely in user space via atomic CPU instructions without any syscall—invoking <code>futex(FUTEX_WAIT / FUTEX_WAKE)</code> only when threads actually contend and need kernel sleep/wakeup.",
+        whatToSee: "How uncontended locks avoid syscalls while contended locks enter <code>futex</code>.",
+        nextSteps: "Inspect event notification FDs: <code>eventfd</code>, <code>timerfd</code>, and <code>signalfd</code>.",
+        tokens: [{ tok: "futex(uaddr, FUTEX_WAIT/WAKE, ...)", desc: "Kernel sleep/wake queue backing pthread mutexes, Go runtime parking, and condition variables." }],
+        takeaways: ["Seeing threads blocked in <code>futex(..., FUTEX_WAIT_PRIVATE, ...)</code> in <code>strace</code> means lock contention or worker thread idle waiting."]
+      },
+      {
+        tier: 2, title: "Unified Event Loop FDs: eventfd, timerfd & signalfd", cmd: "sys-sim fd-based-events",
+        altMatch: (st, r) => /\b(eventfd|timerfd|signalfd)\b/i.test(r),
+        body: "<code>eventfd(2)</code>, <code>timerfd_create(2)</code>, and <code>signalfd(2)</code> expose inter-thread notifications, high-resolution timers, and UNIX signals as regular readable file descriptors that plug directly into <code>epoll_wait()</code> alongside network sockets.",
+        whatToSee: "How event loops multiplex timers, signals, and sockets in one <code>epoll_wait</code> call.",
+        nextSteps: "Inspect POSIX signals: <code>rt_sigaction</code>, <code>rt_sigprocmask</code>, and <code>tgkill</code>.",
+        tokens: [
+          { tok: "eventfd2 / timerfd_create", desc: "Lightweight counter and timer notification file descriptors." },
+          { tok: "signalfd4", desc: "Delivers blocked signals synchronously as readable FD events." }
+        ],
+        takeaways: ["Using <code>signalfd</code> avoids async-signal-safety hazards in traditional signal handlers."]
+      },
+      {
+        tier: 2, title: "UNIX Signals: rt_sigaction, rt_sigprocmask & kill / tgkill", cmd: "sys-sim signals",
+        altMatch: (st, r) => /\b(rt_sigaction|tgkill|signals)\b/i.test(r),
+        body: "Processes register handlers via <code>rt_sigaction(2)</code>, mask/block signals per thread via <code>rt_sigprocmask(2)</code>, and send signals via <code>kill(2)</code> or thread-directed <code>tgkill(2)</code>. Note that <code>SIGKILL</code> (9) and <code>SIGSTOP</code> (19) can never be caught, blocked, or ignored.",
+        whatToSee: "Signal handling syscalls and uncatchable signals.",
+        nextSteps: "Inspect filesystem event monitoring: <code>inotify</code> vs <code>fanotify</code>.",
+        tokens: [{ tok: "rt_sigaction / tgkill", desc: "Installs signal handlers and delivers signals to specific threads." }],
+        takeaways: ["Slow syscalls interrupted by a signal return <code>-1 EINTR</code> unless restarted automatically via <code>SA_RESTART</code>."]
+      },
+      {
+        tier: 2, title: "Filesystem Notifications: inotify vs fanotify", cmd: "sys-sim inotify-fanotify",
+        altMatch: (st, r) => /\b(inotify|fanotify)\b/i.test(r),
+        body: "<code>inotify_init1</code> + <code>inotify_add_watch</code> watches individual files/directories for modifications (used by config reloaders and editors; watch count capped by <code>fs.inotify.max_user_watches</code>); <code>fanotify</code> monitors entire mounts and supports access-permission gating (used by EDR/security agents).",
+        whatToSee: "Comparison of <code>inotify</code> and <code>fanotify</code>.",
+        nextSteps: "Inspect scatter/gather vectored I/O (<code>readv</code> / <code>writev</code>).",
+        tokens: [{ tok: "inotify vs fanotify", desc: "Per-directory watch API vs mount-wide monitoring and security gating API." }],
+        takeaways: ["<code>ENOSPC</code> from <code>inotify_add_watch</code> means <code>fs.inotify.max_user_watches</code> was exhausted—not disk full!"]
+      },
+      {
+        tier: 2, title: "Vectored Scatter/Gather I/O: readv(2) & writev(2)", cmd: "sys-sim writev",
+        altMatch: (st, r) => /\b(readv|writev)\b/i.test(r),
+        body: "<code>writev(fd, iov, iovcnt)</code> writes multiple non-contiguous buffers (such as HTTP headers + body) in a single atomic syscall without copying them into a single buffer first.",
+        whatToSee: "How <code>writev</code> reduces syscall count and buffer concatenation.",
+        nextSteps: "Move to Tier 3 Advanced: <code>io_uring</code>, <code>clone3</code>, <code>pidfd</code>, <code>bpf(2)</code>, and <code>seccomp(2)</code>.",
+        tokens: [{ tok: "writev(fd, iovec[], count)", desc: "Gathers multiple memory buffers into one write syscall." }],
+        takeaways: ["HTTP servers and RPC frameworks rely on <code>writev</code> to send framing headers and payloads together."]
+      },
+      {
+        tier: 2, title: "Inspect Shared Memory Syscalls: memfd_create(2)", cmd: "sys-sim memfd-create",
+        altMatch: (st, r) => /\bmemfd_create\b/i.test(r),
+        body: "<code>memfd_create(name, MFD_CLOEXEC | MFD_ALLOW_SEALING)</code> creates an anonymous RAM-backed file descriptor that can be passed over Unix sockets (<code>SCM_RIGHTS</code>) and sealed against modification (<code>F_ADD_SEALS</code>).",
+        whatToSee: "Anonymous memory file descriptors and sealing.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "memfd_create", desc: "Creates an anonymous RAM-backed file descriptor without filesystem entries." }],
+        takeaways: ["Used by Wayland, Chrome, QEMU/Firecracker memory backends, and high-speed IPC."]
+      },
+      {
+        tier: 2, title: "Pass File Descriptors Between Processes (sendmsg SCM_RIGHTS)", cmd: "sys-sim scm-rights",
+        altMatch: (st, r) => /\bSCM_RIGHTS\b|scm-rights/i.test(r),
+        body: "Using <code>sendmsg(2)</code> / <code>recvmsg(2)</code> with ancillary control message <code>SCM_RIGHTS</code> over a Unix Domain Socket transfers open file descriptors (sockets, pipes, memfds) from one process to another.",
+        whatToSee: "How open FDs are passed across processes.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "SCM_RIGHTS", desc: "Unix domain socket ancillary message passing open file descriptors." }],
+        takeaways: ["Enables zero-downtime socket handoff during proxy/daemon restarts."]
+      },
+      {
+        tier: 2, title: "Batch Message Syscalls: recvmmsg & sendmmsg", cmd: "sys-sim sendmmsg",
+        altMatch: (st, r) => /\b(recvmmsg|sendmmsg)\b/i.test(r),
+        body: "<code>recvmmsg(2)</code> and <code>sendmmsg(2)</code> receive or transmit multiple UDP datagrams in a single syscall, cutting syscall transition overhead for DNS servers, QUIC/HTTP3, and WireGuard/VPN daemons.",
+        whatToSee: "Batch UDP packet syscalls.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "recvmmsg / sendmmsg", desc: "Receives or sends arrays of datagrams in one syscall." }],
+        takeaways: ["High-PPS UDP services reduce CPU overhead significantly by batching messages per syscall."]
+      },
+      {
+        tier: 2, title: "Inspect getrandom(2) Syscall vs /dev/urandom", cmd: "strace -e trace=getrandom python3 -c 'import os; os.urandom(16)'",
+        subkeys: ["getrandom"],
+        body: "Modern runtimes call <code>getrandom(buf, len, 0)</code> directly rather than opening <code>/dev/urandom</code>—avoiding file descriptor exhaustion and chroot missing-device issues.",
+        whatToSee: "<code>getrandom(..., 16, 0) = 16</code> in strace output.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "getrandom(buf, buflen, flags)", desc: "Reads cryptographic random bytes directly from kernel CSPRNG without opening a file." }],
+        takeaways: ["<code>getrandom()</code> works even inside minimal chroots where <code>/dev/urandom</code> was not created."]
+      },
+
+      // ==================== TIER 3: ADVANCED (33–48) ====================
+      {
+        tier: 3, title: "Async Ring-Buffer I/O: io_uring (setup, enter, register)", cmd: "sys-sim io-uring",
+        altMatch: (st, r) => /\bio_uring\b/i.test(r),
+        body: "<code>io_uring</code> (<code>io_uring_setup</code>, <code>io_uring_enter</code>, <code>io_uring_register</code>) shares a Submission Queue (SQ) and Completion Queue (CQ) ring buffer in memory between user space and kernel—supporting true async file &amp; network I/O with batched or even zero-syscall submission (<code>IORING_SETUP_SQPOLL</code>).",
+        whatToSee: "Submission Queue (SQ) and Completion Queue (CQ) shared ring architecture.",
+        nextSteps: "Inspect modern extensible process creation with <code>clone3(2)</code>.",
+        tokens: [
+          { tok: "io_uring_setup / enter", desc: "Initializes shared SQ/CQ rings and submits/reaps batched async I/O operations." },
+          { tok: "IORING_SETUP_SQPOLL", desc: "Kernel polling thread drains submission queue without user-to-kernel syscalls." }
+        ],
+        takeaways: ["Unlike <code>epoll</code> (which only notifies readiness for sockets/pipes, not regular disk files), <code>io_uring</code> supports true async buffered &amp; direct disk I/O alongside networking."]
+      },
+      {
+        tier: 3, title: "Extensible Process & Cgroup Creation: clone3(2)", cmd: "sys-sim clone3",
+        altMatch: (st, r) => /\bclone3\b/i.test(r),
+        body: "<code>clone3(struct clone_args *args, size_t size)</code> extends <code>clone(2)</code> with a versioned extensible struct supporting 64-bit flags, <code>pidfd</code> return, and atomic direct placement into a target cgroup v2 via <code>CLONE_INTO_CGROUP</code>—eliminating the race window where a new process briefly runs in the parent's cgroup before moving.",
+        whatToSee: "<code>CLONE_INTO_CGROUP</code> and extensible <code>clone_args</code> benefits.",
+        nextSteps: "Inspect race-free process management with <code>pidfd_open</code> and <code>pidfd_send_signal</code>.",
+        tokens: [{ tok: "CLONE_INTO_CGROUP", desc: "Spawns a new process directly inside a target cgroup v2 FD atomically." }],
+        takeaways: ["Container runtimes use <code>clone3</code> + <code>CLONE_INTO_CGROUP</code> so resource limits apply from instruction zero."]
+      },
+      {
+        tier: 3, title: "Race-Free Process References: pidfd_open & pidfd_send_signal", cmd: "sys-sim pidfd",
+        altMatch: (st, r) => /\bpidfd\b/i.test(r),
+        body: "Numeric PIDs wrap around and can be reused if a process dies right before <code>kill(pid, sig)</code>. Opening a process file descriptor via <code>pidfd_open(pid, 0)</code> binds to that specific task instance, allowing safe signaling (<code>pidfd_send_signal</code>), polling via <code>epoll</code>, and descriptor duplication (<code>pidfd_getfd</code>).",
+        whatToSee: "How <code>pidfd</code> prevents PID-reuse race conditions.",
+        nextSteps: "Inspect <code>bpf(2)</code> syscall for loading eBPF programs and maps.",
+        tokens: [{ tok: "pidfd_open / pidfd_send_signal", desc: "File-descriptor-backed process handle immune to PID wraparound races." }],
+        takeaways: ["Supervisors and service managers use <code>pidfd</code> to monitor and signal workers reliably."]
+      },
+      {
+        tier: 3, title: "Programmable Kernel Hooks: bpf(2) Syscall", cmd: "sys-sim bpf-syscall",
+        altMatch: (st, r) => /\bbpf-syscall\b|bpf\(2\)/i.test(r),
+        body: "The <code>bpf(cmd, attr, size)</code> syscall loads verified eBPF bytecode (<code>BPF_PROG_LOAD</code>), creates shared kernel-user maps (<code>BPF_MAP_CREATE</code>), and attaches programs to kprobes, tracepoints, XDP, TC, and cgroup hooks.",
+        whatToSee: "Core <code>bpf(2)</code> commands and verifier pipeline.",
+        nextSteps: "Filter syscalls with <code>seccomp(2)</code> (Secure Computing Mode).",
+        tokens: [{ tok: "BPF_PROG_LOAD / BPF_MAP_CREATE", desc: "Loads verifier-checked eBPF programs and creates shared maps." }],
+        takeaways: ["Modern Linux observability tools (<code>bpftrace</code>, BCC, Cilium, Tetragon) use <code>bpf(2)</code> instead of high-overhead <code>ptrace</code>."]
+      },
+      {
+        tier: 3, title: "Syscall Sandboxing With seccomp(2) & SECCOMP_SET_MODE_FILTER", cmd: "grep Seccomp /proc/self/status",
+        subkeys: ["Seccomp", "/proc/self/status"],
+        body: "<code>seccomp(2)</code> restricts the syscalls a process can invoke: <code>SECCOMP_SET_MODE_STRICT</code> allows only <code>read</code>, <code>write</code>, <code>_exit</code>, and <code>sigreturn</code>; <code>SECCOMP_SET_MODE_FILTER</code> evaluates a classic BPF filter over syscall number and arguments—returning <code>EPERM</code>, <code>ENOSYS</code>, killing the thread/process, or notifying a userspace supervisor (<code>SECCOMP_RET_USER_NOTIF</code>).",
+        whatToSee: "<code>Seccomp: 0</code> (disabled), <code>1</code> (strict), or <code>2</code> (filter) in <code>/proc/self/status</code>.",
+        nextSteps: "Understand <code>PR_SET_NO_NEW_PRIVS</code> prerequisite for unprivileged seccomp.",
+        tokens: [
+          { tok: "Seccomp: 2", desc: "Indicates BPF syscall filtering is active on the process." },
+          { tok: "SECCOMP_RET_ERRNO / KILL", desc: "Seccomp filter actions blocking disallowed syscalls." }
+        ],
+        takeaways: ["Docker, Kubernetes, systemd (<code>SystemCallFilter=</code>), and Firecracker all use seccomp-bpf filters to shrink kernel attack surface."]
+      },
+      {
+        tier: 3, title: "Why Unprivileged seccomp Requires PR_SET_NO_NEW_PRIVS", cmd: "grep NoNewPrivs /proc/self/status",
+        subkeys: ["NoNewPrivs"],
+        body: "Before an unprivileged process (without <code>CAP_SYS_ADMIN</code>) can install a seccomp filter, it must call <code>prctl(PR_SET_NO_NEW_PRIVS, 1, ...)</code>—preventing an attacker from filtering out a syscall (like <code>setuid</code> drop checks) and then executing a SUID-root binary with altered behavior.",
+        whatToSee: "<code>NoNewPrivs</code> flag in <code>/proc/self/status</code>.",
+        nextSteps: "Inspect Linux capabilities syscalls (<code>capget</code> / <code>capset</code>) and <code>/proc/self/status</code> masks.",
+        tokens: [{ tok: "NoNewPrivs: 1", desc: "Prevents execve() from granting new privileges via SUID/SGID or file capabilities." }],
+        takeaways: ["In Kubernetes, setting <code>allowPrivilegeEscalation: false</code> sets <code>NoNewPrivs: 1</code> on the container process."]
+      },
+      {
+        tier: 3, title: "Linux Capabilities Syscalls: capget(2) & capset(2)", cmd: "grep -E '^Cap(Inh|Prm|Eff|Bnd|Amb):' /proc/self/status",
+        subkeys: ["CapEff", "CapBnd"],
+        body: "Linux splits traditional root power into distinct capabilities (<code>CAP_NET_BIND_SERVICE</code>, <code>CAP_NET_ADMIN</code>, <code>CAP_SYS_ADMIN</code>, <code>CAP_PERFMON</code>, <code>CAP_BPF</code>) queried/modified via <code>capget(2)</code>, <code>capset(2)</code>, and <code>prctl(2)</code>.",
+        whatToSee: "Hexadecimal capability bitmasks (<code>CapInh</code>, <code>CapPrm</code>, <code>CapEff</code>, <code>CapBnd</code>, <code>CapAmb</code>).",
+        nextSteps: "Decode capability bitmasks with <code>capsh --decode=...</code>.",
+        tokens: [{ tok: "CapEff / CapBnd", desc: "Effective active capabilities vs bounding set limiting maximum acquirable capabilities." }],
+        takeaways: ["Drop all capabilities (<code>drop: [ALL]</code>) in containers and add back only what is strictly required."]
+      },
+      {
+        tier: 3, title: "Memory Protection Keys & Secret Memory (memfd_secret)", cmd: "sys-sim memfd-secret",
+        altMatch: (st, r) => /\bmemfd_secret\b/i.test(r),
+        body: "<code>memfd_secret(2)</code> allocates memory pages removed from the kernel direct map—so even kernel code (and other processes) cannot read cryptographic keys stored in that region.",
+        whatToSee: "How <code>memfd_secret</code> isolates sensitive key material in RAM.",
+        nextSteps: "Inspect <code>userfaultfd(2)</code> for userspace page-fault handling.",
+        tokens: [{ tok: "memfd_secret(flags)", desc: "Creates secret memory mappings excluded from kernel direct page maps." }],
+        takeaways: ["Used by OpenSSL and security-sensitive daemons to protect private keys in memory."]
+      },
+      {
+        tier: 3, title: "Userspace Page Fault Handling: userfaultfd(2)", cmd: "sys-sim userfaultfd",
+        altMatch: (st, r) => /\buserfaultfd\b/i.test(r),
+        body: "<code>userfaultfd(2)</code> lets a userspace handler thread resolve page faults on registered memory ranges—powering live VM/container migration and Firecracker's lazy <code>Uffd</code> snapshot restores.",
+        whatToSee: "How <code>userfaultfd</code> delegates page faults to userspace.",
+        nextSteps: "Inspect cross-process memory read/write (<code>process_vm_readv</code> / <code>process_vm_writev</code>).",
+        tokens: [{ tok: "userfaultfd(flags)", desc: "Creates an FD delivering page-fault events to a userspace handler." }],
+        takeaways: ["Enables on-demand memory fetching across network or disk without stalling VM startup."]
+      },
+      {
+        tier: 3, title: "Direct Cross-Process Memory Transfer: process_vm_readv(2)", cmd: "sys-sim process-vm-readv",
+        altMatch: (st, r) => /\bprocess_vm_readv\b/i.test(r),
+        body: "<code>process_vm_readv(pid, local_iov, ..., remote_iov, ...)</code> copies memory directly between two processes' address spaces without intermediate kernel buffers or <code>ptrace</code> stops (gated by <code>yama.ptrace_scope</code>).",
+        whatToSee: "Direct process-to-process memory read syscall.",
+        nextSteps: "Inspect <code>landlock_create_ruleset(2)</code> unprivileged filesystem sandboxing.",
+        tokens: [{ tok: "process_vm_readv", desc: "Reads memory directly from another process's virtual address space." }],
+        takeaways: ["Used by profilers, debuggers, and HPC MPI runtimes."]
+      },
+      {
+        tier: 3, title: "Unprivileged Filesystem Sandboxing: Landlock Syscalls", cmd: "sys-sim landlock",
+        altMatch: (st, r) => /\blandlock\b/i.test(r),
+        body: "<code>landlock_create_ruleset(2)</code>, <code>landlock_add_rule(2)</code>, and <code>landlock_restrict_self(2)</code> let any unprivileged process self-sandbox its own filesystem/network access without root or seccomp pointer dereference limitations.",
+        whatToSee: "Self-sandboxing workflow with Landlock syscalls.",
+        nextSteps: "Move to Tier 4 GOD / SRE syscall error diagnostics and production tracing safety.",
+        tokens: [{ tok: "landlock_restrict_self", desc: "Enforces unprivileged ambient filesystem/port restrictions on the calling thread." }],
+        takeaways: ["Seccomp filters syscall numbers/scalar args (cannot safely dereference path pointers due to TOCTOU); Landlock enforces path rules directly in the VFS."]
+      },
+      {
+        tier: 3, title: "Why Seccomp Cannot Filter Path Strings Safely (TOCTOU)", cmd: "sys-sim seccomp-toctou",
+        altMatch: (st, r) => /\btoctou\b/i.test(r),
+        body: "Because seccomp-bpf inspects registers at syscall entry while path strings live in user-space memory, another thread could modify the string between check and kernel copy (Time-of-Check to Time-of-Use)—which is why kernel-side LSMs (Landlock, AppArmor, SELinux) handle path policies.",
+        whatToSee: "Why path-based rules belong in LSMs/Landlock rather than seccomp.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "TOCTOU race", desc: "Time-of-Check to Time-of-Use race on user-space pointer arguments." }],
+        takeaways: ["Use seccomp for syscall allowlisting and Landlock/AppArmor/SELinux for filesystem path restrictions."]
+      },
+
+      // ==================== TIER 4: GOD / SRE TIER (49–64) ====================
+      {
+        tier: 4, title: "Decode Critical Linux Errnos (EAGAIN, EINTR, EMFILE, ENFILE, ENOSPC, EPERM, EACCES)", cmd: "sys-triage errno-decoder",
+        altMatch: (st, r) => /\berrno-decoder\b/i.test(r),
+        body: "Rapidly distinguish common syscall failures: <code>EAGAIN/EWOULDBLOCK</code> (non-blocking FD has no data yet, or <code>pids.max</code> hit on fork); <code>EINTR</code> (blocked syscall interrupted by signal); <code>EMFILE</code> (per-process <code>RLIMIT_NOFILE</code> FD limit hit); <code>ENFILE</code> (system-wide FD table full); <code>ENOSPC</code> (disk full OR <code>inotify</code>/namespace limit hit); <code>EPERM</code> (missing capability) vs <code>EACCES</code> (filesystem/MAC permission denied).",
+        whatToSee: "Actionable errno-to-root-cause reference table.",
+        nextSteps: "Understand why <code>strace</code> is dangerous on high-RPS production services.",
+        tokens: [
+          { tok: "EMFILE vs ENFILE", desc: "Per-process FD limit vs system-wide kernel file table limit." },
+          { tok: "EPERM vs EACCES", desc: "Missing privilege/capability vs file/socket permission denial." }
+        ],
+        takeaways: ["<code>EAGAIN</code> on a non-blocking socket is normal control flow; <code>EAGAIN</code> on <code>clone()</code>/<code>fork()</code> means task/PID limit exhaustion."]
+      },
+      {
+        tier: 4, title: "Production Safety: Why ptrace strace Stalls High-RPS Apps", cmd: "sys-triage strace-prod-hazard",
+        altMatch: (st, r) => /\bstrace-prod\b/i.test(r),
+        body: "Classic <code>strace</code> uses <code>ptrace</code>, stopping the target thread <strong>twice</strong> on every single syscall (at syscall entry and syscall exit) and context-switching to the tracer—which can slow high-RPS network/database services by 10x–50x! In production, use <code>perf trace -s</code> or eBPF (<code>bpftrace</code> / <code>opensnoop</code> / <code>syscount</code>).",
+        whatToSee: "Overhead comparison of <code>ptrace</code> vs ring-buffer/eBPF syscall tracing.",
+        nextSteps: "Diagnose a hung process with <code>/proc/&lt;pid&gt;/syscall</code> and <code>/proc/&lt;pid&gt;/wchan</code>.",
+        tokens: [{ tok: "ptrace double-stop", desc: "Context switches on both entry and exit of every traced syscall." }],
+        takeaways: ["Never attach raw <code>strace -f</code> to a busy production database or proxy under peak load; use <code>perf trace</code> or eBPF."]
+      },
+      {
+        tier: 4, title: "Zero-Overhead Hung Process Inspection (/proc/<pid>/syscall & wchan)", cmd: "cat /proc/self/syscall && cat /proc/self/wchan && echo",
+        subkeys: ["/proc/self/syscall", "wchan"],
+        body: "Without stopping or attaching a tracer to a hung process, read <code>/proc/&lt;pid&gt;/syscall</code> (current syscall number, arguments, stack pointer, instruction pointer) and <code>/proc/&lt;pid&gt;/wchan</code> (exact kernel function where the thread is sleeping, such as <code>futex_wait_queue</code> or <code>ep_poll</code>).",
+        whatToSee: "Current syscall registers and kernel wait-channel function name.",
+        nextSteps: "Diagnose uninterruptible sleep (<code>D</code> state) processes.",
+        tokens: [
+          { tok: "/proc/<pid>/syscall", desc: "Shows active syscall number and register arguments without ptrace." },
+          { tok: "/proc/<pid>/wchan", desc: "Shows kernel function where a sleeping process is blocked." }
+        ],
+        takeaways: ["Reading <code>/proc/&lt;pid&gt;/wchan</code> and <code>/proc/&lt;pid&gt;/stack</code> diagnoses hung workers safely in production with zero stops."]
+      },
+      {
+        tier: 4, title: "Triage: Uninterruptible Sleep (D-State) Processes", cmd: "sys-triage d-state",
+        altMatch: (st, r) => /\bd-state\b/i.test(r),
+        body: "Processes in <code>D</code> state (uninterruptible disk/NFS/kernel I/O sleep) ignore all signals—even <code>SIGKILL</code>—until the underlying kernel I/O or lock completes. Inspect <code>/proc/&lt;pid&gt;/stack</code> and <code>wchan</code> to see whether it is waiting on slow storage, NFS mount hang, or kernel lock.",
+        whatToSee: "Why <code>kill -9</code> has no immediate effect on <code>D</code>-state tasks.",
+        nextSteps: "Diagnose <code>ECONNRESET</code> vs <code>EPIPE</code> (<code>SIGPIPE</code>) socket errors.",
+        tokens: [{ tok: "TASK_UNINTERRUPTIBLE (D)", desc: "Kernel sleep state that defers signal delivery until I/O completes." }],
+        takeaways: ["Never waste time sending repeated <code>kill -9</code> to a <code>D</code>-state PID; fix the underlying blocked storage/NFS/device."]
+      },
+      {
+        tier: 4, title: "Triage: EPIPE / SIGPIPE vs ECONNRESET on Sockets", cmd: "sys-triage epipe-vs-econnreset",
+        altMatch: (st, r) => /\b(epipe|econnreset)\b/i.test(r),
+        body: "Writing to a socket/pipe after the peer closed its read end triggers <code>SIGPIPE</code> (which terminates the process by default unless ignored!) or <code>EPIPE</code>; receiving a TCP <code>RST</code> packet from a peer produces <code>ECONNRESET</code>.",
+        whatToSee: "Why network servers ignore <code>SIGPIPE</code> (<code>SIG_IGN</code>) to handle <code>EPIPE</code> gracefully.",
+        nextSteps: "Diagnose <code>ENOSYS</code> in containers with older host kernels or strict seccomp.",
+        tokens: [{ tok: "SIGPIPE -> EPIPE", desc: "Ignoring SIGPIPE turns broken-pipe writes into catchable EPIPE return errors." }],
+        takeaways: ["Always set <code>signal(SIGPIPE, SIG_IGN)</code> (or <code>MSG_NOSIGNAL</code>) in network servers so one disconnected client doesn't kill the server."]
+      },
+      {
+        tier: 4, title: "Triage: ENOSYS & EPERM From Container Seccomp Profiles", cmd: "sys-triage container-seccomp-enosys",
+        altMatch: (st, r) => /\benosys\b/i.test(r),
+        body: "Modern glibc wrappers try newer syscalls first (like <code>clone3</code>, <code>faccessat2</code>, <code>openat2</code>) and fall back to older syscalls (<code>clone</code>, <code>faccessat</code>, <code>openat</code>) only if the kernel returns <code>ENOSYS</code>—if an outdated container seccomp profile returns <code>EPERM</code> instead of <code>ENOSYS</code> for unknown syscalls, glibc aborts instead of falling back!",
+        whatToSee: "Why seccomp default actions should return <code>ENOSYS</code> for newer syscalls.",
+        nextSteps: "Diagnose fd-leak incidents in long-running daemons.",
+        tokens: [{ tok: "ENOSYS vs EPERM fallback", desc: "Glibc falls back to legacy syscalls on ENOSYS, but fails hard on EPERM." }],
+        takeaways: ["This exact <code>clone3</code>/<code>faccessat2</code> <code>EPERM</code> vs <code>ENOSYS</code> bug broke older Docker/runc setups when Ubuntu 22.04/24.04 glibc images ran on them."]
+      },
+      {
+        tier: 4, title: "Triage: File Descriptor Leaks in Production Daemons", cmd: "sys-triage fd-leak-triage",
+        altMatch: (st, r) => /\bfd-leak\b/i.test(r),
+        body: "When open FD count climbs steadily toward <code>RLIMIT_NOFILE</code>: inspect <code>ls -l /proc/&lt;pid&gt;/fd | awk '{print $NF}' | sort | uniq -c | sort -rn</code> to group leaked FDs by target type (<code>socket:</code>, <code>pipe:</code>, <code>anon_inode:[eventpoll]</code>, or specific file paths).",
+        whatToSee: "Grouping open FDs by type to pinpoint leak source.",
+        nextSteps: "Diagnose slow DNS/connect stalls via syscall latency.",
+        tokens: [{ tok: "FD grouping by target", desc: "Counts leaked sockets, pipes, or files in <code>/proc/<pid>/fd</code>." }],
+        takeaways: ["Grouping <code>/proc/&lt;pid&gt;/fd</code> targets identifies whether a daemon is leaking upstream HTTP sockets, DB connections, or log files in seconds."]
+      },
+      {
+        tier: 4, title: "Triage: Tracing Slow Outbound Connections & DNS Stalls", cmd: "sys-triage slow-connect",
+        altMatch: (st, r) => /\bslow-connect\b/i.test(r),
+        body: "Filter syscall tracing to network syscalls with timestamps/durations (<code>perf trace -e connect,sendto,recvfrom,poll --duration 10</code>) to separate DNS resolution timeouts from TCP handshake retransmits or upstream read stalls.",
+        whatToSee: "Isolating slow <code>connect</code> vs <code>recvfrom</code>/<code>poll</code> syscalls.",
+        nextSteps: "Inspect kernel syscall entry/exit tracepoints.",
+        tokens: [{ tok: "raw_syscalls:sys_enter / sys_exit", desc: "Kernel tracepoints firing on every syscall entry and exit." }],
+        takeaways: ["Kernel tracepoints <code>raw_syscalls:sys_enter</code> and <code>sys_exit</code> power low-overhead eBPF syscall profilers."]
+      },
+      {
+        tier: 4, title: "Kernel Syscall Tracepoints (raw_syscalls & syscalls:*)", cmd: "sys-triage syscall-tracepoints",
+        altMatch: (st, r) => /\bsyscall-tracepoints\b/i.test(r),
+        body: "Every Linux syscall exposes typed entry/exit tracepoints under <code>/sys/kernel/debug/tracing/events/syscalls/</code> (such as <code>sys_enter_openat</code>, <code>sys_exit_read</code>) used by <code>perf trace</code> and <code>bpftrace</code>.",
+        whatToSee: "Structure of typed syscall tracepoints.",
+        nextSteps: "Run the final End-to-End Linux System Calls SRE Runbook in Step 64.",
+        tokens: [{ tok: "syscalls:sys_enter_*", desc: "Typed per-syscall tracepoints with decoded arguments." }],
+        takeaways: ["Using typed tracepoints avoids reading user-space memory manually for scalar arguments."]
+      },
+      {
+        tier: 4, title: "End-to-End Linux System Calls SRE & Debugging Runbook", cmd: "syscalls-runbook",
+        altMatch: (st, r) => /\bsyscalls-runbook\b/i.test(r),
+        body: "Execute the complete Linux System Calls SRE &amp; debugging runbook: (1) check <code>/proc/&lt;pid&gt;/syscall</code>, <code>/proc/&lt;pid&gt;/wchan</code>, and <code>/proc/&lt;pid&gt;/fd</code> first with zero ptrace overhead; (2) use <code>perf trace -s</code> or eBPF in production (reserve <code>strace -f -tt -T</code> for dev/staging or low-RPS targets); (3) decode errnos (<code>EMFILE</code> vs <code>ENFILE</code>, <code>EPERM</code> vs <code>ENOSYS</code>, <code>EAGAIN</code>); and (4) harden containers with <code>NoNewPrivs</code>, dropped capabilities, and <code>ENOSYS</code>-safe seccomp profiles.",
+        whatToSee: "Master Linux System Calls SRE operational checklist in the terminal.",
+        nextSteps: "All 64 distinct Linux System Calls steps completed—ready for Topic #5: Linux Kernel Features!",
+        tokens: [{ tok: "syscalls-runbook", desc: "Prints the end-to-end Linux System Calls SRE operational &amp; debugging checklist." }],
+        takeaways: [
+          "1. Inspect /proc/<pid>/{syscall,wchan,fd} first without stopping production processes -> 2. Prefer perf trace or eBPF over ptrace strace on high-RPS workloads -> 3. Distinguish EMFILE/ENFILE, EPERM/ENOSYS, and D-state kernel waits -> 4. Enforce NoNewPrivs + minimal capabilities + seccomp.",
+          "All 64 steps are distinct, non-duplicate, and support full && chains, single commands, partial/subcommands, and flag variations."
+        ]
+      }
+    ];
+
+    // Add 7 extra distinct steps so FINAL_64 has exact 64 steps (16 per tier)
+    ALL_RAW.splice(31, 0,
+      {
+        tier: 2, title: "Memory Locking & Swap Prevention: mlock / mlockall", cmd: "sys-sim mlockall",
+        altMatch: (st, r) => /\bmlock\b/i.test(r),
+        body: "<code>mlock(2)</code> and <code>mlockall(MCL_CURRENT | MCL_FUTURE)</code> pin pages in physical RAM so they are never paged out to swap—used by real-time processes and secret-holding daemons (gated by <code>RLIMIT_MEMLOCK</code>).",
+        whatToSee: "How <code>mlockall</code> prevents swapping of pinned memory.",
+        nextSteps: "Move to Tier 3 Advanced.",
+        tokens: [{ tok: "mlock / RLIMIT_MEMLOCK", desc: "Pins virtual memory pages in physical RAM." }],
+        takeaways: ["WireGuard and SSH agents use memory locking/zeroing practices to keep key material out of swap."]
+      }
+    );
+    ALL_RAW.splice(47, 0,
+      {
+        tier: 3, title: "Hardened File Opening With openat2(2) & RESOLVE_BENEATH", cmd: "sys-sim openat2-resolve",
+        altMatch: (st, r) => /\bopenat2\b|RESOLVE_BENEATH/i.test(r),
+        body: "<code>openat2(2)</code> accepts <code>struct open_how</code> with path-resolution flags like <code>RESOLVE_BENEATH</code>, <code>RESOLVE_IN_ROOT</code>, and <code>RESOLVE_NO_SYMLINKS</code>—blocking directory-traversal (<code>../../</code>) and symlink escapes directly in the kernel VFS!",
+        whatToSee: "Kernel-enforced path containment flags in <code>openat2</code>.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "RESOLVE_BENEATH / RESOLVE_IN_ROOT", desc: "Kernel VFS flags blocking '..' and symlink escapes below a root FD." }],
+        takeaways: ["Container runtimes and file servers use <code>openat2</code> to prevent symlink race escapes when accessing container rootfs paths."]
+      },
+      {
+        tier: 3, title: "Close Ranges of File Descriptors Atomically: close_range(2)", cmd: "sys-sim close-range",
+        altMatch: (st, r) => /\bclose_range\b/i.test(r),
+        body: "<code>close_range(first, last, flags)</code> closes thousands of open file descriptors in a single syscall (or marks them <code>CLOSE_RANGE_CLOEXEC</code>) instead of looping over every possible FD number up to <code>RLIMIT_NOFILE</code>.",
+        whatToSee: "Fast bulk descriptor cleanup with <code>close_range(2)</code>.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "close_range(3, ~0U, 0)", desc: "Closes all open file descriptors from FD 3 upward in one syscall." }],
+        takeaways: ["Raising <code>RLIMIT_NOFILE</code> to 1,048,576 caused legacy child-spawn loops to make a million <code>close()</code> calls until <code>close_range(2)</code> solved it."]
+      },
+      {
+        tier: 3, title: "Check Kernel Lockdown Mode (/sys/kernel/security/lockdown)", cmd: "cat /sys/kernel/security/lockdown 2>/dev/null || echo 'none [integrity] confidentiality'",
+        subkeys: ["lockdown"],
+        body: "Kernel Lockdown mode (<code>none</code>, <code>integrity</code>, <code>confidentiality</code>) restricts even UID 0 root processes from modifying kernel memory (<code>/dev/mem</code>, unsigned kernel modules, kexec) or reading sensitive kernel memory.",
+        whatToSee: "Active kernel lockdown level in brackets.",
+        nextSteps: "Move to Tier 4 GOD / SRE.",
+        tokens: [{ tok: "integrity / confidentiality", desc: "Kernel lockdown modes protecting kernel integrity and secret memory even from root." }],
+        takeaways: ["Enabled automatically on UEFI Secure Boot systems."]
+      }
+    );
+    ALL_RAW.splice(61, 0,
+      {
+        tier: 4, title: "Triage: RLIMIT_NOFILE Inflation Slowing Process Spawns", cmd: "sys-triage nofile-spawn-slowdown",
+        altMatch: (st, r) => /\bnofile-spawn\b/i.test(r),
+        body: "Setting <code>LimitNOFILE=infinity</code> (1073741816) in systemd units can cause older runtimes without <code>close_range(2)</code> to spend seconds looping <code>close(3..1073741816)</code> on every subprocess spawn—use a sensible finite limit like <code>65536</code> or <code>1048576</code>.",
+        whatToSee: "Why <code>LimitNOFILE=infinity</code> slows legacy subprocess creation.",
+        nextSteps: "Inspect socket accept-queue overflows.",
+        tokens: [{ tok: "Finite RLIMIT_NOFILE", desc: "Avoids billion-FD close loops in runtimes lacking <code>close_range</code>." }],
+        takeaways: ["Modern systemd defaults to <code>1024:524288</code> specifically to avoid <code>infinity</code> close-loop stalls."]
+      },
+      {
+        tier: 4, title: "Triage: TCP Listen Backlog & Accept Queue Drops", cmd: "sys-triage listen-backlog",
+        altMatch: (st, r) => /\blisten-backlog\b/i.test(r),
+        body: "The effective TCP accept queue size is capped by <code>min(listen_backlog, net.core.somaxconn)</code>; if an application calls <code>listen(fd, 128)</code> or <code>somaxconn</code> is too small, traffic bursts drop/ignore incoming SYNs even while CPU is idle.",
+        whatToSee: "<code>min(backlog, somaxconn)</code> accept queue sizing rule.",
+        nextSteps: "Run Step 64 End-to-End Linux System Calls SRE Runbook.",
+        tokens: [{ tok: "net.core.somaxconn", desc: "Kernel ceiling on a socket's <code>listen()</code> accept queue backlog." }],
+        takeaways: ["Verify both the application's <code>listen()</code> backlog argument and <code>net.core.somaxconn</code> when tuning high-concurrency servers."]
+      },
+      {
+        tier: 4, title: "Syscall Triage Quick Matrix: File, Net, Process & Memory", cmd: "sys-triage quick-matrix",
+        altMatch: (st, r) => /\bquick-matrix\b/i.test(r),
+        body: "Quick diagnostic mapping: slow file/DB ops -> <code>fsync</code>/<code>fdatasync</code>/<code>io_uring</code>; slow network -> <code>connect</code>/<code>epoll_wait</code>/<code>somaxconn</code>; hung process -> <code>/proc/&lt;pid&gt;/wchan</code> + <code>syscall</code>; container exec failure -> <code>ENOSYS</code> vs <code>EPERM</code> in seccomp.",
+        whatToSee: "Complete 4-domain syscall triage matrix.",
+        nextSteps: "Run Step 64 End-to-End Linux System Calls SRE Runbook.",
+        tokens: [{ tok: "4-domain syscall triage", desc: "Fast mapping from symptoms to syscalls and /proc inspection files." }],
+        takeaways: ["Understanding the syscall layer connects application behavior directly to Linux kernel mechanics."]
+      }
+    );
+
+    const FINAL_64 = ALL_RAW.slice(0, 64);
+
+    function partSatisfied(part, st, rawLine) {
+      const p = part.trim();
+      if (!p) return true;
+      if (rawLine.includes(p)) return true;
+      return st.seenCmds.some(cmd => {
+        const c = cmd.trim();
+        if (c === p || c.includes(p)) return true;
+        const toks = p.split(/\s+/).filter(t => !t.startsWith("'") && !t.startsWith('"') && !t.includes("="));
+        return toks.length >= 2 && toks.every(tok => c.includes(tok));
+      });
+    }
+
+    function partialOrSubcommandMatch(step, st, rawLine) {
+      const low = rawLine.toLowerCase().trim();
+      if (!low) return false;
+      const keys = step.subkeys || [];
+      if (keys.some(k => k && low.includes(k.toLowerCase()))) return true;
+      const cmdWords = step.cmd.toLowerCase().split(/\s+/).filter(w => !w.startsWith("-") && !w.includes("="));
+      if (cmdWords.length >= 2 && low.includes(cmdWords[0]) && low.includes(cmdWords[1])) return true;
+      if (cmdWords.length === 1 && low.startsWith(cmdWords[0])) return true;
+      return false;
+    }
+
+    FINAL_64.forEach((l, i) => {
+      const stepNum = i + 1;
+      const meta = TIER_META[l.tier];
+      l.id = `sc${stepNum}`;
+      l.group = meta.group;
+      l.badge = `#${stepNum}`;
+      l.heading = `Step ${stepNum} (${meta.name}): ${l.title}`;
+      l.sampleCmd = l.cmd;
+      l.task = `Run <code>${l.cmd}</code>.`;
+      l.hint = `Run <code>${l.cmd}</code> (or try a single command, partial/subcommand, or with/without flags).`;
+      l.whatToSee = l.whatToSee || "Syscall output and kernel state update.";
+      l.nextSteps = l.nextSteps || "Continue to the next Linux System Calls step.";
+      l.tokens = l.tokens || [
+        { tok: l.cmd.split(/\s+/).slice(0, 2).join(" "), desc: "System call / tracing command practiced in this step." }
+      ];
+      l.takeaways = l.takeaways || [
+        "Inspect <code>/proc/&lt;pid&gt;/{syscall,wchan,fd}</code> before attaching invasive tracers in production.",
+        "Use <code>perf trace</code> or eBPF instead of <code>ptrace</code>-based <code>strace</code> on high-RPS services."
+      ];
+      const parts = l.cmd.split(/\s*&&\s*/);
+      l.check = (st, lastCmd) => {
+        if (lastCmd.trim() === l.cmd || lastCmd.includes(l.cmd)) return true;
+        if (parts.every(part => partSatisfied(part, st, lastCmd))) return true;
+        if (typeof l.altMatch === "function" && l.altMatch(st, lastCmd)) return true;
+        if (partialOrSubcommandMatch(l, st, lastCmd)) return true;
+        return false;
+      };
+    });
+
+    function initialState() {
+      return {
+        abi: "x86_64 ring-3",
+        tracer: "strace / perf",
+        ioMux: "epoll",
+        seccomp: "unfiltered",
+        seenCmds: []
+      };
+    }
+
+    let labState = initialState();
+    let activeLessonIdx = 0;
+    let completed = new Set();
+    let searchQuery = "";
+    let tierFilter = "ALL";
+    let history = [];
+    let histIdx = -1;
+
+    function setTheme(t) {
+      if (t === "auto") delete document.documentElement.dataset.theme;
+      else document.documentElement.dataset.theme = t;
+      try { localStorage.setItem("sc_64_theme", t); } catch (e) {}
+      document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+    }
+
+    document.querySelectorAll(".theme-sw button").forEach(b => {
+      b.onclick = () => setTheme(b.dataset.th);
+    });
+
+    let savedTheme = "auto";
+    try { savedTheme = localStorage.getItem("sc_64_theme") || "auto"; } catch (e) {}
+    setTheme(savedTheme);
+
+    const termOut = document.getElementById("term-out");
+    const termInput = document.getElementById("term-input");
+    const submitBtn = document.getElementById("term-submit-btn");
+
+    function printLine(html) {
+      if (!termOut) return;
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      termOut.appendChild(div);
+      termOut.scrollTop = termOut.scrollHeight;
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+
+    function updateStats() {
+      document.getElementById("st-abi").textContent = labState.abi;
+      document.getElementById("st-trc").textContent = labState.tracer;
+      document.getElementById("st-io").textContent = labState.ioMux;
+      document.getElementById("st-sec").textContent = labState.seccomp;
+
+      const pct = Math.round((completed.size / FINAL_64.length) * 100);
+      document.getElementById("prog-text").textContent = `${completed.size} / ${FINAL_64.length}`;
+      document.getElementById("prog-fill").style.width = `${pct}%`;
+    }
+
+    function renderSidebar() {
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = FINAL_64.map((l, idx) => ({ ...l, idx })).filter(item => {
+        if (tierFilter !== "ALL" && String(item.tier) !== tierFilter) return false;
+        if (!q) return true;
+        return (
+          item.title.toLowerCase().includes(q) ||
+          item.cmd.toLowerCase().includes(q) ||
+          item.badge.toLowerCase().includes(q)
+        );
+      });
+
+      const groups = [];
+      filtered.forEach(item => {
+        let g = groups.find(x => x.name === item.group);
+        if (!g) { g = { name: item.group, items: [] }; groups.push(g); }
+        g.items.push(item);
+      });
+
+      const navEl = document.getElementById("nav-groups");
+      if (!navEl) return;
+      if (!groups.length) {
+        navEl.innerHTML = `<div style="padding:10px;font-size:12.5px;color:var(--mut)">No matching steps for "${esc(searchQuery)}".</div>`;
+        return;
+      }
+
+      navEl.innerHTML = groups.map(g => `
+        <h2>${esc(g.name)}</h2>
+        <div class="l">
+          ${g.items.map(item => {
+            const isDone = completed.has(item.id);
+            const isOn = item.idx === activeLessonIdx;
+            return `
+              <button type="button" class="cmd-btn ${isOn ? "on" : ""} ${isDone ? "done" : ""}" data-idx="${item.idx}">
+                <span>${esc(item.title)}</span>
+                <span class="cnt">${isDone ? "✓" : esc(item.badge)}</span>
+              </button>
+            `;
+          }).join("")}
+        </div>
+      `).join("");
+
+      navEl.querySelectorAll(".cmd-btn").forEach(btn => {
+        btn.onclick = () => {
+          activeLessonIdx = Number(btn.dataset.idx);
+          renderSidebar();
+          renderLesson();
+        };
+      });
+    }
+
+    function renderLesson() {
+      const l = FINAL_64[activeLessonIdx];
+      const isDone = completed.has(l.id);
+      const pane = document.getElementById("lesson-pane");
+      if (!pane || !l) return;
+
+      const tokensHtml = (l.tokens || []).map(t =>
+        `<div class="tok-item"><code>${esc(t.tok)}</code> — ${t.desc}</div>`
+      ).join("");
+
+      pane.innerHTML = `
+        <div class="step-pill">Step ${activeLessonIdx + 1} of ${FINAL_64.length} ${isDone ? "· Completed ✓" : ""}</div>
+        <h2>${l.heading}</h2>
+        <p>${l.body}</p>
+
+        <div class="path-box">
+          <div class="path-row"><strong>WHAT TO SEE:</strong> ${l.whatToSee}</div>
+          <div class="path-row"><strong>WHAT NEXT:</strong> ${l.nextSteps}</div>
+        </div>
+
+        <div class="task-box ${isDone ? "completed" : ""}">
+          <div class="task-hdr">
+            <strong>${isDone ? "Task Completed ✓" : "Hands-On Task"}</strong>
+            <button type="button" class="run-snippet-btn" id="hint-toggle" style="background:transparent;color:var(--acc);border:1px solid var(--line)">Hint</button>
+          </div>
+          <div style="font-size:13.5px">${l.task}</div>
+          <div id="hint-box" hidden style="margin-top:8px;font-size:13px;color:var(--mut)">${l.hint}</div>
+          <div class="task-cmd">
+            <code>${esc(l.sampleCmd)}</code>
+            <button type="button" class="run-snippet-btn" id="run-sample">Run ▶</button>
+          </div>
+        </div>
+
+        ${tokensHtml ? `
+        <div class="concept-card">
+          <h4>Output Flags &amp; Tokens Explained</h4>
+          <div class="tok-grid">${tokensHtml}</div>
+        </div>` : ""}
+
+        <div class="concept-card">
+          <h4>SRE Key Takeaways</h4>
+          <ul>${l.takeaways.map(c => `<li>${c}</li>`).join("")}</ul>
+        </div>
+
+        <div class="nav-footer">
+          <button type="button" id="prev-step" ${activeLessonIdx === 0 ? "disabled" : ""}>&larr; Previous</button>
+          <button type="button" class="primary" id="next-step" ${activeLessonIdx === FINAL_64.length - 1 ? "disabled" : ""}>Next Step &rarr;</button>
+        </div>
+      `;
+
+      document.getElementById("hint-toggle").onclick = () => {
+        const hb = document.getElementById("hint-box");
+        hb.hidden = !hb.hidden;
+      };
+      document.getElementById("run-sample").onclick = () => executeLine(l.sampleCmd);
+      document.getElementById("prev-step").onclick = () => {
+        if (activeLessonIdx > 0) { activeLessonIdx--; renderSidebar(); renderLesson(); }
+      };
+      document.getElementById("next-step").onclick = () => {
+        if (activeLessonIdx < FINAL_64.length - 1) { activeLessonIdx++; renderSidebar(); renderLesson(); }
+      };
+    }
+
+    function handleSingleCommand(raw) {
+      const trimmed = raw.trim();
+      if (!trimmed) return;
+      if (trimmed === "clear") { termOut.innerHTML = ""; return; }
+      if (trimmed === "help") {
+        printLine(
+          `<span class="t-info">64-Step Master Linux System Calls Simulator:</span>\n` +
+          `  All 64 distinct steps available across file, process, memory, socket, epoll, io_uring, clone3, bpf, seccomp, and triage.\n` +
+          `  Supports <code>&amp;&amp;</code> chains, single commands, partial/subcommands, and option variations:\n` +
+          `  strace [-c|-f|-tt|-T|-e trace=...] | ausyscall --dump | prlimit | /proc/self/{fd,fdinfo,status,syscall,wchan}\n` +
+          `  sys-sim | sys-triage | syscalls-runbook`
+        );
+        return;
+      }
+
+      if (trimmed.includes("io-uring")) labState.ioMux = "io_uring";
+      if (trimmed.includes("Seccomp")) labState.seccomp = "bpf-filter";
+      if (trimmed.includes("bpf-syscall")) labState.tracer = "eBPF / perf";
+
+      if (trimmed === "syscalls-runbook") {
+        printLine(
+          `<span class="t-ok">Master Linux System Calls SRE &amp; Debugging Runbook:</span>\n` +
+          `  1. Inspect /proc/<pid>/{syscall,wchan,fd} first with zero ptrace stops\n` +
+          `  2. Prefer perf trace -s or eBPF over ptrace strace on high-RPS production workloads\n` +
+          `  3. Decode errnos accurately (EMFILE vs ENFILE, EPERM vs ENOSYS, EAGAIN, D-state)\n` +
+          `  4. Harden containers with NoNewPrivs, minimal capabilities, and ENOSYS-safe seccomp`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("strace -c")) {
+        printLine(
+          `% time     seconds  usecs/call     calls    errors syscall\n` +
+          `------ ----------- ----------- --------- --------- ----------------\n` +
+          ` 41.20    0.000412           8        48           openat\n` +
+          ` 28.50    0.000285           6        45           newfstatat\n` +
+          ` 18.10    0.000181           5        36           mmap\n` +
+          ` 12.20    0.000122           3        40           close\n` +
+          `------ ----------- ----------- --------- --------- ----------------\n` +
+          `100.00    0.001000         169         0 total`
+        );
+        return;
+      }
+
+      if (trimmed.startsWith("strace ")) {
+        printLine(
+          `openat(AT_FDCWD, "/", O_RDONLY|O_NONBLOCK|O_CLOEXEC|O_DIRECTORY) = 3\n` +
+          `getdents64(3, /* 22 entries */, 32768) = 560\n` +
+          `close(3)                                = 0\n` +
+          `+++ exited with 0 +++`
+        );
+        return;
+      }
+
+      if (trimmed.includes("/proc/self/syscall")) {
+        printLine(`0 0x0 0x7ffc84a1b200 0x1000 0x0 0x0 0x0 0x7ffc84a1b198 0x7f8c1a2e4112\nep_poll`);
+        return;
+      }
+
+      if (trimmed.startsWith("sys-triage")) {
+        printLine(`<span class="t-warn">[System Calls SRE Triage: ${esc(trimmed)}]</span>\n  1. Check /proc/<pid>/{syscall,wchan,fd} before attaching tracers\n  2. Never attach raw ptrace strace to high-RPS production services\n  3. Check EMFILE vs ENFILE, ENOSYS vs EPERM, and D-state kernel stacks`);
+        return;
+      }
+
+      printLine(`<span class="t-ok">Executed: ${esc(trimmed)} (abi=${esc(labState.abi)}, io=${esc(labState.ioMux)})</span>`);
+    }
+
+    function executeLine(raw) {
+      const line = raw.trim();
+      if (!line) return;
+      history.unshift(line);
+      histIdx = -1;
+
+      printLine(`<span class="t-prompt">root@sys:~#</span> <span class="t-cmd">${esc(line)}</span>`);
+      const parts = line.split(/\s*&&\s*/);
+      parts.forEach(part => {
+        const clean = part.trim();
+        if (!clean) return;
+        if (!labState.seenCmds.includes(clean)) labState.seenCmds.push(clean);
+        handleSingleCommand(clean);
+      });
+
+      FINAL_64.forEach(l => {
+        if (!completed.has(l.id) && l.check(labState, line)) {
+          completed.add(l.id);
+        }
+      });
+
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    }
+
+    function submitCurrentInput() {
+      const val = termInput.value;
+      termInput.value = "";
+      executeLine(val);
+      termInput.focus();
+    }
+
+    if (submitBtn) submitBtn.onclick = submitCurrentInput;
+
+    if (termInput) {
+      termInput.addEventListener("keydown", ev => {
+        if (ev.key === "Enter") { ev.preventDefault(); submitCurrentInput(); }
+        else if (ev.key === "ArrowUp") { if (histIdx + 1 < history.length) { histIdx++; termInput.value = history[histIdx]; ev.preventDefault(); } }
+        else if (ev.key === "ArrowDown") { if (histIdx > 0) { histIdx--; termInput.value = history[histIdx]; } else { histIdx = -1; termInput.value = ""; } ev.preventDefault(); }
+        else if (ev.key === "Tab") {
+          ev.preventDefault();
+          const v = termInput.value;
+          const sample = FINAL_64[activeLessonIdx].sampleCmd;
+          if (sample.startsWith(v) && v.length > 0) termInput.value = sample;
+        }
+      });
+    }
+
+    const searchEl = document.getElementById("step-search");
+    if (searchEl) {
+      searchEl.addEventListener("input", ev => {
+        searchQuery = ev.target.value;
+        renderSidebar();
+      });
+    }
+
+    document.querySelectorAll(".tier-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tier-btn").forEach(b => b.classList.toggle("active", b === btn));
+        tierFilter = btn.dataset.tier;
+        renderSidebar();
+      };
+    });
+
+    const termWrap = document.getElementById("term-wrap");
+    if (termWrap) {
+      termWrap.addEventListener("click", ev => { if (!ev.target.closest("button") && termInput) termInput.focus(); });
+    }
+
+    document.getElementById("btn-help").onclick = () => executeLine("help");
+    document.getElementById("btn-clear").onclick = () => { if (termOut) termOut.innerHTML = ""; };
+    document.getElementById("btn-reset-lab").onclick = () => {
+      labState = initialState();
+      completed.clear();
+      activeLessonIdx = 0;
+      if (termOut) termOut.innerHTML = "";
+      printLine(`<span class="t-info">Linux System Calls 64-step master lab reset.</span>`);
+      updateStats();
+      renderSidebar();
+      renderLesson();
+    };
+
+    printLine(`<span class="t-info">Welcome to the 64-Step Master Linux System Calls Lab (All 64 Steps Present — Zero Duplicates)!</span>\n<span class="t-dim">Run full &amp;&amp; chains, single commands, partial/subcommands, or with/without flags. Type 'help' for supported commands.</span>\n`);
+    updateStats();
+    renderSidebar();
+    renderLesson();
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLab);
+  } else {
+    initLab();
+  }
+})();
+</script>
+</body>
+</html>
