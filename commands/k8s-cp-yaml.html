@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Control Plane &amp; Cluster (#20–#25) — 60 Annotated YAML Manifests</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.shell{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 46px)}
+.sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:46px;max-height:calc(100vh - 46px);overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.prog-row{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-track{height:6px;background:var(--pan);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .2s ease}
+
+.search-box{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.search-box:focus{border-color:var(--acc)}
+
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:3px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+
+.main{padding:24px 30px 64px;max-width:1080px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.main h2{margin:0 0 6px;font:700 22px/1.25 system-ui}
+.role{margin:0 0 18px;font:600 13.5px system-ui;color:var(--acc)}
+
+.card{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:16px 0;
+}
+.card.done{border-left:4px solid var(--ok)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.card h3{margin:0;font:700 15.5px/1.3 system-ui}
+.chk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 10px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.card.done .chk-btn{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.card p.desc{margin:4px 0 10px;font-size:13.8px;color:var(--mut)}
+
+pre{
+  margin:8px 0 12px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.4px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.breakdown{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:13.4px}
+.breakdown-hdr{font:700 11px/1 system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:7px}
+.breakdown ul{margin:0;padding-left:18px}
+.breakdown li{margin:5px 0}
+.breakdown code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);font-weight:700}
+
+.pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
+}
+.pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="shell">
+  <aside class="sidebar" aria-label="Control Plane and Cluster YAML topics">
+    <div class="side-top">
+      <h1>yaml · #20–#25</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-box">
+      <div class="prog-row">
+        <span>Group 4 Reviewed</span>
+        <span id="prog-txt">0 / 60</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
+    </div>
+    <input type="search" id="filter-input" class="search-box" placeholder="Filter 60 YAMLs or fields (namespace, roleRef, affinity, hpa, pdb)..." aria-label="Filter YAMLs">
+    <div id="nav-list"></div>
+  </aside>
+
+  <main class="main" id="content-area" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const COMPONENTS = [
+    // =========================================================================
+    // #20. NAMESPACE (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "20",
+      title: "20. Namespace",
+      role: "Logical partition dividing cluster resources across teams, applications, or environments.",
+      manifests: [
+        {
+          title: "YAML 20.1 — Standard Application Namespace",
+          summary: "Creates a clean namespaced scope for application resources with organizational labels.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: shop-backend
+  labels:
+    domain: commerce
+    environment: staging`,
+          parts: [
+            ["apiVersion: v1 & kind: Namespace", "Namespace is a cluster-scoped core v1 object that partitions namespaced resources."],
+            ["metadata.name: shop-backend", "Unique cluster-wide name for this namespace."],
+            ["metadata.labels", "Labels used by selectors (such as namespaceSelector in NetworkPolicies) and operational queries."]
+          ]
+        },
+        {
+          title: "YAML 20.2 — Namespace With Pod Security Enforce & Warn Labels",
+          summary: "Applies Kubernetes Pod Security admission labels to enforce baseline rules and warn on restricted violations.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: hardened-workloads
+  labels:
+    pod-security.kubernetes.io/enforce: "baseline"
+    pod-security.kubernetes.io/warn: "restricted"
+    pod-security.kubernetes.io/audit: "restricted"`,
+          parts: [
+            ["pod-security.kubernetes.io/enforce", "Rejects Pod creation/updates that violate the 'baseline' Pod Security standard."],
+            ["pod-security.kubernetes.io/warn", "Returns API warnings when Pods do not meet the 'restricted' standard."],
+            ["pod-security.kubernetes.io/audit", "Records audit annotations for 'restricted' policy violations."]
+          ]
+        },
+        {
+          title: "YAML 20.3 — Namespace Paired With ResourceQuota",
+          summary: "Declares a namespace and a ResourceQuota capping total Pod count and requested CPU/memory.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: team-alpha
+  labels:
+    team: alpha
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: team-alpha-quota
+  namespace: team-alpha
+spec:
+  hard:
+    pods: "25"
+    requests.cpu: "4"
+    requests.memory: "4Gi"
+    limits.cpu: "8"
+    limits.memory: "8Gi"`,
+          parts: [
+            ["--- separator", "Separates two Kubernetes YAML documents (Namespace and ResourceQuota) in one file."],
+            ["ResourceQuota.metadata.namespace", "Scopes the quota to namespace team-alpha."],
+            ["spec.hard", "Enforces hard aggregate ceilings on Pod count, requests, and limits inside team-alpha."]
+          ]
+        },
+        {
+          title: "YAML 20.4 — Namespace Paired With Default LimitRange",
+          summary: "Sets default container CPU/memory requests and limits automatically when Pods omit them.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: defaults-lab
+  labels:
+    purpose: limitrange-demo
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: container-defaults
+  namespace: defaults-lab
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: "250m"
+        memory: "128Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "64Mi"`,
+          parts: [
+            ["LimitRange.spec.limits[].type: Container", "Applies defaults and min/max bounds to containers in the namespace."],
+            ["default", "Default resource limits injected when a container does not specify limits."],
+            ["defaultRequest", "Default resource requests injected when a container does not specify requests."]
+          ]
+        },
+        {
+          title: "YAML 20.5 — Dedicated Namespace for Network Isolation Testing",
+          summary: "Creates a namespace labeled for NetworkPolicy namespaceSelector matching.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: netpol-client
+  labels:
+    access-group: internal-clients
+    environment: lab`,
+          parts: [
+            ["metadata.labels.access-group", "Allows NetworkPolicies in other namespaces to match Pods from netpol-client via namespaceSelector."]
+          ]
+        },
+        {
+          title: "YAML 20.6 — Dedicated Observability Namespace",
+          summary: "Groups monitoring, metrics, and diagnostic workloads cleanly.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: observability-lab
+  labels:
+    app.kubernetes.io/part-of: monitoring
+    environment: lab`,
+          parts: [
+            ["metadata.name: observability-lab", "Isolates monitoring tools from application namespaces."]
+          ]
+        },
+        {
+          title: "YAML 20.7 — Dedicated Storage & Stateful Lab Namespace",
+          summary: "Separates stateful experiments and PVCs into their own namespace.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: storage-lab
+  labels:
+    workload-type: stateful
+    environment: lab`,
+          parts: [
+            ["metadata.labels.workload-type", "Tags namespace for stateful storage exercises."]
+          ]
+        },
+        {
+          title: "YAML 20.8 — Namespace With Annotations & Owner Metadata",
+          summary: "Adds descriptive annotations documenting ownership and lifecycle intent.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: batch-jobs-lab
+  labels:
+    workload-type: batch
+  annotations:
+    owner: "platform-team"
+    notes: "Offline kind batch job experiments"`,
+          parts: [
+            ["metadata.annotations", "Stores non-identifying metadata such as owner and operational notes."]
+          ]
+        },
+        {
+          title: "YAML 20.9 — Ephemeral Sandbox Namespace for Dry-Run & Testing",
+          summary: "Creates a short-lived sandbox namespace that can be deleted cleanly when finished.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: ephem-sandbox
+  labels:
+    ephemeral: "true"`,
+          parts: [
+            ["metadata.labels.ephemeral", "Marks namespace as disposable test space (delete with 'kubectl delete ns ephem-sandbox')."]
+          ]
+        },
+        {
+          title: "YAML 20.10 — Namespace With Ephemeral Storage Quota",
+          summary: "Caps total ephemeral storage requests across Pods in a namespace.",
+          yaml:
+`apiVersion: v1
+kind: Namespace
+metadata:
+  name: disk-bounded-ns
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: disk-quota
+  namespace: disk-bounded-ns
+spec:
+  hard:
+    requests.ephemeral-storage: "2Gi"
+    limits.ephemeral-storage: "4Gi"`,
+          parts: [
+            ["requests.ephemeral-storage / limits.ephemeral-storage", "Bounds container writable layer and emptyDir storage usage in the namespace."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #21. KUBELET (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "21",
+      title: "21. Kubelet",
+      role: "Node-level agent managing Pod lifecycle, probes, volume mounts, cgroups, and status reporting.",
+      manifests: [
+        {
+          title: "YAML 21.1 — Pod With StartupProbe for Slow-Initializing Containers",
+          summary: "Uses startupProbe so kubelet waits for startup completion before liveness/readiness probes begin.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-startup-pod
+  namespace: default
+  labels:
+    app: slow-boot
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 80
+      startupProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 2
+        periodSeconds: 5
+        failureThreshold: 12`,
+          parts: [
+            ["startupProbe", "Evaluated by kubelet on the node until it succeeds; disables liveness/readiness checks meanwhile."],
+            ["failureThreshold: 12", "Allows 12 consecutive failures before kubelet restarts the container."]
+          ]
+        },
+        {
+          title: "YAML 21.2 — Pod With ReadinessProbe Controlling Service Traffic",
+          summary: "Configures readinessProbe so kubelet marks the Pod Ready only when HTTP port 80 responds.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-ready-pod
+  namespace: default
+  labels:
+    app: ready-app
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 80
+      readinessProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 1
+        periodSeconds: 4
+        failureThreshold: 3`,
+          parts: [
+            ["readinessProbe.httpGet", "Kubelet performs HTTP GET to / on port 80; failure removes Pod from ready Service endpoints without killing container."]
+          ]
+        },
+        {
+          title: "YAML 21.3 — Pod With LivenessProbe Restarting Hung Containers",
+          summary: "Configures livenessProbe to trigger a container restart if the health endpoint fails repeatedly.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-live-pod
+  namespace: default
+  labels:
+    app: live-app
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 80
+      livenessProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 5
+        periodSeconds: 10
+        failureThreshold: 3`,
+          parts: [
+            ["livenessProbe", "If consecutive checks fail past failureThreshold, kubelet restarts the container through the container runtime."]
+          ]
+        },
+        {
+          title: "YAML 21.4 — Pod With PostStart and PreStop Lifecycle Hooks",
+          summary: "Runs a postStart hook after container creation and a preStop hook before SIGTERM termination.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-lifecycle-pod
+  namespace: default
+  labels:
+    app: hook-app
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      lifecycle:
+        postStart:
+          exec:
+            command: ["sh", "-c", "echo postStart-executed"]
+        preStop:
+          exec:
+            command: ["sh", "-c", "echo preStop-draining"]`,
+          parts: [
+            ["lifecycle.postStart", "Executed by kubelet immediately after the container is created."],
+            ["lifecycle.preStop", "Executed by kubelet before sending SIGTERM when terminating the Pod."]
+          ]
+        },
+        {
+          title: "YAML 21.5 — Pod With ReadOnlyRootFilesystem & Writable Volume",
+          summary: "Enforces a read-only root filesystem while mounting an emptyDir volume where writes are needed.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-rofs-pod
+  namespace: default
+  labels:
+    app: rofs-app
+spec:
+  volumes:
+    - name: run-tmp
+      emptyDir: {}
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo ok > /tmp/test.txt && cat /tmp/test.txt && sleep 3600"]
+      securityContext:
+        readOnlyRootFilesystem: true
+      volumeMounts:
+        - name: run-tmp
+          mountPath: /tmp`,
+          parts: [
+            ["securityContext.readOnlyRootFilesystem: true", "Mounts the container's root filesystem read-only."],
+            ["volumeMounts at /tmp", "Provides a writable mount path for temporary files."]
+          ]
+        },
+        {
+          title: "YAML 21.6 — Pod With Ephemeral Storage Limits",
+          summary: "Sets ephemeral-storage requests and limits tracked on the node by kubelet.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-ephemeral-pod
+  namespace: default
+  labels:
+    app: disk-app
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      resources:
+        requests:
+          ephemeral-storage: "100Mi"
+        limits:
+          ephemeral-storage: "256Mi"`,
+          parts: [
+            ["resources.requests/limits.ephemeral-storage", "Monitors container writable layer and emptyDir usage against node disk thresholds."]
+          ]
+        },
+        {
+          title: "YAML 21.7 — Pod With CPU & Memory Cgroup Limits",
+          summary: "Specifies CPU and memory requests and limits enforced via node cgroups.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-cgroup-pod
+  namespace: default
+  labels:
+    app: cgroup-app
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "64Mi"
+        limits:
+          cpu: "250m"
+          memory: "128Mi"`,
+          parts: [
+            ["resources.limits", "Translated by kubelet/runtime into cgroup resource controls on the node."]
+          ]
+        },
+        {
+          title: "YAML 21.8 — Pod With TerminationGracePeriodSeconds",
+          summary: "Sets a 25-second graceful termination timeout before SIGKILL.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-grace-pod
+  namespace: default
+  labels:
+    app: grace-app
+spec:
+  terminationGracePeriodSeconds: 25
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "trap 'exit 0' TERM; while true; do sleep 1; done"]`,
+          parts: [
+            ["terminationGracePeriodSeconds: 25", "Time kubelet waits after SIGTERM before force-killing with SIGKILL."]
+          ]
+        },
+        {
+          title: "YAML 21.9 — Pod With Exec Liveness Probe",
+          summary: "Uses an in-container command (exec) for liveness probing.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-exec-probe-pod
+  namespace: default
+  labels:
+    app: exec-probe
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      livenessProbe:
+        exec:
+          command: ["true"]
+        periodSeconds: 15`,
+          parts: [
+            ["livenessProbe.exec.command", "Runs a command inside the container; exit status 0 means healthy."]
+          ]
+        },
+        {
+          title: "YAML 21.10 — Pod With TCP Socket Readiness Probe",
+          summary: "Verifies TCP port connectivity using tcpSocket.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: kubelet-tcp-probe-pod
+  namespace: default
+  labels:
+    app: tcp-probe
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 80
+      readinessProbe:
+        tcpSocket:
+          port: 80
+        initialDelaySeconds: 2
+        periodSeconds: 5`,
+          parts: [
+            ["readinessProbe.tcpSocket.port: 80", "Kubelet opens a TCP connection to port 80 to check readiness."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #22. KUBE-PROXY (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "22",
+      title: "22. Kube-Proxy",
+      role: "Maintains node networking rules to route Service traffic to healthy backend Pods.",
+      manifests: [
+        {
+          title: "YAML 22.1 — ClusterIP Service Programmed Into Node Proxy Rules",
+          summary: "Creates a ClusterIP Service that kube-proxy translates into forwarding rules for matching Pods.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-target-svc
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.type: ClusterIP", "Watched by kube-proxy to program virtual IP packet forwarding rules."],
+            ["spec.selector & spec.ports", "Maps virtual port 80 to ready Pods labeled app=proxy-demo on port 80."]
+          ]
+        },
+        {
+          title: "YAML 22.2 — EndpointSlice Object Representing Backend Pod Endpoints",
+          summary: "Shows an EndpointSlice resource containing ready backend Pod addresses and ports.",
+          yaml:
+`apiVersion: discovery.k8s.io/v1
+kind: EndpointSlice
+metadata:
+  name: proxy-target-svc-demo
+  namespace: default
+  labels:
+    kubernetes.io/service-name: proxy-target-svc
+addressType: IPv4
+ports:
+  - name: http
+    protocol: TCP
+    port: 80
+endpoints:
+  - addresses:
+      - "10.244.1.25"
+    conditions:
+      ready: true`,
+          parts: [
+            ["apiVersion: discovery.k8s.io/v1 & kind: EndpointSlice", "Modern scalable endpoint API watched by kube-proxy and controllers."],
+            ["metadata.labels.kubernetes.io/service-name", "Associates this EndpointSlice with proxy-target-svc."],
+            ["endpoints[].addresses & conditions.ready", "Lists backend IP 10.244.1.25 and readiness state."]
+          ]
+        },
+        {
+          title: "YAML 22.3 — NodePort Service With Local ExternalTrafficPolicy",
+          summary: "Configures local-only node traffic forwarding to avoid extra cross-node hops.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-np-local
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30210`,
+          parts: [
+            ["externalTrafficPolicy: Local", "Instructs node forwarding rules to route external traffic only to local node endpoints."]
+          ]
+        },
+        {
+          title: "YAML 22.4 — Service With Session Affinity Configured",
+          summary: "Uses ClientIP session affinity with a custom timeout.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-affinity-svc
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 600
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["sessionAffinity: ClientIP & timeoutSeconds: 600", "Enforces source-IP affinity for 600s in dataplane rules."]
+          ]
+        },
+        {
+          title: "YAML 22.5 — Service With InternalTrafficPolicy: Local",
+          summary: "Routes internal cluster traffic to local endpoints first.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-int-local
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: ClusterIP
+  internalTrafficPolicy: Local
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["internalTrafficPolicy: Local", "Prefers local node endpoints when forwarding intra-cluster traffic."]
+          ]
+        },
+        {
+          title: "YAML 22.6 — Multi-Port Service Rule Set",
+          summary: "Programs multiple port mappings for a single Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-multiport-svc
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: 9090`,
+          parts: [
+            ["ports[]", "Defines separate forwarding rules for port 80 and port 9090."]
+          ]
+        },
+        {
+          title: "YAML 22.7 — UDP Service Forwarded by Proxy",
+          summary: "Configures UDP port forwarding on a Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-udp-svc
+  namespace: default
+  labels:
+    app: udp-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: udp-demo
+  ports:
+    - name: dns-sim
+      protocol: UDP
+      port: 5353
+      targetPort: 5353`,
+          parts: [
+            ["protocol: UDP", "Programs UDP forwarding rules rather than TCP."]
+          ]
+        },
+        {
+          title: "YAML 22.8 — Headless Service Bypassing Proxy VIP",
+          summary: "Omits virtual IP allocation via clusterIP: None.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-headless-svc
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  clusterIP: None
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["clusterIP: None", "No virtual ClusterIP VIP is allocated for this Service."]
+          ]
+        },
+        {
+          title: "YAML 22.9 — Service Remapping Port 8888 to Pod Port 80",
+          summary: "Demonstrates port translation between Service port and container port.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-remap-svc
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: ClusterIP
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8888
+      targetPort: 80`,
+          parts: [
+            ["port: 8888 -> targetPort: 80", "Translates destination port 8888 to container port 80."]
+          ]
+        },
+        {
+          title: "YAML 22.10 — Dual-Stack Capable Service",
+          summary: "Sets ipFamilyPolicy: PreferDualStack on a Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: proxy-dualstack-svc
+  namespace: default
+  labels:
+    app: proxy-demo
+spec:
+  type: ClusterIP
+  ipFamilyPolicy: PreferDualStack
+  selector:
+    app: proxy-demo
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["ipFamilyPolicy: PreferDualStack", "Supports dual-stack addressing where enabled."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #23. API SERVER (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "23",
+      title: "23. API Server",
+      role: "Central Kubernetes control-plane API handling authentication, RBAC, admission, and state persistence.",
+      manifests: [
+        {
+          title: "YAML 23.1 — Namespace-Scoped Read-Only RBAC Role",
+          summary: "Grants read-only get, list, and watch access to Pods and Pod logs in a namespace.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-log-reader
+  namespace: default
+  labels:
+    rbac-scope: namespace
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "pods/log"]
+    verbs: ["get", "list", "watch"]`,
+          parts: [
+            ["apiVersion: rbac.authorization.k8s.io/v1 & kind: Role", "Namespaced RBAC permission policy enforced by the API server."],
+            ["rules[].apiGroups: [\"\"]", "Core API group."],
+            ["rules[].resources", "Permitted resources (pods and pods/log subresource)."],
+            ["rules[].verbs", "Allowed actions (get, list, watch)."]
+          ]
+        },
+        {
+          title: "YAML 23.2 — RoleBinding Associating a Role With a ServiceAccount",
+          summary: "Binds pod-log-reader to ServiceAccount app-reader in the default namespace.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bind-pod-log-reader
+  namespace: default
+  labels:
+    rbac-scope: namespace
+subjects:
+  - kind: ServiceAccount
+    name: app-reader
+    namespace: default
+roleRef:
+  kind: Role
+  name: pod-log-reader
+  apiGroup: rbac.authorization.k8s.io`,
+          parts: [
+            ["subjects[]", "Specifies the ServiceAccount receiving the permissions."],
+            ["roleRef", "References the Role granted by this binding."]
+          ]
+        },
+        {
+          title: "YAML 23.3 — ClusterRole for Cluster-Wide Workload Inspection",
+          summary: "Grants read access to Nodes, Deployments, and Services across all namespaces.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-auditor
+  labels:
+    rbac-scope: cluster
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "services", "events"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets", "statefulsets", "daemonsets"]
+    verbs: ["get", "list", "watch"]`,
+          parts: [
+            ["kind: ClusterRole", "Cluster-scoped role usable across all namespaces via ClusterRoleBinding or per-namespace via RoleBinding."],
+            ["rules[]", "Covers core and apps/v1 resources."]
+          ]
+        },
+        {
+          title: "YAML 23.4 — ClusterRoleBinding Granting ClusterRole",
+          summary: "Binds cluster-auditor to an auditor ServiceAccount cluster-wide.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: bind-cluster-auditor
+  labels:
+    rbac-scope: cluster
+subjects:
+  - kind: ServiceAccount
+    name: auditor-sa
+    namespace: default
+roleRef:
+  kind: ClusterRole
+  name: cluster-auditor
+  apiGroup: rbac.authorization.k8s.io`,
+          parts: [
+            ["kind: ClusterRoleBinding", "Applies the referenced ClusterRole cluster-wide."]
+          ]
+        },
+        {
+          title: "YAML 23.5 — ServiceAccount With Automounted Token Disabled",
+          summary: "Creates a ServiceAccount with automountServiceAccountToken: false for least privilege.",
+          yaml:
+`apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: locked-down-sa
+  namespace: default
+  labels:
+    security: least-privilege
+automountServiceAccountToken: false`,
+          parts: [
+            ["automountServiceAccountToken: false", "Prevents automatic API token volume injection into Pods using this ServiceAccount unless explicitly enabled."]
+          ]
+        },
+        {
+          title: "YAML 23.6 — ResourceQuota Enforced at API Admission",
+          summary: "Limits object counts and resource requests in a namespace.",
+          yaml:
+`apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ns-object-quota
+  namespace: default
+  labels:
+    admission: quota
+spec:
+  hard:
+    configmaps: "20"
+    secrets: "20"
+    services: "15"`,
+          parts: [
+            ["spec.hard", "Caps ConfigMap, Secret, and Service counts in the namespace."]
+          ]
+        },
+        {
+          title: "YAML 23.7 — Deployment Edit Role (create/update/patch)",
+          summary: "Grants deployment management permissions within a namespace.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: deployment-maintainer
+  namespace: default
+  labels:
+    rbac-scope: namespace
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments"]
+    verbs: ["get", "list", "watch", "create", "update", "patch"]`,
+          parts: [
+            ["verbs: [..., \"create\", \"update\", \"patch\"]", "Allows creating and updating Deployments in the namespace."]
+          ]
+        },
+        {
+          title: "YAML 23.8 — EndpointSlice & Ingress Reader Role",
+          summary: "Grants read access to networking resources in networking.k8s.io and discovery.k8s.io.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: net-viewer
+  namespace: default
+  labels:
+    rbac-scope: namespace
+rules:
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses", "networkpolicies"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch"]`,
+          parts: [
+            ["networking.k8s.io & discovery.k8s.io", "Grants read permissions on Ingresses, NetworkPolicies, and EndpointSlices."]
+          ]
+        },
+        {
+          title: "YAML 23.9 — Standard ServiceAccount Manifest",
+          summary: "Declares a basic ServiceAccount in the default namespace.",
+          yaml:
+`apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: demo-workload-sa
+  namespace: default
+  labels:
+    app: demo-workload`,
+          parts: [
+            ["kind: ServiceAccount", "Identity resource used by Pods to authenticate to the API server."]
+          ]
+        },
+        {
+          title: "YAML 23.10 — Read-Only ConfigMap & Secret Metadata Role",
+          summary: "Grants get/list/watch on ConfigMaps and Secrets in a namespace.",
+          yaml:
+`apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: config-viewer
+  namespace: default
+  labels:
+    rbac-scope: namespace
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets"]
+    verbs: ["get", "list", "watch"]`,
+          parts: [
+            ["resources: [\"configmaps\", \"secrets\"]", "Scopes read access to ConfigMaps and Secrets in default."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #24. CONTROLLER MANAGER (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "24",
+      title: "24. Controller Manager",
+      role: "Runs background control loops reconciling actual cluster state toward desired state.",
+      manifests: [
+        {
+          title: "YAML 24.1 — HorizontalPodAutoscaler (HPA) Scaling a Deployment by CPU",
+          summary: "Configures HPA v2 to scale target Deployment replicas between 1 and 5 based on 70% average CPU utilization.",
+          yaml:
+`apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: web-hpa
+  namespace: default
+  labels:
+    app: web-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web-deployment
+  minReplicas: 1
+  maxReplicas: 5
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70`,
+          parts: [
+            ["apiVersion: autoscaling/v2 & kind: HorizontalPodAutoscaler", "HPA controller resource."],
+            ["scaleTargetRef", "Target Deployment scaled automatically."],
+            ["minReplicas & maxReplicas", "Minimum (1) and maximum (5) replica bounds."],
+            ["metrics[].resource.target.averageUtilization: 70", "Targets 70% average CPU utilization across Pods."]
+          ]
+        },
+        {
+          title: "YAML 24.2 — PodDisruptionBudget (PDB) With minAvailable",
+          summary: "Ensures at least 2 Pods remain available during voluntary disruptions such as node drains.",
+          yaml:
+`apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web-pdb-min
+  namespace: default
+  labels:
+    app: web-app
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: web-app`,
+          parts: [
+            ["apiVersion: policy/v1 & kind: PodDisruptionBudget", "Protects availability during voluntary disruptions (not hardware crashes)."],
+            ["minAvailable: 2", "At least 2 matching Pods must remain available."],
+            ["spec.selector", "Selects Pods labeled app=web-app."]
+          ]
+        },
+        {
+          title: "YAML 24.3 — PodDisruptionBudget (PDB) With maxUnavailable",
+          summary: "Limits voluntary disruptions to at most 1 unavailable Pod at a time.",
+          yaml:
+`apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web-pdb-maxunavail
+  namespace: default
+  labels:
+    app: web-app
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: web-app`,
+          parts: [
+            ["maxUnavailable: 1", "Allows at most 1 Pod from the selector set to be disrupted simultaneously."]
+          ]
+        },
+        {
+          title: "YAML 24.4 — Deployment Reconciled by Deployment & ReplicaSet Controllers",
+          summary: "Shows a Deployment reconciled by control loops into a ReplicaSet and Pods.",
+          yaml:
+`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: reconciled-web
+  namespace: default
+  labels:
+    app: reconciled-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: reconciled-web
+  template:
+    metadata:
+      labels:
+        app: reconciled-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["spec.replicas: 2", "Deployment controller updates ReplicaSet; ReplicaSet controller creates/deletes Pods to match 2."]
+          ]
+        },
+        {
+          title: "YAML 24.5 — Job Reconciled by Job Controller",
+          summary: "Demonstrates a batch Job reconciled until completions are satisfied.",
+          yaml:
+`apiVersion: batch/v1
+kind: Job
+metadata:
+  name: reconciled-job
+  namespace: default
+  labels:
+    app: reconciled-job
+spec:
+  completions: 2
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: reconciled-job
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "echo job-step-ok"]`,
+          parts: [
+            ["completions: 2 & backoffLimit: 2", "Job controller tracks completions and retries up to backoffLimit."]
+          ]
+        },
+        {
+          title: "YAML 24.6 — CronJob Reconciled by CronJob Controller",
+          summary: "Demonstrates a CronJob creating scheduled Jobs.",
+          yaml:
+`apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: reconciled-cronjob
+  namespace: default
+  labels:
+    app: reconciled-cronjob
+spec:
+  schedule: "*/30 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: task
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["sh", "-c", "echo cron-tick"]`,
+          parts: [
+            ["schedule: \"*/30 * * * *\"", "CronJob controller evaluates schedule and creates Job objects."]
+          ]
+        },
+        {
+          title: "YAML 24.7 — DaemonSet Reconciled Across Cluster Nodes",
+          summary: "Demonstrates a DaemonSet reconciled per node by the DaemonSet controller.",
+          yaml:
+`apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: reconciled-ds
+  namespace: default
+  labels:
+    app: reconciled-ds
+spec:
+  selector:
+    matchLabels:
+      app: reconciled-ds
+  template:
+    metadata:
+      labels:
+        app: reconciled-ds
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "sleep 3600"]`,
+          parts: [
+            ["kind: DaemonSet", "DaemonSet controller ensures a Pod runs on each matching node."]
+          ]
+        },
+        {
+          title: "YAML 24.8 — StatefulSet Reconciled With Stable Ordinals",
+          summary: "Demonstrates StatefulSet ordered pod reconciliation.",
+          yaml:
+`apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: reconciled-sts
+  namespace: default
+  labels:
+    app: reconciled-sts
+spec:
+  serviceName: reconciled-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: reconciled-sts
+  template:
+    metadata:
+      labels:
+        app: reconciled-sts
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "sleep 3600"]`,
+          parts: [
+            ["serviceName & replicas", "StatefulSet controller maintains ordinal Pods reconciled-sts-0 and reconciled-sts-1."]
+          ]
+        },
+        {
+          title: "YAML 24.9 — PVC Reconciled by PersistentVolume Controller",
+          summary: "Shows a PVC request bound/provisioned by storage controllers.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: reconciled-pvc
+  namespace: default
+  labels:
+    app: reconciled-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "1Gi"`,
+          parts: [
+            ["spec.resources.requests.storage: \"1Gi\"", "Volume controller binds PVC to a matching PV or dynamic volume."]
+          ]
+        },
+        {
+          title: "YAML 24.10 — HPA With Scale-Down Stabilization Window",
+          summary: "Configures scale-down stabilization behavior on an HPA manifest.",
+          yaml:
+`apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: stabilized-hpa
+  namespace: default
+  labels:
+    app: web-app
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: web-deployment
+  minReplicas: 2
+  maxReplicas: 6
+  behavior:
+    scaleDown:
+      stabilizationWindowSeconds: 120
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65`,
+          parts: [
+            ["behavior.scaleDown.stabilizationWindowSeconds: 120", "Smooths scale-down over a 120-second window to avoid flapping."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #25. SCHEDULER (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "25",
+      title: "25. Scheduler",
+      role: "Selects the best node for unscheduled Pods based on resource requests, affinity, taints, and spread rules.",
+      manifests: [
+        {
+          title: "YAML 25.1 — Pod With Explicit CPU & Memory Requests for Scheduling",
+          summary: "Declares resource requests used by kube-scheduler to filter nodes with sufficient allocatable capacity.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-req-pod
+  namespace: default
+  labels:
+    app: sched-demo
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "128Mi"`,
+          parts: [
+            ["resources.requests", "Evaluated by kube-scheduler during node filtering and scoring against node allocatable capacity."]
+          ]
+        },
+        {
+          title: "YAML 25.2 — Pod With nodeSelector Filtering",
+          summary: "Restricts kube-scheduler candidate nodes to those with matching labels.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-nodesel-pod
+  namespace: default
+  labels:
+    app: sched-demo
+spec:
+  nodeSelector:
+    kubernetes.io/os: linux
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["spec.nodeSelector", "Filters out any node that does not have matching labels."]
+          ]
+        },
+        {
+          title: "YAML 25.3 — Pod With Toleration for Tainted Node",
+          summary: "Allows kube-scheduler to place the Pod onto a node carrying a matching taint.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-tol-pod
+  namespace: default
+  labels:
+    app: sched-demo
+spec:
+  tolerations:
+    - key: "workload"
+      operator: "Equal"
+      value: "batch"
+      effect: "NoSchedule"
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]`,
+          parts: [
+            ["spec.tolerations[]", "Matches taint key=workload, value=batch, effect=NoSchedule so scheduler does not filter out that node."]
+          ]
+        },
+        {
+          title: "YAML 25.4 — Pod With Required NodeAffinity",
+          summary: "Uses requiredDuringSchedulingIgnoredDuringExecution to enforce hard node label rules.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-req-aff-pod
+  namespace: default
+  labels:
+    app: sched-demo
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values: ["linux"]
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution", "Hard scheduling constraint evaluated during node filtering."]
+          ]
+        },
+        {
+          title: "YAML 25.5 — Pod With PodAffinity (Co-Location Preference)",
+          summary: "Prefers scheduling near Pods with matching labels on the same node/topology domain.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-pod-aff
+  namespace: default
+  labels:
+    app: web-frontend
+spec:
+  affinity:
+    podAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 60
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app: cache-tier
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["podAffinity.preferredDuringSchedulingIgnoredDuringExecution", "Scores nodes higher when Pods matching labelSelector exist within topologyKey."],
+            ["topologyKey: kubernetes.io/hostname", "Scopes affinity domain to individual nodes."]
+          ]
+        },
+        {
+          title: "YAML 25.6 — Pod With PodAntiAffinity (Spreading Across Nodes)",
+          summary: "Prefers separating Pods with matching labels across distinct nodes.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-pod-antiaff
+  namespace: default
+  labels:
+    app: ha-api
+spec:
+  affinity:
+    podAntiAffinity:
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 100
+          podAffinityTerm:
+            topologyKey: kubernetes.io/hostname
+            labelSelector:
+              matchLabels:
+                app: ha-api
+  containers:
+    - name: api
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["podAntiAffinity", "Discourages placing matching Pods on the same node to improve fault tolerance."]
+          ]
+        },
+        {
+          title: "YAML 25.7 — Pod With TopologySpreadConstraints",
+          summary: "Distributes Pods evenly across topology domains with maxSkew: 1.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-spread-pod
+  namespace: default
+  labels:
+    app: spread-svc
+spec:
+  topologySpreadConstraints:
+    - maxSkew: 1
+      topologyKey: kubernetes.io/hostname
+      whenUnsatisfiable: DoNotSchedule
+      labelSelector:
+        matchLabels:
+          app: spread-svc
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["topologySpreadConstraints", "Balances Pod counts across nodes/zones."],
+            ["maxSkew: 1 & whenUnsatisfiable: DoNotSchedule", "Strictly enforces at most 1 Pod difference across matching topology domains."]
+          ]
+        },
+        {
+          title: "YAML 25.8 — Pod With PriorityClassName",
+          summary: "Assigns a PriorityClass influencing scheduling queue order and preemption.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-prio-pod
+  namespace: default
+  labels:
+    app: critical-svc
+spec:
+  priorityClassName: system-cluster-critical
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["spec.priorityClassName", "References a PriorityClass object setting scheduling priority value."]
+          ]
+        },
+        {
+          title: "YAML 25.9 — Pod With Explicit schedulerName",
+          summary: "Specifies default-scheduler explicitly on the Pod spec.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-named-pod
+  namespace: default
+  labels:
+    app: sched-demo
+spec:
+  schedulerName: default-scheduler
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["spec.schedulerName: default-scheduler", "Selects the scheduler responsible for binding this Pod to a node."]
+          ]
+        },
+        {
+          title: "YAML 25.10 — Pod With PVC Volume Locality Consideration",
+          summary: "Mounts a PVC so kube-scheduler accounts for volume/node placement constraints.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: sched-vol-pod
+  namespace: default
+  labels:
+    app: stateful-client
+spec:
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: app-data-pvc
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /data`,
+          parts: [
+            ["volumes[].persistentVolumeClaim", "Scheduler accounts for volume binding/node locality when selecting a node."]
+          ]
+        }
+      ]
+    }
+  ];
+
+  const TOTAL_YAMLS = COMPONENTS.reduce((s, c) => s + c.manifests.length, 0);
+  let activeIdx = 0;
+  let query = "";
+  let reviewed = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("k8s_g4_yaml_reviewed") || "[]");
+    if (Array.isArray(saved)) reviewed = new Set(saved);
+  } catch (e) {}
+
+  function saveReviewed() {
+    try { localStorage.setItem("k8s_g4_yaml_reviewed", JSON.stringify(Array.from(reviewed))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_g4_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("k8s_g4_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateProgress() {
+    const cnt = reviewed.size;
+    const pct = TOTAL_YAMLS ? Math.round((cnt / TOTAL_YAMLS) * 100) : 0;
+    const txt = document.getElementById("prog-txt");
+    const bar = document.getElementById("prog-bar");
+    if (txt) txt.textContent = `${cnt} / ${TOTAL_YAMLS}`;
+    if (bar) bar.style.width = `${pct}%`;
+  }
+
+  function matches(c, m, q) {
+    if (!q) return true;
+    return (
+      c.title.toLowerCase().includes(q) ||
+      m.title.toLowerCase().includes(q) ||
+      m.summary.toLowerCase().includes(q) ||
+      m.yaml.toLowerCase().includes(q) ||
+      m.parts.some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q))
+    );
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const navEl = document.getElementById("nav-list");
+    if (!navEl) return;
+
+    navEl.innerHTML = COMPONENTS.map((c, idx) => {
+      const matchCnt = c.manifests.filter(m => matches(c, m, q)).length;
+      const doneCnt = c.manifests.filter((_, mIdx) => reviewed.has(`${c.id}-${mIdx + 1}`)).length;
+      return `
+        <button type="button" class="nav-btn ${idx === activeIdx ? "active" : ""}" data-idx="${idx}">
+          <span>${esc(c.title)}</span>
+          <span class="badge">${q ? `${matchCnt}/${c.manifests.length}` : `${doneCnt}/${c.manifests.length}`}</span>
+        </button>
+      `;
+    }).join("");
+
+    navEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeIdx = Number(btn.dataset.idx);
+        renderNav();
+        renderMain();
+      };
+    });
+  }
+
+  function renderMain() {
+    const c = COMPONENTS[activeIdx] || COMPONENTS[0];
+    const q = query.trim().toLowerCase();
+    const mainEl = document.getElementById("content-area");
+    if (!mainEl || !c) return;
+
+    const shown = c.manifests.filter(m => matches(c, m, q));
+
+    mainEl.innerHTML = `
+      <div class="crumb">Group 4: Control Plane &amp; Cluster · Component ${esc(c.id)} of 25 · ${c.manifests.length} Complete YAMLs</div>
+      <h2>${esc(c.title)}</h2>
+      <div class="role">${esc(c.role)}</div>
+
+      ${shown.map((m, i) => {
+        const mNum = i + 1;
+        const key = `${c.id}-${mNum}`;
+        const isDone = reviewed.has(key);
+        return `
+          <article class="card ${isDone ? "done" : ""}">
+            <div class="card-top">
+              <h3>${esc(m.title)}</h3>
+              <button type="button" class="chk-btn" data-key="${key}">${isDone ? "Reviewed ✓" : "Mark Reviewed"}</button>
+            </div>
+            <p class="desc">${esc(m.summary)}</p>
+            <pre><code>${esc(m.yaml)}</code></pre>
+            <div class="breakdown">
+              <div class="breakdown-hdr">Every Part of This YAML Explained</div>
+              <ul>
+                ${m.parts.map(p => `<li><code>${esc(p[0])}</code> — ${esc(p[1])}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join("")}
+
+      <div class="pager">
+        <button type="button" id="prev-btn" ${activeIdx === 0 ? "disabled" : ""}>&larr; Previous Component</button>
+        <button type="button" class="primary" id="next-btn" ${activeIdx === COMPONENTS.length - 1 ? "disabled" : ""}>Next Component &rarr;</button>
+      </div>
+    `;
+
+    mainEl.querySelectorAll(".chk-btn").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.key;
+        if (reviewed.has(k)) reviewed.delete(k);
+        else reviewed.add(k);
+        saveReviewed();
+        updateProgress();
+        renderNav();
+        renderMain();
+      };
+    });
+
+    document.getElementById("prev-btn").onclick = () => {
+      if (activeIdx > 0) { activeIdx--; renderNav(); renderMain(); }
+    };
+    document.getElementById("next-btn").onclick = () => {
+      if (activeIdx < COMPONENTS.length - 1) { activeIdx++; renderNav(); renderMain(); }
+    };
+  }
+
+  document.getElementById("filter-input").addEventListener("input", ev => {
+    query = ev.target.value;
+    renderNav();
+    renderMain();
+  });
+
+  updateProgress();
+  renderNav();
+  renderMain();
+})();
+</script>
+</body>
+</html>
