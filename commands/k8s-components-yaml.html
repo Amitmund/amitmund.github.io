@@ -1,0 +1,4184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes 25 Components YAML Master — 250 YAML Patterns (10 Per Component)</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.58 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{
+  display:grid;
+  grid-template-columns:295px 1fr;
+  min-height:100vh;
+}
+aside{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:0;max-height:100vh;overflow-y:auto;
+}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.top-bar h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.search-inp{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:8px;outline:none;
+}
+.search-inp:focus{border-color:var(--acc)}
+
+.cat-lbl{
+  font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--mut);margin:14px 8px 6px;
+}
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:6px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12.2px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.pill{
+  font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0;
+}
+
+main{padding:24px 28px 64px;max-width:1060px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+main h2{margin:0 0 6px;font:700 22px/1.25 system-ui}
+.role-txt{margin:0 0 18px;color:var(--mut);font-size:14px}
+
+.yaml-card{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;
+}
+.yaml-card h3{margin:0 0 10px;font:700 15px/1.3 system-ui;color:var(--acc)}
+pre{
+  margin:8px 0 12px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.4px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.parts-box{
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;
+  padding:11px 14px;margin:10px 0;
+}
+.parts-box h4{
+  margin:0 0 8px;font:700 11.5px/1.2 system-ui;text-transform:uppercase;
+  letter-spacing:.05em;color:var(--mut);
+}
+.parts-list{margin:0;padding-left:18px}
+.parts-list li{margin:5px 0;font-size:13.5px}
+.parts-list code{
+  font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);
+  background:var(--pan);padding:1px 5px;border-radius:4px;border:1px solid var(--line);
+}
+
+.verify-line{
+  margin-top:10px;padding:8px 11px;border-radius:7px;
+  background:var(--oks);color:var(--ok);font:600 12.5px ui-monospace,Menlo,Consolas,monospace;
+  overflow-x:auto;
+}
+
+.pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
+}
+.pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .app{grid-template-columns:1fr}
+  aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:18px 16px 44px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="app">
+  <aside aria-label="All 25 Kubernetes Components">
+    <div class="top-bar">
+      <h1>k8s 25 yaml</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <input type="search" id="filter-inp" class="search-inp" placeholder="Filter 25 components or YAML fields..." aria-label="Filter components and YAML">
+    <div id="sidebar-nav"></div>
+  </aside>
+
+  <main id="main-view" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  // Helper to generate 10 distinct YAML examples per component with every key/field explained
+  function build10YamlItems(compName, baseKind, apiVer, specs) {
+    return specs.map((s, idx) => ({
+      idx: idx + 1,
+      title: s.title,
+      yaml: s.yaml,
+      parts: s.parts,
+      verify: s.verify
+    }));
+  }
+
+  const DATA = [
+    // ==================== 1. POD ====================
+    {
+      id: "1", cat: "1. Core & Workloads", name: "1. Pod",
+      role: "Smallest deployable unit in Kubernetes; wraps one or more containers with shared network/IPC namespaces.",
+      items: build10YamlItems("Pod", "Pod", "v1", [
+        {
+          title: "1. Minimal Offline Pod (imagePullPolicy: Never)",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx-pod
+  labels:
+    app: web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      ports:
+        - containerPort: 80`,
+          parts: [
+            ["apiVersion: v1", "Core Kubernetes API group version for Pod resources."],
+            ["kind: Pod", "Resource type being declared (a single Pod)."],
+            ["metadata.name: nginx-pod", "Unique Pod name within its namespace."],
+            ["metadata.labels.app: web", "Key-value label used by Services, selectors, and queries."],
+            ["spec.containers[0].name: web", "Container name inside the Pod (used by kubectl logs/exec)."],
+            ["spec.containers[0].image: nginx:1.27-alpine", "Pre-loaded container image tag."],
+            ["spec.containers[0].imagePullPolicy: Never", "Forces containerd to use only locally cached images without pulling from remote registries."],
+            ["spec.containers[0].ports[0].containerPort: 80", "Informational/documented port inside the container namespace."]
+          ],
+          verify: "kubectl apply -f pod.yaml && kubectl get pod nginx-pod -o wide"
+        },
+        {
+          title: "2. Multi-Container Pod Sharing localhost & Volume",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: app-sidecar
+spec:
+  volumes:
+    - name: shared-logs
+      emptyDir: {}
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "while true; do date >> /var/log/app.log; sleep 5; done"]
+      volumeMounts:
+        - name: shared-logs
+          mountPath: /var/log
+    - name: log-shipper
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "tail -F /var/log/app.log"]
+      volumeMounts:
+        - name: shared-logs
+          mountPath: /var/log`,
+          parts: [
+            ["spec.volumes[0].name: shared-logs", "Named Pod volume shared across containers in this Pod."],
+            ["spec.volumes[0].emptyDir: {}", "Ephemeral directory created on the assigned node for the Pod's lifetime."],
+            ["containers[0].command", "Overrides the image entrypoint to append timestamps to a log file."],
+            ["volumeMounts[0].mountPath: /var/log", "Path inside container 0 where shared-logs is mounted."],
+            ["containers[1] (log-shipper)", "Sidecar container in the same Pod reading /var/log from the same emptyDir volume."]
+          ],
+          verify: "kubectl apply -f sidecar.yaml && kubectl logs app-sidecar -c log-shipper"
+        },
+        {
+          title: "3. Pod With Readiness & Liveness Probes",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: probed-web
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      readinessProbe:
+        httpGet:
+          path: /
+          port: 80
+        initialDelaySeconds: 2
+        periodSeconds: 5
+      livenessProbe:
+        tcpSocket:
+          port: 80
+        initialDelaySeconds: 5
+        periodSeconds: 10`,
+          parts: [
+            ["readinessProbe", "Determines if the container is ready to receive Service traffic."],
+            ["readinessProbe.httpGet.path / port", "Checks HTTP GET 200-399 on path '/' port 80."],
+            ["initialDelaySeconds: 2", "Waits 2 seconds after container start before first readiness check."],
+            ["periodSeconds: 5", "Runs the readiness check every 5 seconds."],
+            ["livenessProbe.tcpSocket.port: 80", "Restarts container if TCP port 80 cannot accept connections after initial delay."]
+          ],
+          verify: "kubectl apply -f probe-pod.yaml && kubectl describe pod probed-web"
+        },
+        {
+          title: "4. Pod With CPU & Memory Requests and Limits",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: sized-pod
+spec:
+  containers:
+    - name: app
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "128Mi"
+        limits:
+          cpu: "500m"
+          memory: "256Mi"`,
+          parts: [
+            ["resources.requests.cpu: 250m", "Minimum CPU scheduling weight/request (0.25 of one CPU core)."],
+            ["resources.requests.memory: 128Mi", "Minimum memory request used by the scheduler for node placement."],
+            ["resources.limits.cpu: 500m", "Hard CPU bandwidth quota (0.5 core equivalent in cgroup CPU quota/period)."],
+            ["resources.limits.memory: 256Mi", "Hard cgroup memory ceiling; exceeding it triggers OOMKilled (exit 137)."]
+          ],
+          verify: "kubectl apply -f sized-pod.yaml && kubectl get pod sized-pod -o custom-columns='NAME:.metadata.name,QOS:.status.qosClass'"
+        },
+        {
+          title: "5. Pod With SecurityContext & Non-Root Settings",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: hard-pod
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 1000
+    fsGroup: 1000
+  containers:
+    - name: box
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        capabilities:
+          drop: ["ALL"]`,
+          parts: [
+            ["spec.securityContext.runAsNonRoot: true", "Rejects starting containers configured to run as UID 0."],
+            ["spec.securityContext.runAsUser: 1000", "Default UID for containers in the Pod."],
+            ["spec.securityContext.fsGroup: 1000", "Sets group ownership on mounted volumes to GID 1000."],
+            ["container.securityContext.allowPrivilegeEscalation: false", "Sets no_new_privs so child processes cannot gain extra privileges."],
+            ["capabilities.drop: [\"ALL\"]", "Drops all default Linux capabilities from the container."]
+          ],
+          verify: "kubectl apply -f hard-pod.yaml && kubectl exec hard-pod -- id"
+        },
+        {
+          title: "6. Pod With InitContainer Preparing Data",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: init-pod
+spec:
+  volumes:
+    - name: work
+      emptyDir: {}
+  initContainers:
+    - name: init-setup
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo ready > /work/status.txt"]
+      volumeMounts:
+        - name: work
+          mountPath: /work
+  containers:
+    - name: main
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "cat /work/status.txt && sleep 3600"]
+      volumeMounts:
+        - name: work
+          mountPath: /work`,
+          parts: [
+            ["spec.initContainers", "Runs to completion before regular spec.containers start."],
+            ["initContainers[0].command", "Writes 'ready' into /work/status.txt and exits 0."],
+            ["spec.containers[0].command", "Reads /work/status.txt once init completes and stays alive."]
+          ],
+          verify: "kubectl apply -f init-pod.yaml && kubectl logs init-pod -c main"
+        },
+        {
+          title: "7. Pod With Env From ConfigMap & Secret",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: env-pod
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "env && sleep 3600"]
+      env:
+        - name: APP_MODE
+          value: "prod"
+        - name: FROM_CM
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: mode
+        - name: FROM_SEC
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: token`,
+          parts: [
+            ["env[0].name / value", "Direct literal environment variable inside the container."],
+            ["env[1].valueFrom.configMapKeyRef", "Reads key 'mode' from ConfigMap 'app-config'."],
+            ["env[2].valueFrom.secretKeyRef", "Reads key 'token' from Secret 'app-secret'."]
+          ],
+          verify: "kubectl apply -f env-pod.yaml --dry-run=client"
+        },
+        {
+          title: "8. Pod With NodeSelector & Toleration",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: placed-pod
+spec:
+  nodeSelector:
+    kubernetes.io/os: linux
+  tolerations:
+    - key: "dedicated"
+      operator: "Equal"
+      value: "batch"
+      effect: "NoSchedule"
+  containers:
+    - name: worker
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]`,
+          parts: [
+            ["spec.nodeSelector", "Requires target Node to have matching labels (kubernetes.io/os: linux)."],
+            ["spec.tolerations", "Allows scheduling onto Nodes carrying matching taints."],
+            ["effect: NoSchedule", "Matches taints with the NoSchedule scheduling effect."]
+          ],
+          verify: "kubectl apply -f placed-pod.yaml && kubectl get pod placed-pod -o wide"
+        },
+        {
+          title: "9. Pod With RestartPolicy: OnFailure & ActiveDeadline",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: bounded-pod
+spec:
+  restartPolicy: OnFailure
+  activeDeadlineSeconds: 120
+  containers:
+    - name: task
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo running && sleep 2"]`,
+          parts: [
+            ["restartPolicy: OnFailure", "Restarts container only if it exits non-zero (not when exiting 0)."],
+            ["activeDeadlineSeconds: 120", "Terminates the Pod if total runtime exceeds 120 seconds."]
+          ],
+          verify: "kubectl apply -f bounded-pod.yaml && kubectl get pod bounded-pod"
+        },
+        {
+          title: "10. Pod With TerminationGracePeriodSeconds & DNS Policy",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: graceful-pod
+spec:
+  terminationGracePeriodSeconds: 15
+  dnsPolicy: ClusterFirst
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never`,
+          parts: [
+            ["terminationGracePeriodSeconds: 15", "Gives SIGTERM handler up to 15s before sending SIGKILL on Pod deletion."],
+            ["dnsPolicy: ClusterFirst", "Uses cluster CoreDNS first for name resolution."]
+          ],
+          verify: "kubectl apply -f graceful-pod.yaml && kubectl delete pod graceful-pod --grace-period=15"
+        }
+      ])
+    },
+
+    // ==================== 2. NODE ====================
+    {
+      id: "2", cat: "1. Core & Workloads", name: "2. Node",
+      role: "Worker machine (VM, physical server, or kind node container) running kubelet, runtime, and Pods.",
+      items: build10YamlItems("Node", "Node", "v1", [
+        {
+          title: "1. Node Patch Adding Role & Zone Labels",
+          yaml: `apiVersion: v1
+kind: Node
+metadata:
+  name: k8s-offline-worker
+  labels:
+    node-role.kubernetes.io/worker: ""
+    topology.kubernetes.io/zone: zone-a`,
+          parts: [
+            ["kind: Node", "Cluster-scoped resource representing a worker or control-plane node."],
+            ["metadata.name", "Exact node name shown in 'kubectl get nodes'."],
+            ["metadata.labels", "Labels used for nodeSelector, affinity, and topology spread."]
+          ],
+          verify: "kubectl get nodes --show-labels"
+        },
+        {
+          title: "2. Node Taint Spec for Dedicated Workloads",
+          yaml: `apiVersion: v1
+kind: Node
+metadata:
+  name: k8s-offline-worker
+spec:
+  taints:
+    - key: workload
+      value: gpu-sim
+      effect: NoSchedule`,
+          parts: [
+            ["spec.taints", "Repels Pods that lack a matching toleration."],
+            ["key / value", "Taint key and value matched by tolerations."],
+            ["effect: NoSchedule", "Prevents new un-tolerated Pods from scheduling onto the node."]
+          ],
+          verify: "kubectl describe node k8s-offline-worker | grep -A 3 Taints"
+        },
+        {
+          title: "3. Cordoned Node (spec.unschedulable: true)",
+          yaml: `apiVersion: v1
+kind: Node
+metadata:
+  name: k8s-offline-worker
+spec:
+  unschedulable: true`,
+          parts: [
+            ["spec.unschedulable: true", "Marks the node SchedulingDisabled so scheduler places no new Pods on it (existing Pods keep running)."]
+          ],
+          verify: "kubectl get nodes"
+        },
+        {
+          title: "4. kind Multi-Node Config Defining Worker Nodes",
+          yaml: `kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: worker-lab
+nodes:
+  - role: control-plane
+  - role: worker
+  - role: worker`,
+          parts: [
+            ["kind: Cluster", "kind cluster configuration root object."],
+            ["apiVersion: kind.x-k8s.io/v1alpha4", "kind config API version."],
+            ["nodes[0].role: control-plane", "Node running API server, etcd, scheduler, and controller manager."],
+            ["nodes[1..2].role: worker", "Worker nodes dedicated to application Pods."]
+          ],
+          verify: "kind get nodes --name worker-lab 2>/dev/null || kubectl get nodes"
+        },
+        {
+          title: "5. Kubelet Config YAML Reserving System Resources",
+          yaml: `apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+systemReserved:
+  cpu: "200m"
+  memory: "256Mi"`,
+          parts: [
+            ["cgroupDriver: systemd", "Aligns kubelet cgroup management with systemd."],
+            ["systemReserved", "Reserves CPU and RAM for host OS/system daemons outside Pod allocatable capacity."]
+          ],
+          verify: "kubectl get nodes -o custom-columns='NODE:.metadata.name,CPU:.status.allocatable.cpu,MEM:.status.allocatable.memory'"
+        },
+        {
+          title: "6. Kubelet Eviction Thresholds in KubeletConfiguration",
+          yaml: `apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+evictionHard:
+  memory.available: "100Mi"
+  nodefs.available: "10%"`,
+          parts: [
+            ["evictionHard.memory.available", "Triggers Pod eviction when free host memory drops below 100Mi."],
+            ["evictionHard.nodefs.available", "Triggers eviction when node root filesystem free space drops below 10%."]
+          ],
+          verify: "kubectl describe nodes | grep -A 5 Conditions"
+        },
+        {
+          title: "7. Node Status Conditions Structure",
+          yaml: `apiVersion: v1
+kind: Node
+metadata:
+  name: node-example
+status:
+  conditions:
+    - type: Ready
+      status: "True"
+    - type: MemoryPressure
+      status: "False"`,
+          parts: [
+            ["status.conditions", "Health and pressure states reported continuously by kubelet."],
+            ["type: Ready", "Indicates kubelet is healthy and ready to accept Pods."]
+          ],
+          verify: "kubectl get nodes"
+        },
+        {
+          title: "8. Node Capacity vs Allocatable Fields",
+          yaml: `apiVersion: v1
+kind: Node
+metadata:
+  name: node-example
+status:
+  capacity:
+    cpu: "4"
+    memory: "8Gi"
+    pods: "110"
+  allocatable:
+    cpu: "3800m"
+    memory: "7400Mi"
+    pods: "110"`,
+          parts: [
+            ["status.capacity", "Total physical/virtual resources on the node."],
+            ["status.allocatable", "Resources actually available for Pods after system/kube reservations."]
+          ],
+          verify: "kubectl describe node $(kubectl get nodes -o jsonpath='{.items[0].metadata.name}') | head -n 30"
+        },
+        {
+          title: "9. Node Addresses & NodeInfo Structure",
+          yaml: `apiVersion: v1
+kind: Node
+metadata:
+  name: node-example
+status:
+  addresses:
+    - type: InternalIP
+      address: "172.18.0.2"
+  nodeInfo:
+    containerRuntimeVersion: "containerd://1.7.20"`,
+          parts: [
+            ["status.addresses", "InternalIP and Hostname addresses used for cluster communication."],
+            ["status.nodeInfo", "OS image, kernel release, and CRI container runtime version."]
+          ],
+          verify: "kubectl get nodes -o wide"
+        },
+        {
+          title: "10. PodDisruptionBudget Guarding Workloads During Node Drain",
+          yaml: `apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: web-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: web`,
+          parts: [
+            ["kind: PodDisruptionBudget", "Limits voluntary disruptions (like node drains) on matching Pods."],
+            ["spec.minAvailable: 1", "Requires at least 1 matching Pod to remain available during voluntary disruption."],
+            ["spec.selector", "Selects Pods protected by this budget."]
+          ],
+          verify: "kubectl get pdb -A"
+        }
+      ])
+    },
+
+    // ==================== 3. CLUSTER ====================
+    {
+      id: "3", cat: "1. Core & Workloads", name: "3. Cluster",
+      role: "Complete Kubernetes system uniting control plane components and worker nodes.",
+      items: build10YamlItems("Cluster", "Cluster", "kind.x-k8s.io/v1alpha4", [
+        {
+          title: "1. kind Cluster Config With Custom Pod & Service Subnets",
+          yaml: `kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: net-lab
+networking:
+  ipFamily: ipv4
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/12"
+nodes:
+  - role: control-plane`,
+          parts: [
+            ["networking.ipFamily: ipv4", "Configures IPv4 cluster networking."],
+            ["networking.podSubnet", "CIDR range from which Pod IPs are allocated."],
+            ["networking.serviceSubnet", "CIDR range from which Service ClusterIPs are allocated."]
+          ],
+          verify: "kubectl cluster-info"
+        },
+        {
+          title: "2. Kubeconfig Cluster Entry Structure",
+          yaml: `apiVersion: v1
+kind: Config
+clusters:
+  - name: kind-k8s-offline
+    cluster:
+      server: https://127.0.0.1:41235
+      insecure-skip-tls-verify: false`,
+          parts: [
+            ["clusters[0].name", "Cluster identifier referenced by contexts."],
+            ["cluster.server", "HTTPS URL of the Kubernetes API server."]
+          ],
+          verify: "kubectl config get-clusters"
+        },
+        {
+          title: "3. Kubeconfig Context Entry Mapping Cluster + User",
+          yaml: `apiVersion: v1
+kind: Config
+contexts:
+  - name: kind-k8s-offline
+    context:
+      cluster: kind-k8s-offline
+      user: kind-k8s-offline
+      namespace: default
+current-context: kind-k8s-offline`,
+          parts: [
+            ["contexts[0].name", "Context name passed to 'kubectl config use-context'."],
+            ["context.cluster / user", "Links cluster endpoint and client credentials."],
+            ["current-context", "Active context targeted by kubectl by default."]
+          ],
+          verify: "kubectl config current-context"
+        },
+        {
+          title: "4. ClusterRole for Cluster-Wide Read Access",
+          yaml: `apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: cluster-reader
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "namespaces", "pods"]
+    verbs: ["get", "list", "watch"]`,
+          parts: [
+            ["kind: ClusterRole", "Cluster-scoped RBAC permission set."],
+            ["rules[0].resources", "API resources governed by this rule."],
+            ["rules[0].verbs", "Allowed API actions (get, list, watch)."]
+          ],
+          verify: "kubectl auth can-i list nodes"
+        },
+        {
+          title: "5. ClusterRoleBinding Granting ClusterRole",
+          yaml: `apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: read-nodes-binding
+subjects:
+  - kind: ServiceAccount
+    name: auditor
+    namespace: kube-system
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: cluster-reader`,
+          parts: [
+            ["subjects", "Identity (User, Group, or ServiceAccount) receiving access."],
+            ["roleRef", "References the ClusterRole being bound."]
+          ],
+          verify: "kubectl get clusterrolebinding read-nodes-binding 2>/dev/null || kubectl get clusterrolebindings | head -n 10"
+        },
+        {
+          title: "6. Kustomization Manifest Bundling Cluster Resources",
+          yaml: `apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: lab-app
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml`,
+          parts: [
+            ["namespace: lab-app", "Applies default namespace across listed resources."],
+            ["resources", "List of manifest files included in this Kustomize build."]
+          ],
+          verify: "kubectl kustomize --help | head -n 10"
+        },
+        {
+          title: "7. PriorityClass Defining Scheduling Precedence",
+          yaml: `apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority-ops
+value: 100000
+preemptionPolicy: PreemptLowerPriority
+globalDefault: false`,
+          parts: [
+            ["value: 100000", "Higher integer values give higher scheduling priority."],
+            ["preemptionPolicy", "Controls whether higher-priority Pods can preempt lower-priority Pods when resources are tight."]
+          ],
+          verify: "kubectl get priorityclasses"
+        },
+        {
+          title: "8. RuntimeClass Selecting Container Runtime Handler",
+          yaml: `apiVersion: node.k8s.io/v1
+kind: RuntimeClass
+metadata:
+  name: runc
+handler: runc`,
+          parts: [
+            ["kind: RuntimeClass", "Selects a CRI runtime handler for Pods specifying runtimeClassName."],
+            ["handler: runc", "Runtime handler name configured in containerd."]
+          ],
+          verify: "kubectl api-resources --api-group=node.k8s.io"
+        },
+        {
+          title: "9. ResourceQuota Capping Namespace Totals",
+          yaml: `apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: ns-quota
+  namespace: default
+spec:
+  hard:
+    pods: "20"
+    requests.cpu: "4"
+    requests.memory: "4Gi"`,
+          parts: [
+            ["kind: ResourceQuota", "Enforces aggregate resource ceilings across a namespace."],
+            ["spec.hard", "Maximum allowed Pod count and requested CPU/memory in the namespace."]
+          ],
+          verify: "kubectl get resourcequota -A"
+        },
+        {
+          title: "10. LimitRange Setting Default Container CPU/Memory",
+          yaml: `apiVersion: v1
+kind: LimitRange
+metadata:
+  name: default-limits
+  namespace: default
+spec:
+  limits:
+    - type: Container
+      default:
+        cpu: "200m"
+        memory: "128Mi"
+      defaultRequest:
+        cpu: "100m"
+        memory: "64Mi"`,
+          parts: [
+            ["type: Container", "Applies default limits/requests to containers omitting them."],
+            ["default / defaultRequest", "Default limits and requests injected on Pod creation."]
+          ],
+          verify: "kubectl get limitrange -A"
+        }
+      ])
+    },
+
+    // ==================== 4. DEPLOYMENT ====================
+    {
+      id: "4", cat: "1. Core & Workloads", name: "4. Deployment",
+      role: "Manages rolling updates, scaling, and desired replica count for stateless Pods.",
+      items: build10YamlItems("Deployment", "Deployment", "apps/v1", [
+        {
+          title: "1. Basic Stateless Deployment With 3 Replicas",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-deploy
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: web-deploy
+  template:
+    metadata:
+      labels:
+        app: web-deploy
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80`,
+          parts: [
+            ["apiVersion: apps/v1", "Workload API group and version for Deployments."],
+            ["spec.replicas: 3", "Desired number of running Pod replicas."],
+            ["spec.selector.matchLabels", "Must match labels on spec.template.metadata.labels."],
+            ["spec.template", "Pod template used to create ReplicaSet Pods."]
+          ],
+          verify: "kubectl apply -f web-deploy.yaml && kubectl get deploy,rs,pods"
+        },
+        {
+          title: "2. RollingUpdate Strategy With Surge & Unavailable Tuning",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rolling-api
+spec:
+  replicas: 4
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: rolling-api
+  template:
+    metadata:
+      labels:
+        app: rolling-api
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["strategy.type: RollingUpdate", "Replaces old Pods gradually rather than stopping all at once."],
+            ["maxSurge: 1", "Allows up to 1 extra Pod above desired replicas during rollout."],
+            ["maxUnavailable: 1", "Allows up to 1 Pod unavailable during rollout."]
+          ],
+          verify: "kubectl apply -f rolling-api.yaml --dry-run=client"
+        },
+        {
+          title: "3. Recreate Strategy Stopping Old Pods Before New Ones",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recreate-worker
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: recreate-worker
+  template:
+    metadata:
+      labels:
+        app: recreate-worker
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["strategy.type: Recreate", "Terminates existing Pods before creating replacement Pods."]
+          ],
+          verify: "kubectl apply -f recreate-worker.yaml --dry-run=client"
+        },
+        {
+          title: "4. Deployment With Revision History & MinReadySeconds",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hist-deploy
+spec:
+  replicas: 2
+  minReadySeconds: 5
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: hist-deploy
+  template:
+    metadata:
+      labels:
+        app: hist-deploy
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["minReadySeconds: 5", "Waits 5s with all containers ready before counting Pod as available."],
+            ["revisionHistoryLimit: 5", "Retains up to 5 old ReplicaSets for rollback history."]
+          ],
+          verify: "kubectl rollout history deploy/hist-deploy 2>/dev/null || true"
+        },
+        {
+          title: "5. Deployment With Pod Anti-Affinity Across Nodes",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spread-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: spread-web
+  template:
+    metadata:
+      labels:
+        app: spread-web
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: spread-web
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["podAntiAffinity", "Encourages placing replicas on separate nodes when multiple worker nodes exist."],
+            ["topologyKey: kubernetes.io/hostname", "Treats each node hostname as a distinct placement domain."]
+          ],
+          verify: "kubectl apply -f spread-web.yaml --dry-run=client"
+        },
+        {
+          title: "6. Deployment With Lifecycle PreStop Hook",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prestop-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prestop-web
+  template:
+    metadata:
+      labels:
+        app: prestop-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 2"]`,
+          parts: [
+            ["lifecycle.preStop.exec", "Runs right before SIGTERM is sent to the container during termination."]
+          ],
+          verify: "kubectl apply -f prestop-web.yaml --dry-run=client"
+        },
+        {
+          title: "7. Deployment With ConfigMap Volume Mount",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cfg-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: cfg-web
+  template:
+    metadata:
+      labels:
+        app: cfg-web
+    spec:
+      volumes:
+        - name: cfg-vol
+          configMap:
+            name: web-cfg
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          volumeMounts:
+            - name: cfg-vol
+              mountPath: /etc/nginx/conf.d/custom.conf
+              subPath: custom.conf`,
+          parts: [
+            ["volumes[].configMap.name", "References ConfigMap 'web-cfg'."],
+            ["volumeMounts[].subPath", "Mounts a single key ('custom.conf') without shadowing other files in the directory."]
+          ],
+          verify: "kubectl apply -f cfg-web.yaml --dry-run=client"
+        },
+        {
+          title: "8. Deployment With ProgressDeadlineSeconds",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: deadline-web
+spec:
+  replicas: 2
+  progressDeadlineSeconds: 180
+  selector:
+    matchLabels:
+      app: deadline-web
+  template:
+    metadata:
+      labels:
+        app: deadline-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["progressDeadlineSeconds: 180", "Seconds before a stalled rollout is marked ProgressDeadlineExceeded."]
+          ],
+          verify: "kubectl apply -f deadline-web.yaml --dry-run=client"
+        },
+        {
+          title: "9. Deployment With TopologySpreadConstraints",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tsc-web
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tsc-web
+  template:
+    metadata:
+      labels:
+        app: tsc-web
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: tsc-web
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["maxSkew: 1", "Max allowed replica difference across nodes."],
+            ["whenUnsatisfiable: ScheduleAnyway", "Schedules even if skew cannot be met strictly."]
+          ],
+          verify: "kubectl apply -f tsc-web.yaml --dry-run=client"
+        },
+        {
+          title: "10. Deployment With Paused Rollout Flag",
+          yaml: `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paused-web
+spec:
+  replicas: 2
+  paused: true
+  selector:
+    matchLabels:
+      app: paused-web
+  template:
+    metadata:
+      labels:
+        app: paused-web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["spec.paused: true", "Pauses rollout reconciliation while making multiple spec changes."]
+          ],
+          verify: "kubectl apply -f paused-web.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 5. REPLICASET ====================
+    {
+      id: "5", cat: "1. Core & Workloads", name: "5. ReplicaSet",
+      role: "Maintains a stable set of identical Pod replicas matching a label selector.",
+      items: build10YamlItems("ReplicaSet", "ReplicaSet", "apps/v1", [
+        {
+          title: "1. Standalone ReplicaSet With MatchLabels",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      tier: frontend
+  template:
+    metadata:
+      labels:
+        tier: frontend
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["kind: ReplicaSet", "Controller maintaining exact replica count for matching Pods."],
+            ["spec.replicas: 2", "Target replica count."],
+            ["spec.selector.matchLabels", "Equality label matchers selecting Pods."]
+          ],
+          verify: "kubectl apply -f rs-demo.yaml && kubectl get rs rs-demo"
+        },
+        {
+          title: "2. ReplicaSet With MatchExpressions Selector",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-expr
+spec:
+  replicas: 1
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values: ["web", "api"]
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["matchExpressions", "Set-based label selectors (In, NotIn, Exists, DoesNotExist)."],
+            ["operator: In", "Matches Pods whose 'app' label is in ['web', 'api']."]
+          ],
+          verify: "kubectl apply -f rs-expr.yaml --dry-run=client"
+        },
+        {
+          title: "3. ReplicaSet With Exists Label Selector",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-exists
+spec:
+  replicas: 1
+  selector:
+    matchExpressions:
+      - key: release
+        operator: Exists
+  template:
+    metadata:
+      labels:
+        release: v1
+    spec:
+      containers:
+        - name: box
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["operator: Exists", "Matches any Pod having the 'release' key regardless of value."]
+          ],
+          verify: "kubectl apply -f rs-exists.yaml --dry-run=client"
+        },
+        {
+          title: "4. ReplicaSet With MinReadySeconds",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-ready
+spec:
+  replicas: 2
+  minReadySeconds: 3
+  selector:
+    matchLabels:
+      app: rs-ready
+  template:
+    metadata:
+      labels:
+        app: rs-ready
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["minReadySeconds: 3", "Minimum ready duration before Pod counts as ready."]
+          ],
+          verify: "kubectl apply -f rs-ready.yaml --dry-run=client"
+        },
+        {
+          title: "5. ReplicaSet With Resource Requests",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-res
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rs-res
+  template:
+    metadata:
+      labels:
+        app: rs-res
+    spec:
+      containers:
+        - name: box
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"`,
+          parts: [
+            ["resources.requests", "CPU and memory requests applied to each Pod replica."]
+          ],
+          verify: "kubectl apply -f rs-res.yaml --dry-run=client"
+        },
+        {
+          title: "6. ReplicaSet With Container Port",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-port
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rs-port
+  template:
+    metadata:
+      labels:
+        app: rs-port
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+              protocol: TCP`,
+          parts: [
+            ["ports[0].containerPort / protocol", "Exposes TCP port 80 on the container."]
+          ],
+          verify: "kubectl apply -f rs-port.yaml --dry-run=client"
+        },
+        {
+          title: "7. ReplicaSet With Pod Labels For Service Selection",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-svc
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        env: lab
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["template.metadata.labels", "Labels attached to each created Pod replica."]
+          ],
+          verify: "kubectl apply -f rs-svc.yaml --dry-run=client"
+        },
+        {
+          title: "8. ReplicaSet With NotIn Selector",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-notin
+spec:
+  replicas: 1
+  selector:
+    matchExpressions:
+      - key: canary
+        operator: NotIn
+        values: ["true"]
+  template:
+    metadata:
+      labels:
+        canary: "false"
+    spec:
+      containers:
+        - name: box
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["operator: NotIn", "Selects Pods whose label value is not in the specified list."]
+          ],
+          verify: "kubectl apply -f rs-notin.yaml --dry-run=client"
+        },
+        {
+          title: "9. ReplicaSet With Grace Period",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-grace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rs-grace
+  template:
+    metadata:
+      labels:
+        app: rs-grace
+    spec:
+      terminationGracePeriodSeconds: 10
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never`,
+          parts: [
+            ["terminationGracePeriodSeconds: 10", "Graceful shutdown window per Pod."]
+          ],
+          verify: "kubectl apply -f rs-grace.yaml --dry-run=client"
+        },
+        {
+          title: "10. ReplicaSet With DoesNotExist Selector",
+          yaml: `apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: rs-dne
+spec:
+  replicas: 1
+  selector:
+    matchExpressions:
+      - key: maintenance
+        operator: DoesNotExist
+  template:
+    metadata:
+      labels:
+        role: active
+    spec:
+      containers:
+        - name: box
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["operator: DoesNotExist", "Matches Pods lacking the 'maintenance' label key."]
+          ],
+          verify: "kubectl apply -f rs-dne.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 6. STATEFULSET ====================
+    {
+      id: "6", cat: "1. Core & Workloads", name: "6. StatefulSet",
+      role: "Manages stateful Pods with sticky identities (ordinal names) and persistent storage.",
+      items: build10YamlItems("StatefulSet", "StatefulSet", "apps/v1", [
+        {
+          title: "1. Basic StatefulSet With Headless Service & PVC Template",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db-sts
+spec:
+  serviceName: db-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: db-sts
+  template:
+    metadata:
+      labels:
+        app: db-sts
+    spec:
+      containers:
+        - name: db
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 1Gi`,
+          parts: [
+            ["spec.serviceName: db-headless", "Governing headless Service providing stable per-Pod DNS names."],
+            ["spec.replicas: 2", "Creates deterministic Pods db-sts-0 and db-sts-1."],
+            ["volumeClaimTemplates", "Provisioned PVC per StatefulSet replica."]
+          ],
+          verify: "kubectl apply -f db-sts.yaml --dry-run=client"
+        },
+        {
+          title: "2. Parallel Pod Management Policy",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-parallel
+spec:
+  serviceName: sts-hl
+  replicas: 3
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      app: sts-parallel
+  template:
+    metadata:
+      labels:
+        app: sts-parallel
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["podManagementPolicy: Parallel", "Creates/deletes Pods concurrently rather than waiting strictly in ordinal sequence."]
+          ],
+          verify: "kubectl apply -f sts-parallel.yaml --dry-run=client"
+        },
+        {
+          title: "3. RollingUpdate With Partition Canary",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-part
+spec:
+  serviceName: sts-hl
+  replicas: 3
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      partition: 2
+  selector:
+    matchLabels:
+      app: sts-part
+  template:
+    metadata:
+      labels:
+        app: sts-part
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["updateStrategy.rollingUpdate.partition: 2", "Updates only Pods with ordinal >= 2 during rolling updates."]
+          ],
+          verify: "kubectl apply -f sts-part.yaml --dry-run=client"
+        },
+        {
+          title: "4. PVC Retention Policy on Scale-Down & Delete",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-ret
+spec:
+  serviceName: sts-hl
+  replicas: 1
+  persistentVolumeClaimRetentionPolicy:
+    whenDeleted: Retain
+    whenScaled: Retain
+  selector:
+    matchLabels:
+      app: sts-ret
+  template:
+    metadata:
+      labels:
+        app: sts-ret
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["whenDeleted / whenScaled: Retain", "Keeps PVCs intact when StatefulSet is scaled down or deleted."]
+          ],
+          verify: "kubectl apply -f sts-ret.yaml --dry-run=client"
+        },
+        {
+          title: "5. StatefulSet With Explicit StorageClass",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-sc
+spec:
+  serviceName: sts-hl
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sts-sc
+  template:
+    metadata:
+      labels:
+        app: sts-sc
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+  volumeClaimTemplates:
+    - metadata:
+        name: vol
+      spec:
+        storageClassName: standard
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 512Mi`,
+          parts: [
+            ["storageClassName: standard", "Selects StorageClass 'standard' for dynamic provisioning."]
+          ],
+          verify: "kubectl apply -f sts-sc.yaml --dry-run=client"
+        },
+        {
+          title: "6. StatefulSet With Readiness Probe",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-probe
+spec:
+  serviceName: sts-hl
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sts-probe
+  template:
+    metadata:
+      labels:
+        app: sts-probe
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80`,
+          parts: [
+            ["readinessProbe", "Gates readiness before next ordinal starts under OrderedReady."]
+          ],
+          verify: "kubectl apply -f sts-probe.yaml --dry-run=client"
+        },
+        {
+          title: "7. StatefulSet With TerminationGracePeriod",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-grace
+spec:
+  serviceName: sts-hl
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sts-grace
+  template:
+    metadata:
+      labels:
+        app: sts-grace
+    spec:
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["terminationGracePeriodSeconds: 30", "Allows 30s for clean state flush before SIGKILL."]
+          ],
+          verify: "kubectl apply -f sts-grace.yaml --dry-run=client"
+        },
+        {
+          title: "8. StatefulSet With Memory Limit",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-mem
+spec:
+  serviceName: sts-hl
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sts-mem
+  template:
+    metadata:
+      labels:
+        app: sts-mem
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          resources:
+            limits:
+              memory: "256Mi"`,
+          parts: [
+            ["resources.limits.memory", "Caps memory usage per stateful Pod."]
+          ],
+          verify: "kubectl apply -f sts-mem.yaml --dry-run=client"
+        },
+        {
+          title: "9. StatefulSet With Container Port",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-port
+spec:
+  serviceName: sts-hl
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sts-port
+  template:
+    metadata:
+      labels:
+        app: sts-port
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80`,
+          parts: [
+            ["ports[0].containerPort: 80", "Container listening port."]
+          ],
+          verify: "kubectl apply -f sts-port.yaml --dry-run=client"
+        },
+        {
+          title: "10. StatefulSet With Pod Anti-Affinity",
+          yaml: `apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: sts-spread
+spec:
+  serviceName: sts-hl
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sts-spread
+  template:
+    metadata:
+      labels:
+        app: sts-spread
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app: sts-spread
+      containers:
+        - name: app
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["podAntiAffinity", "Spreads stateful replicas across nodes when available."]
+          ],
+          verify: "kubectl apply -f sts-spread.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 7. DAEMONSET ====================
+    {
+      id: "7", cat: "1. Core & Workloads", name: "7. DaemonSet",
+      role: "Runs a Pod copy on all (or matching) nodes for node-level agents and daemons.",
+      items: build10YamlItems("DaemonSet", "DaemonSet", "apps/v1", [
+        {
+          title: "1. Basic DaemonSet Across Matching Nodes",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-agent
+spec:
+  selector:
+    matchLabels:
+      name: node-agent
+  template:
+    metadata:
+      labels:
+        name: node-agent
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["kind: DaemonSet", "Schedules one Pod per matching node."],
+            ["spec.selector.matchLabels", "Matches Pods managed by this DaemonSet."]
+          ],
+          verify: "kubectl apply -f node-agent.yaml --dry-run=client"
+        },
+        {
+          title: "2. DaemonSet With NodeSelector",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: linux-monitor
+spec:
+  selector:
+    matchLabels:
+      app: linux-monitor
+  template:
+    metadata:
+      labels:
+        app: linux-monitor
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: mon
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["spec.template.spec.nodeSelector", "Restricts DaemonSet Pods to nodes matching these labels."]
+          ],
+          verify: "kubectl apply -f linux-monitor.yaml --dry-run=client"
+        },
+        {
+          title: "3. DaemonSet Tolerating Control-Plane Taint",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: cp-agent
+spec:
+  selector:
+    matchLabels:
+      app: cp-agent
+  template:
+    metadata:
+      labels:
+        app: cp-agent
+    spec:
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["tolerations", "Allows scheduling onto control-plane nodes tainted with NoSchedule."]
+          ],
+          verify: "kubectl apply -f cp-agent.yaml --dry-run=client"
+        },
+        {
+          title: "4. DaemonSet With RollingUpdate MaxUnavailable",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-roll
+spec:
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  selector:
+    matchLabels:
+      app: ds-roll
+  template:
+    metadata:
+      labels:
+        app: ds-roll
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["maxUnavailable: 1", "Updates at most 1 node's DaemonSet Pod at a time."]
+          ],
+          verify: "kubectl apply -f ds-roll.yaml --dry-run=client"
+        },
+        {
+          title: "5. DaemonSet With Read-Only HostPath Mount",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: log-reader
+spec:
+  selector:
+    matchLabels:
+      app: log-reader
+  template:
+    metadata:
+      labels:
+        app: log-reader
+    spec:
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log
+            type: Directory
+      containers:
+        - name: reader
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          volumeMounts:
+            - name: varlog
+              mountPath: /host/var/log
+              readOnly: true`,
+          parts: [
+            ["hostPath.path: /var/log", "Mounts node /var/log directory."],
+            ["readOnly: true", "Prevents modifying host log files from the container."]
+          ],
+          verify: "kubectl apply -f log-reader.yaml --dry-run=client"
+        },
+        {
+          title: "6. DaemonSet With OnDelete Update Strategy",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-ondelete
+spec:
+  updateStrategy:
+    type: OnDelete
+  selector:
+    matchLabels:
+      app: ds-ondelete
+  template:
+    metadata:
+      labels:
+        app: ds-ondelete
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["type: OnDelete", "Replaces DaemonSet Pods only when manually deleted."]
+          ],
+          verify: "kubectl apply -f ds-ondelete.yaml --dry-run=client"
+        },
+        {
+          title: "7. DaemonSet With CPU & Memory Requests",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-sized
+spec:
+  selector:
+    matchLabels:
+      app: ds-sized
+  template:
+    metadata:
+      labels:
+        app: ds-sized
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"`,
+          parts: [
+            ["resources.requests", "Keeps per-node overhead predictable."]
+          ],
+          verify: "kubectl apply -f ds-sized.yaml --dry-run=client"
+        },
+        {
+          title: "8. DaemonSet With PriorityClassName",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-prio
+spec:
+  selector:
+    matchLabels:
+      app: ds-prio
+  template:
+    metadata:
+      labels:
+        app: ds-prio
+    spec:
+      priorityClassName: system-node-critical
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]`,
+          parts: [
+            ["priorityClassName", "Assigns scheduling priority to critical node agents."]
+          ],
+          verify: "kubectl apply -f ds-prio.yaml --dry-run=client"
+        },
+        {
+          title: "9. DaemonSet With Dropped Capabilities",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-sec
+spec:
+  selector:
+    matchLabels:
+      app: ds-sec
+  template:
+    metadata:
+      labels:
+        app: ds-sec
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]`,
+          parts: [
+            ["capabilities.drop: [\"ALL\"]", "Removes unneeded capabilities from DaemonSet container."]
+          ],
+          verify: "kubectl apply -f ds-sec.yaml --dry-run=client"
+        },
+        {
+          title: "10. DaemonSet With Liveness Probe",
+          yaml: `apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: ds-probe
+spec:
+  selector:
+    matchLabels:
+      app: ds-probe
+  template:
+    metadata:
+      labels:
+        app: ds-probe
+    spec:
+      containers:
+        - name: agent
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sleep", "3600"]
+          livenessProbe:
+            exec:
+              command: ["true"]
+            periodSeconds: 15`,
+          parts: [
+            ["livenessProbe.exec", "Runs an in-container command to verify health."]
+          ],
+          verify: "kubectl apply -f ds-probe.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 8. JOB ====================
+    {
+      id: "8", cat: "1. Core & Workloads", name: "8. Job",
+      role: "Runs Pods that complete a batch task to exit code 0.",
+      items: build10YamlItems("Job", "Job", "batch/v1", [
+        {
+          title: "1. Single-Completion Batch Job",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: pi-sim
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: worker
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "echo batch-finished"]`,
+          parts: [
+            ["apiVersion: batch/v1", "Batch workload API version."],
+            ["spec.template.spec.restartPolicy: Never", "Creates a new Pod instead of restarting in-place on failure."],
+            ["command", "Command executed until completion."]
+          ],
+          verify: "kubectl apply -f pi-sim.yaml --dry-run=client"
+        },
+        {
+          title: "2. Job With Completions & Parallelism",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: parallel-job
+spec:
+  completions: 4
+  parallelism: 2
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "echo item && sleep 1"]`,
+          parts: [
+            ["completions: 4", "Requires 4 successful Pod completions for Job success."],
+            ["parallelism: 2", "Runs up to 2 Pods concurrently."]
+          ],
+          verify: "kubectl apply -f parallel-job.yaml --dry-run=client"
+        },
+        {
+          title: "3. Job With BackoffLimit & ActiveDeadlineSeconds",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: bounded-job
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 60
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["echo", "ok"]`,
+          parts: [
+            ["backoffLimit: 3", "Max retries before marking Job failed."],
+            ["activeDeadlineSeconds: 60", "Hard timeout across the entire Job."]
+          ],
+          verify: "kubectl apply -f bounded-job.yaml --dry-run=client"
+        },
+        {
+          title: "4. Job With TTL Cleanup After Finish",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: ttl-job
+spec:
+  ttlSecondsAfterFinished: 60
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["echo", "cleaned-soon"]`,
+          parts: [
+            ["ttlSecondsAfterFinished: 60", "Deletes completed/failed Job and its Pods 60s after finishing."]
+          ],
+          verify: "kubectl apply -f ttl-job.yaml --dry-run=client"
+        },
+        {
+          title: "5. Job Reading ConfigMap Env Var",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cfg-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "echo $MODE"]
+          envFrom:
+            - configMapRef:
+                name: job-cfg`,
+          parts: [
+            ["envFrom.configMapRef", "Injects all keys from ConfigMap 'job-cfg' as env vars."]
+          ],
+          verify: "kubectl apply -f cfg-job.yaml --dry-run=client"
+        },
+        {
+          title: "6. Job With ManualSelector True",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: manual-sel-job
+spec:
+  manualSelector: true
+  selector:
+    matchLabels:
+      job-tag: batch-a
+  template:
+    metadata:
+      labels:
+        job-tag: batch-a
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["echo", "manual-selector"]`,
+          parts: [
+            ["manualSelector: true", "Allows specifying spec.selector explicitly."]
+          ],
+          verify: "kubectl apply -f manual-sel-job.yaml --dry-run=client"
+        },
+        {
+          title: "7. Job With EmptyDir Scratch Volume",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: scratch-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      volumes:
+        - name: scratch
+          emptyDir: {}
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "echo data > /scratch/out.txt && cat /scratch/out.txt"]
+          volumeMounts:
+            - name: scratch
+              mountPath: /scratch`,
+          parts: [
+            ["volumes[].emptyDir", "Temporary workspace volume for batch processing."]
+          ],
+          verify: "kubectl apply -f scratch-job.yaml --dry-run=client"
+        },
+        {
+          title: "8. Job With Resource Limits",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: res-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["echo", "sized"]
+          resources:
+            limits:
+              cpu: "250m"
+              memory: "128Mi"`,
+          parts: [
+            ["resources.limits", "Caps CPU and memory for the batch Pod."]
+          ],
+          verify: "kubectl apply -f res-job.yaml --dry-run=client"
+        },
+        {
+          title: "9. Job With NodeSelector",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sel-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector:
+        kubernetes.io/os: linux
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["echo", "linux"]`,
+          parts: [
+            ["nodeSelector", "Constrains batch Pod to matching nodes."]
+          ],
+          verify: "kubectl apply -f sel-job.yaml --dry-run=client"
+        },
+        {
+          title: "10. Job With SecurityContext Hardening",
+          yaml: `apiVersion: batch/v1
+kind: Job
+metadata:
+  name: sec-job
+spec:
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["id"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]`,
+          parts: [
+            ["runAsNonRoot / allowPrivilegeEscalation", "Runs batch task as non-root with privilege escalation disabled."]
+          ],
+          verify: "kubectl apply -f sec-job.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 9. CRONJOB ====================
+    {
+      id: "9", cat: "1. Core & Workloads", name: "9. CronJob",
+      role: "Schedules Jobs periodically on a cron schedule.",
+      items: build10YamlItems("CronJob", "CronJob", "batch/v1", [
+        {
+          title: "1. Basic Hourly CronJob",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: hourly-check
+spec:
+  schedule: "0 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: check
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "hourly-tick"]`,
+          parts: [
+            ["kind: CronJob", "Recurring scheduled Job controller."],
+            ["spec.schedule: \"0 * * * *\"", "Quoted cron schedule string (minute hour day month weekday)."],
+            ["spec.jobTemplate", "Job spec template instantiated on each schedule trigger."]
+          ],
+          verify: "kubectl apply -f hourly-check.yaml --dry-run=client"
+        },
+        {
+          title: "2. CronJob With ConcurrencyPolicy: Forbid",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: forbid-overlap-cj
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "run"]`,
+          parts: [
+            ["concurrencyPolicy: Forbid", "Skips starting a new Job if a prior scheduled Job is still running."]
+          ],
+          verify: "kubectl apply -f forbid-overlap-cj.yaml --dry-run=client"
+        },
+        {
+          title: "3. CronJob With ConcurrencyPolicy: Replace",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: replace-cj
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Replace
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "latest-run"]`,
+          parts: [
+            ["concurrencyPolicy: Replace", "Cancels running Job and starts the newly scheduled Job."]
+          ],
+          verify: "kubectl apply -f replace-cj.yaml --dry-run=client"
+        },
+        {
+          title: "4. CronJob With StartingDeadlineSeconds",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: deadline-cj
+spec:
+  schedule: "*/15 * * * *"
+  startingDeadlineSeconds: 120
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "within-deadline"]`,
+          parts: [
+            ["startingDeadlineSeconds: 120", "Ignores missed runs that are more than 120s overdue."]
+          ],
+          verify: "kubectl apply -f deadline-cj.yaml --dry-run=client"
+        },
+        {
+          title: "5. CronJob History Limits",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: history-cj
+spec:
+  schedule: "0 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "backup-sim"]`,
+          parts: [
+            ["successfulJobsHistoryLimit: 3", "Keeps up to 3 completed Jobs."],
+            ["failedJobsHistoryLimit: 2", "Keeps up to 2 failed Jobs for inspection."]
+          ],
+          verify: "kubectl apply -f history-cj.yaml --dry-run=client"
+        },
+        {
+          title: "6. Suspended CronJob",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: paused-cj
+spec:
+  schedule: "0 * * * *"
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "suspended"]`,
+          parts: [
+            ["suspend: true", "Prevents new scheduled Jobs from being created while keeping existing ones."]
+          ],
+          verify: "kubectl apply -f paused-cj.yaml --dry-run=client"
+        },
+        {
+          title: "7. CronJob With Job TTL",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ttl-cj
+spec:
+  schedule: "*/30 * * * *"
+  jobTemplate:
+    spec:
+      ttlSecondsAfterFinished: 300
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "ttl"]`,
+          parts: [
+            ["jobTemplate.spec.ttlSecondsAfterFinished: 300", "Cleans up each generated Job 5 minutes after completion."]
+          ],
+          verify: "kubectl apply -f ttl-cj.yaml --dry-run=client"
+        },
+        {
+          title: "8. CronJob With Env From ConfigMap",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: env-cj
+spec:
+  schedule: "0 0 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["sh", "-c", "echo $JOB_TARGET"]
+              envFrom:
+                - configMapRef:
+                    name: cj-cfg`,
+          parts: [
+            ["envFrom.configMapRef", "Supplies configuration from ConfigMap 'cj-cfg'."]
+          ],
+          verify: "kubectl apply -f env-cj.yaml --dry-run=client"
+        },
+        {
+          title: "9. CronJob With BackoffLimit",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: retry-cj
+spec:
+  schedule: "0 1 * * *"
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["echo", "retry-test"]`,
+          parts: [
+            ["backoffLimit: 2", "Retries failed Pods up to 2 times per Job."]
+          ],
+          verify: "kubectl apply -f retry-cj.yaml --dry-run=client"
+        },
+        {
+          title: "10. CronJob With Non-Root SecurityContext",
+          yaml: `apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sec-cj
+spec:
+  schedule: "0 3 * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+          containers:
+            - name: job
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["id"]`,
+          parts: [
+            ["runAsNonRoot: true", "Runs scheduled job Pods as non-root UID 1000."]
+          ],
+          verify: "kubectl apply -f sec-cj.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 10. SERVICE ====================
+    {
+      id: "10", cat: "2. Networking & Access", name: "10. Service",
+      role: "Abstracts Pod IPs behind a stable virtual IP, DNS name, and port mapping backed by EndpointSlices.",
+      items: build10YamlItems("Service", "Service", "v1", [
+        {
+          title: "1. Standard Service Matching Pod Selector",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: web-svc
+spec:
+  selector:
+    app: web
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080`,
+          parts: [
+            ["kind: Service", "Stable network service abstraction over Pods."],
+            ["spec.selector.app: web", "Routes traffic to ready Pods with label app=web."],
+            ["ports[0].port: 80", "Port exposed by the Service itself."],
+            ["ports[0].targetPort: 8080", "Port on the target container inside the Pod."]
+          ],
+          verify: "kubectl apply -f web-svc.yaml && kubectl get svc,endpointslices"
+        },
+        {
+          title: "2. Named Ports on Service & Pod",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: named-port-svc
+spec:
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http-web`,
+          parts: [
+            ["ports[0].name: http", "Required when a Service exposes multiple ports."],
+            ["targetPort: http-web", "References a named port defined on the Pod container."]
+          ],
+          verify: "kubectl apply -f named-port-svc.yaml --dry-run=client"
+        },
+        {
+          title: "3. Multi-Port Service",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: multi-svc
+spec:
+  selector:
+    app: app-srv
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+    - name: metrics
+      port: 9090
+      targetPort: 9090`,
+          parts: [
+            ["spec.ports", "Exposes multiple ports (80 and 9090) under one Service name/IP."]
+          ],
+          verify: "kubectl apply -f multi-svc.yaml --dry-run=client"
+        },
+        {
+          title: "4. Headless Service (clusterIP: None)",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: headless-svc
+spec:
+  clusterIP: None
+  selector:
+    app: stateful-db
+  ports:
+    - port: 5432
+      targetPort: 5432`,
+          parts: [
+            ["clusterIP: None", "Skips virtual ClusterIP allocation; DNS returns Pod IPs directly."]
+          ],
+          verify: "kubectl apply -f headless-svc.yaml --dry-run=client"
+        },
+        {
+          title: "5. ExternalName Service Mapping External DNS",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: ext-db
+spec:
+  type: ExternalName
+  externalName: db.internal.example.com`,
+          parts: [
+            ["type: ExternalName", "Returns a CNAME record to externalName instead of proxying via kube-proxy."]
+          ],
+          verify: "kubectl apply -f ext-db.yaml --dry-run=client"
+        },
+        {
+          title: "6. Service With SessionAffinity ClientIP",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: sticky-svc
+spec:
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 600
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Routes requests from the same client IP to the same Pod."],
+            ["timeoutSeconds: 600", "Session stickiness duration in seconds."]
+          ],
+          verify: "kubectl apply -f sticky-svc.yaml --dry-run=client"
+        },
+        {
+          title: "7. Service With InternalTrafficPolicy: Local",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: local-int-svc
+spec:
+  internalTrafficPolicy: Local
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["internalTrafficPolicy: Local", "Routes in-cluster traffic only to Pods on the same node."]
+          ],
+          verify: "kubectl apply -f local-int-svc.yaml --dry-run=client"
+        },
+        {
+          title: "8. Service Without Selector (Manual EndpointSlice)",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: manual-svc
+spec:
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.selector (omitted)", "No automatic Pod selection; backends are managed via EndpointSlice."]
+          ],
+          verify: "kubectl apply -f manual-svc.yaml --dry-run=client"
+        },
+        {
+          title: "9. UDP Service Definition",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: udp-svc
+spec:
+  selector:
+    app: dns-sim
+  ports:
+    - protocol: UDP
+      port: 5353
+      targetPort: 5353`,
+          parts: [
+            ["protocol: UDP", "Configures UDP port forwarding instead of TCP."]
+          ],
+          verify: "kubectl apply -f udp-svc.yaml --dry-run=client"
+        },
+        {
+          title: "10. IPv4 / Dual-Stack Family Policy",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: ipfam-svc
+spec:
+  ipFamilyPolicy: SingleStack
+  ipFamilies: ["IPv4"]
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["ipFamilyPolicy / ipFamilies", "Controls single-stack or dual-stack IP assignment."]
+          ],
+          verify: "kubectl apply -f ipfam-svc.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 11. CLUSTERIP ====================
+    {
+      id: "11", cat: "2. Networking & Access", name: "11. ClusterIP",
+      role: "Default Service type exposing Pods internally on a cluster virtual IP.",
+      items: build10YamlItems("ClusterIP", "Service", "v1", [
+        {
+          title: "1. Explicit type: ClusterIP Service",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-web
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.type: ClusterIP", "Internal cluster-only virtual IP service type."],
+            ["ports[0].port: 80", "Service port listened on inside the cluster."]
+          ],
+          verify: "kubectl apply -f cip-web.yaml --dry-run=client"
+        },
+        {
+          title: "2. ClusterIP Exposing Custom Port 8080",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-8080
+spec:
+  type: ClusterIP
+  selector:
+    app: custom-app
+  ports:
+    - port: 8080
+      targetPort: 8080`,
+          parts: [
+            ["port: 8080 / targetPort: 8080", "Matches a container listening on port 8080."]
+          ],
+          verify: "kubectl apply -f cip-8080.yaml --dry-run=client"
+        },
+        {
+          title: "3. ClusterIP With Different External vs Target Port",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-remap
+spec:
+  type: ClusterIP
+  selector:
+    app: custom-app
+  ports:
+    - port: 80
+      targetPort: 8080`,
+          parts: [
+            ["port: 80", "Clients call port 80 on the Service."],
+            ["targetPort: 8080", "Traffic forwards to port 8080 on the Pod."]
+          ],
+          verify: "kubectl apply -f cip-remap.yaml --dry-run=client"
+        },
+        {
+          title: "4. ClusterIP With AppProtocol",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-http
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      appProtocol: http`,
+          parts: [
+            ["appProtocol: http", "Declares application protocol metadata for proxies/meshes."]
+          ],
+          verify: "kubectl apply -f cip-http.yaml --dry-run=client"
+        },
+        {
+          title: "5. ClusterIP With SessionAffinity",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-sticky
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Keeps client IP affinity across requests."]
+          ],
+          verify: "kubectl apply -f cip-sticky.yaml --dry-run=client"
+        },
+        {
+          title: "6. ClusterIP With Multiple Labels in Selector",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-multi-sel
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+    env: prod
+  ports:
+    - port: 8000
+      targetPort: 8000`,
+          parts: [
+            ["spec.selector", "Requires Pods to match ALL listed labels (app=api AND env=prod)."]
+          ],
+          verify: "kubectl apply -f cip-multi-sel.yaml --dry-run=client"
+        },
+        {
+          title: "7. ClusterIP With InternalTrafficPolicy Local",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-local
+spec:
+  type: ClusterIP
+  internalTrafficPolicy: Local
+  selector:
+    app: cache
+  ports:
+    - port: 6379
+      targetPort: 6379`,
+          parts: [
+            ["internalTrafficPolicy: Local", "Prefers/restricts to same-node endpoints."]
+          ],
+          verify: "kubectl apply -f cip-local.yaml --dry-run=client"
+        },
+        {
+          title: "8. ClusterIP With Namespace Metadata",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-ns
+  namespace: default
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["metadata.namespace: default", "DNS name becomes cip-ns.default.svc.cluster.local."]
+          ],
+          verify: "kubectl apply -f cip-ns.yaml --dry-run=client"
+        },
+        {
+          title: "9. ClusterIP With Annotations",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-ann
+  annotations:
+    team: platform-sre
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["metadata.annotations", "Non-identifying metadata attached to the Service."]
+          ],
+          verify: "kubectl apply -f cip-ann.yaml --dry-run=client"
+        },
+        {
+          title: "10. ClusterIP With Two Ports",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: cip-two-ports
+spec:
+  type: ClusterIP
+  selector:
+    app: web
+  ports:
+    - name: web
+      port: 80
+      targetPort: 80
+    - name: admin
+      port: 8081
+      targetPort: 8081`,
+          parts: [
+            ["ports", "Defines two named ports on a single ClusterIP."]
+          ],
+          verify: "kubectl apply -f cip-two-ports.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 12. NODEPORT ====================
+    {
+      id: "12", cat: "2. Networking & Access", name: "12. NodePort",
+      role: "Exposes a Service on a static port across cluster nodes.",
+      items: build10YamlItems("NodePort", "Service", "v1", [
+        {
+          title: "1. NodePort With Explicit Static NodePort 30080",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: web-nodeport
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080`,
+          parts: [
+            ["spec.type: NodePort", "Allocates a port on every cluster node."],
+            ["ports[0].nodePort: 30080", "Explicit node port (within default 30000-32767 range)."]
+          ],
+          verify: "kubectl apply -f web-nodeport.yaml --dry-run=client"
+        },
+        {
+          title: "2. NodePort With Auto-Assigned Port",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: web-np-auto
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.type: NodePort (no nodePort field)", "Kubernetes automatically assigns a free port in 30000-32767."]
+          ],
+          verify: "kubectl apply -f web-np-auto.yaml --dry-run=client"
+        },
+        {
+          title: "3. NodePort With externalTrafficPolicy: Local",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: web-np-local
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30081`,
+          parts: [
+            ["externalTrafficPolicy: Local", "Preserves client source IP and avoids cross-node hop when local Pod exists."]
+          ],
+          verify: "kubectl apply -f web-np-local.yaml --dry-run=client"
+        },
+        {
+          title: "4. NodePort With externalTrafficPolicy: Cluster",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: web-np-cluster
+spec:
+  type: NodePort
+  externalTrafficPolicy: Cluster
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30082`,
+          parts: [
+            ["externalTrafficPolicy: Cluster", "Load-balances across all ready Pods cluster-wide."]
+          ],
+          verify: "kubectl apply -f web-np-cluster.yaml --dry-run=client"
+        },
+        {
+          title: "5. NodePort Paired With kind ExtraPortMapping",
+          yaml: `kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP`,
+          parts: [
+            ["extraPortMappings[0].containerPort: 30080", "NodePort inside the kind node container."],
+            ["extraPortMappings[0].hostPort: 8080", "Port bound on the host machine."]
+          ],
+          verify: "kubectl get svc -A --field-selector=spec.type=NodePort"
+        },
+        {
+          title: "6. NodePort With Custom TargetPort 8080",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: app-np-8080
+spec:
+  type: NodePort
+  selector:
+    app: custom-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+      nodePort: 30083`,
+          parts: [
+            ["targetPort: 8080", "Forwards to container port 8080."]
+          ],
+          verify: "kubectl apply -f app-np-8080.yaml --dry-run=client"
+        },
+        {
+          title: "7. NodePort With ClientIP Affinity",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: np-sticky
+spec:
+  type: NodePort
+  sessionAffinity: ClientIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30084`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Maintains client IP affinity."]
+          ],
+          verify: "kubectl apply -f np-sticky.yaml --dry-run=client"
+        },
+        {
+          title: "8. NodePort With Two Ports",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: np-multi
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30085
+    - name: alt
+      port: 8080
+      targetPort: 80
+      nodePort: 30086`,
+          parts: [
+            ["ports", "Exposes two distinct NodePorts on cluster nodes."]
+          ],
+          verify: "kubectl apply -f np-multi.yaml --dry-run=client"
+        },
+        {
+          title: "9. NodePort With Labels",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: np-labeled
+  labels:
+    expose: nodeport
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30087`,
+          parts: [
+            ["metadata.labels", "Labels for filtering and inventory."]
+          ],
+          verify: "kubectl apply -f np-labeled.yaml --dry-run=client"
+        },
+        {
+          title: "10. NodePort With TCP Protocol Explicit",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: np-tcp
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30088`,
+          parts: [
+            ["protocol: TCP", "Explicit TCP transport protocol."]
+          ],
+          verify: "kubectl apply -f np-tcp.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 13. LOADBALANCER ====================
+    {
+      id: "13", cat: "2. Networking & Access", name: "13. LoadBalancer",
+      role: "Exposes a Service externally using an external or cloud load balancer.",
+      items: build10YamlItems("LoadBalancer", "Service", "v1", [
+        {
+          title: "1. Basic LoadBalancer Service",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: web-lb
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.type: LoadBalancer", "Requests an external load balancer from the cloud/LB controller."],
+            ["port: 80 / targetPort: 80", "External LB port 80 forwarding to container port 80."]
+          ],
+          verify: "kubectl apply -f web-lb.yaml --dry-run=client"
+        },
+        {
+          title: "2. LoadBalancer With Source IP Ranges",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: restricted-lb
+spec:
+  type: LoadBalancer
+  loadBalancerSourceRanges:
+    - "10.0.0.0/8"
+  selector:
+    app: admin-ui
+  ports:
+    - port: 443
+      targetPort: 8443`,
+          parts: [
+            ["loadBalancerSourceRanges", "Restricts client CIDRs allowed to reach the LoadBalancer when supported."]
+          ],
+          verify: "kubectl apply -f restricted-lb.yaml --dry-run=client"
+        },
+        {
+          title: "3. LoadBalancer With externalTrafficPolicy: Local",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: local-lb
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["externalTrafficPolicy: Local", "Preserves real client source IP at the cost of uneven node load if Pod distribution is uneven."]
+          ],
+          verify: "kubectl apply -f local-lb.yaml --dry-run=client"
+        },
+        {
+          title: "4. LoadBalancer With Custom NodePort",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: pinned-np-lb
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30090`,
+          parts: [
+            ["nodePort: 30090", "Fixes the backing NodePort used by the LoadBalancer."]
+          ],
+          verify: "kubectl apply -f pinned-np-lb.yaml --dry-run=client"
+        },
+        {
+          title: "5. LoadBalancer With Cloud/LB Annotations",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: ann-lb
+  annotations:
+    service.beta.kubernetes.io/load-balancer-internal: "true"
+spec:
+  type: LoadBalancer
+  selector:
+    app: internal-api
+  ports:
+    - port: 80
+      targetPort: 8080`,
+          parts: [
+            ["metadata.annotations", "Controller-specific annotations configuring load balancer behavior."]
+          ],
+          verify: "kubectl apply -f ann-lb.yaml --dry-run=client"
+        },
+        {
+          title: "6. LoadBalancer With SessionAffinity",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: sticky-lb
+spec:
+  type: LoadBalancer
+  sessionAffinity: ClientIP
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Routes client IP consistently."]
+          ],
+          verify: "kubectl apply -f sticky-lb.yaml --dry-run=client"
+        },
+        {
+          title: "7. LoadBalancer With HTTP & HTTPS Ports",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: dual-port-lb
+spec:
+  type: LoadBalancer
+  selector:
+    app: ingress-proxy
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+    - name: https
+      port: 443
+      targetPort: 443`,
+          parts: [
+            ["ports", "Exposes ports 80 and 443 through the LoadBalancer."]
+          ],
+          verify: "kubectl apply -f dual-port-lb.yaml --dry-run=client"
+        },
+        {
+          title: "8. LoadBalancer With LoadBalancerClass",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: class-lb
+spec:
+  type: LoadBalancer
+  loadBalancerClass: example.com/lb
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["loadBalancerClass", "Selects a specific load balancer controller implementation."]
+          ],
+          verify: "kubectl apply -f class-lb.yaml --dry-run=client"
+        },
+        {
+          title: "9. LoadBalancer With HealthCheckNodePort",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: hc-lb
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  healthCheckNodePort: 30100
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["healthCheckNodePort: 30100", "Port used by external LB health probes when externalTrafficPolicy is Local."]
+          ],
+          verify: "kubectl apply -f hc-lb.yaml --dry-run=client"
+        },
+        {
+          title: "10. LoadBalancer With Labels",
+          yaml: `apiVersion: v1
+kind: Service
+metadata:
+  name: labeled-lb
+  labels:
+    tier: edge
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 80`,
+          parts: [
+            ["metadata.labels", "Labels for organization and selection."]
+          ],
+          verify: "kubectl apply -f labeled-lb.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 14. INGRESS ====================
+    {
+      id: "14", cat: "2. Networking & Access", name: "14. Ingress",
+      role: "Manages external HTTP and HTTPS routing rules to backend Services.",
+      items: build10YamlItems("Ingress", "Ingress", "networking.k8s.io/v1", [
+        {
+          title: "1. Host & Prefix Path Ingress Rule",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: app-ingress
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: app.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["apiVersion: networking.k8s.io/v1", "Standard Ingress API version."],
+            ["spec.ingressClassName: nginx", "Selects the Ingress controller class."],
+            ["rules[0].host", "HTTP Host header matched by this rule."],
+            ["path: / & pathType: Prefix", "Prefix path matching."],
+            ["backend.service.name / port.number", "Target Service and port receiving matched HTTP requests."]
+          ],
+          verify: "kubectl apply -f app-ingress.yaml --dry-run=client"
+        },
+        {
+          title: "2. Multi-Path Routing Ingress",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: routed-ingress
+spec:
+  rules:
+    - host: demo.local
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api-svc
+                port:
+                  number: 8080
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["paths", "Routes /api to api-svc:8080 and fallback / to web-svc:80."]
+          ],
+          verify: "kubectl apply -f routed-ingress.yaml --dry-run=client"
+        },
+        {
+          title: "3. Exact PathType Ingress Rule",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: exact-ingress
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /healthz
+            pathType: Exact
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["pathType: Exact", "Matches the URL path strictly case-sensitively."]
+          ],
+          verify: "kubectl apply -f exact-ingress.yaml --dry-run=client"
+        },
+        {
+          title: "4. Ingress With TLS Secret",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tls-ingress
+spec:
+  tls:
+    - hosts:
+        - secure.local
+      secretName: local-tls-secret
+  rules:
+    - host: secure.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["spec.tls[0].hosts", "Hostnames covered by TLS certificate."],
+            ["spec.tls[0].secretName", "TLS Secret containing tls.crt and tls.key."]
+          ],
+          verify: "kubectl apply -f tls-ingress.yaml --dry-run=client"
+        },
+        {
+          title: "5. DefaultBackend Catch-All Ingress",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: default-backend-ing
+spec:
+  defaultBackend:
+    service:
+      name: fallback-svc
+      port:
+        number: 80`,
+          parts: [
+            ["spec.defaultBackend", "Handles requests not matching any explicit rule."]
+          ],
+          verify: "kubectl apply -f default-backend-ing.yaml --dry-run=client"
+        },
+        {
+          title: "6. Ingress With Rewrite Annotations",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rewrite-ing
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: api-svc
+                port:
+                  number: 8080`,
+          parts: [
+            ["metadata.annotations", "Controller-specific path rewrite behavior."]
+          ],
+          verify: "kubectl apply -f rewrite-ing.yaml --dry-run=client"
+        },
+        {
+          title: "7. IngressClass Definition",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: IngressClass
+metadata:
+  name: custom-ing-class
+spec:
+  controller: k8s.io/ingress-nginx`,
+          parts: [
+            ["kind: IngressClass", "Cluster-scoped class linking Ingresses to a controller."],
+            ["spec.controller", "Controller identifier string."]
+          ],
+          verify: "kubectl apply -f custom-ing-class.yaml --dry-run=client"
+        },
+        {
+          title: "8. Multiple Hosts in One Ingress",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: multi-host-ing
+spec:
+  rules:
+    - host: a.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: svc-a
+                port:
+                  number: 80
+    - host: b.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: svc-b
+                port:
+                  number: 80`,
+          parts: [
+            ["rules", "Routes separate virtual hosts to distinct backend Services."]
+          ],
+          verify: "kubectl apply -f multi-host-ing.yaml --dry-run=client"
+        },
+        {
+          title: "9. Named Backend Port on Ingress",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: named-be-ing
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  name: http`,
+          parts: [
+            ["backend.service.port.name", "References a named Service port instead of numeric port."]
+          ],
+          verify: "kubectl apply -f named-be-ing.yaml --dry-run=client"
+        },
+        {
+          title: "10. Namespace-Scoped Ingress",
+          yaml: `apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ns-ing
+  namespace: default
+spec:
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["metadata.namespace", "Scopes Ingress and its backend Service lookup to namespace 'default'."]
+          ],
+          verify: "kubectl apply -f ns-ing.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 15. CONFIGMAP ====================
+    {
+      id: "15", cat: "3. Storage & Configuration", name: "15. ConfigMap",
+      role: "Injects non-sensitive configuration data into Pods as environment variables or files.",
+      items: build10YamlItems("ConfigMap", "ConfigMap", "v1", [
+        {
+          title: "1. Key-Value ConfigMap",
+          yaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-cfg
+data:
+  APP_ENV: "offline-lab"
+  LOG_LEVEL: "info"`,
+          parts: [
+            ["kind: ConfigMap", "Stores non-sensitive configuration data."],
+            ["data", "Map of string keys to string values."]
+          ],
+          verify: "kubectl apply -f app-cfg.yaml --dry-run=client"
+        },
+        {
+          title: "2. ConfigMap Holding Nginx Config Snippet",
+          yaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-snippet
+data:
+  default.conf: |
+    server {
+      listen 80;
+      location / { return 200 "ok\\n"; }
+    }`,
+          parts: [
+            ["default.conf: |", "Literal block scalar storing a multi-line configuration file."]
+          ],
+          verify: "kubectl apply -f nginx-snippet.yaml --dry-run=client"
+        },
+        {
+          title: "3. Immutable ConfigMap",
+          yaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: locked-cfg
+immutable: true
+data:
+  VERSION: "1.0.0"`,
+          parts: [
+            ["immutable: true", "Prevents accidental edits to data/binaryData after creation."]
+          ],
+          verify: "kubectl apply -f locked-cfg.yaml --dry-run=client"
+        },
+        {
+          title: "4. Consuming ConfigMap via envFrom",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-envfrom-cm
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "env && sleep 3600"]
+      envFrom:
+        - configMapRef:
+            name: app-cfg`,
+          parts: [
+            ["envFrom[0].configMapRef.name", "Exports every key in app-cfg as an environment variable."]
+          ],
+          verify: "kubectl apply -f pod-envfrom-cm.yaml --dry-run=client"
+        },
+        {
+          title: "5. Consuming Single Key via configMapKeyRef",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-keyref-cm
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo $LEVEL && sleep 3600"]
+      env:
+        - name: LEVEL
+          valueFrom:
+            configMapKeyRef:
+              name: app-cfg
+              key: LOG_LEVEL`,
+          parts: [
+            ["configMapKeyRef.key", "Maps a single ConfigMap key to environment variable LEVEL."]
+          ],
+          verify: "kubectl apply -f pod-keyref-cm.yaml --dry-run=client"
+        },
+        {
+          title: "6. Mounting ConfigMap as Files in a Volume",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-vol-cm
+spec:
+  volumes:
+    - name: cfg-dir
+      configMap:
+        name: app-cfg
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "ls -la /etc/cfg && sleep 3600"]
+      volumeMounts:
+        - name: cfg-dir
+          mountPath: /etc/cfg`,
+          parts: [
+            ["volumes[].configMap", "Projects ConfigMap keys as files under /etc/cfg."]
+          ],
+          verify: "kubectl apply -f pod-vol-cm.yaml --dry-run=client"
+        },
+        {
+          title: "7. Projected Items With Custom File Modes",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cm-items
+spec:
+  volumes:
+    - name: cfg-sel
+      configMap:
+        name: app-cfg
+        items:
+          - key: APP_ENV
+            path: env-name.txt
+            mode: 0644
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: cfg-sel
+          mountPath: /etc/cfg-custom`,
+          parts: [
+            ["items[].key / path / mode", "Selects specific key, renames output file, and sets POSIX mode."]
+          ],
+          verify: "kubectl apply -f pod-cm-items.yaml --dry-run=client"
+        },
+        {
+          title: "8. Optional ConfigMap Reference",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-opt-cm
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      env:
+        - name: OPT_VAL
+          valueFrom:
+            configMapKeyRef:
+              name: maybe-cm
+              key: k
+              optional: true`,
+          parts: [
+            ["optional: true", "Allows Pod startup even if the ConfigMap or key does not exist yet."]
+          ],
+          verify: "kubectl apply -f pod-opt-cm.yaml --dry-run=client"
+        },
+        {
+          title: "9. ConfigMap With Numeric String Flag",
+          yaml: `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: port-cfg
+data:
+  LISTEN_PORT: "8080"`,
+          parts: [
+            ["LISTEN_PORT: \"8080\"", "Quoted string value for environment/config consumption."]
+          ],
+          verify: "kubectl apply -f port-cfg.yaml --dry-run=client"
+        },
+        {
+          title: "10. ConfigMap With envFrom Prefix",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-prefix-cm
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      envFrom:
+        - prefix: CFG_
+          configMapRef:
+            name: app-cfg`,
+          parts: [
+            ["prefix: CFG_", "Prepends 'CFG_' to every key imported into environment variables."]
+          ],
+          verify: "kubectl apply -f pod-prefix-cm.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 16. SECRET ====================
+    {
+      id: "16", cat: "3. Storage & Configuration", name: "16. Secret",
+      role: "Stores sensitive data such as credentials, API keys, and TLS certificates.",
+      items: build10YamlItems("Secret", "Secret", "v1", [
+        {
+          title: "1. Opaque Secret Using stringData",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secret
+type: Opaque
+stringData:
+  token: "local-dev-token"`,
+          parts: [
+            ["kind: Secret", "Kubernetes Secret resource."],
+            ["type: Opaque", "Generic arbitrary key-value Secret type."],
+            ["stringData", "Accepts plain-text values on apply and encodes them into .data."]
+          ],
+          verify: "kubectl apply -f app-secret.yaml --dry-run=client"
+        },
+        {
+          title: "2. Secret Using Base64 .data",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: b64-secret
+type: Opaque
+data:
+  username: YWRtaW4=`,
+          parts: [
+            ["data.username", "Base64-encoded secret value."]
+          ],
+          verify: "kubectl apply -f b64-secret.yaml --dry-run=client"
+        },
+        {
+          title: "3. TLS Secret Structure (kubernetes.io/tls)",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: demo-tls
+type: kubernetes.io/tls
+stringData:
+  tls.crt: |
+    -----BEGIN CERTIFICATE-----
+    ...
+    -----END CERTIFICATE-----
+  tls.key: |
+    -----BEGIN PRIVATE KEY-----
+    ...
+    -----END PRIVATE KEY-----`,
+          parts: [
+            ["type: kubernetes.io/tls", "Standard type for TLS certificate and private key pairs."],
+            ["tls.crt / tls.key", "Expected key names for TLS Secrets."]
+          ],
+          verify: "kubectl apply -f demo-tls.yaml --dry-run=client"
+        },
+        {
+          title: "4. Immutable Secret",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: imm-secret
+immutable: true
+type: Opaque
+stringData:
+  api_key: "static-key"`,
+          parts: [
+            ["immutable: true", "Prevents post-creation mutation of Secret data."]
+          ],
+          verify: "kubectl apply -f imm-secret.yaml --dry-run=client"
+        },
+        {
+          title: "5. Mounting Secret as Files in Pod",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-sec-vol
+spec:
+  volumes:
+    - name: sec-vol
+      secret:
+        secretName: app-secret
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: sec-vol
+          mountPath: /etc/secrets
+          readOnly: true`,
+          parts: [
+            ["volumes[].secret.secretName", "Mounts Secret keys as files in tmpfs inside the Pod."],
+            ["readOnly: true", "Mounts secret directory read-only."]
+          ],
+          verify: "kubectl apply -f pod-sec-vol.yaml --dry-run=client"
+        },
+        {
+          title: "6. Injecting Secret Key via secretKeyRef",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-sec-env
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo $SECRET_TOK && sleep 3600"]
+      env:
+        - name: SECRET_TOK
+          valueFrom:
+            secretKeyRef:
+              name: app-secret
+              key: token`,
+          parts: [
+            ["secretKeyRef", "Injects Secret value into environment variable SECRET_TOK."]
+          ],
+          verify: "kubectl apply -f pod-sec-env.yaml --dry-run=client"
+        },
+        {
+          title: "7. Secret Volume File Mode (defaultMode)",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-sec-mode
+spec:
+  volumes:
+    - name: sec-mode
+      secret:
+        secretName: app-secret
+        defaultMode: 0400
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: sec-mode
+          mountPath: /run/secrets/app`,
+          parts: [
+            ["defaultMode: 0400", "Restricts mounted secret file permissions to owner read-only."]
+          ],
+          verify: "kubectl apply -f pod-sec-mode.yaml --dry-run=client"
+        },
+        {
+          title: "8. ServiceAccount Token Secret Annotation",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: sa-token-req
+  annotations:
+    kubernetes.io/service-account.name: default
+type: kubernetes.io/service-account-token`,
+          parts: [
+            ["type: kubernetes.io/service-account-token", "Service account token Secret type."]
+          ],
+          verify: "kubectl apply -f sa-token-req.yaml --dry-run=client"
+        },
+        {
+          title: "9. BasicAuth Secret Type",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: basic-auth-sec
+type: kubernetes.io/basic-auth
+stringData:
+  username: ops
+  password: secret`,
+          parts: [
+            ["type: kubernetes.io/basic-auth", "Credential Secret type with username and password keys."]
+          ],
+          verify: "kubectl apply -f basic-auth-sec.yaml --dry-run=client"
+        },
+        {
+          title: "10. Secret With Namespace & Labels",
+          yaml: `apiVersion: v1
+kind: Secret
+metadata:
+  name: labeled-sec
+  namespace: default
+  labels:
+    app: web
+type: Opaque
+stringData:
+  key: "val"`,
+          parts: [
+            ["metadata.namespace / labels", "Namespaced Secret with descriptive labels."]
+          ],
+          verify: "kubectl apply -f labeled-sec.yaml --dry-run=client"
+        }
+      ])
+    },
+
+    // ==================== 17. VOLUME ====================
+    {
+      id: "17", cat: "3. Storage & Configuration", name: "17. Volume",
+      role: "Storage directory or volume attached to a Pod and mounted into containers.",
+      items: build10YamlItems("Volume", "Pod", "v1", [
+        {
+          title: "1. EmptyDir Volume With SizeLimit",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-emptydir
+spec:
+  volumes:
+    - name: cache
+      emptyDir:
+        sizeLimit: 256Mi
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: cache
+          mountPath: /cache`,
+          parts: [
+            ["emptyDir.sizeLimit: 256Mi", "Caps ephemeral emptyDir storage usage."],
+            ["volumeMounts[0].mountPath: /cache", "Mount target inside container."]
+          ],
+          verify: "kubectl apply -f vol-emptydir.yaml --dry-run=client"
+        },
+        {
+          title: "2. Memory-Backed EmptyDir (medium: Memory)",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-tmpfs
+spec:
+  volumes:
+    - name: ramdisk
+      emptyDir:
+        medium: Memory
+        sizeLimit: 64Mi
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: ramdisk
+          mountPath: /dev/shm-custom`,
+          parts: [
+            ["medium: Memory", "Backs emptyDir with RAM tmpfs (counted toward Pod memory)."]
+          ],
+          verify: "kubectl apply -f vol-tmpfs.yaml --dry-run=client"
+        },
+        {
+          title: "3. HostPath Directory Volume",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-hostpath
+spec:
+  volumes:
+    - name: host-tmp
+      hostPath:
+        path: /tmp
+        type: Directory
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: host-tmp
+          mountPath: /host-tmp`,
+          parts: [
+            ["hostPath.path / type", "Mounts node path /tmp requiring it to exist as a Directory."]
+          ],
+          verify: "kubectl apply -f vol-hostpath.yaml --dry-run=client"
+        },
+        {
+          title: "4. DownwardAPI Volume Exposing Pod Metadata",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-downward
+  labels:
+    env: test
+spec:
+  volumes:
+    - name: podinfo
+      downwardAPI:
+        items:
+          - path: "labels"
+            fieldRef:
+              fieldPath: metadata.labels
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: podinfo
+          mountPath: /etc/podinfo`,
+          parts: [
+            ["downwardAPI.items", "Writes Pod metadata/labels into files inside /etc/podinfo."]
+          ],
+          verify: "kubectl apply -f vol-downward.yaml --dry-run=client"
+        },
+        {
+          title: "5. Projected Volume Combining ConfigMap & Secret",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-projected
+spec:
+  volumes:
+    - name: proj
+      projected:
+        sources:
+          - configMap:
+              name: app-cfg
+          - secret:
+              name: app-secret
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: proj
+          mountPath: /projected`,
+          parts: [
+            ["projected.sources", "Merges multiple sources (ConfigMap, Secret, DownwardAPI) into one directory."]
+          ],
+          verify: "kubectl apply -f vol-projected.yaml --dry-run=client"
+        },
+        {
+          title: "6. ReadOnly Mount on Shared Volume",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-ro
+spec:
+  volumes:
+    - name: data
+      emptyDir: {}
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: data
+          mountPath: /ro-data
+          readOnly: true`,
+          parts: [
+            ["readOnly: true", "Mounts volume read-only to this container."]
+          ],
+          verify: "kubectl apply -f vol-ro.yaml --dry-run=client"
+        },
+        {
+          title: "7. MountPropagation HostToContainer",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-prop
+spec:
+  volumes:
+    - name: mnt-vol
+      hostPath:
+        path: /mnt
+        type: DirectoryOrCreate
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: mnt-vol
+          mountPath: /mnt
+          mountPropagation: HostToContainer`,
+          parts: [
+            ["mountPropagation: HostToContainer", "Receives subsequent host mount events under /mnt."]
+          ],
+          verify: "kubectl apply -f vol-prop.yaml --dry-run=client"
+        },
+        {
+          title: "8. SubPath Mount Into Single File",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-subpath
+spec:
+  volumes:
+    - name: cfg
+      configMap:
+        name: app-cfg
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sleep", "3600"]
+      volumeMounts:
+        - name: cfg
+          mountPath: /etc/app.env
+          subPath: APP_ENV`,
+          parts: [
+            ["subPath: APP_ENV", "Mounts key APP_ENV as file /etc/app.env."]
+          ],
+          verify: "kubectl apply -f vol-subpath.yaml --dry-run=client"
+        },
+        {
+          title: "9. PVC-Backed Volume on Pod",
+          yaml: `apiVersion: v1
+kind: Pod
+metadata:
+  name: vol-pvc
+spec:
+  volumes:
+    - name: storage
+      persistentVolumeClaim
