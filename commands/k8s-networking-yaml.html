@@ -1,0 +1,1723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Networking &amp; Access (#10–#14) — 50 Annotated YAML Manifests</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.shell{display:grid;grid-template-columns:290px 1fr;min-height:calc(100vh - 46px)}
+.sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:46px;max-height:calc(100vh - 46px);overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.prog-row{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-track{height:6px;background:var(--pan);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .2s ease}
+
+.search-box{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.search-box:focus{border-color:var(--acc)}
+
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:3px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+
+.main{padding:24px 30px 64px;max-width:1080px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.main h2{margin:0 0 6px;font:700 22px/1.25 system-ui}
+.role{margin:0 0 18px;font:600 13.5px system-ui;color:var(--acc)}
+
+.card{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:16px 0;
+}
+.card.done{border-left:4px solid var(--ok)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.card h3{margin:0;font:700 15.5px/1.3 system-ui}
+.chk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 10px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.card.done .chk-btn{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.card p.desc{margin:4px 0 10px;font-size:13.8px;color:var(--mut)}
+
+pre{
+  margin:8px 0 12px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.4px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.breakdown{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:13.4px}
+.breakdown-hdr{font:700 11px/1 system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:7px}
+.breakdown ul{margin:0;padding-left:18px}
+.breakdown li{margin:5px 0}
+.breakdown code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);font-weight:700}
+
+.pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
+}
+.pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="shell">
+  <aside class="sidebar" aria-label="Networking and Access YAML topics">
+    <div class="side-top">
+      <h1>yaml · #10–#14</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-box">
+      <div class="prog-row">
+        <span>Group 2 Reviewed</span>
+        <span id="prog-txt">0 / 50</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
+    </div>
+    <input type="search" id="filter-input" class="search-box" placeholder="Filter 50 YAMLs or fields (selector, targetPort, pathType, tls)..." aria-label="Filter YAMLs">
+    <div id="nav-list"></div>
+  </aside>
+
+  <main class="main" id="content-area" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const COMPONENTS = [
+    // =========================================================================
+    // #10. SERVICE (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "10",
+      title: "10. Service",
+      role: "Provides a stable network identity, virtual IP, DNS name, and traffic forwarding to matching Pods.",
+      manifests: [
+        {
+          title: "YAML 10.1 — Standard Single-Port Service Matching Pod Labels",
+          summary: "Exposes Pods labeled app=web-api on Service port 80 and forwards traffic to container port 8080.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-api-svc
+  namespace: default
+  labels:
+    app: web-api
+    tier: frontend
+spec:
+  selector:
+    app: web-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080`,
+          parts: [
+            ["apiVersion: v1 & kind: Service", "Service is a core v1 Kubernetes API resource."],
+            ["metadata.name & metadata.namespace", "Names the Service web-api-svc in default; cluster DNS registers web-api-svc.default.svc.cluster.local."],
+            ["metadata.labels", "Labels on the Service object itself (used for organizing/filtering Services; does NOT select Pods)."],
+            ["spec.selector", "Label selector (app: web-api) that determines which ready Pods become EndpointSlice targets."],
+            ["spec.ports[].name", "Names the port entry (required whenever a Service defines more than one port)."],
+            ["spec.ports[].protocol", "Transport protocol (TCP by default; also supports UDP or SCTP)."],
+            ["spec.ports[].port", "Port number exposed on the Service's virtual IP."],
+            ["spec.ports[].targetPort", "Destination port on the backing Pod container (8080)."]
+          ]
+        },
+        {
+          title: "YAML 10.2 — Service Targeting a Named Container Port",
+          summary: "Uses a named targetPort ('http-metrics') instead of a hardcoded container port number so container port changes don't break the Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: worker-metrics-svc
+  namespace: default
+  labels:
+    app: worker
+spec:
+  selector:
+    app: worker
+    role: processor
+  ports:
+    - name: metrics
+      protocol: TCP
+      port: 9090
+      targetPort: http-metrics`,
+          parts: [
+            ["spec.selector", "Requires Pods to have BOTH app=worker AND role=processor labels."],
+            ["spec.ports[].port: 9090", "Port exposed by worker-metrics-svc."],
+            ["spec.ports[].targetPort: http-metrics", "Matches the container port declared with 'name: http-metrics' in the Pod spec."]
+          ]
+        },
+        {
+          title: "YAML 10.3 — Multi-Port Service (Application HTTP + Prometheus Metrics)",
+          summary: "Exposes two distinct ports on a single Service, giving each entry an explicit name and protocol.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: dual-port-app
+  namespace: default
+  labels:
+    app: billing-service
+spec:
+  selector:
+    app: billing-service
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8000
+    - name: metrics
+      protocol: TCP
+      port: 9102
+      targetPort: 9102`,
+          parts: [
+            ["spec.selector.app: billing-service", "Selects all ready Pods labeled app=billing-service."],
+            ["ports[0] (http)", "Maps Service port 80 to container port 8000."],
+            ["ports[1] (metrics)", "Maps Service port 9102 to container port 9102 on the same backing Pods."]
+          ]
+        },
+        {
+          title: "YAML 10.4 — Headless Service (clusterIP: None) for Direct Pod DNS",
+          summary: "Disables virtual ClusterIP allocation so CoreDNS returns A/AAAA records pointing directly to individual backing Pod IPs.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: redis-headless
+  namespace: default
+  labels:
+    app: redis-cluster
+spec:
+  clusterIP: None
+  selector:
+    app: redis-cluster
+  ports:
+    - name: redis
+      protocol: TCP
+      port: 6379
+      targetPort: 6379`,
+          parts: [
+            ["spec.clusterIP: None", "Marks the Service as headless—no ClusterIP is allocated and kube-proxy skips virtual IP load balancing."],
+            ["spec.selector", "Selects Pods labeled app=redis-cluster whose IPs are published as DNS records."],
+            ["spec.ports[]", "Publishes port 6379 for SRV/endpoint discovery."]
+          ]
+        },
+        {
+          title: "YAML 10.5 — Service With ClientIP Session Affinity & Timeout",
+          summary: "Keeps requests originating from the same client IP directed to the same backend Pod for up to 1800 seconds.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: sticky-session-svc
+  namespace: default
+  labels:
+    app: session-web
+spec:
+  selector:
+    app: session-web
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 1800
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.sessionAffinity: ClientIP", "Enables source-IP sticky routing to consistent backend Pods."],
+            ["spec.sessionAffinityConfig.clientIP.timeoutSeconds: 1800", "Sets sticky session retention window to 1800 seconds (30 minutes)."],
+            ["spec.ports[]", "Forwards Service port 80 to Pod port 80."]
+          ]
+        },
+        {
+          title: "YAML 10.6 — ExternalName Service Mapping to an External DNS Name",
+          summary: "Creates a DNS CNAME alias inside the cluster pointing to an external hostname without creating Pod selectors or endpoints.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: external-db-alias
+  namespace: default
+  labels:
+    app: external-db
+spec:
+  type: ExternalName
+  externalName: db.internal.example.net`,
+          parts: [
+            ["spec.type: ExternalName", "Instructs CoreDNS to return a CNAME record instead of proxying through a ClusterIP."],
+            ["spec.externalName", "Target external DNS hostname returned by cluster DNS lookups."]
+          ]
+        },
+        {
+          title: "YAML 10.7 — Service With Local InternalTrafficPolicy",
+          summary: "Prefers endpoints running on the same node as the caller Pod before falling back or routing elsewhere.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: local-first-svc
+  namespace: default
+  labels:
+    app: local-cache
+spec:
+  internalTrafficPolicy: Local
+  selector:
+    app: local-cache
+  ports:
+    - name: cache
+      protocol: TCP
+      port: 11211
+      targetPort: 11211`,
+          parts: [
+            ["spec.internalTrafficPolicy: Local", "Directs intra-cluster traffic to endpoints on the local node when available."],
+            ["spec.selector", "Matches Pods labeled app=local-cache."],
+            ["spec.ports[]", "Exposes port 11211."]
+          ]
+        },
+        {
+          title: "YAML 10.8 — Service Without Selector (Manual EndpointSlice Target)",
+          summary: "Omits spec.selector so endpoints can be supplied explicitly by an EndpointSlice or external target IP.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: manual-target-svc
+  namespace: default
+  labels:
+    app: external-relay
+spec:
+  ports:
+    - name: relay
+      protocol: TCP
+      port: 8443
+      targetPort: 8443`,
+          parts: [
+            ["Omitted spec.selector", "Tells Kubernetes not to auto-populate endpoints from Pod labels."],
+            ["spec.ports[]", "Defines port 8443 and targetPort 8443 for manually managed endpoints."]
+          ]
+        },
+        {
+          title: "YAML 10.9 — UDP Service for Telemetry / DNS Simulation",
+          summary: "Configures UDP transport on a Service for datagram-based workloads.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: udp-collector-svc
+  namespace: default
+  labels:
+    app: udp-collector
+spec:
+  selector:
+    app: udp-collector
+  ports:
+    - name: syslog-udp
+      protocol: UDP
+      port: 5514
+      targetPort: 5514`,
+          parts: [
+            ["protocol: UDP", "Selects UDP protocol instead of default TCP."],
+            ["port: 5514 & targetPort: 5514", "Forwards UDP datagrams on port 5514 to matching Pods."]
+          ]
+        },
+        {
+          title: "YAML 10.10 — Service With AppProtocol Hint (gRPC / h2c)",
+          summary: "Declares appProtocol metadata so service meshes, gateways, or proxies know the application wire protocol.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: grpc-orders-svc
+  namespace: default
+  labels:
+    app: grpc-orders
+spec:
+  selector:
+    app: grpc-orders
+  ports:
+    - name: grpc
+      protocol: TCP
+      port: 50051
+      targetPort: 50051
+      appProtocol: kubernetes.io/h2c`,
+          parts: [
+            ["appProtocol: kubernetes.io/h2c", "Indicates HTTP/2 cleartext (h2c) protocol semantics for proxies/gateways."],
+            ["port: 50051 & targetPort: 50051", "Standard gRPC port mapping."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #11. CLUSTERIP (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "11",
+      title: "11. ClusterIP",
+      role: "Default Service type exposing Pods on an internal cluster-only virtual IP.",
+      manifests: [
+        {
+          title: "YAML 11.1 — Explicit ClusterIP Service for Frontend Web Pods",
+          summary: "Explicitly sets type: ClusterIP to expose internal web Pods inside the cluster.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: frontend-clusterip
+  namespace: default
+  labels:
+    app: frontend
+spec:
+  type: ClusterIP
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["spec.type: ClusterIP", "Allocates an internal virtual IP from the cluster serviceSubnet."],
+            ["spec.selector", "Routes to ready Pods with label app=frontend."],
+            ["spec.ports[]", "Forwards Service port 80 to Pod port 80."]
+          ]
+        },
+        {
+          title: "YAML 11.2 — ClusterIP Remapping External Service Port 8080 to Pod 80",
+          summary: "Exposes port 8080 on the ClusterIP while sending traffic to port 80 inside the container.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: api-gw-clusterip
+  namespace: default
+  labels:
+    app: api-gw
+spec:
+  type: ClusterIP
+  selector:
+    app: api-gw
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 80`,
+          parts: [
+            ["port: 8080", "Port clients connect to on api-gw-clusterip."],
+            ["targetPort: 80", "Actual listening port inside the container."]
+          ]
+        },
+        {
+          title: "YAML 11.3 — ClusterIP Service With Specific ClusterIP Address",
+          summary: "Requests a specific IP from the configured serviceSubnet (when available and unused).",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: fixed-vip-svc
+  namespace: default
+  labels:
+    app: auth-svc
+spec:
+  type: ClusterIP
+  clusterIP: 10.96.50.50
+  selector:
+    app: auth-svc
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080`,
+          parts: [
+            ["spec.clusterIP: 10.96.50.50", "Requests a static virtual IP inside the cluster's serviceSubnet (e.g., 10.96.0.0/12)."],
+            ["spec.selector", "Targets Pods with label app=auth-svc."]
+          ]
+        },
+        {
+          title: "YAML 11.4 — ClusterIP Service For Internal PostgreSQL Backend",
+          summary: "Exposes database port 5432 internally to application Pods in the cluster.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-internal
+  namespace: default
+  labels:
+    app: postgres
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - name: pg
+      protocol: TCP
+      port: 5432
+      targetPort: 5432`,
+          parts: [
+            ["type: ClusterIP", "Keeps database traffic internal to the cluster network."],
+            ["port: 5432 & targetPort: 5432", "Standard PostgreSQL TCP port."]
+          ]
+        },
+        {
+          title: "YAML 11.5 — ClusterIP Service With Multiple Named Ports",
+          summary: "Publishes HTTP and health/admin ports on a single ClusterIP.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: app-multi-clusterip
+  namespace: default
+  labels:
+    app: core-app
+spec:
+  type: ClusterIP
+  selector:
+    app: core-app
+  ports:
+    - name: web
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+    - name: admin
+      protocol: TCP
+      port: 8081
+      targetPort: 8081`,
+          parts: [
+            ["ports[0] (web)", "Maps port 80 to 8080."],
+            ["ports[1] (admin)", "Maps port 8081 to 8081."]
+          ]
+        },
+        {
+          title: "YAML 11.6 — ClusterIP With ClientIP Affinity",
+          summary: "Routes repeated requests from the same client IP to the same Pod.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: affinity-clusterip
+  namespace: default
+  labels:
+    app: cart-api
+spec:
+  type: ClusterIP
+  sessionAffinity: ClientIP
+  selector:
+    app: cart-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Pins client source IPs to consistent backend Pods."],
+            ["type: ClusterIP", "Internal cluster-only Service."]
+          ]
+        },
+        {
+          title: "YAML 11.7 — ClusterIP With IPFamilyPolicy PreferDualStack",
+          summary: "Supports dual-stack IPv4/IPv6 addressing where enabled in the cluster.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: dualstack-clusterip
+  namespace: default
+  labels:
+    app: net-test
+spec:
+  type: ClusterIP
+  ipFamilyPolicy: PreferDualStack
+  selector:
+    app: net-test
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["ipFamilyPolicy: PreferDualStack", "Allocates dual-stack IPs when cluster supports both IPv4 and IPv6."],
+            ["type: ClusterIP", "ClusterIP Service type."]
+          ]
+        },
+        {
+          title: "YAML 11.8 — ClusterIP With IPFamilyPolicy SingleStack",
+          summary: "Restricts the ClusterIP Service to a single address family.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: singlestack-clusterip
+  namespace: default
+  labels:
+    app: net-test
+spec:
+  type: ClusterIP
+  ipFamilyPolicy: SingleStack
+  selector:
+    app: net-test
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["ipFamilyPolicy: SingleStack", "Limits Service to a single IP address family."],
+            ["ports[]", "Forwards port 80 to 80."]
+          ]
+        },
+        {
+          title: "YAML 11.9 — ClusterIP With Local InternalTrafficPolicy",
+          summary: "Prioritizes same-node endpoints for internal traffic.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: node-local-clusterip
+  namespace: default
+  labels:
+    app: dns-cache
+spec:
+  type: ClusterIP
+  internalTrafficPolicy: Local
+  selector:
+    app: dns-cache
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8053`,
+          parts: [
+            ["internalTrafficPolicy: Local", "Prefers endpoints on the caller's own node."],
+            ["targetPort: 8053", "Forwards to port 8053 on matching Pods."]
+          ]
+        },
+        {
+          title: "YAML 11.10 — ClusterIP For Internal Search Service",
+          summary: "Exposes an internal search microservice on port 9200.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: search-clusterip
+  namespace: default
+  labels:
+    app: search-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: search-svc
+  ports:
+    - name: api
+      protocol: TCP
+      port: 9200
+      targetPort: 9200`,
+          parts: [
+            ["name: search-clusterip", "Internal DNS name search-clusterip.default.svc.cluster.local."],
+            ["port: 9200", "Exposes port 9200 internally."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #12. NODEPORT (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "12",
+      title: "12. NodePort",
+      role: "Exposes a Service on a static port (default 30000–32767) across cluster nodes.",
+      manifests: [
+        {
+          title: "YAML 12.1 — NodePort With Explicit Port 30080",
+          summary: "Opens port 30080 on cluster nodes and forwards to Service port 80 -> Pod port 80.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-nodeport-30080
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30080`,
+          parts: [
+            ["type: NodePort", "Exposes the Service on a node port across cluster nodes."],
+            ["port: 80 & targetPort: 80", "Service port and container port."],
+            ["nodePort: 30080", "Static node port 30080 (matches extraPortMappings in kind if configured)."]
+          ]
+        },
+        {
+          title: "YAML 12.2 — NodePort With Dynamic Allocation",
+          summary: "Lets Kubernetes choose an available port in the default 30000–32767 range.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-nodeport-auto
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["type: NodePort", "Allocates an automatic node port when nodePort is omitted."],
+            ["selector.app: web", "Routes to Pods labeled app=web."]
+          ]
+        },
+        {
+          title: "YAML 12.3 — NodePort With externalTrafficPolicy: Local",
+          summary: "Avoids extra cross-node SNAT hops and preserves client source IP by routing only to local Pods.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-np-local
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30081`,
+          parts: [
+            ["externalTrafficPolicy: Local", "Forwards external node traffic only to Pods running on that same node."],
+            ["nodePort: 30081", "Listens on node port 30081."]
+          ]
+        },
+        {
+          title: "YAML 12.4 — NodePort With externalTrafficPolicy: Cluster",
+          summary: "Allows any node receiving traffic on the NodePort to forward to any healthy Pod in the cluster.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-np-cluster
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: NodePort
+  externalTrafficPolicy: Cluster
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30082`,
+          parts: [
+            ["externalTrafficPolicy: Cluster", "Balances incoming traffic across all ready Pods cluster-wide."],
+            ["nodePort: 30082", "Node port 30082."]
+          ]
+        },
+        {
+          title: "YAML 12.5 — NodePort Remapping Service Port 8080 to Container 80",
+          summary: "Exposes Service port 8080 and nodePort 30083 while targeting container port 80.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: api-np-remap
+  namespace: default
+  labels:
+    app: api
+spec:
+  type: NodePort
+  selector:
+    app: api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8080
+      targetPort: 80
+      nodePort: 30083`,
+          parts: [
+            ["port: 8080", "Service port."],
+            ["targetPort: 80", "Container port."],
+            ["nodePort: 30083", "Node port."]
+          ]
+        },
+        {
+          title: "YAML 12.6 — NodePort With ClientIP Session Affinity",
+          summary: "Keeps client IP affinity for traffic arriving via NodePort.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: sticky-np
+  namespace: default
+  labels:
+    app: session-web
+spec:
+  type: NodePort
+  sessionAffinity: ClientIP
+  selector:
+    app: session-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30084`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Maintains session affinity per source IP."],
+            ["nodePort: 30084", "Node port 30084."]
+          ]
+        },
+        {
+          title: "YAML 12.7 — Dual-Port NodePort Service",
+          summary: "Exposes two ports on two explicit NodePorts.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: dual-np
+  namespace: default
+  labels:
+    app: dual-app
+spec:
+  type: NodePort
+  selector:
+    app: dual-app
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30085
+    - name: alt
+      protocol: TCP
+      port: 8080
+      targetPort: 8080
+      nodePort: 30086`,
+          parts: [
+            ["ports[0]", "HTTP port 80 on nodePort 30085."],
+            ["ports[1]", "Alt port 8080 on nodePort 30086."]
+          ]
+        },
+        {
+          title: "YAML 12.8 — NodePort Targeting Named Container Port",
+          summary: "Routes NodePort traffic to a container port named 'web-port'.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: named-target-np
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: web-port
+      nodePort: 30087`,
+          parts: [
+            ["targetPort: web-port", "Matches named port 'web-port' on target container."],
+            ["nodePort: 30087", "Node port 30087."]
+          ]
+        },
+        {
+          title: "YAML 12.9 — NodePort In Custom Namespace",
+          summary: "Places a NodePort Service in a dedicated lab namespace.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: lab-np
+  namespace: lab-net
+  labels:
+    app: web
+spec:
+  type: NodePort
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30088`,
+          parts: [
+            ["metadata.namespace: lab-net", "Scopes Service to lab-net namespace."],
+            ["nodePort: 30088", "Node port 30088."]
+          ]
+        },
+        {
+          title: "YAML 12.10 — NodePort With Custom Session Timeout",
+          summary: "Combines NodePort with a 900-second ClientIP affinity timeout.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: timeout-np
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: NodePort
+  sessionAffinity: ClientIP
+  sessionAffinityConfig:
+    clientIP:
+      timeoutSeconds: 900
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30089`,
+          parts: [
+            ["timeoutSeconds: 900", "900-second affinity window."],
+            ["nodePort: 30089", "Node port 30089."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #13. LOADBALANCER (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "13",
+      title: "13. LoadBalancer",
+      role: "Exposes a Service externally using an external or cloud load balancer.",
+      manifests: [
+        {
+          title: "YAML 13.1 — Standard LoadBalancer Service on Port 80",
+          summary: "Requests an external LoadBalancer exposing port 80 forwarded to container port 80.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-lb
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["type: LoadBalancer", "Requests an external load balancer from a load-balancer provider."],
+            ["port: 80 & targetPort: 80", "External LB port 80 forwarding to Pod port 80."]
+          ]
+        },
+        {
+          title: "YAML 13.2 — LoadBalancer With externalTrafficPolicy: Local",
+          summary: "Preserves original client IP addresses and routes only to local node Pods.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: web-lb-local
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: LoadBalancer
+  externalTrafficPolicy: Local
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["externalTrafficPolicy: Local", "Prevents SNAT source-IP masking and avoids extra cross-node hops."],
+            ["type: LoadBalancer", "LoadBalancer Service type."]
+          ]
+        },
+        {
+          title: "YAML 13.3 — LoadBalancer With Source IP Allowlist Ranges",
+          summary: "Restricts external access to specified CIDR blocks via loadBalancerSourceRanges.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: restricted-lb
+  namespace: default
+  labels:
+    app: admin-portal
+spec:
+  type: LoadBalancer
+  loadBalancerSourceRanges:
+    - "10.0.0.0/8"
+    - "192.168.10.0/24"
+  selector:
+    app: admin-portal
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080`,
+          parts: [
+            ["loadBalancerSourceRanges", "Allowed source CIDR blocks for external traffic (where supported by controller)."],
+            ["targetPort: 8080", "Forwards to port 8080 on backend Pods."]
+          ]
+        },
+        {
+          title: "YAML 13.4 — HTTPS LoadBalancer Service (443 -> 8443)",
+          summary: "Exposes external port 443 backed by container port 8443.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: tls-lb
+  namespace: default
+  labels:
+    app: tls-proxy
+spec:
+  type: LoadBalancer
+  selector:
+    app: tls-proxy
+  ports:
+    - name: https
+      protocol: TCP
+      port: 443
+      targetPort: 8443`,
+          parts: [
+            ["port: 443", "External TLS/HTTPS listener port."],
+            ["targetPort: 8443", "Backend Pod port."]
+          ]
+        },
+        {
+          title: "YAML 13.5 — LoadBalancer With Explicit NodePort",
+          summary: "Specifies an explicit backing nodePort alongside LoadBalancer.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: pinned-np-lb
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+      nodePort: 30110`,
+          parts: [
+            ["nodePort: 30110", "Explicit node port backing the LoadBalancer Service."],
+            ["type: LoadBalancer", "LoadBalancer Service type."]
+          ]
+        },
+        {
+          title: "YAML 13.6 — LoadBalancer With ClientIP Session Affinity",
+          summary: "Maintains source IP stickiness behind the load balancer.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: sticky-lb
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: LoadBalancer
+  sessionAffinity: ClientIP
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["sessionAffinity: ClientIP", "Routes matching source IPs to consistent Pods."],
+            ["ports[]", "Port 80 mapping."]
+          ]
+        },
+        {
+          title: "YAML 13.7 — Dual-Port HTTP & HTTPS LoadBalancer",
+          summary: "Exposes ports 80 and 443 on a single LoadBalancer Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: dual-lb
+  namespace: default
+  labels:
+    app: edge-web
+spec:
+  type: LoadBalancer
+  selector:
+    app: edge-web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
+    - name: https
+      protocol: TCP
+      port: 443
+      targetPort: 443`,
+          parts: [
+            ["ports[0] (http)", "Port 80 -> 80."],
+            ["ports[1] (https)", "Port 443 -> 443."]
+          ]
+        },
+        {
+          title: "YAML 13.8 — LoadBalancer With LoadBalancerClass",
+          summary: "Selects a specific load balancer implementation via loadBalancerClass.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: classed-lb
+  namespace: default
+  labels:
+    app: web
+spec:
+  type: LoadBalancer
+  loadBalancerClass: local.lab/lb-provider
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["loadBalancerClass", "Targets a specific load balancer controller implementation."],
+            ["type: LoadBalancer", "LoadBalancer Service type."]
+          ]
+        },
+        {
+          title: "YAML 13.9 — LoadBalancer With Annotations",
+          summary: "Includes provider/controller annotations on a LoadBalancer Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: annotated-lb
+  namespace: default
+  labels:
+    app: web
+  annotations:
+    lab.example.org/mode: "offline-test"
+spec:
+  type: LoadBalancer
+  selector:
+    app: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80`,
+          parts: [
+            ["metadata.annotations", "Attaches custom key-value annotations."],
+            ["type: LoadBalancer", "LoadBalancer Service type."]
+          ]
+        },
+        {
+          title: "YAML 13.10 — LoadBalancer For API Gateway Service",
+          summary: "Exposes an internal gateway Pod on external port 80.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: gw-lb
+  namespace: default
+  labels:
+    app: api-gateway
+spec:
+  type: LoadBalancer
+  selector:
+    app: api-gateway
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8000`,
+          parts: [
+            ["port: 80 & targetPort: 8000", "Maps port 80 to API gateway container port 8000."],
+            ["selector.app: api-gateway", "Targets api-gateway Pods."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #14. INGRESS (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "14",
+      title: "14. Ingress",
+      role: "Manages external HTTP and HTTPS routing rules to backend Services.",
+      manifests: [
+        {
+          title: "YAML 14.1 — Basic Host & Prefix Path Ingress",
+          summary: "Routes HTTP requests for app.localtest.me/ to web-svc on port 80.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: basic-ingress
+  namespace: default
+  labels:
+    app: web
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: app.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["apiVersion: networking.k8s.io/v1 & kind: Ingress", "Standard Ingress API version."],
+            ["spec.ingressClassName: nginx", "Selects the Ingress controller handling this Ingress."],
+            ["spec.rules[].host", "Matches HTTP Host header app.localtest.me."],
+            ["paths[].pathType: Prefix", "Matches URLs starting with path '/'."],
+            ["backend.service", "Forwards matching requests to Service web-svc port 80."]
+          ]
+        },
+        {
+          title: "YAML 14.2 — Path-Based Routing (/api vs /)",
+          summary: "Routes /api requests to api-svc and root / requests to frontend-svc under one hostname.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: path-routing-ingress
+  namespace: default
+  labels:
+    app: portal
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: portal.localtest.me
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: api-svc
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: frontend-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["path: /api -> api-svc:8000", "Sends /api prefix traffic to backend API Service."],
+            ["path: / -> frontend-svc:80", "Sends remaining traffic to frontend Service."]
+          ]
+        },
+        {
+          title: "YAML 14.3 — Exact Path Matching Rule",
+          summary: "Uses pathType: Exact so only an exact path match routes to the target Service.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: exact-path-ingress
+  namespace: default
+  labels:
+    app: health-check
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: status.localtest.me
+      http:
+        paths:
+          - path: /ready
+            pathType: Exact
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["path: /ready & pathType: Exact", "Matches only exact URL path /ready."],
+            ["backend.service.port.number: 80", "Targets numeric port 80 on web-svc."]
+          ]
+        },
+        {
+          title: "YAML 14.4 — Ingress With TLS Secret Termination",
+          summary: "Configures HTTPS TLS termination using a Secret named demo-tls-secret.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: tls-ingress
+  namespace: default
+  labels:
+    app: secure-web
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - secure.localtest.me
+      secretName: demo-tls-secret
+  rules:
+    - host: secure.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["spec.tls[].hosts", "Hostnames for which TLS certificate is served."],
+            ["spec.tls[].secretName", "Name of kubernetes.io/tls Secret holding tls.crt and tls.key."],
+            ["spec.rules[]", "Defines HTTP routing rule for secure.localtest.me."]
+          ]
+        },
+        {
+          title: "YAML 14.5 — Ingress With DefaultBackend Fallback",
+          summary: "Specifies a defaultBackend Service when no rule matches incoming traffic.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: default-backend-ingress
+  namespace: default
+  labels:
+    app: web
+spec:
+  ingressClassName: nginx
+  defaultBackend:
+    service:
+      name: fallback-svc
+      port:
+        number: 80
+  rules:
+    - host: shop.localtest.me
+      http:
+        paths:
+          - path: /store
+            pathType: Prefix
+            backend:
+              service:
+                name: store-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["spec.defaultBackend", "Fallback Service for unmatched requests."],
+            ["path: /store", "Routes /store traffic to store-svc."]
+          ]
+        },
+        {
+          title: "YAML 14.6 — Hostless Catch-All Ingress",
+          summary: "Omits host so any Host header matching / forwards to web-svc.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: catchall-ingress
+  namespace: default
+  labels:
+    app: web
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["Omitted host", "Matches requests regardless of Host header."],
+            ["pathType: Prefix", "Matches all paths starting with /."]
+          ]
+        },
+        {
+          title: "YAML 14.7 — Multi-Host Routing Across Two Domains",
+          summary: "Routes two different hostnames to two separate Services.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: multi-host-ingress
+  namespace: default
+  labels:
+    app: multi-site
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: docs.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: docs-svc
+                port:
+                  number: 80
+    - host: blog.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: blog-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["rules[0].host: docs.localtest.me", "Routes docs traffic to docs-svc."],
+            ["rules[1].host: blog.localtest.me", "Routes blog traffic to blog-svc."]
+          ]
+        },
+        {
+          title: "YAML 14.8 — Ingress Targeting Named Service Port",
+          summary: "References backend Service port by name ('http') instead of port number.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: named-port-ingress
+  namespace: default
+  labels:
+    app: web
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: named.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: web-svc
+                port:
+                  name: http`,
+          parts: [
+            ["backend.service.port.name: http", "Selects port named 'http' on web-svc."],
+            ["host: named.localtest.me", "Hostname rule."]
+          ]
+        },
+        {
+          title: "YAML 14.9 — Ingress With Controller Annotations",
+          summary: "Attaches controller-specific annotations such as rewrite-target.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: annotated-ingress
+  namespace: default
+  labels:
+    app: api
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: rewrite.localtest.me
+      http:
+        paths:
+          - path: /legacy(/|$)(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: api-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["metadata.annotations", "Passes controller-specific behavior flags."],
+            ["pathType: ImplementationSpecific", "Uses controller's custom path matching semantics."]
+          ]
+        },
+        {
+          title: "YAML 14.10 — Ingress In Custom Namespace",
+          summary: "Defines an Ingress resource inside a dedicated app namespace.",
+          yaml:
+`apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ns-ingress
+  namespace: lab-ing
+  labels:
+    app: demo
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: ns.localtest.me
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: demo-svc
+                port:
+                  number: 80`,
+          parts: [
+            ["metadata.namespace: lab-ing", "Places Ingress in lab-ing; backend Service demo-svc must also exist in lab-ing."],
+            ["spec.rules[]", "Routes ns.localtest.me/ to demo-svc:80."]
+          ]
+        }
+      ]
+    }
+  ];
+
+  const TOTAL_YAMLS = COMPONENTS.reduce((s, c) => s + c.manifests.length, 0);
+  let activeIdx = 0;
+  let query = "";
+  let reviewed = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("k8s_g2_yaml_reviewed") || "[]");
+    if (Array.isArray(saved)) reviewed = new Set(saved);
+  } catch (e) {}
+
+  function saveReviewed() {
+    try { localStorage.setItem("k8s_g2_yaml_reviewed", JSON.stringify(Array.from(reviewed))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_g2_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("k8s_g2_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateProgress() {
+    const cnt = reviewed.size;
+    const pct = TOTAL_YAMLS ? Math.round((cnt / TOTAL_YAMLS) * 100) : 0;
+    const txt = document.getElementById("prog-txt");
+    const bar = document.getElementById("prog-bar");
+    if (txt) txt.textContent = `${cnt} / ${TOTAL_YAMLS}`;
+    if (bar) bar.style.width = `${pct}%`;
+  }
+
+  function matches(c, m, q) {
+    if (!q) return true;
+    return (
+      c.title.toLowerCase().includes(q) ||
+      m.title.toLowerCase().includes(q) ||
+      m.summary.toLowerCase().includes(q) ||
+      m.yaml.toLowerCase().includes(q) ||
+      m.parts.some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q))
+    );
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const navEl = document.getElementById("nav-list");
+    if (!navEl) return;
+
+    navEl.innerHTML = COMPONENTS.map((c, idx) => {
+      const matchCnt = c.manifests.filter(m => matches(c, m, q)).length;
+      const doneCnt = c.manifests.filter((_, mIdx) => reviewed.has(`${c.id}-${mIdx + 1}`)).length;
+      return `
+        <button type="button" class="nav-btn ${idx === activeIdx ? "active" : ""}" data-idx="${idx}">
+          <span>${esc(c.title)}</span>
+          <span class="badge">${q ? `${matchCnt}/${c.manifests.length}` : `${doneCnt}/${c.manifests.length}`}</span>
+        </button>
+      `;
+    }).join("");
+
+    navEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeIdx = Number(btn.dataset.idx);
+        renderNav();
+        renderMain();
+      };
+    });
+  }
+
+  function renderMain() {
+    const c = COMPONENTS[activeIdx] || COMPONENTS[0];
+    const q = query.trim().toLowerCase();
+    const mainEl = document.getElementById("content-area");
+    if (!mainEl || !c) return;
+
+    const shown = c.manifests.filter(m => matches(c, m, q));
+
+    mainEl.innerHTML = `
+      <div class="crumb">Group 2: Networking &amp; Access · Component ${esc(c.id)} of 25 · ${c.manifests.length} Complete YAMLs</div>
+      <h2>${esc(c.title)}</h2>
+      <div class="role">${esc(c.role)}</div>
+
+      ${shown.map((m, i) => {
+        const mNum = i + 1;
+        const key = `${c.id}-${mNum}`;
+        const isDone = reviewed.has(key);
+        return `
+          <article class="card ${isDone ? "done" : ""}">
+            <div class="card-top">
+              <h3>${esc(m.title)}</h3>
+              <button type="button" class="chk-btn" data-key="${key}">${isDone ? "Reviewed ✓" : "Mark Reviewed"}</button>
+            </div>
+            <p class="desc">${esc(m.summary)}</p>
+            <pre><code>${esc(m.yaml)}</code></pre>
+            <div class="breakdown">
+              <div class="breakdown-hdr">Every Part of This YAML Explained</div>
+              <ul>
+                ${m.parts.map(p => `<li><code>${esc(p[0])}</code> — ${esc(p[1])}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join("")}
+
+      <div class="pager">
+        <button type="button" id="prev-btn" ${activeIdx === 0 ? "disabled" : ""}>&larr; Previous Component</button>
+        <button type="button" class="primary" id="next-btn" ${activeIdx === COMPONENTS.length - 1 ? "disabled" : ""}>Next Component &rarr;</button>
+      </div>
+    `;
+
+    mainEl.querySelectorAll(".chk-btn").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.key;
+        if (reviewed.has(k)) reviewed.delete(k);
+        else reviewed.add(k);
+        saveReviewed();
+        updateProgress();
+        renderNav();
+        renderMain();
+      };
+    });
+
+    document.getElementById("prev-btn").onclick = () => {
+      if (activeIdx > 0) { activeIdx--; renderNav(); renderMain(); }
+    };
+    document.getElementById("next-btn").onclick = () => {
+      if (activeIdx < COMPONENTS.length - 1) { activeIdx++; renderNav(); renderMain(); }
+    };
+  }
+
+  document.getElementById("filter-input").addEventListener("input", ev => {
+    query = ev.target.value;
+    renderNav();
+    renderMain();
+  });
+
+  updateProgress();
+  renderNav();
+  renderMain();
+})();
+</script>
+</body>
+</html>
