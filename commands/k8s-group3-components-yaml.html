@@ -1,0 +1,1534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Storage &amp; Configuration (#15–#19) — 50 Annotated YAML Manifests</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.shell{display:grid;grid-template-columns:295px 1fr;min-height:calc(100vh - 46px)}
+.sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:46px;max-height:calc(100vh - 46px);overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.prog-row{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-track{height:6px;background:var(--pan);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .2s ease}
+
+.search-box{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.search-box:focus{border-color:var(--acc)}
+
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:3px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+
+.main{padding:24px 30px 64px;max-width:1080px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.main h2{margin:0 0 6px;font:700 22px/1.25 system-ui}
+.role{margin:0 0 18px;font:600 13.5px system-ui;color:var(--acc)}
+
+.card{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:16px 0;
+}
+.card.done{border-left:4px solid var(--ok)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.card h3{margin:0;font:700 15.5px/1.3 system-ui}
+.chk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 10px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.card.done .chk-btn{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.card p.desc{margin:4px 0 10px;font-size:13.8px;color:var(--mut)}
+
+pre{
+  margin:8px 0 12px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.4px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.breakdown{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:13.4px}
+.breakdown-hdr{font:700 11px/1 system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:7px}
+.breakdown ul{margin:0;padding-left:18px}
+.breakdown li{margin:5px 0}
+.breakdown code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);font-weight:700}
+
+.pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
+}
+.pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="shell">
+  <aside class="sidebar" aria-label="Storage and Configuration YAML topics">
+    <div class="side-top">
+      <h1>yaml · #15–#19</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-box">
+      <div class="prog-row">
+        <span>Group 3 Reviewed</span>
+        <span id="prog-txt">0 / 50</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
+    </div>
+    <input type="search" id="filter-input" class="search-box" placeholder="Filter 50 YAMLs or fields (data, stringData, mountPath, accessModes)..." aria-label="Filter YAMLs">
+    <div id="nav-list"></div>
+  </aside>
+
+  <main class="main" id="content-area" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const COMPONENTS = [
+    // =========================================================================
+    // #15. CONFIGMAP (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "15",
+      title: "15. ConfigMap",
+      role: "Injects non-sensitive configuration data into Pods as environment variables or mounted files.",
+      manifests: [
+        {
+          title: "YAML 15.1 — Key-Value Literal ConfigMap for Application Settings",
+          summary: "Stores non-sensitive application tuning parameters as simple string key-value pairs.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: web-app-config
+  namespace: default
+  labels:
+    app: web-app
+    config-tier: runtime
+data:
+  APP_ENV: "production"
+  LOG_LEVEL: "info"
+  WORKER_PROCESSES: "2"
+  REQUEST_TIMEOUT_SEC: "30"`,
+          parts: [
+            ["apiVersion: v1 & kind: ConfigMap", "ConfigMap is a core v1 namespaced object designed for non-sensitive configuration data."],
+            ["metadata.name & metadata.namespace", "Names the ConfigMap web-app-config inside the default namespace."],
+            ["metadata.labels", "Organizes metadata for queries and selector filtering."],
+            ["data", "Map of string keys to string values (all values in data must be strings; quote numbers/booleans if needed)."]
+          ]
+        },
+        {
+          title: "YAML 15.2 — ConfigMap Embedding an Entire Nginx Config File",
+          summary: "Uses a literal block scalar (|) to store a full configuration file under a single ConfigMap key.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-site-conf
+  namespace: default
+  labels:
+    app: edge-proxy
+data:
+  default.conf: |
+    server {
+      listen 80;
+      server_name _;
+      location /healthz {
+        return 200 "healthy\\n";
+      }
+      location / {
+        return 200 "offline-kind-ok\\n";
+      }
+    }`,
+          parts: [
+            ["metadata.name: nginx-site-conf", "Names the ConfigMap containing the Nginx virtual server configuration."],
+            ["data.default.conf: |", "Literal block scalar preserving line breaks and indentation so mounting this ConfigMap creates /etc/nginx/conf.d/default.conf."]
+          ]
+        },
+        {
+          title: "YAML 15.3 — Immutable ConfigMap for Versioned Releases",
+          summary: "Sets immutable: true so the ConfigMap cannot be accidentally mutated after creation.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: release-meta-v1
+  namespace: default
+  labels:
+    app: billing-api
+    version: v1
+immutable: true
+data:
+  RELEASE_TAG: "v1.4.0"
+  SCHEMA_VERSION: "42"`,
+          parts: [
+            ["immutable: true", "Prevents modifying data/binaryData after creation; protects running Pods and reduces API server watch load on large clusters."],
+            ["data.RELEASE_TAG & SCHEMA_VERSION", "Version metadata fields stored safely inside the immutable ConfigMap."]
+          ]
+        },
+        {
+          title: "YAML 15.4 — Multi-File ConfigMap (App Config + Feature Flags + Tuning)",
+          summary: "Packs multiple logical config files into one ConfigMap so each key can be projected as a separate file.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: multi-file-config
+  namespace: default
+  labels:
+    app: core-service
+data:
+  app.yaml: |
+    server:
+      port: 8080
+      read_timeout_ms: 2500
+  features.conf: |
+    enable_v2_pipeline=true
+    enable_metrics_export=true`,
+          parts: [
+            ["data.app.yaml", "YAML-formatted inner config file stored as a string inside the ConfigMap."],
+            ["data.features.conf", "Second config file stored under a separate key so volume mounts create both app.yaml and features.conf."]
+          ]
+        },
+        {
+          title: "YAML 15.5 — ConfigMap With binaryData for Non-UTF8 Payloads",
+          summary: "Uses binaryData to store base64-encoded binary data that is not valid UTF-8 text.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: binary-blob-cm
+  namespace: default
+  labels:
+    app: asset-loader
+binaryData:
+  sample.bin: "AQIDBA=="
+data:
+  ENCODING: "base64-binary"`,
+          parts: [
+            ["binaryData", "Stores base64-encoded binary blobs that do not have to be valid UTF-8 strings."],
+            ["data", "Optional companion UTF-8 string keys alongside binaryData."]
+          ]
+        },
+        {
+          title: "YAML 15.6 — ConfigMap for Internal Service Endpoints & Timeouts",
+          summary: "Centralizes internal cluster service DNS names and connection timeouts for microservices.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: service-endpoints-cm
+  namespace: default
+  labels:
+    app: order-service
+data:
+  PAYMENT_SVC_URL: "http://payment-svc.default.svc.cluster.local:8080"
+  INVENTORY_SVC_URL: "http://inventory-svc.default.svc.cluster.local:8080"
+  CONNECT_TIMEOUT_MS: "500"`,
+          parts: [
+            ["PAYMENT_SVC_URL / INVENTORY_SVC_URL", "Cluster-internal DNS service URLs (.svc.cluster.local)."],
+            ["CONNECT_TIMEOUT_MS", "Connection timeout setting in milliseconds."]
+          ]
+        },
+        {
+          title: "YAML 15.7 — Strip-Chomped Block Scalar (|-) in ConfigMap",
+          summary: "Uses |- to strip trailing newlines at the end of a literal block scalar.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: banner-cm
+  namespace: default
+  labels:
+    app: motd
+data:
+  motd: |-
+    Kubernetes Offline Lab Node
+    Ready for local testing`,
+          parts: [
+            ["motd: |-", "Literal block with strip chomping (-), removing trailing newline characters at the end of the block."]
+          ]
+        },
+        {
+          title: "YAML 15.8 — ConfigMap for Observability & Telemetry Settings",
+          summary: "Configures metrics scrape intervals, log format, and tracing sampling rate.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: telemetry-cm
+  namespace: default
+  labels:
+    app: observability
+data:
+  LOG_FORMAT: "json"
+  METRICS_PORT: "9090"
+  SAMPLE_RATE: "0.1"`,
+          parts: [
+            ["LOG_FORMAT: \"json\"", "Instructs application to emit structured JSON logs."],
+            ["METRICS_PORT & SAMPLE_RATE", "Prometheus metrics port and trace sampling ratio."]
+          ]
+        },
+        {
+          title: "YAML 15.9 — ConfigMap Scoped to a Dedicated Namespace",
+          summary: "Creates a ConfigMap inside a non-default namespace (lab-workloads).",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scoped-app-cm
+  namespace: lab-workloads
+  labels:
+    app: scoped-app
+data:
+  NAMESPACE_MODE: "isolated"
+  CACHE_ENABLED: "true"`,
+          parts: [
+            ["metadata.namespace: lab-workloads", "Scopes this ConfigMap to lab-workloads; Pods in other namespaces cannot reference it directly."]
+          ]
+        },
+        {
+          title: "YAML 15.10 — ConfigMap for Shell Script Snippet Execution",
+          summary: "Stores a helper shell script inside a ConfigMap to mount and execute inside a container.",
+          yaml:
+`apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: helper-script-cm
+  namespace: default
+  labels:
+    app: maintenance
+data:
+  check.sh: |
+    #!/usr/bin/env sh
+    set -eu
+    echo "Checking service health..."
+    date`,
+          parts: [
+            ["data.check.sh: |", "Stores a shell script under key check.sh (remember to run via 'sh /path/check.sh' unless executable permissions are handled)."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #16. SECRET (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "16",
+      title: "16. Secret",
+      role: "Stores sensitive data such as passwords, API tokens, credentials, and TLS keys for Pods.",
+      manifests: [
+        {
+          title: "YAML 16.1 — Opaque Secret Using stringData for Readable Authoring",
+          summary: "Uses stringData to define plain-text secret values in YAML, which the API server encodes into base64 .data.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: db-credentials-secret
+  namespace: default
+  labels:
+    app: postgres-app
+type: Opaque
+stringData:
+  DB_USERNAME: "app_rw"
+  DB_PASSWORD: "local-dev-password-only"`,
+          parts: [
+            ["apiVersion: v1 & kind: Secret", "Secret is a core v1 namespaced resource for sensitive values."],
+            ["type: Opaque", "Default generic key-value secret type for arbitrary sensitive data."],
+            ["stringData", "Write-only plain-text map converted into base64-encoded .data entries when stored by the API server."]
+          ]
+        },
+        {
+          title: "YAML 16.2 — Opaque Secret Using Explicit Base64 .data",
+          summary: "Supplies base64-encoded strings directly inside the data map.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: api-token-secret
+  namespace: default
+  labels:
+    app: billing-api
+type: Opaque
+data:
+  SERVICE_TOKEN: "bG9jYWwtdGVzdC10b2tlbg=="`,
+          parts: [
+            ["type: Opaque", "Generic key-value Secret."],
+            ["data.SERVICE_TOKEN", "Base64-encoded secret value (decodes to 'local-test-token')."]
+          ]
+        },
+        {
+          title: "YAML 16.3 — TLS Secret (kubernetes.io/tls) With Cert & Key",
+          summary: "Defines a TLS certificate and private key pair used by Ingress controllers or TLS-enabled servers.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: local-tls-secret
+  namespace: default
+  labels:
+    app: ingress-tls
+type: kubernetes.io/tls
+stringData:
+  tls.crt: |
+    -----BEGIN CERTIFICATE-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...
+    -----END CERTIFICATE-----
+  tls.key: |
+    -----BEGIN PRIVATE KEY-----
+    MIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC...
+    -----END PRIVATE KEY-----`,
+          parts: [
+            ["type: kubernetes.io/tls", "Standard built-in Secret type validated to include tls.crt and tls.key."],
+            ["stringData.tls.crt & tls.key", "PEM-encoded X.509 certificate chain and private key."]
+          ]
+        },
+        {
+          title: "YAML 16.4 — Immutable Secret to Prevent Accidental Overwrites",
+          summary: "Sets immutable: true on a Secret so its sensitive values cannot be altered in place.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: signing-key-secret
+  namespace: default
+  labels:
+    app: auth-service
+type: Opaque
+immutable: true
+stringData:
+  JWT_SIGNING_KEY: "dev-only-signing-key"`,
+          parts: [
+            ["immutable: true", "Locks Secret contents after creation; rotations create a new Secret version instead of mutating in place."]
+          ]
+        },
+        {
+          title: "YAML 16.5 — Docker Registry Secret (kubernetes.io/dockerconfigjson)",
+          summary: "Stores registry credentials referenced by Pod imagePullSecrets.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: registry-creds-secret
+  namespace: default
+  labels:
+    app: image-pull
+type: kubernetes.io/dockerconfigjson
+stringData:
+  .dockerconfigjson: |
+    {
+      "auths": {
+        "registry.example.local": {
+          "auth": "ZGVtbzpwb2M="
+        }
+      }
+    }`,
+          parts: [
+            ["type: kubernetes.io/dockerconfigjson", "Standard type for container registry authentication configs."],
+            ["stringData..dockerconfigjson", "JSON docker config structure used when pulling from private registries."]
+          ]
+        },
+        {
+          title: "YAML 16.6 — Basic Auth Secret for Ingress / Reverse Proxy",
+          summary: "Holds credentials for HTTP basic authentication.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: basic-auth-secret
+  namespace: default
+  labels:
+    app: admin-proxy
+type: Opaque
+stringData:
+  auth: "admin:$apr1$xyz$examplehash"`,
+          parts: [
+            ["stringData.auth", "Username/password entry consumed by proxy authentication configs."]
+          ]
+        },
+        {
+          title: "YAML 16.7 — Webhook / HMAC Secret",
+          summary: "Stores a shared webhook verification secret for an external integration.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: webhook-hmac-secret
+  namespace: default
+  labels:
+    app: webhook-receiver
+type: Opaque
+stringData:
+  WEBHOOK_SECRET: "whsec_local_dev_example"`,
+          parts: [
+            ["stringData.WEBHOOK_SECRET", "Secret key used to validate incoming signed webhook payloads."]
+          ]
+        },
+        {
+          title: "YAML 16.8 — Namespaced Secret in Isolated Namespace",
+          summary: "Places a Secret inside a dedicated namespace (lab-secrets).",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: scoped-db-secret
+  namespace: lab-secrets
+  labels:
+    app: scoped-db
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "scoped-local-password"`,
+          parts: [
+            ["metadata.namespace: lab-secrets", "Secrets are namespaced—Pods can only mount Secrets from the same namespace."]
+          ]
+        },
+        {
+          title: "YAML 16.9 — Multi-Key Redis & Cache Credentials Secret",
+          summary: "Groups multiple related credentials into a single Secret.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: redis-auth-secret
+  namespace: default
+  labels:
+    app: redis
+type: Opaque
+stringData:
+  REDIS_USER: "default"
+  REDIS_PASSWORD: "redis-local-dev-pass"`,
+          parts: [
+            ["REDIS_USER & REDIS_PASSWORD", "Authentication credentials injected into Redis clients."]
+          ]
+        },
+        {
+          title: "YAML 16.10 — ServiceAccount Token Secret Template",
+          summary: "Declares a kubernetes.io/service-account-token Secret annotated for a ServiceAccount.",
+          yaml:
+`apiVersion: v1
+kind: Secret
+metadata:
+  name: app-sa-token
+  namespace: default
+  labels:
+    app: api-client
+  annotations:
+    kubernetes.io/service-account.name: default
+type: kubernetes.io/service-account-token`,
+          parts: [
+            ["type: kubernetes.io/service-account-token", "Token secret type associated with a ServiceAccount."],
+            ["annotations.kubernetes.io/service-account.name", "Links this token secret to the target ServiceAccount."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #17. VOLUME (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "17",
+      title: "17. Volume",
+      role: "Storage attached to a Pod with lifecycle tied to the Pod or backing store.",
+      manifests: [
+        {
+          title: "YAML 17.1 — Pod With Standard emptyDir Ephemeral Volume",
+          summary: "Creates an emptyDir volume when the Pod schedules on a node and mounts it at /tmp/scratch.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-emptydir
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: scratch
+      emptyDir: {}
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo temp > /tmp/scratch/note.txt && cat /tmp/scratch/note.txt && sleep 3600"]
+      volumeMounts:
+        - name: scratch
+          mountPath: /tmp/scratch`,
+          parts: [
+            ["spec.volumes[].name: scratch", "Logical volume name referenced by container volumeMounts."],
+            ["spec.volumes[].emptyDir: {}", "Ephemeral volume created on the node for the Pod's lifetime; deleted when Pod is removed."],
+            ["spec.containers[].volumeMounts[].mountPath", "Path inside the container where the volume appears (/tmp/scratch)."]
+          ]
+        },
+        {
+          title: "YAML 17.2 — Pod With Memory-Backed emptyDir (medium: Memory)",
+          summary: "Uses RAM-backed tmpfs for an emptyDir volume with an explicit sizeLimit.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-tmpfs-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: mem-cache
+      emptyDir:
+        medium: Memory
+        sizeLimit: "64Mi"
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "df -h /dev/shm-vol && sleep 3600"]
+      volumeMounts:
+        - name: mem-cache
+          mountPath: /dev/shm-vol`,
+          parts: [
+            ["emptyDir.medium: Memory", "Mounts a tmpfs filesystem backed by memory/swap rather than disk."],
+            ["emptyDir.sizeLimit: \"64Mi\"", "Caps memory-backed volume size at 64Mi (and charges toward Pod memory accounting)."]
+          ]
+        },
+        {
+          title: "YAML 17.3 — Pod Mounting a ConfigMap as Read-Only Files",
+          summary: "Projects ConfigMap keys as individual files inside /etc/app/config.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-cm-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: cfg-vol
+      configMap:
+        name: web-app-config
+        optional: true
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "ls -la /etc/app/config && sleep 3600"]
+      volumeMounts:
+        - name: cfg-vol
+          mountPath: /etc/app/config
+          readOnly: true`,
+          parts: [
+            ["volumes[].configMap.name", "Name of the ConfigMap projected into the volume."],
+            ["volumes[].configMap.optional: true", "Allows Pod to start even if the ConfigMap does not exist yet."],
+            ["volumeMounts[].readOnly: true", "Mounts the configuration directory read-only inside the container."]
+          ]
+        },
+        {
+          title: "YAML 17.4 — Pod Mounting a Secret Volume With Restricted Permissions",
+          summary: "Mounts a Secret into /etc/secrets with defaultMode 0400 (owner read-only).",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-secret-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: sec-vol
+      secret:
+        secretName: db-credentials-secret
+        defaultMode: 0400
+        optional: true
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "ls -la /etc/secrets && sleep 3600"]
+      volumeMounts:
+        - name: sec-vol
+          mountPath: /etc/secrets
+          readOnly: true`,
+          parts: [
+            ["volumes[].secret.secretName", "Target Secret object name."],
+            ["volumes[].secret.defaultMode: 0400", "Octal POSIX permissions applied to projected secret files."]
+          ]
+        },
+        {
+          title: "YAML 17.5 — Pod With Projected Volume (ConfigMap + Secret)",
+          summary: "Combines multiple sources into a single mounted directory using projected volumes.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-projected-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: combined-bundle
+      projected:
+        sources:
+          - configMap:
+              name: web-app-config
+              optional: true
+          - secret:
+              name: db-credentials-secret
+              optional: true
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "ls -la /etc/bundle && sleep 3600"]
+      volumeMounts:
+        - name: combined-bundle
+          mountPath: /etc/bundle`,
+          parts: [
+            ["volumes[].projected.sources", "Merges ConfigMaps, Secrets, and downwardAPI items into one unified mount point."]
+          ]
+        },
+        {
+          title: "YAML 17.6 — Pod With DownwardAPI Volume Exposing Pod Metadata",
+          summary: "Exposes Pod name, namespace, and labels as files inside /etc/podinfo.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-downward-vol
+  namespace: default
+  labels:
+    app: vol-demo
+    env: lab
+spec:
+  volumes:
+    - name: podinfo
+      downwardAPI:
+        items:
+          - path: "name"
+            fieldRef:
+              fieldPath: metadata.name
+          - path: "namespace"
+            fieldRef:
+              fieldPath: metadata.namespace
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "cat /etc/podinfo/name /etc/podinfo/namespace && sleep 3600"]
+      volumeMounts:
+        - name: podinfo
+          mountPath: /etc/podinfo`,
+          parts: [
+            ["downwardAPI.items[].path", "Filename created inside the volume mount."],
+            ["downwardAPI.items[].fieldRef.fieldPath", "Pod field path projected into that file."]
+          ]
+        },
+        {
+          title: "YAML 17.7 — Pod With subPath Mount for a Single File",
+          summary: "Uses subPath to mount a single file without hiding other existing files in the target directory.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-subpath-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: work-vol
+      emptyDir: {}
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "echo hello > /opt/app/state.txt && cat /opt/app/state.txt && sleep 3600"]
+      volumeMounts:
+        - name: work-vol
+          mountPath: /opt/app/state.txt
+          subPath: state.txt`,
+          parts: [
+            ["volumeMounts[].subPath: state.txt", "Mounts a specific sub-path from the volume onto a file/directory path."]
+          ]
+        },
+        {
+          title: "YAML 17.8 — Pod With hostPath Volume (Directory)",
+          summary: "Mounts a host directory into a Pod (useful for local node inspection; avoid for general app portability).",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-hostpath-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: host-tmp
+      hostPath:
+        path: /tmp
+        type: Directory
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "ls /host-tmp | head -n 5 && sleep 3600"]
+      volumeMounts:
+        - name: host-tmp
+          mountPath: /host-tmp
+          readOnly: true`,
+          parts: [
+            ["hostPath.path: /tmp", "Host directory path on the node."],
+            ["hostPath.type: Directory", "Validates that /tmp exists as a directory on the node."]
+          ]
+        },
+        {
+          title: "YAML 17.9 — Pod With PVC-Backed Volume",
+          summary: "Attaches a PersistentVolumeClaim as a Pod volume at /var/lib/app-data.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-pvc-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: app-storage
+      persistentVolumeClaim:
+        claimName: app-data-pvc
+  containers:
+    - name: app
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]
+      volumeMounts:
+        - name: app-storage
+          mountPath: /var/lib/app-data`,
+          parts: [
+            ["volumes[].persistentVolumeClaim.claimName", "Binds the Pod volume to PersistentVolumeClaim app-data-pvc."]
+          ]
+        },
+        {
+          title: "YAML 17.10 — Two Containers Sharing a Scratch Volume in One Pod",
+          summary: "Demonstrates cross-container file sharing within the same Pod via a named volume.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-shared-vol
+  namespace: default
+  labels:
+    app: vol-demo
+spec:
+  volumes:
+    - name: shared-pipe
+      emptyDir: {}
+  containers:
+    - name: producer
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "while true; do echo tick > /shared/msg; sleep 5; done"]
+      volumeMounts:
+        - name: shared-pipe
+          mountPath: /shared
+    - name: consumer
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "while true; do cat /shared/msg 2>/dev/null || true; sleep 5; done"]
+      volumeMounts:
+        - name: shared-pipe
+          mountPath: /shared`,
+          parts: [
+            ["producer & consumer volumeMounts", "Both containers mount shared-pipe at /shared so producer writes and consumer reads."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #18. PERSISTENTVOLUME (PV) (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "18",
+      title: "18. PersistentVolume (PV)",
+      role: "Cluster-scoped storage resource provisioned statically or dynamically with its own lifecycle.",
+      manifests: [
+        {
+          title: "YAML 18.1 — Static HostPath PersistentVolume (1Gi, Retain)",
+          summary: "Defines a 1Gi cluster-scoped PersistentVolume with ReadWriteOnce access and Retain reclaim policy.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-local-01
+  labels:
+    type: local
+    storage-tier: standard
+spec:
+  capacity:
+    storage: "1Gi"
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/pv-01"`,
+          parts: [
+            ["apiVersion: v1 & kind: PersistentVolume", "PersistentVolume is a cluster-scoped resource (no namespace field)."],
+            ["spec.capacity.storage: \"1Gi\"", "Defines the storage capacity of the PV."],
+            ["spec.accessModes: [ReadWriteOnce]", "Can be mounted read-write by a single node."],
+            ["spec.persistentVolumeReclaimPolicy: Retain", "Retains the PV and underlying data when its bound PVC is deleted."],
+            ["spec.hostPath.path", "Local directory backing this static PV."]
+          ]
+        },
+        {
+          title: "YAML 18.2 — PersistentVolume With Delete Reclaim Policy",
+          summary: "Sets persistentVolumeReclaimPolicy: Delete so the PV is removed automatically after PVC release.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-local-02
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: "2Gi"
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Delete
+  hostPath:
+    path: "/mnt/k8s-pv/pv-02"`,
+          parts: [
+            ["persistentVolumeReclaimPolicy: Delete", "Deletes the PV object (and triggers deletion in supporting provisioners) once unbound."]
+          ]
+        },
+        {
+          title: "YAML 18.3 — PersistentVolume Matching a Specific storageClassName",
+          summary: "Sets storageClassName so only PVCs requesting the same class name bind to it.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-classed-03
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: "5Gi"
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: local-manual
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/pv-03"`,
+          parts: [
+            ["storageClassName: local-manual", "Associates this PV with class name local-manual."]
+          ]
+        },
+        {
+          title: "YAML 18.4 — PersistentVolume With ReadWriteMany Access Mode",
+          summary: "Declares ReadWriteMany access mode for multi-node shared mounts where supported.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-rwx-04
+  labels:
+    type: shared
+spec:
+  capacity:
+    storage: "4Gi"
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/pv-04"`,
+          parts: [
+            ["accessModes: [ReadWriteMany]", "Indicates multi-node read-write mount capability."]
+          ]
+        },
+        {
+          title: "YAML 18.5 — PersistentVolume With ReadOnlyMany Access Mode",
+          summary: "Declares ReadOnlyMany access mode for read-only multi-node consumption.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-rox-05
+  labels:
+    type: readonly
+spec:
+  capacity:
+    storage: "1Gi"
+  accessModes:
+    - ReadOnlyMany
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/pv-05"`,
+          parts: [
+            ["accessModes: [ReadOnlyMany]", "Supports read-only mounting across multiple nodes."]
+          ]
+        },
+        {
+          title: "YAML 18.6 — PersistentVolume With Block volumeMode",
+          summary: "Configures volumeMode: Block to expose a raw block device rather than a mounted filesystem.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-block-06
+  labels:
+    type: block
+spec:
+  capacity:
+    storage: "2Gi"
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/block-disk.img"`,
+          parts: [
+            ["volumeMode: Block", "Exposes a raw block device instead of mounting a filesystem directory."]
+          ]
+        },
+        {
+          title: "YAML 18.7 — PersistentVolume With NodeAffinity Constraint",
+          summary: "Restricts which nodes can attach/mount this PV via nodeAffinity.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-aff-07
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: "2Gi"
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/pv-07"
+  nodeAffinity:
+    required:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: kubernetes.io/os
+              operator: In
+              values: ["linux"]`,
+          parts: [
+            ["nodeAffinity.required", "Ensures Pods binding to this PV schedule only on matching nodes."]
+          ]
+        },
+        {
+          title: "YAML 18.8 — PersistentVolume With Mount Options (noatime)",
+          summary: "Specifies mountOptions applied when mounting the volume.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-mntopts-08
+  labels:
+    type: local
+spec:
+  capacity:
+    storage: "1Gi"
+  accessModes:
+    - ReadWriteOnce
+  mountOptions:
+    - noatime
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/pv-08"`,
+          parts: [
+            ["mountOptions: [noatime]", "Passes noatime mount option to reduce metadata write overhead."]
+          ]
+        },
+        {
+          title: "YAML 18.9 — 10Gi Database PersistentVolume",
+          summary: "Provisions a larger 10Gi PersistentVolume with Retain policy for stateful data.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: pv-db-09
+  labels:
+    type: local
+    role: database
+spec:
+  capacity:
+    storage: "10Gi"
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: "/mnt/k8s-pv/db-09"`,
+          parts: [
+            ["capacity.storage: \"10Gi\"", "10 GiB volume capacity."]
+          ]
+        },
+        {
+          title: "YAML 18.10 — StorageClass YAML For Dynamic Provisioning",
+          summary: "Defines a StorageClass with WaitForFirstConsumer volumeBindingMode.",
+          yaml:
+`apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: fast-local-sc
+  labels:
+    app: storage-class
+provisioner: rancher.io/local-path
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Delete`,
+          parts: [
+            ["apiVersion: storage.k8s.io/v1 & kind: StorageClass", "StorageClass API resource."],
+            ["provisioner", "Provisioner name handling dynamic PV creation."],
+            ["volumeBindingMode: WaitForFirstConsumer", "Waits until a Pod using the PVC is scheduled before binding/provisioning."]
+          ]
+        }
+      ]
+    },
+
+    // =========================================================================
+    // #19. PERSISTENTVOLUMECLAIM (PVC) (10 FULL YAMLs)
+    // =========================================================================
+    {
+      id: "19",
+      title: "19. PersistentVolumeClaim (PVC)",
+      role: "Namespaced request for storage capacity and access mode that binds to a PersistentVolume.",
+      manifests: [
+        {
+          title: "YAML 19.1 — Standard 1Gi ReadWriteOnce PVC",
+          summary: "Requests 1Gi of ReadWriteOnce storage from the cluster's default or matching storage provisioner.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: app-data-pvc
+  namespace: default
+  labels:
+    app: web-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "1Gi"`,
+          parts: [
+            ["apiVersion: v1 & kind: PersistentVolumeClaim", "PVC is a namespaced request for persistent storage."],
+            ["spec.accessModes: [ReadWriteOnce]", "Requests single-node read/write mount capability."],
+            ["spec.resources.requests.storage: \"1Gi\"", "Requests 1 GiB of storage capacity."]
+          ]
+        },
+        {
+          title: "YAML 19.2 — PVC Requesting Explicit StorageClass",
+          summary: "Specifies storageClassName to select a particular storage class.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: sc-pvc-02
+  namespace: default
+  labels:
+    app: app-storage
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: standard
+  resources:
+    requests:
+      storage: "512Mi"`,
+          parts: [
+            ["storageClassName: standard", "Targets the 'standard' StorageClass (default in kind)."],
+            ["storage: \"512Mi\"", "Requests 512 MiB."]
+          ]
+        },
+        {
+          title: "YAML 19.3 — PVC Binding via Label Selector",
+          summary: "Uses spec.selector to match a PersistentVolume carrying specific labels.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: selector-pvc-03
+  namespace: default
+  labels:
+    app: app-storage
+spec:
+  accessModes:
+    - ReadWriteOnce
+  selector:
+    matchLabels:
+      type: local
+  resources:
+    requests:
+      storage: "1Gi"`,
+          parts: [
+            ["spec.selector.matchLabels", "Matches PersistentVolumes labeled type=local."]
+          ]
+        },
+        {
+          title: "YAML 19.4 — PVC With ReadWriteMany Access Mode",
+          summary: "Requests ReadWriteMany access mode for shared multi-node storage.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: shared-rwx-pvc
+  namespace: default
+  labels:
+    app: shared-app
+spec:
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: "2Gi"`,
+          parts: [
+            ["accessModes: [ReadWriteMany]", "Requests multi-node read/write access."]
+          ]
+        },
+        {
+          title: "YAML 19.5 — PVC With ReadOnlyMany Access Mode",
+          summary: "Requests ReadOnlyMany access mode for read-only shared data.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: readonly-rox-pvc
+  namespace: default
+  labels:
+    app: reader-app
+spec:
+  accessModes:
+    - ReadOnlyMany
+  resources:
+    requests:
+      storage: "1Gi"`,
+          parts: [
+            ["accessModes: [ReadOnlyMany]", "Requests read-only access across nodes."]
+          ]
+        },
+        {
+          title: "YAML 19.6 — PVC Requesting Raw Block VolumeMode",
+          summary: "Requests volumeMode: Block instead of a mounted filesystem.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: raw-block-pvc
+  namespace: default
+  labels:
+    app: block-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Block
+  resources:
+    requests:
+      storage: "2Gi"`,
+          parts: [
+            ["volumeMode: Block", "Requests a raw block device rather than a filesystem."]
+          ]
+        },
+        {
+          title: "YAML 19.7 — PVC With Explicit Filesystem VolumeMode",
+          summary: "Explicitly sets volumeMode: Filesystem.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: fs-pvc-07
+  namespace: default
+  labels:
+    app: fs-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: "1Gi"`,
+          parts: [
+            ["volumeMode: Filesystem", "Requests standard filesystem-mounted volume."]
+          ]
+        },
+        {
+          title: "YAML 19.8 — PVC In Custom Namespace",
+          summary: "Creates a PVC inside a non-default namespace.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ns-pvc-08
+  namespace: lab-storage
+  labels:
+    app: db-lab
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "1Gi"`,
+          parts: [
+            ["metadata.namespace: lab-storage", "Scopes PVC to lab-storage namespace."]
+          ]
+        },
+        {
+          title: "YAML 19.9 — Small 256Mi Scratch PVC",
+          summary: "Requests a compact 256Mi claim.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: small-pvc-09
+  namespace: default
+  labels:
+    app: scratch-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "256Mi"`,
+          parts: [
+            ["storage: \"256Mi\"", "256 MiB requested storage."]
+          ]
+        },
+        {
+          title: "YAML 19.10 — 5Gi Application State PVC",
+          summary: "Requests 5Gi storage for persistent application state.",
+          yaml:
+`apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: state-pvc-10
+  namespace: default
+  labels:
+    app: stateful-app
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "5Gi"`,
+          parts: [
+            ["storage: \"5Gi\"", "5 GiB requested storage."]
+          ]
+        }
+      ]
+    }
+  ];
+
+  const TOTAL_YAMLS = COMPONENTS.reduce((s, c) => s + c.manifests.length, 0);
+  let activeIdx = 0;
+  let query = "";
+  let reviewed = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("k8s_g3_yaml_reviewed") || "[]");
+    if (Array.isArray(saved)) reviewed = new Set(saved);
+  } catch (e) {}
+
+  function saveReviewed() {
+    try { localStorage.setItem("k8s_g3_yaml_reviewed", JSON.stringify(Array.from(reviewed))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_g3_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("k8s_g3_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateProgress() {
+    const cnt = reviewed.size;
+    const pct = TOTAL_YAMLS ? Math.round((cnt / TOTAL_YAMLS) * 100) : 0;
+    const txt = document.getElementById("prog-txt");
+    const bar = document.getElementById("prog-bar");
+    if (txt) txt.textContent = `${cnt} / ${TOTAL_YAMLS}`;
+    if (bar) bar.style.width = `${pct}%`;
+  }
+
+  function matches(c, m, q) {
+    if (!q) return true;
+    return (
+      c.title.toLowerCase().includes(q) ||
+      m.title.toLowerCase().includes(q) ||
+      m.summary.toLowerCase().includes(q) ||
+      m.yaml.toLowerCase().includes(q) ||
+      m.parts.some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q))
+    );
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const navEl = document.getElementById("nav-list");
+    if (!navEl) return;
+
+    navEl.innerHTML = COMPONENTS.map((c, idx) => {
+      const matchCnt = c.manifests.filter(m => matches(c, m, q)).length;
+      const doneCnt = c.manifests.filter((_, mIdx) => reviewed.has(`${c.id}-${mIdx + 1}`)).length;
+      return `
+        <button type="button" class="nav-btn ${idx === activeIdx ? "active" : ""}" data-idx="${idx}">
+          <span>${esc(c.title)}</span>
+          <span class="badge">${q ? `${matchCnt}/${c.manifests.length}` : `${doneCnt}/${c.manifests.length}`}</span>
+        </button>
+      `;
+    }).join("");
+
+    navEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeIdx = Number(btn.dataset.idx);
+        renderNav();
+        renderMain();
+      };
+    });
+  }
+
+  function renderMain() {
+    const c = COMPONENTS[activeIdx] || COMPONENTS[0];
+    const q = query.trim().toLowerCase();
+    const mainEl = document.getElementById("content-area");
+    if (!mainEl || !c) return;
+
+    const shown = c.manifests.filter(m => matches(c, m, q));
+
+    mainEl.innerHTML = `
+      <div class="crumb">Group 3: Storage &amp; Configuration · Component ${esc(c.id)} of 25 · ${c.manifests.length} Complete YAMLs</div>
+      <h2>${esc(c.title)}</h2>
+      <div class="role">${esc(c.role)}</div>
+
+      ${shown.map((m, i) => {
+        const mNum = i + 1;
+        const key = `${c.id}-${mNum}`;
+        const isDone = reviewed.has(key);
+        return `
+          <article class="card ${isDone ? "done" : ""}">
+            <div class="card-top">
+              <h3>${esc(m.title)}</h3>
+              <button type="button" class="chk-btn" data-key="${key}">${isDone ? "Reviewed ✓" : "Mark Reviewed"}</button>
+            </div>
+            <p class="desc">${esc(m.summary)}</p>
+            <pre><code>${esc(m.yaml)}</code></pre>
+            <div class="breakdown">
+              <div class="breakdown-hdr">Every Part of This YAML Explained</div>
+              <ul>
+                ${m.parts.map(p => `<li><code>${esc(p[0])}</code> — ${esc(p[1])}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join("")}
+
+      <div class="pager">
+        <button type="button" id="prev-btn" ${activeIdx === 0 ? "disabled" : ""}>&larr; Previous Component</button>
+        <button type="button" class="primary" id="next-btn" ${activeIdx === COMPONENTS.length - 1 ? "disabled" : ""}>Next Component &rarr;</button>
+      </div>
+    `;
+
+    mainEl.querySelectorAll(".chk-btn").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.key;
+        if (reviewed.has(k)) reviewed.delete(k);
+        else reviewed.add(k);
+        saveReviewed();
+        updateProgress();
+        renderNav();
+        renderMain();
+      };
+    });
+
+    document.getElementById("prev-btn").onclick = () => {
+      if (activeIdx > 0) { activeIdx--; renderNav(); renderMain(); }
+    };
+    document.getElementById("next-btn").onclick = () => {
+      if (activeIdx < COMPONENTS.length - 1) { activeIdx++; renderNav(); renderMain(); }
+    };
+  }
+
+  document.getElementById("filter-input").addEventListener("input", ev => {
+    query = ev.target.value;
+    renderNav();
+    renderMain();
+  });
+
+  updateProgress();
+  renderNav();
+  renderMain();
+})();
+</script>
+</body>
+</html>
