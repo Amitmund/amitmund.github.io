@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AWS Services Dependency &amp; Flow Graphs — Interactive Architecture Guide</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;
+  --svg-node:#ffffff;--svg-stroke:#2563eb;--svg-edge:#64748b;--svg-hl:#e6eefc;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+    --svg-node:#16223b;--svg-stroke:#60a5fa;--svg-edge:#94a3b8;--svg-hl:#1e3a8a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+  --svg-node:#16223b;--svg-stroke:#60a5fa;--svg-edge:#94a3b8;--svg-hl:#1e3a8a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.doc-shell{
+  display:grid;
+  grid-template-columns:285px 1fr;
+  min-height:calc(100vh - 46px);
+}
+.doc-sidebar{
+  background:var(--pan);
+  border-right:1px solid var(--line);
+  padding:14px 12px 36px;
+  position:sticky;
+  top:46px;
+  max-height:calc(100vh - 46px);
+  overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.doc-search{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.doc-search:focus{border-color:var(--acc)}
+
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:3px;cursor:pointer;color:var(--ink);font:500 12.4px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{
+  font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0;
+}
+
+.doc-main{padding:24px 30px 60px;max-width:1080px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:10px;
+}
+.doc-main h2{margin:0 0 8px;font:700 22px/1.25 system-ui}
+.doc-main h3{margin:20px 0 8px;font:700 16px/1.3 system-ui}
+.doc-main p{margin:0 0 12px}
+
+.panel{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;
+}
+.svg-wrap{
+  width:100%;overflow-x:auto;background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:10px;margin:10px 0 14px;
+}
+svg{display:block;max-width:100%;height:auto}
+.svg-box{fill:var(--svg-node);stroke:var(--svg-stroke);stroke-width:1.8;rx:8}
+.svg-box-hi{fill:var(--svg-hl);stroke:var(--acc);stroke-width:2.2;rx:8}
+.svg-txt{fill:var(--ink);font:700 12.5px system-ui,-apple-system,sans-serif}
+.svg-sub{fill:var(--mut);font:500 10.5px ui-monospace,Menlo,Consolas,monospace}
+.svg-line{stroke:var(--svg-edge);stroke-width:1.8;fill:none;marker-end:url(#arrow)}
+.svg-line-acc{stroke:var(--acc);stroke-width:2;fill:none;marker-end:url(#arrow-acc)}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.2px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg);font:700 11.5px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+
+.callout{
+  margin:14px 0;padding:12px 14px;border-radius:8px;
+  background:var(--warns);border-left:4px solid var(--warn);font-size:13.5px;
+}
+
+@media (max-width:780px){
+  .doc-shell{grid-template-columns:1fr}
+  .doc-sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc-main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="doc-shell">
+  <aside class="doc-sidebar" aria-label="AWS services graphs navigation">
+    <div class="side-top">
+      <h1>aws graphs</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <input type="search" id="graph-filter" class="doc-search" placeholder="Filter AWS layers &amp; services..." aria-label="Filter AWS graphs">
+    <div id="graph-nav"></div>
+  </aside>
+
+  <main class="doc-main" id="graph-view" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const DEFS = `
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-edge)"/>
+      </marker>
+      <marker id="arrow-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--acc)"/>
+      </marker>
+    </defs>
+  `;
+
+  const SECTIONS = [
+    {
+      id: "full-aws",
+      badge: "End-to-End",
+      title: "1. End-to-End AWS Service Dependency & Traffic Graph",
+      crumb: "Master Architecture · IAM, VPC, Compute, Storage & Observability",
+      html: `
+        <p>In AWS, <strong>IAM</strong> governs identities and permissions across every API call, <strong>VPC</strong> defines network isolation and routing boundaries, compute/container/serverless services execute workloads, and <strong>S3 / RDS / DynamoDB / SQS</strong> persist or move state while <strong>CloudWatch</strong> observes health.</p>
+
+        <div class="panel">
+          <h3>Layered AWS Dependency &amp; Request Flow</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 920 420" role="img" aria-label="End-to-end AWS service dependency graph">
+              ${DEFS}
+              <!-- Identity & Governance -->
+              <rect x="20" y="20" width="240" height="60" class="svg-box-hi"/>
+              <text x="32" y="44" class="svg-txt">IAM, KMS &amp; CloudTrail</text>
+              <text x="32" y="64" class="svg-sub">roles, policies, keys, audit</text>
+
+              <rect x="290" y="20" width="320" height="60" class="svg-box-hi"/>
+              <text x="302" y="44" class="svg-txt">Route 53 &amp; CloudFront (Edge)</text>
+              <text x="302" y="64" class="svg-sub">DNS routing, health checks, CDN cache</text>
+
+              <rect x="640" y="20" width="260" height="60" class="svg-box"/>
+              <text x="652" y="44" class="svg-txt">CloudWatch &amp; IaC</text>
+              <text x="652" y="64" class="svg-sub">metrics, logs, alarms, CFN/CDK/TF</text>
+
+              <line x1="260" y1="50" x2="290" y2="50" class="svg-line-acc"/>
+              <line x1="610" y1="50" x2="640" y2="50" class="svg-line"/>
+
+              <!-- VPC & Load Balancing -->
+              <rect x="20" y="135" width="380" height="64" class="svg-box-hi"/>
+              <text x="32" y="159" class="svg-txt">Amazon VPC (Subnets, Route Tables, Security Groups, NACLs)</text>
+              <text x="32" y="180" class="svg-sub">IGW / NAT GW / VPC Endpoints across Availability Zones</text>
+
+              <rect x="440" y="135" width="220" height="64" class="svg-box"/>
+              <text x="452" y="159" class="svg-txt">ELB (ALB / NLB)</text>
+              <text x="452" y="180" class="svg-sub">L7 HTTP/HTTPS &amp; L4 TCP/TLS</text>
+
+              <rect x="690" y="135" width="210" height="64" class="svg-box"/>
+              <text x="702" y="159" class="svg-txt">Amazon S3</text>
+              <text x="702" y="180" class="svg-sub">objects, lifecycle, events</text>
+
+              <line x1="140" y1="80" x2="140" y2="135" class="svg-line-acc"/>
+              <line x1="450" y1="80" x2="530" y2="135" class="svg-line-acc"/>
+              <line x1="400" y1="167" x2="440" y2="167" class="svg-line-acc"/>
+
+              <!-- Compute Layer -->
+              <rect x="20" y="250" width="270" height="64" class="svg-box-hi"/>
+              <text x="32" y="274" class="svg-txt">EC2 &amp; Auto Scaling Groups</text>
+              <text x="32" y="295" class="svg-sub">VMs, AMIs, EBS, instance profiles</text>
+
+              <rect x="320" y="250" width="270" height="64" class="svg-box-hi"/>
+              <text x="332" y="274" class="svg-txt">ECS &amp; EKS (Containers)</text>
+              <text x="332" y="295" class="svg-sub">ECR images, Fargate/EC2 nodes</text>
+
+              <rect x="620" y="250" width="280" height="64" class="svg-box"/>
+              <text x="632" y="274" class="svg-txt">AWS Lambda &amp; SQS / SNS</text>
+              <text x="632" y="295" class="svg-sub">serverless events, queues, pub/sub</text>
+
+              <line x1="550" y1="199" x2="155" y2="250" class="svg-line-acc"/>
+              <line x1="550" y1="199" x2="455" y2="250" class="svg-line-acc"/>
+              <line x1="795" y1="199" x2="760" y2="250" class="svg-line"/>
+
+              <!-- Data Layer -->
+              <rect x="20" y="352" width="420" height="52" class="svg-box"/>
+              <text x="32" y="375" class="svg-txt">Amazon RDS / Aurora (Relational SQL)</text>
+              <text x="32" y="393" class="svg-sub">private subnets, Multi-AZ failover, automated backups</text>
+
+              <rect x="470" y="352" width="430" height="52" class="svg-box"/>
+              <text x="482" y="375" class="svg-txt">Amazon DynamoDB &amp; EFS</text>
+              <text x="482" y="393" class="svg-sub">key-value/document NoSQL &amp; shared NFS file storage</text>
+
+              <line x1="155" y1="314" x2="230" y2="352" class="svg-line"/>
+              <line x1="455" y1="314" x2="340" y2="352" class="svg-line"/>
+              <line x1="455" y1="314" x2="685" y2="352" class="svg-line"/>
+            </svg>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: "vpc-traffic",
+      badge: "VPC & Edge",
+      title: "2. VPC Networking & Inbound/Outbound Traffic Graph",
+      crumb: "Networking · Public vs. Private Subnets",
+      html: `
+        <p>Production AWS architectures separate public-facing entry points (load balancers/NAT) from private application subnets and isolated database subnets.</p>
+        <div class="panel">
+          <h3>Public vs. Private Subnet Routing &amp; Controls</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 900 220" role="img" aria-label="VPC public and private subnet traffic graph">
+              ${DEFS}
+              <rect x="20" y="30" width="165" height="62" class="svg-box"/>
+              <text x="32" y="55" class="svg-txt">Internet / Route 53</text>
+              <text x="32" y="75" class="svg-sub">DNS &amp; external clients</text>
+
+              <rect x="220" y="30" width="210" height="62" class="svg-box-hi"/>
+              <text x="232" y="55" class="svg-txt">Public Subnet + IGW</text>
+              <text x="232" y="75" class="svg-sub">ALB / NLB &amp; NAT Gateway</text>
+
+              <rect x="465" y="30" width="210" height="62" class="svg-box-hi"/>
+              <text x="477" y="55" class="svg-txt">Private App Subnet</text>
+              <text x="477" y="75" class="svg-sub">EC2 / EKS / ECS / Lambda</text>
+
+              <rect x="710" y="30" width="170" height="62" class="svg-box"/>
+              <text x="722" y="55" class="svg-txt">Private DB Subnet</text>
+              <text x="722" y="75" class="svg-sub">RDS / Aurora (no IGW)</text>
+
+              <rect x="220" y="135" width="455" height="58" class="svg-box"/>
+              <text x="232" y="159" class="svg-txt">Security Groups (Stateful) &amp; NACLs (Stateless) + VPC Endpoints</text>
+              <text x="232" y="179" class="svg-sub">restricts ports/CIDRs and keeps S3/AWS API traffic private</text>
+
+              <line x1="185" y1="61" x2="220" y2="61" class="svg-line-acc"/>
+              <line x1="430" y1="61" x2="465" y2="61" class="svg-line-acc"/>
+              <line x1="675" y1="61" x2="710" y2="61" class="svg-line"/>
+              <line x1="325" y1="92" x2="325" y2="135" class="svg-line"/>
+              <line x1="570" y1="92" x2="570" y2="135" class="svg-line"/>
+            </svg>
+          </div>
+          <div class="callout"><strong>Cost &amp; Security Guardrail:</strong> Keep databases in private subnets with no direct public IP, enable S3 Block Public Access, and tear down idle NAT Gateways or unattached Elastic IPs/EBS volumes after labs.</div>
+        </div>
+      `
+    },
+    {
+      id: "compute-async",
+      badge: "Compute & Events",
+      title: "3. Compute, Containers, Serverless & Async Event Graph",
+      crumb: "Execution · Synchronous vs. Asynchronous Flows",
+      html: `
+        <p>Synchronous user requests typically flow through DNS/CDN/ALB into EC2, ECS, or EKS, while asynchronous background tasks decouple through SQS, SNS, EventBridge, or S3 events into Lambda or worker fleets.</p>
+        <div class="panel">
+          <h3>Synchronous Request Path vs. Asynchronous Event Pipeline</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 900 205" role="img" aria-label="Compute and async event graph">
+              ${DEFS}
+              <rect x="20" y="25" width="190" height="58" class="svg-box-hi"/>
+              <text x="32" y="50" class="svg-txt">API / Web Tier</text>
+              <text x="32" y="69" class="svg-sub">EC2 / ECS / EKS / API GW</text>
+
+              <rect x="255" y="25" width="215" height="58" class="svg-box"/>
+              <text x="267" y="50" class="svg-txt">SNS / EventBridge / S3</text>
+              <text x="267" y="69" class="svg-sub">events &amp; fan-out triggers</text>
+
+              <rect x="515" y="25" width="165" height="58" class="svg-box"/>
+              <text x="527" y="50" class="svg-txt">Amazon SQS</text>
+              <text x="527" y="69" class="svg-sub">buffered job queue</text>
+
+              <rect x="720" y="25" width="160" height="58" class="svg-box-hi"/>
+              <text x="732" y="50" class="svg-txt">Lambda / Workers</text>
+              <text x="732" y="69" class="svg-sub">async processing</text>
+
+              <rect x="255" y="125" width="425" height="56" class="svg-box"/>
+              <text x="267" y="149" class="svg-txt">CloudWatch Logs/Metrics/Alarms &amp; X-Ray</text>
+              <text x="267" y="168" class="svg-sub">end-to-end latency, queue depth, errors &amp; alarms</text>
+
+              <line x1="210" y1="54" x2="255" y2="54" class="svg-line-acc"/>
+              <line x1="470" y1="54" x2="515" y2="54" class="svg-line-acc"/>
+              <line x1="680" y1="54" x2="720" y2="54" class="svg-line-acc"/>
+              <line x1="467" y1="83" x2="467" y2="125" class="svg-line"/>
+            </svg>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: "aws-matrix",
+      badge: "Matrix",
+      title: "4. Core AWS Services Dependency & Triage Matrix",
+      crumb: "Reference Matrix · Core Services",
+      html: `
+        <div class="panel">
+          <table>
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Primary Role</th>
+                <th>Upstream Dependencies</th>
+                <th>First Triage Check on Failure</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>IAM</td><td>Identities, roles, policies, temporary credentials</td><td>AWS account / STS</td><td><code>aws sts get-caller-identity</code> &amp; policy/trust evaluation</td></tr>
+              <tr><td>VPC</td><td>Isolated subnets, route tables, SGs, NACLs</td><td>Region &amp; Availability Zones</td><td>Route table entries, IGW/NAT routes, SG/NACL rules</td></tr>
+              <tr><td>Route 53 / CloudFront</td><td>DNS routing, health checks, edge CDN</td><td>Hosted zone / origin (ALB/S3)</td><td>DNS record type/TTL, health check status, origin response</td></tr>
+              <tr><td>ALB / NLB</td><td>L7/L4 load balancing across targets</td><td>VPC subnets, Security Groups, Target Group</td><td>Target group health status, SG ports, listener rules</td></tr>
+              <tr><td>EC2 / ASG</td><td>Virtual servers &amp; autoscaling capacity</td><td>AMI, Subnet, SG, IAM Role, EBS</td><td>Instance state, status checks (system/instance), CloudWatch</td></tr>
+              <tr><td>ECS / EKS</td><td>Container orchestration &amp; Kubernetes</td><td>VPC, IAM roles, ECR images, cluster/nodes</td><td>Task/Pod events, node readiness, image pull/IAM permissions</td></tr>
+              <tr><td>Lambda</td><td>Event-driven serverless functions</td><td>Execution IAM role, event source, VPC (optional)</td><td>CloudWatch Logs errors, timeout/memory limits, VPC ENI/SG</td></tr>
+              <tr><td>S3</td><td>Object storage buckets &amp; lifecycle</td><td>Bucket policy, IAM, Block Public Access</td><td>AccessDenied policy/KMS key, bucket name/region</td></tr>
+              <tr><td>RDS / Aurora</td><td>Managed relational SQL databases</td><td>VPC private subnets, DB subnet group, SG</td><td>Security group ingress, DB status/CPU/storage/connections</td></tr>
+              <tr><td>DynamoDB</td><td>Managed NoSQL key-value/document DB</td><td>IAM permissions, region endpoint</td><td>IAM policy actions, read/write capacity/throttling metrics</td></tr>
+              <tr><td>SQS / SNS</td><td>Queues &amp; pub/sub messaging</td><td>IAM policies, topic/queue permissions</td><td>Queue depth/DLQ messages, consumer errors, visibility timeout</td></tr>
+              <tr><td>CloudWatch</td><td>Metrics, logs, alarms &amp; dashboards</td><td>Source AWS service / agent</td><td>Log stream timestamps, metric dimensions, alarm state</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `
+    }
+  ];
+
+  let activeId = SECTIONS[0].id;
+  let filterQuery = "";
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("aws_graph_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("aws_graph_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function renderNav() {
+    const q = filterQuery.trim().toLowerCase();
+    const list = SECTIONS.filter(s => !q || s.title.toLowerCase().includes(q) || s.html.toLowerCase().includes(q));
+    const navEl = document.getElementById("graph-nav");
+    if (!navEl) return;
+
+    navEl.innerHTML = list.map(s => `
+      <button type="button" class="nav-btn ${s.id === activeId ? "active" : ""}" data-id="${s.id}">
+        <span>${esc(s.title)}</span>
+        <span class="badge">${esc(s.badge)}</span>
+      </button>
+    `).join("");
+
+    navEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeId = btn.dataset.id;
+        renderNav();
+        renderView();
+      };
+    });
+  }
+
+  function renderView() {
+    const sec = SECTIONS.find(s => s.id === activeId) || SECTIONS[0];
+    const viewEl = document.getElementById("graph-view");
+    if (!viewEl || !sec) return;
+    viewEl.innerHTML = `
+      <div class="crumb">${esc(sec.crumb)}</div>
+      <h2>${esc(sec.title)}</h2>
+      ${sec.html}
+    `;
+  }
+
+  document.getElementById("graph-filter").addEventListener("input", ev => {
+    filterQuery = ev.target.value;
+    const q = filterQuery.trim().toLowerCase();
+    if (q) {
+      const match = SECTIONS.find(s => s.title.toLowerCase().includes(q) || s.html.toLowerCase().includes(q));
+      if (match) activeId = match.id;
+    }
+    renderNav();
+    renderView();
+  });
+
+  renderNav();
+  renderView();
+})();
+</script>
+</body>
+</html>
