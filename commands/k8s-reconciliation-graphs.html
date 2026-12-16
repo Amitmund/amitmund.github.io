@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Reconciliation &amp; Dependency Graphs — All 25 Components</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;
+  --svg-node:#ffffff;--svg-stroke:#2563eb;--svg-edge:#64748b;--svg-hl:#e6eefc;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+    --svg-node:#16223b;--svg-stroke:#60a5fa;--svg-edge:#94a3b8;--svg-hl:#1e3a8a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+  --svg-node:#16223b;--svg-stroke:#60a5fa;--svg-edge:#94a3b8;--svg-hl:#1e3a8a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.doc-shell{
+  display:grid;
+  grid-template-columns:285px 1fr;
+  min-height:calc(100vh - 46px);
+}
+.doc-sidebar{
+  background:var(--pan);
+  border-right:1px solid var(--line);
+  padding:14px 12px 36px;
+  position:sticky;
+  top:46px;
+  max-height:calc(100vh - 46px);
+  overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.doc-search{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.doc-search:focus{border-color:var(--acc)}
+
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:3px;cursor:pointer;color:var(--ink);font:500 12.4px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{
+  font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0;
+}
+
+.doc-main{padding:24px 30px 60px;max-width:1080px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;
+  padding:4px 9px;border-radius:99px;background:var(--accs);color:var(--acc);
+  margin-bottom:10px;
+}
+.doc-main h2{margin:0 0 8px;font:700 22px/1.25 system-ui}
+.doc-main h3{margin:20px 0 8px;font:700 16px/1.3 system-ui}
+.doc-main p{margin:0 0 12px}
+
+.panel{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;
+}
+.svg-wrap{
+  width:100%;overflow-x:auto;background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:10px;margin:10px 0 14px;
+}
+svg{display:block;max-width:100%;height:auto}
+.svg-box{fill:var(--svg-node);stroke:var(--svg-stroke);stroke-width:1.8;rx:8}
+.svg-box-hi{fill:var(--svg-hl);stroke:var(--acc);stroke-width:2.2;rx:8}
+.svg-txt{fill:var(--ink);font:700 12.5px system-ui,-apple-system,sans-serif}
+.svg-sub{fill:var(--mut);font:500 10.5px ui-monospace,Menlo,Consolas,monospace}
+.svg-line{stroke:var(--svg-edge);stroke-width:1.8;fill:none;marker-end:url(#arrow)}
+.svg-line-acc{stroke:var(--acc);stroke-width:2;fill:none;marker-end:url(#arrow-acc)}
+
+pre{
+  margin:10px 0 14px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.4px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13.2px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg);font:700 11.5px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+
+.callout{
+  margin:14px 0;padding:12px 14px;border-radius:8px;
+  background:var(--warns);border-left:4px solid var(--warn);font-size:13.5px;
+}
+
+@media (max-width:780px){
+  .doc-shell{grid-template-columns:1fr}
+  .doc-sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc-main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="doc-shell">
+  <aside class="doc-sidebar" aria-label="Reconciliation graphs navigation">
+    <div class="side-top">
+      <h1>k8s graphs</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <input type="search" id="graph-filter" class="doc-search" placeholder="Filter diagrams &amp; components..." aria-label="Filter graphs">
+    <div id="graph-nav"></div>
+  </aside>
+
+  <main class="doc-main" id="graph-view" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const DEFS = `
+    <defs>
+      <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--svg-edge)"/>
+      </marker>
+      <marker id="arrow-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--acc)"/>
+      </marker>
+    </defs>
+  `;
+
+  const SECTIONS = [
+    {
+      id: "full-graph",
+      badge: "25 Nodes",
+      title: "1. Full 25-Component Reconciliation & Dependency Graph",
+      crumb: "Master Architecture · All 25 Components",
+      html: `
+        <p>In Kubernetes, components reconcile state declaratively around the <strong>API Server (#23)</strong> and <strong>Cluster (#3)</strong> state store. Control loops watch desired specs, bind <strong>Pods (#1)</strong> to <strong>Nodes (#2)</strong> via the <strong>Scheduler (#25)</strong>, attach config/storage, and expose ready Pods through <strong>Services (#10–#13)</strong> and <strong>Ingress (#14)</strong>.</p>
+
+        <div class="panel">
+          <h3>End-to-End Reconciliation Flow (Control Plane &rarr; Storage/Config &rarr; Workloads &rarr; Traffic)</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 920 430" role="img" aria-label="Full 25-component Kubernetes reconciliation graph">
+              ${DEFS}
+              <!-- Cluster & API Server -->
+              <rect x="20" y="20" width="210" height="58" class="svg-box-hi"/>
+              <text x="32" y="43" class="svg-txt">#3 Cluster &amp; #20 Namespace</text>
+              <text x="32" y="63" class="svg-sub">etcd state &amp; logical scope</text>
+
+              <rect x="275" y="20" width="215" height="58" class="svg-box-hi"/>
+              <text x="287" y="43" class="svg-txt">#23 API Server (Central Hub)</text>
+              <text x="287" y="63" class="svg-sub">auth, RBAC, admission, watch</text>
+
+              <rect x="535" y="20" width="180" height="58" class="svg-box"/>
+              <text x="547" y="43" class="svg-txt">#24 Controller Manager</text>
+              <text x="547" y="63" class="svg-sub">reconcile loops (actual != desired)</text>
+
+              <rect x="740" y="20" width="160" height="58" class="svg-box"/>
+              <text x="752" y="43" class="svg-txt">#25 Scheduler</text>
+              <text x="752" y="63" class="svg-sub">binds Pod -&gt; Node</text>
+
+              <!-- Arrows Top -->
+              <line x1="230" y1="49" x2="275" y2="49" class="svg-line-acc"/>
+              <line x1="490" y1="49" x2="535" y2="49" class="svg-line-acc"/>
+              <line x1="490" y1="34" x2="740" y2="34" class="svg-line"/>
+
+              <!-- Config & Storage Row -->
+              <rect x="20" y="135" width="195" height="62" class="svg-box"/>
+              <text x="32" y="159" class="svg-txt">#15 ConfigMap &amp; #16 Secret</text>
+              <text x="32" y="179" class="svg-sub">env vars &amp; config/key files</text>
+
+              <rect x="240" y="135" width="215" height="62" class="svg-box"/>
+              <text x="252" y="159" class="svg-txt">#18 PV &rarr; #19 PVC &rarr; #17 Volume</text>
+              <text x="252" y="179" class="svg-sub">storage claim &amp; mount</text>
+
+              <!-- Workload Controllers Row -->
+              <rect x="485" y="135" width="415" height="62" class="svg-box"/>
+              <text x="497" y="159" class="svg-txt">Workload Controllers (#4–#9)</text>
+              <text x="497" y="179" class="svg-sub">#4 Deployment &rarr; #5 ReplicaSet | #6 StatefulSet | #7 DaemonSet | #9 CronJob &rarr; #8 Job</text>
+
+              <line x1="382" y1="78" x2="117" y2="135" class="svg-line"/>
+              <line x1="382" y1="78" x2="347" y2="135" class="svg-line"/>
+              <line x1="625" y1="78" x2="690" y2="135" class="svg-line-acc"/>
+
+              <!-- Pod & Node Row -->
+              <rect x="275" y="250" width="215" height="64" class="svg-box-hi"/>
+              <text x="287" y="274" class="svg-txt">#1 Pod (Containers + Net/IPC)</text>
+              <text x="287" y="294" class="svg-sub">smallest schedulable unit</text>
+
+              <rect x="535" y="250" width="180" height="64" class="svg-box"/>
+              <text x="547" y="274" class="svg-txt">#2 Node &amp; #21 Kubelet</text>
+              <text x="547" y="294" class="svg-sub">CRI runtime, probes, mounts</text>
+
+              <rect x="740" y="250" width="160" height="64" class="svg-box"/>
+              <text x="752" y="274" class="svg-txt">#22 Kube-Proxy</text>
+              <text x="752" y="294" class="svg-sub">EndpointSlice &amp; node rules</text>
+
+              <line x1="117" y1="197" x2="310" y2="250" class="svg-line"/>
+              <line x1="347" y1="197" x2="365" y2="250" class="svg-line"/>
+              <line x1="690" y1="197" x2="455" y2="250" class="svg-line-acc"/>
+              <line x1="820" y1="78" x2="625" y2="250" class="svg-line"/>
+              <line x1="490" y1="282" x2="535" y2="282" class="svg-line-acc"/>
+
+              <!-- Networking & Exposure Row -->
+              <rect x="20" y="355" width="470" height="56" class="svg-box"/>
+              <text x="32" y="379" class="svg-txt">Services (#10 Service &rarr; #11 ClusterIP / #12 NodePort / #13 LoadBalancer)</text>
+              <text x="32" y="398" class="svg-sub">stable virtual IP &amp; DNS backed by ready Pod EndpointSlices</text>
+
+              <rect x="520" y="355" width="380" height="56" class="svg-box"/>
+              <text x="532" y="379" class="svg-txt">#14 Ingress (HTTP/HTTPS Host &amp; Path Routing)</text>
+              <text x="532" y="398" class="svg-sub">routes external HTTP/HTTPS traffic to backend Services</text>
+
+              <line x1="382" y1="314" x2="255" y2="355" class="svg-line-acc"/>
+              <line x1="820" y1="314" x2="380" y2="355" class="svg-line"/>
+              <line x1="490" y1="383" x2="520" y2="383" class="svg-line-acc"/>
+            </svg>
+          </div>
+          <p style="margin:0;font-size:13.5px;color:var(--mut)"><strong>How to read it:</strong> Blue arrows highlight primary control/data reconciliation paths. When actual state drifts from desired state, controllers and node agents re-run their watch/reconcile loop until aligned.</p>
+        </div>
+      `
+    },
+    {
+      id: "workloads-graph",
+      badge: "Controllers",
+      title: "2. Workload Reconciliation Subgraphs (#4–#9 & #1)",
+      crumb: "Workloads · Controller Hierarchy",
+      html: `
+        <p>Each workload controller reconciles a distinct lifecycle pattern into <strong>Pods (#1)</strong>:</p>
+        <div class="panel">
+          <h3>Deployment, ReplicaSet, StatefulSet, DaemonSet, Job &amp; CronJob</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 900 290" role="img" aria-label="Workload controller reconciliation graph">
+              ${DEFS}
+              <rect x="20" y="20" width="180" height="54" class="svg-box"/>
+              <text x="32" y="43" class="svg-txt">#4 Deployment</text>
+              <text x="32" y="61" class="svg-sub">rolling updates &amp; scale</text>
+
+              <rect x="240" y="20" width="180" height="54" class="svg-box"/>
+              <text x="252" y="43" class="svg-txt">#5 ReplicaSet</text>
+              <text x="252" y="61" class="svg-sub">keeps N identical Pods</text>
+
+              <rect x="20" y="112" width="210" height="54" class="svg-box"/>
+              <text x="32" y="135" class="svg-txt">#6 StatefulSet</text>
+              <text x="32" y="153" class="svg-sub">ordinals (-0, -1) + PVCs</text>
+
+              <rect x="20" y="204" width="210" height="54" class="svg-box"/>
+              <text x="32" y="227" class="svg-txt">#7 DaemonSet</text>
+              <text x="32" y="245" class="svg-sub">1 Pod per matching Node</text>
+
+              <rect x="275" y="158" width="150" height="54" class="svg-box"/>
+              <text x="287" y="181" class="svg-txt">#9 CronJob</text>
+              <text x="287" y="199" class="svg-sub">cron schedule trigger</text>
+
+              <rect x="465" y="158" width="145" height="54" class="svg-box"/>
+              <text x="477" y="181" class="svg-txt">#8 Job</text>
+              <text x="477" y="199" class="svg-sub">run-to-completion</text>
+
+              <rect x="665" y="85" width="215" height="72" class="svg-box-hi"/>
+              <text x="677" y="112" class="svg-txt">#1 Pod (Reconciled Target)</text>
+              <text x="677" y="132" class="svg-sub">created, replaced, or cleaned</text>
+              <text x="677" y="148" class="svg-sub">according to controller spec</text>
+
+              <line x1="200" y1="47" x2="240" y2="47" class="svg-line-acc"/>
+              <line x1="420" y1="47" x2="665" y2="105" class="svg-line-acc"/>
+              <line x1="230" y1="139" x2="665" y2="121" class="svg-line"/>
+              <line x1="230" y1="231" x2="665" y2="138" class="svg-line"/>
+              <line x1="425" y1="185" x2="465" y2="185" class="svg-line"/>
+              <line x1="610" y1="185" x2="665" y2="148" class="svg-line"/>
+            </svg>
+          </div>
+        </div>
+      `
+    },
+    {
+      id: "networking-graph",
+      badge: "Traffic Path",
+      title: "3. Networking & Traffic Reconciliation Graph (#14 & #10–#13 & #22)",
+      crumb: "Networking & Access · Service & Ingress Path",
+      html: `
+        <p>External and internal traffic traverses layers from <strong>Ingress (#14)</strong> &rarr; <strong>Service (#10: ClusterIP / NodePort / LoadBalancer)</strong> &rarr; <strong>EndpointSlice</strong> &rarr; <strong>Kube-Proxy (#22)</strong> &rarr; ready <strong>Pod (#1)</strong>.</p>
+        <div class="panel">
+          <h3>Traffic &amp; Endpoint Reconciliation Path</h3>
+          <div class="svg-wrap">
+            <svg viewBox="0 0 900 185" role="img" aria-label="Networking and service reconciliation graph">
+              ${DEFS}
+              <rect x="20" y="55" width="150" height="62" class="svg-box"/>
+              <text x="32" y="80" class="svg-txt">#14 Ingress</text>
+              <text x="32" y="99" class="svg-sub">host &amp; path rules</text>
+
+              <rect x="205" y="55" width="210" height="62" class="svg-box-hi"/>
+              <text x="217" y="80" class="svg-txt">#10 Service (#11–#13)</text>
+              <text x="217" y="99" class="svg-sub">ClusterIP / NodePort / LB</text>
+
+              <rect x="450" y="20" width="200" height="56" class="svg-box"/>
+              <text x="462" y="44" class="svg-txt">EndpointSlice</text>
+              <text x="462" y="62" class="svg-sub">ready Pod IPs &amp; ports</text>
+
+              <rect x="450" y="104" width="200" height="56" class="svg-box"/>
+              <text x="462" y="128" class="svg-txt">#22 Kube-Proxy</text>
+              <text x="462" y="146" class="svg-sub">node forwarding rules</text>
+
+              <rect x="690" y="55" width="190" height="62" class="svg-box-hi"/>
+              <text x="702" y="80" class="svg-txt">#1 Ready Pod</text>
+              <text x="702" y="99" class="svg-sub">passes readinessProbe</text>
+
+              <line x1="170" y1="86" x2="205" y2="86" class="svg-line-acc"/>
+              <line x1="415" y1="72" x2="450" y2="48" class="svg-line"/>
+              <line x1="415" y1="100" x2="450" y2="132" class="svg-line"/>
+              <line x1="650" y1="48" x2="690" y2="75" class="svg-line-acc"/>
+              <line x1="650" y1="132" x2="690" y2="98" class="svg-line-acc"/>
+            </svg>
+          </div>
+          <div class="callout"><strong>Offline kind Tip:</strong> When testing Services locally in <code>kind</code>, check <code>kubectl get svc,endpointslices</code> first—if <code>EndpointSlice</code> has no ready endpoints, fix Pod labels or readiness probes before checking port forwarding.</div>
+        </div>
+      `
+    },
+    {
+      id: "matrix-25",
+      badge: "All 25",
+      title: "4. Complete 25-Component Reconciliation Table",
+      crumb: "Reference Matrix · #1–#25",
+      html: `
+        <div class="panel">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Component</th>
+                <th>Primary Reconciler / Actor</th>
+                <th>Watches / Depends On</th>
+                <th>Reconciled Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Pod</td><td>Kubelet (#21) &amp; Scheduler (#25)</td><td>Node (#2), Volume (#17), ConfigMap (#15), Secret (#16)</td><td>Running containers, probes, mounts</td></tr>
+              <tr><td>2</td><td>Node</td><td>Kubelet (#21) &amp; Node Controller</td><td>Host/VM/kind container resources</td><td>Node conditions, allocatable capacity</td></tr>
+              <tr><td>3</td><td>Cluster</td><td>Control Plane (#23–#25)</td><td>API Server &amp; etcd state</td><td>Unified cluster desired/actual state</td></tr>
+              <tr><td>4</td><td>Deployment</td><td>Deployment Controller (#24)</td><td>Deployment spec &amp; Pod template</td><td>ReplicaSet (#5) revisions &amp; scaling</td></tr>
+              <tr><td>5</td><td>ReplicaSet</td><td>ReplicaSet Controller (#24)</td><td>Selector &amp; desired replica count</td><td>Exact count of matching Pods (#1)</td></tr>
+              <tr><td>6</td><td>StatefulSet</td><td>StatefulSet Controller (#24)</td><td>Headless Service, ordinals, PVC template</td><td>Ordinal Pods (-0, -1) &amp; PVCs (#19)</td></tr>
+              <tr><td>7</td><td>DaemonSet</td><td>DaemonSet Controller (#24)</td><td>Node (#2) labels &amp; taints/tolerations</td><td>1 Pod per matching Node</td></tr>
+              <tr><td>8</td><td>Job</td><td>Job Controller (#24)</td><td>Completions, parallelism, backoffLimit</td><td>Completion Pods exiting 0</td></tr>
+              <tr><td>9</td><td>CronJob</td><td>CronJob Controller (#24)</td><td>Cron schedule &amp; concurrencyPolicy</td><td>Scheduled Job (#8) objects</td></tr>
+              <tr><td>10</td><td>Service</td><td>EndpointSlice &amp; Proxy controllers</td><td>Pod (#1) labels &amp; readiness status</td><td>Stable VIP/DNS &amp; EndpointSlices</td></tr>
+              <tr><td>11</td><td>ClusterIP</td><td>Service &amp; Kube-Proxy (#22)</td><td>serviceSubnet &amp; matching Pods</td><td>Internal cluster virtual IP routing</td></tr>
+              <tr><td>12</td><td>NodePort</td><td>Service &amp; Kube-Proxy (#22)</td><td>ClusterIP &amp; Node (#2) ports</td><td>Node-level port forwarding</td></tr>
+              <tr><td>13</td><td>LoadBalancer</td><td>LB Controller / NodePort</td><td>Service type LoadBalancer</td><td>External LB endpoint &amp; node targets</td></tr>
+              <tr><td>14</td><td>Ingress</td><td>Ingress Controller</td><td>Host/path rules &amp; backend Service (#10)</td><td>HTTP/HTTPS routing to Services</td></tr>
+              <tr><td>15</td><td>ConfigMap</td><td>Kubelet (#21)</td><td>ConfigMap data/binaryData</td><td>Env vars &amp; mounted config files</td></tr>
+              <tr><td>16</td><td>Secret</td><td>Kubelet (#21) &amp; API Server (#23)</td><td>Secret data/stringData &amp; RBAC</td><td>Env vars, volume files &amp; auth tokens</td></tr>
+              <tr><td>17</td><td>Volume</td><td>Kubelet (#21)</td><td>Pod spec &amp; backing source (PVC/CM/Secret/emptyDir)</td><td>Mounted volume inside containers</td></tr>
+              <tr><td>18</td><td>PersistentVolume</td><td>PV Controller (#24)</td><td>StorageClass / static capacity &amp; reclaimPolicy</td><td>Provisioned/available cluster volume</td></tr>
+              <tr><td>19</td><td>PersistentVolumeClaim</td><td>Volume Controller (#24)</td><td>Requested size, accessMode, PV (#18) / SC</td><td>Bound PVC ready for Pod volume</td></tr>
+              <tr><td>20</td><td>Namespace</td><td>API Server (#23) &amp; Quota controllers</td><td>Namespace name, labels, quotas</td><td>Scoped resource &amp; quota boundary</td></tr>
+              <tr><td>21</td><td>Kubelet</td><td>Node Agent</td><td>Assigned Pods (#1) &amp; CRI runtime</td><td>Container state, probes, node status</td></tr>
+              <tr><td>22</td><td>Kube-Proxy</td><td>Node Proxy / Dataplane</td><td>Service (#10) &amp; EndpointSlice</td><td>Packet forwarding / load-balance rules</td></tr>
+              <tr><td>23</td><td>API Server</td><td>Control Plane Front-End</td><td>REST/Watch clients &amp; etcd</td><td>Authenticated, validated cluster state</td></tr>
+              <tr><td>24</td><td>Controller Manager</td><td>Control Plane Loops</td><td>Resource specs vs observed status</td><td>Continuous state reconciliation</td></tr>
+              <tr><td>25</td><td>Scheduler</td><td>Control Plane Scheduler</td><td>Unscheduled Pods &amp; Node (#2) fit/score</td><td>Pod bound to chosen Node</td></tr>
+            </tbody>
+          </table>
+        </div>
+      `
+    }
+  ];
+
+  let activeId = SECTIONS[0].id;
+  let filterQuery = "";
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_graph_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("k8s_graph_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function renderNav() {
+    const q = filterQuery.trim().toLowerCase();
+    const list = SECTIONS.filter(s => !q || s.title.toLowerCase().includes(q) || s.html.toLowerCase().includes(q));
+    const navEl = document.getElementById("graph-nav");
+    if (!navEl) return;
+
+    navEl.innerHTML = list.map(s => `
+      <button type="button" class="nav-btn ${s.id === activeId ? "active" : ""}" data-id="${s.id}">
+        <span>${esc(s.title)}</span>
+        <span class="badge">${esc(s.badge)}</span>
+      </button>
+    `).join("");
+
+    navEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeId = btn.dataset.id;
+        renderNav();
+        renderView();
+      };
+    });
+  }
+
+  function renderView() {
+    const sec = SECTIONS.find(s => s.id === activeId) || SECTIONS[0];
+    const viewEl = document.getElementById("graph-view");
+    if (!viewEl || !sec) return;
+    viewEl.innerHTML = `
+      <div class="crumb">${esc(sec.crumb)}</div>
+      <h2>${esc(sec.title)}</h2>
+      ${sec.html}
+    `;
+  }
+
+  document.getElementById("graph-filter").addEventListener("input", ev => {
+    filterQuery = ev.target.value;
+    const q = filterQuery.trim().toLowerCase();
+    if (q) {
+      const match = SECTIONS.find(s => s.title.toLowerCase().includes(q) || s.html.toLowerCase().includes(q));
+      if (match) activeId = match.id;
+    }
+    renderNav();
+    renderView();
+  });
+
+  renderNav();
+  renderView();
+})();
+</script>
+</body>
+</html>
