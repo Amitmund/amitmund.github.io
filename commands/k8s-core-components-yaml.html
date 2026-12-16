@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Core &amp; Workloads (#1–#9) — Detailed YAML Reference</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.shell{display:grid;grid-template-columns:285px 1fr;min-height:calc(100vh - 46px)}
+.sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 32px;position:sticky;top:46px;max-height:calc(100vh - 46px);overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.search-box{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.search-box:focus{border-color:var(--acc)}
+
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:3px;cursor:pointer;color:var(--ink);font:500 12.5px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px}
+
+.main{padding:24px 30px 60px;max-width:1060px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.main h2{margin:0 0 6px;font:700 22px/1.25 system-ui}
+.role{margin:0 0 18px;font:600 13.5px system-ui;color:var(--acc)}
+
+.card{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;
+}
+.card h3{margin:0 0 8px;font:700 15.5px system-ui}
+.card p.desc{margin:0 0 10px;font-size:13.8px;color:var(--mut)}
+
+pre{
+  margin:8px 0 12px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.4px/1.5 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.breakdown{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:13.4px}
+.breakdown-hdr{font:700 11px/1 system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:7px}
+.breakdown ul{margin:0;padding-left:18px}
+.breakdown li{margin:5px 0}
+.breakdown code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);font-weight:700}
+
+@media (max-width:780px){
+  .shell{grid-template-columns:1fr}
+  .sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="shell">
+  <aside class="sidebar" aria-label="Core and workloads YAML topics">
+    <div class="side-top">
+      <h1>yaml · #1–#9</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <input type="search" id="filter-input" class="search-box" placeholder="Filter #1–#9 YAMLs or fields..." aria-label="Filter YAMLs">
+    <div id="nav-list"></div>
+  </aside>
+
+  <main class="main" id="content-area" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const ITEMS = [
+    {
+      id: "1", title: "1. Pod", role: "Smallest deployable unit in Kubernetes; wraps one or more containers.",
+      manifests: [
+        {
+          title: "Pod With Probes, Resources & Offline Image Policy",
+          summary: "Shows a realistic application Pod configured for offline kind practice with explicit readiness/liveness HTTP probes and CPU/memory requests and limits.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: web-frontend
+  namespace: default
+  labels:
+    app: web-frontend
+    tier: frontend
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27-alpine
+      imagePullPolicy: Never
+      ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+      resources:
+        requests:
+          cpu: "100m"
+          memory: "64Mi"
+        limits:
+          cpu: "300m"
+          memory: "128Mi"
+      readinessProbe:
+        httpGet:
+          path: /
+          port: http
+        initialDelaySeconds: 2
+        periodSeconds: 5
+      livenessProbe:
+        httpGet:
+          path: /
+          port: http
+        initialDelaySeconds: 5
+        periodSeconds: 10`,
+          parts: [
+            ["apiVersion: v1 & kind: Pod", "Pod is a core v1 API object."],
+            ["metadata.name & metadata.namespace", "Names the Pod web-frontend inside the default namespace."],
+            ["metadata.labels", "Key-value labels (app=web-frontend, tier=frontend) used by Services and selectors."],
+            ["spec.containers[].image & imagePullPolicy: Never", "Uses a pre-loaded local image without attempting external registry pulls when offline."],
+            ["spec.containers[].ports[]", "Documents container port 80 under logical port name 'http' so probes/Services can reference it by name."],
+            ["spec.containers[].resources", "Sets baseline scheduling requests (100m CPU, 64Mi RAM) and hard cgroup v2 limits (300m CPU, 128Mi RAM)."],
+            ["readinessProbe vs livenessProbe", "readinessProbe controls whether the Pod receives Service traffic; livenessProbe restarts the container if health checks keep failing."]
+          ]
+        },
+        {
+          title: "Multi-Container Pod With Shared Volume & InitContainer",
+          summary: "Demonstrates an initContainer running before main containers, plus two containers sharing a Pod-scoped emptyDir volume.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: log-pipeline-pod
+  labels:
+    app: log-pipeline
+spec:
+  initContainers:
+    - name: prep-dir
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "mkdir -p /var/log/app && echo boot > /var/log/app/init.log"]
+      volumeMounts:
+        - name: log-vol
+          mountPath: /var/log/app
+  containers:
+    - name: app-writer
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "while true; do date >> /var/log/app/app.log; sleep 5; done"]
+      volumeMounts:
+        - name: log-vol
+          mountPath: /var/log/app
+    - name: log-tailer
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "tail -F /var/log/app/app.log"]
+      volumeMounts:
+        - name: log-vol
+          mountPath: /var/log/app
+  volumes:
+    - name: log-vol
+      emptyDir:
+        sizeLimit: "128Mi"`,
+          parts: [
+            ["spec.initContainers", "Runs prep-dir to completion before app-writer and log-tailer start."],
+            ["spec.volumes[].emptyDir", "Creates a scratch volume tied to the Pod's lifetime on the node, capped at 128Mi."],
+            ["spec.containers[].volumeMounts", "Mounts the same log-vol at /var/log/app in both containers so app-writer and log-tailer share files directly."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "2", title: "2. Node", role: "Worker machine (VM, physical host, or kind container) where Pods run.",
+      manifests: [
+        {
+          title: "Pod Using NodeAffinity & Taint Toleration for Placement",
+          summary: "Shows how a workload requests specific node labels via required/preferred nodeAffinity while tolerating a dedicated taint.",
+          yaml:
+`apiVersion: v1
+kind: Pod
+metadata:
+  name: edge-worker-pod
+  labels:
+    app: edge-worker
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/os
+                operator: In
+                values: ["linux"]
+      preferredDuringSchedulingIgnoredDuringExecution:
+        - weight: 75
+          preference:
+            matchExpressions:
+              - key: node-pool
+                operator: In
+                values: ["high-cpu"]
+  tolerations:
+    - key: "dedicated"
+      operator: "Equal"
+      value: "edge"
+      effect: "NoSchedule"
+  containers:
+    - name: worker
+      image: busybox:1.36
+      imagePullPolicy: Never
+      command: ["sh", "-c", "sleep 3600"]`,
+          parts: [
+            ["requiredDuringSchedulingIgnoredDuringExecution", "Hard requirement: scheduler will not place the Pod on nodes that fail this rule."],
+            ["preferredDuringSchedulingIgnoredDuringExecution", "Soft preference: adds weight (75) during scheduler scoring when node-pool=high-cpu matches."],
+            ["spec.tolerations[]", "Allows scheduling onto a node tainted with dedicated=edge:NoSchedule (tolerating a taint does not force placement there)."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "3", title: "3. Cluster", role: "Complete Kubernetes system combining control plane and worker nodes.",
+      manifests: [
+        {
+          title: "Multi-Node kind Cluster With Port Mappings & Custom CIDRs",
+          summary: "Defines a multi-node kind cluster configuration with a control plane, two workers, custom Pod/Service subnets, and a host port mapping.",
+          yaml:
+`kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k8s-multi-lab
+networking:
+  podSubnet: "10.244.0.0/16"
+  serviceSubnet: "10.96.0.0/12"
+  ipFamily: ipv4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        protocol: TCP
+  - role: worker
+  - role: worker`,
+          parts: [
+            ["kind: Cluster & apiVersion: kind.x-k8s.io/v1alpha4", "kind's own cluster definition schema (passed to 'kind create cluster --config')."],
+            ["networking.podSubnet & serviceSubnet", "Sets the IPv4 CIDR blocks used for Pod IPs and ClusterIP Services."],
+            ["nodes[].role", "Creates one control-plane node and two worker nodes as Docker containers."],
+            ["extraPortMappings", "Maps host port 8080 to containerPort 30080 on the control-plane node for local access."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "4", title: "4. Deployment", role: "Manages rolling updates and desired Pod replicas for stateless apps.",
+      manifests: [
+        {
+          title: "Production-Style Stateless Deployment With RollingUpdate",
+          summary: "Demonstrates a Deployment with 3 replicas, controlled rolling update surge/unavailable bounds, revision history, and health probes.",
+          yaml:
+`apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api-deployment
+  labels:
+    app: api-server
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: api-server
+  template:
+    metadata:
+      labels:
+        app: api-server
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 5`,
+          parts: [
+            ["apiVersion: apps/v1 & kind: Deployment", "Deployments live in the apps/v1 API group."],
+            ["spec.replicas: 3", "Desired number of active Pod replicas."],
+            ["spec.strategy.rollingUpdate", "maxUnavailable: 1 and maxSurge: 1 keep at least 2 Pods available and cap total Pods at 4 during rolling updates."],
+            ["spec.selector.matchLabels", "Must match labels on spec.template.metadata.labels so the underlying ReplicaSet adopts its Pods."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "5", title: "5. ReplicaSet", role: "Ensures a specified number of identical Pod replicas are running.",
+      manifests: [
+        {
+          title: "ReplicaSet Using Set-Based matchExpressions Selector",
+          summary: "Shows how a ReplicaSet maintains Pod count using matchExpressions rather than equality-only matchLabels.",
+          yaml:
+`apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: worker-rs
+  labels:
+    app: worker-pool
+spec:
+  replicas: 2
+  minReadySeconds: 5
+  selector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - worker-pool
+  template:
+    metadata:
+      labels:
+        app: worker-pool
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "while true; do sleep 30; done"]`,
+          parts: [
+            ["spec.replicas: 2", "Ensures 2 identical Pods match the selector."],
+            ["spec.minReadySeconds: 5", "Waits 5 seconds after a Pod becomes Ready before counting it as available."],
+            ["spec.selector.matchExpressions", "Evaluates label predicates (In, NotIn, Exists, DoesNotExist) against Pod labels."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "6", title: "6. StatefulSet", role: "Manages stateful workloads with stable network identity and persistent storage.",
+      manifests: [
+        {
+          title: "StatefulSet With Headless Service & volumeClaimTemplates",
+          summary: "Shows a StatefulSet creating ordinal Pods (db-0, db-1) with per-replica PVCs and a governing headless Service.",
+          yaml:
+`apiVersion: v1
+kind: Service
+metadata:
+  name: db-headless
+spec:
+  clusterIP: None
+  selector:
+    app: db-node
+  ports:
+    - name: data
+      port: 5432
+      targetPort: 5432
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: db
+spec:
+  serviceName: db-headless
+  replicas: 2
+  podManagementPolicy: OrderedReady
+  selector:
+    matchLabels:
+      app: db-node
+  template:
+    metadata:
+      labels:
+        app: db-node
+    spec:
+      containers:
+        - name: engine
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "hostname && sleep 3600"]
+          volumeMounts:
+            - name: data-vol
+              mountPath: /var/lib/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data-vol
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: "1Gi"`,
+          parts: [
+            ["Service with clusterIP: None", "Headless Service providing deterministic DNS entries for each ordinal Pod (db-0.db-headless.default.svc.cluster.local)."],
+            ["StatefulSet.spec.serviceName", "Links the StatefulSet to its governing headless Service."],
+            ["StatefulSet.spec.podManagementPolicy", "OrderedReady creates/scales ordinals sequentially (0, then 1)."],
+            ["volumeClaimTemplates", "Automatically provisions a separate PVC (data-vol-db-0, data-vol-db-1) per replica ordinal."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "7", title: "7. DaemonSet", role: "Ensures a copy of a Pod runs on all (or matching) nodes.",
+      manifests: [
+        {
+          title: "Node Agent DaemonSet With Read-Only Host Log Mount",
+          summary: "Deploys a node-level collector across matching nodes with a read-only hostPath mount and rolling update cap.",
+          yaml:
+`apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-log-agent
+  labels:
+    app: node-log-agent
+spec:
+  selector:
+    matchLabels:
+      app: node-log-agent
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 1
+  template:
+    metadata:
+      labels:
+        app: node-log-agent
+    spec:
+      nodeSelector:
+        kubernetes.io/os: linux
+      volumes:
+        - name: host-logs
+          hostPath:
+            path: /var/log
+            type: Directory
+      containers:
+        - name: collector
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "sleep 3600"]
+          volumeMounts:
+            - name: host-logs
+              mountPath: /host/var/log
+              readOnly: true`,
+          parts: [
+            ["kind: DaemonSet", "Schedules one Pod on every eligible node in the cluster."],
+            ["updateStrategy.rollingUpdate.maxUnavailable: 1", "Limits how many node agents can be down simultaneously during a DaemonSet update."],
+            ["hostPath with readOnly: true", "Exposes /var/log from the node while preventing the container from modifying host log files."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "8", title: "8. Job", role: "Runs Pods that complete a task to successful completion and exit.",
+      manifests: [
+        {
+          title: "Parallel Batch Job With Backoff Limit & TTL Cleanup",
+          summary: "Runs a finite batch workload across parallel workers with retry limits and automatic cleanup after completion.",
+          yaml:
+`apiVersion: batch/v1
+kind: Job
+metadata:
+  name: batch-processor
+  labels:
+    app: batch-processor
+spec:
+  completions: 4
+  parallelism: 2
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 120
+  template:
+    metadata:
+      labels:
+        app: batch-processor
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: task
+          image: busybox:1.36
+          imagePullPolicy: Never
+          command: ["sh", "-c", "echo processing-item && sleep 1"]`,
+          parts: [
+            ["apiVersion: batch/v1 & kind: Job", "Batch workload API for tasks that run to completion rather than serving forever."],
+            ["completions: 4 & parallelism: 2", "Requires 4 total successful Pod completions while running at most 2 Pods in parallel."],
+            ["backoffLimit: 3", "Retries failed Pods up to 3 times before marking the Job failed."],
+            ["ttlSecondsAfterFinished: 120", "Automatically deletes the Job and its completed Pods 120 seconds after finishing."],
+            ["restartPolicy: Never", "Required on Job Pod templates (must be Never or OnFailure)."]
+          ]
+        }
+      ]
+    },
+    {
+      id: "9", title: "9. CronJob", role: "Schedules Jobs to run periodically on a cron schedule.",
+      manifests: [
+        {
+          title: "Scheduled CronJob With Forbid Concurrency & History Limits",
+          summary: "Runs a periodic task on a cron schedule while preventing overlapping runs and pruning old Job history.",
+          yaml:
+`apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: nightly-housekeeping
+  labels:
+    app: housekeeping
+spec:
+  schedule: "0 */6 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 90
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: housekeeping
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: cleanup
+              image: busybox:1.36
+              imagePullPolicy: Never
+              command: ["sh", "-c", "echo running-scheduled-job"]`,
+          parts: [
+            ["spec.schedule: \"0 */6 * * *\"", "Cron schedule expression (every 6 hours at minute 0)."],
+            ["spec.concurrencyPolicy: Forbid", "Skips starting a new Job if a previous Job from this CronJob is still running."],
+            ["spec.startingDeadlineSeconds: 90", "Skips missed runs if the controller couldn't schedule them within 90 seconds of their scheduled time."],
+            ["successfulJobsHistoryLimit & failedJobsHistoryLimit", "Retains only the last 3 succeeded and 2 failed Job objects to avoid cluttering etcd/namespaces."],
+            ["spec.jobTemplate", "Defines the Job spec created each time the schedule triggers."]
+          ]
+        }
+      ]
+    }
+  ];
+
+  let activeIdx = 0;
+  let query = "";
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_w1_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+
+  document.querySelectorAll(".theme-sw button").forEach(b => {
+    b.onclick = () => setTheme(b.dataset.th);
+  });
+
+  let savedTheme = "auto";
+  try { savedTheme = localStorage.getItem("k8s_w1_theme") || "auto"; } catch (e) {}
+  setTheme(savedTheme);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const listEl = document.getElementById("nav-list");
+    if (!listEl) return;
+    listEl.innerHTML = ITEMS.map((item, idx) => {
+      const matchCount = item.manifests.filter(m =>
+        !q || m.title.toLowerCase().includes(q) || m.yaml.toLowerCase().includes(q) || m.parts.some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q))
+      ).length;
+      return `
+        <button type="button" class="nav-btn ${idx === activeIdx ? "active" : ""}" data-idx="${idx}">
+          <span>${esc(item.title)}</span>
+          <span class="badge">${matchCount}</span>
+        </button>
+      `;
+    }).join("");
+
+    listEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeIdx = Number(btn.dataset.idx);
+        renderNav();
+        renderMain();
+      };
+    });
+  }
+
+  function renderMain() {
+    const item = ITEMS[activeIdx] || ITEMS[0];
+    const q = query.trim().toLowerCase();
+    const mainEl = document.getElementById("content-area");
+    if (!mainEl || !item) return;
+
+    const shown = item.manifests.filter(m =>
+      !q || m.title.toLowerCase().includes(q) || m.yaml.toLowerCase().includes(q) || m.parts.some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q))
+    );
+
+    mainEl.innerHTML = `
+      <div class="crumb">Core &amp; Workloads · ${esc(item.id)} of 25</div>
+      <h2>${esc(item.title)}</h2>
+      <div class="role">${esc(item.role)}</div>
+      ${shown.map(m => `
+        <article class="card">
+          <h3>${esc(m.title)}</h3>
+          <p class="desc">${esc(m.summary)}</p>
+          <pre><code>${esc(m.yaml)}</code></pre>
+          <div class="breakdown">
+            <div class="breakdown-hdr">YAML Sections &amp; Fields Explained</div>
+            <ul>
+              ${m.parts.map(p => `<li><code>${esc(p[0])}</code> — ${esc(p[1])}</li>`).join("")}
+            </ul>
+          </div>
+        </article>
+      `).join("")}
+    `;
+  }
+
+  document.getElementById("filter-input").addEventListener("input", ev => {
+    query = ev.target.value;
+    renderNav();
+    renderMain();
+  });
+
+  renderNav();
+  renderMain();
+})();
+</script>
+</body>
+</html>
