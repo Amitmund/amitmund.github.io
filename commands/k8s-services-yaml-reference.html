@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kubernetes Services &amp; Networking YAML Reference — 100+ Annotated Examples</title>
+<title>Kubernetes Complete Concepts &amp; Services YAML Reference — PDF Edition</title>
 <style>
 :root{
   --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
@@ -25,13 +25,13 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 
-.doc-shell{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+.doc-shell{display:grid;grid-template-columns:310px 1fr;min-height:100vh}
 .doc-sidebar{
   background:var(--pan);border-right:1px solid var(--line);
   padding:14px 12px 36px;position:sticky;top:0;max-height:100vh;overflow-y:auto;
 }
 .side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
-.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.side-top h1{font:700 14px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
 .theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
 .theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
 .theme-sw button.active{background:var(--acc);color:#fff}
@@ -48,13 +48,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-
 .doc-search:focus{border-color:var(--acc)}
 
 .sec-hdr{
-  font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;
+  font:700 10.2px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;
   color:var(--mut);margin:14px 8px 6px;
 }
 .nav-btn{
   display:flex;align-items:center;justify-content:space-between;gap:6px;
   width:100%;text-align:left;background:none;border:0;border-radius:7px;
-  padding:7px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12.2px/1.3 system-ui;
+  padding:6.5px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12px/1.3 system-ui;
 }
 .nav-btn:hover{background:var(--bg)}
 .nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
@@ -130,9 +130,9 @@ pre code{background:none;border:0;padding:0;color:inherit}
 </head>
 <body>
 <div class="doc-shell">
-  <aside class="doc-sidebar" aria-label="Kubernetes Services reference navigation">
+  <aside class="doc-sidebar" aria-label="Kubernetes PDF concepts navigation">
     <div class="side-top">
-      <h1>k8s services ref</h1>
+      <h1>k8s pdf yaml</h1>
       <div class="theme-sw" role="group" aria-label="Theme">
         <button type="button" data-th="auto">Auto</button>
         <button type="button" data-th="light">Light</button>
@@ -142,11 +142,11 @@ pre code{background:none;border:0;padding:0;color:inherit}
     <div class="prog-box">
       <div class="prog-row">
         <span>Examples Reviewed</span>
-        <span id="prog-txt">0 / 100</span>
+        <span id="prog-txt">0 / 260</span>
       </div>
       <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
     </div>
-    <input type="search" id="search-input" class="doc-search" placeholder="Search services, fields, or YAMLs..." aria-label="Search Kubernetes services">
+    <input type="search" id="search-input" class="doc-search" placeholder="Search all PDF concepts, services, or YAMLs..." aria-label="Search Kubernetes concepts">
     <div id="nav-list"></div>
   </aside>
 
@@ -155,248 +155,395 @@ pre code{background:none;border:0;padding:0;color:inherit}
 
 <script>
 (function () {
-  function mk(cat, id, name, api, role, overviewHtml, examples) {
-    return { cat, id, name, api, role, overviewHtml, examples };
+  function mk(cat, id, name, api, awsMap, role, overviewHtml, examples) {
+    return { cat, id, name, api, awsMap, role, overviewHtml, examples };
   }
 
-  const SERVICES = [
-    mk("1. Core Service Types", "clusterip", "ClusterIP", "v1 / Service",
-      "Default internal-only virtual IP (VIP) and CoreDNS name for Pod-to-Pod traffic inside the cluster.",
-      `<p><strong>ClusterIP</strong> allocates an internal virtual IP from the cluster <code>serviceSubnet</code> (such as <code>10.96.0.0/12</code>) and registers DNS at <code>&lt;svc&gt;.&lt;ns&gt;.svc.cluster.local</code>. Only clients inside the cluster network can reach it directly.</p>
-       <ul>
-         <li><strong>Key YAML fields:</strong> <code>spec.type: ClusterIP</code>, <code>spec.clusterIP</code>, <code>spec.selector</code>, <code>spec.ports[]</code> (<code>name</code>, <code>protocol</code>, <code>port</code>, <code>targetPort</code>, <code>appProtocol</code>), <code>spec.internalTrafficPolicy</code>, <code>spec.sessionAffinity</code>, <code>spec.ipFamilyPolicy</code>.</li>
-         <li><strong>Master YAML tip:</strong> Keep service names aligned with Deployment selectors so EndpointSlices populate automatically.</li>
-       </ul>`,
-      [
-        ["Standard Internal ClusterIP", "Routes Service port 80 to container port 8080 across Pods labeled app=api.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: api-svc\n  namespace: default\nspec:\n  type: ClusterIP\n  selector:\n    app: api\n  ports:\n    - name: http\n      protocol: TCP\n      port: 80\n      targetPort: 8080`, [["spec.type: ClusterIP", "Default internal-only virtual IP."], ["spec.selector", "Matches Pods labeled app=api."], ["port vs targetPort", "Service listens on 80 and forwards to Pod port 8080."]]],
-        ["Named Container TargetPort", "Targets container port name 'http-web' so numeric port changes do not break the Service.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: web-named-port\nspec:\n  type: ClusterIP\n  selector:\n    app: web\n  ports:\n    - name: http\n      port: 80\n      targetPort: http-web`, [["targetPort: http-web", "Matches ports[].name on the container spec."]]],
-        ["Multi-Port (HTTP + Metrics)", "Exposes both application traffic and Prometheus metrics on one ClusterIP.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: orders-svc\nspec:\n  type: ClusterIP\n  selector:\n    app: orders\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8000\n    - name: metrics\n      port: 9090\n      targetPort: 9090`, [["ports[].name", "Required on every entry when defining multiple ports."]]],
-        ["Static ClusterIP Assignment", "Requests a specific VIP inside the cluster serviceSubnet.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: fixed-vip-svc\nspec:\n  type: ClusterIP\n  clusterIP: 10.96.40.10\n  selector:\n    app: auth\n  ports:\n    - port: 80\n      targetPort: 8080`, [["spec.clusterIP", "Fixed IP allocated from serviceSubnet if unused."]]],
-        ["ClientIP Session Affinity", "Keeps repeated requests from the same client IP routed to the same Pod.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: sticky-svc\nspec:\n  type: ClusterIP\n  sessionAffinity: ClientIP\n  sessionAffinityConfig:\n    clientIP:\n      timeoutSeconds: 1800\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["sessionAffinity: ClientIP", "Pins source IP to the same backend Pod."], ["timeoutSeconds: 1800", "30-minute stickiness window."]]],
-        ["Local InternalTrafficPolicy", "Prefers endpoints running on the same node as the calling Pod.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: node-local-cache\nspec:\n  type: ClusterIP\n  internalTrafficPolicy: Local\n  selector:\n    app: cache\n  ports:\n    - port: 6379\n      targetPort: 6379`, [["internalTrafficPolicy: Local", "Avoids cross-node hops when local Pod exists."]]],
-        ["PreferDualStack IPv4/IPv6", "Allocates dual-stack VIPs when enabled in the cluster.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: dualstack-svc\nspec:\n  type: ClusterIP\n  ipFamilyPolicy: PreferDualStack\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["ipFamilyPolicy: PreferDualStack", "Requests both IPv4 and IPv6 where supported."]]],
-        ["gRPC / h2c AppProtocol Hint", "Hints HTTP/2 cleartext wire protocol to proxies and meshes.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: grpc-payments\nspec:\n  type: ClusterIP\n  selector:\n    app: payments\n  ports:\n    - name: grpc\n      port: 50051\n      targetPort: 50051\n      appProtocol: kubernetes.io/h2c`, [["appProtocol", "Communicates application protocol semantics."]]],
-        ["UDP Internal Service", "Forwards UDP datagrams on port 5353.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: telemetry-udp\nspec:\n  type: ClusterIP\n  selector:\n    app: collector\n  ports:\n    - name: udp\n      protocol: UDP\n      port: 5353\n      targetPort: 5353`, [["protocol: UDP", "Selects UDP transport instead of TCP."]]],
-        ["Multi-Label Selector Service", "Narrows selection to Pods matching both app and tier labels.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: backend-v2-svc\nspec:\n  type: ClusterIP\n  selector:\n    app: backend\n    version: v2\n  ports:\n    - port: 80\n      targetPort: 8080`, [["selector", "All key-value pairs are ANDed when matching Pods."]]]
-      ]
+  function gen10(prefix, kind, api, items) {
+    return items.map((it, i) => {
+      const [title, desc, extraYaml, fields] = it;
+      const yaml = extraYaml.includes("apiVersion:") ? extraYaml :
+`apiVersion: ${api}
+kind: ${kind}
+metadata:
+  name: ${prefix}-${i + 1}
+  namespace: default
+  labels:
+    app: ${prefix}-lab
+${extraYaml}`;
+      return [title, desc, yaml, fields];
+    });
+  }
+
+  const TOPICS = [
+    // ==================== 1. SERVICES & NETWORKING (PDF Pages 8-9) ====================
+    mk("1. Services & Networking", "clusterip", "ClusterIP Service", "v1 / Service", "AWS: Internal ALB / Private IP",
+      "Default internal-only virtual IP (VIP) and DNS name inside the cluster.",
+      `<p><strong>ClusterIP</strong> gives Pods a stable internal IP and CoreDNS name so microservices talk to each other without exposing ports externally.</p>`,
+      gen10("cip", "Service", "v1", [
+        ["Standard ClusterIP", "Routes port 80 to Pod port 8080.", "spec:\n  type: ClusterIP\n  selector:\n    app: api\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080", [["type: ClusterIP", "Internal-only VIP."], ["selector", "Matches ready Pods."]]],
+        ["Named TargetPort", "Targets named container port.", "spec:\n  type: ClusterIP\n  selector:\n    app: web\n  ports:\n    - { name: http, port: 80, targetPort: http-web }", [["targetPort", "Matches container port name."]]],
+        ["Multi-Port Service", "HTTP + metrics ports.", "spec:\n  type: ClusterIP\n  selector:\n    app: billing\n  ports:\n    - { name: http, port: 80, targetPort: 8000 }\n    - { name: metrics, port: 9090, targetPort: 9090 }", [["ports[]", "Named entries required for multi-port."]]],
+        ["Static ClusterIP", "Pinned IP from serviceSubnet.", "spec:\n  type: ClusterIP\n  clusterIP: 10.96.40.10\n  selector:\n    app: auth\n  ports:\n    - { port: 80, targetPort: 8080 }", [["clusterIP", "Static VIP if unused."]]],
+        ["Session Affinity", "ClientIP stickiness.", "spec:\n  type: ClusterIP\n  sessionAffinity: ClientIP\n  sessionAffinityConfig:\n    clientIP:\n      timeoutSeconds: 1800\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["sessionAffinity", "Pins client IP to Pod."]]],
+        ["Local InternalTrafficPolicy", "Prefers same-node Pods.", "spec:\n  type: ClusterIP\n  internalTrafficPolicy: Local\n  selector:\n    app: cache\n  ports:\n    - { port: 6379, targetPort: 6379 }", [["internalTrafficPolicy", "Local avoids cross-node hop."]]],
+        ["PreferDualStack", "IPv4 + IPv6 support.", "spec:\n  type: ClusterIP\n  ipFamilyPolicy: PreferDualStack\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["ipFamilyPolicy", "Dual-stack when supported."]]],
+        ["gRPC h2c Hint", "AppProtocol metadata.", "spec:\n  type: ClusterIP\n  selector:\n    app: grpc\n  ports:\n    - { name: grpc, port: 50051, targetPort: 50051, appProtocol: kubernetes.io/h2c }", [["appProtocol", "Wire protocol hint."]]],
+        ["UDP Service", "Datagram forwarding.", "spec:\n  type: ClusterIP\n  selector:\n    app: dns-sim\n  ports:\n    - { name: udp, protocol: UDP, port: 5353, targetPort: 5353 }", [["protocol: UDP", "UDP routing."]]],
+        ["Multi-Label Selector", "AND matching on labels.", "spec:\n  type: ClusterIP\n  selector:\n    app: api\n    tier: v2\n  ports:\n    - { port: 80, targetPort: 8080 }", [["selector", "All labels must match."]]]
+      ])
     ),
-    mk("1. Core Service Types", "headless", "Headless Service", "v1 / Service (clusterIP: None)",
-      "Returns individual Pod IPs directly in CoreDNS instead of load-balancing behind a virtual IP.",
-      `<p>Setting <code>spec.clusterIP: None</code> creates a <strong>Headless Service</strong>. CoreDNS answers with A/AAAA records for every backing Pod (and SRV records for named ports), which is essential for <code>StatefulSet</code> peer discovery and custom client-side load balancing.</p>`,
-      [
-        ["Basic Headless Service", "Publishes DNS records for StatefulSet Pods.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: db-headless\nspec:\n  clusterIP: None\n  selector:\n    app: db\n  ports:\n    - name: pg\n      port: 5432\n      targetPort: 5432`, [["clusterIP: None", "Disables virtual IP allocation."]]],
-        ["Publish NotReady Addresses", "Includes unready Pods in DNS during cluster quorum bootstrap.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: etcd-peer\nspec:\n  clusterIP: None\n  publishNotReadyAddresses: true\n  selector:\n    app: etcd\n  ports:\n    - name: peer\n      port: 2380\n      targetPort: 2380`, [["publishNotReadyAddresses: true", "Allows peers to find each other before passing readiness probes."]]],
-        ["Headless Redis Cluster", "Exposes client and cluster bus ports.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: redis-headless\nspec:\n  clusterIP: None\n  selector:\n    app: redis\n  ports:\n    - name: client\n      port: 6379\n      targetPort: 6379\n    - name: gossip\n      port: 16379\n      targetPort: 16379`, [["ports[]", "Generates SRV records per named port."]]],
-        ["Headless Kafka Broker Discovery", "Stable broker DNS records for kafka-0, kafka-1.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: kafka-headless\nspec:\n  clusterIP: None\n  selector:\n    app: kafka\n  ports:\n    - name: broker\n      port: 9092\n      targetPort: 9092`, [["serviceName pairing", "Matches StatefulSet.spec.serviceName: kafka-headless."]]],
-        ["Selectorless Headless Service", "Pairs with a manual EndpointSlice.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: manual-headless\nspec:\n  clusterIP: None\n  ports:\n    - name: http\n      port: 8080\n      targetPort: 8080`, [["No selector", "Targets are supplied via a matching EndpointSlice."]]],
-        ["Headless gRPC Service", "Lets gRPC clients load-balance directly across Pods.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: grpc-direct\nspec:\n  clusterIP: None\n  selector:\n    app: grpc-worker\n  ports:\n    - name: grpc\n      port: 50051\n      targetPort: 50051`, [["Client-side LB", "Clients receive all Pod IPs via DNS lookup."]]],
-        ["Headless Monitoring Targets", "Lets Prometheus scrape every individual Pod directly.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: workers-scrape\nspec:\n  clusterIP: None\n  selector:\n    app: worker\n  ports:\n    - name: metrics\n      port: 9100\n      targetPort: 9100`, [["metrics port", "Every worker Pod IP is returned by DNS."]]],
-        ["Headless IPv6/DualStack", "Dual-stack DNS records for Pods.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: dual-headless\nspec:\n  clusterIP: None\n  ipFamilyPolicy: PreferDualStack\n  selector:\n    app: mesh\n  ports:\n    - port: 80\n      targetPort: 80`, [["ipFamilyPolicy", "Returns both IPv4 and IPv6 A/AAAA records when available."]]],
-        ["Headless Named TargetPort", "Targets named container port.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: named-headless\nspec:\n  clusterIP: None\n  selector:\n    app: db\n  ports:\n    - name: data\n      port: 3306\n      targetPort: mysql`, [["targetPort: mysql", "Resolves to named port on each Pod."]]],
-        ["Headless Namespace-Scoped", "Isolates peer discovery in a dedicated namespace.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: cluster-peers\n  namespace: data-tier\nspec:\n  clusterIP: None\n  selector:\n    app: node\n  ports:\n    - name: peer\n      port: 7000\n      targetPort: 7000`, [["DNS FQDN", "cluster-peers.data-tier.svc.cluster.local."]]]
-      ]
+    mk("1. Services & Networking", "headless", "Headless Service", "v1 / Service (clusterIP: None)", "AWS: Direct Target DNS",
+      "Disables VIP allocation so CoreDNS returns individual Pod IPs.",
+      `<p>Used primarily with <strong>StatefulSet</strong> so each replica has a predictable DNS record (<code>db-0.db-headless...</code>).</p>`,
+      gen10("hl", "Service", "v1", [
+        ["Basic Headless", "StatefulSet peer DNS.", "spec:\n  clusterIP: None\n  selector:\n    app: db\n  ports:\n    - { name: pg, port: 5432, targetPort: 5432 }", [["clusterIP: None", "No VIP allocated."]]],
+        ["PublishNotReady", "Bootstrap quorum DNS.", "spec:\n  clusterIP: None\n  publishNotReadyAddresses: true\n  selector:\n    app: etcd\n  ports:\n    - { name: peer, port: 2380, targetPort: 2380 }", [["publishNotReadyAddresses", "Includes unready Pods."]]],
+        ["Redis Cluster Bus", "Client + gossip SRV.", "spec:\n  clusterIP: None\n  selector:\n    app: redis\n  ports:\n    - { name: client, port: 6379, targetPort: 6379 }\n    - { name: bus, port: 16379, targetPort: 16379 }", [["ports[]", "SRV records per port."]]],
+        ["Kafka Discovery", "Broker ordinals.", "spec:\n  clusterIP: None\n  selector:\n    app: kafka\n  ports:\n    - { name: broker, port: 9092, targetPort: 9092 }", [["serviceName", "Matches StatefulSet."]]],
+        ["Selectorless Headless", "Manual EndpointSlice.", "spec:\n  clusterIP: None\n  ports:\n    - { name: http, port: 8080, targetPort: 8080 }", [["No selector", "Manual endpoints."]]],
+        ["gRPC Client LB", "Direct Pod IPs.", "spec:\n  clusterIP: None\n  selector:\n    app: grpc\n  ports:\n    - { name: grpc, port: 50051, targetPort: 50051 }", [["Client LB", "Resolves all Pod IPs."]]],
+        ["Prometheus Scrape", "Per-Pod targets.", "spec:\n  clusterIP: None\n  selector:\n    app: exporter\n  ports:\n    - { name: metrics, port: 9100, targetPort: 9100 }", [["metrics", "Scrapes each Pod."]]],
+        ["DualStack Headless", "A + AAAA records.", "spec:\n  clusterIP: None\n  ipFamilyPolicy: PreferDualStack\n  selector:\n    app: mesh\n  ports:\n    - { port: 80, targetPort: 80 }", [["ipFamilyPolicy", "Dual-stack DNS."]]],
+        ["Named TargetPort", "Named container port.", "spec:\n  clusterIP: None\n  selector:\n    app: mysql\n  ports:\n    - { name: db, port: 3306, targetPort: mysql }", [["targetPort", "Named port lookup."]]],
+        ["Isolated Namespace", "Scoped peer DNS.", "spec:\n  clusterIP: None\n  selector:\n    app: node\n  ports:\n    - { port: 7000, targetPort: 7000 }", [["FQDN", "Includes namespace."]]]
+      ])
     ),
-    mk("1. Core Service Types", "nodeport", "NodePort", "v1 / Service (type: NodePort)",
-      "Opens a static port (default 30000–32767) on every cluster node IP forwarding to the Service.",
-      `<p><strong>NodePort</strong> builds on ClusterIP and reserves a port on every node so traffic reaching <code>&lt;NodeIP&gt;:&lt;NodePort&gt;</code> forwards to matching Pods. In local <code>kind</code> labs, map <code>nodePort: 30080</code> with <code>extraPortMappings</code> to expose it on your host.</p>`,
-      [
-        ["Pinned NodePort 30080", "Classic kind lab NodePort mapped to hostPort.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: web-nodeport\nspec:\n  type: NodePort\n  selector:\n    app: web-echo\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n      nodePort: 30080`, [["nodePort: 30080", "Static port on every node (30000–32767 default range)."]]],
-        ["Auto-Assigned NodePort", "Lets Kubernetes choose an unused port in the NodePort range.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-auto\nspec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["Omitted nodePort", "Automatically assigned from the cluster pool."]]],
-        ["Local ExternalTrafficPolicy", "Preserves source IP and avoids cross-node SNAT hops.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-local\nspec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30081`, [["externalTrafficPolicy: Local", "Routes only to ready Pods on the receiving node."]]],
-        ["Cluster ExternalTrafficPolicy", "Balances incoming traffic across all ready Pods cluster-wide.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-cluster\nspec:\n  type: NodePort\n  externalTrafficPolicy: Cluster\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30082`, [["externalTrafficPolicy: Cluster", "May forward across nodes with SNAT."]]],
-        ["Custom HealthCheckNodePort", "Dedicated node port for external LB health checks.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-hc\nspec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  healthCheckNodePort: 31500\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30083`, [["healthCheckNodePort", "Used with externalTrafficPolicy: Local."]]],
-        ["Dual-Port NodePort", "Publishes HTTP and HTTPS on separate NodePorts.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-dual\nspec:\n  type: NodePort\n  selector:\n    app: ingress\n  ports:\n    - name: http\n      port: 80\n      targetPort: 80\n      nodePort: 30084\n    - name: https\n      port: 443\n      targetPort: 443\n      nodePort: 30443`, [["ports[]", "Each port entry receives its own NodePort."]]],
-        ["NodePort With ClientIP Affinity", "Pins external source IP to a consistent Pod.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-sticky\nspec:\n  type: NodePort\n  sessionAffinity: ClientIP\n  selector:\n    app: session-app\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30085`, [["sessionAffinity: ClientIP", "Sticky routing per source IP."]]],
-        ["UDP NodePort Service", "Exposes a UDP listener across nodes.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-udp\nspec:\n  type: NodePort\n  selector:\n    app: udp-app\n  ports:\n    - name: syslog\n      protocol: UDP\n      port: 514\n      targetPort: 5514\n      nodePort: 30514`, [["protocol: UDP", "UDP forwarding on NodePort 30514."]]],
-        ["Named TargetPort NodePort", "Targets named container port.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-named\nspec:\n  type: NodePort\n  selector:\n    app: api\n  ports:\n    - name: http\n      port: 80\n      targetPort: http-api\n      nodePort: 30086`, [["targetPort: http-api", "Decouples container port number from Service."]]],
-        ["NodePort in Custom Namespace", "Places NodePort inside lab-net.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-ns\n  namespace: lab-net\nspec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30087`, [["metadata.namespace", "NodePorts are still unique cluster-wide across namespaces."]]]
-      ]
+    mk("1. Services & Networking", "nodeport", "NodePort Service", "v1 / Service (type: NodePort)", "AWS: SG Open Port / Node Target",
+      "Opens a static port (30000–32767) on every node forwarding to the Service.",
+      `<p><strong>NodePort</strong> exposes high ports across nodes; in <code>kind</code> labs, pair <code>nodePort: 30080</code> with <code>extraPortMappings</code>.</p>`,
+      gen10("np", "Service", "v1", [
+        ["Pinned 30080", "kind extraPortMappings.", "spec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - { name: http, port: 80, targetPort: 8080, nodePort: 30080 }", [["nodePort", "Static node port."]]],
+        ["Auto NodePort", "Dynamic allocation.", "spec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["Omitted nodePort", "Auto-selected."]]],
+        ["Local TrafficPolicy", "Preserves source IP.", "spec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80, nodePort: 30081 }", [["Local", "No cross-node SNAT."]]],
+        ["Cluster TrafficPolicy", "Cluster-wide balance.", "spec:\n  type: NodePort\n  externalTrafficPolicy: Cluster\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80, nodePort: 30082 }", [["Cluster", "SNATs across nodes."]]],
+        ["HealthCheckNodePort", "LB health check port.", "spec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  healthCheckNodePort: 31500\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80, nodePort: 30083 }", [["healthCheckNodePort", "Local health port."]]],
+        ["Dual-Port NodePort", "HTTP + HTTPS ports.", "spec:\n  type: NodePort\n  selector:\n    app: ingress\n  ports:\n    - { name: http, port: 80, targetPort: 80, nodePort: 30084 }\n    - { name: https, port: 443, targetPort: 443, nodePort: 30443 }", [["ports[]", "Two NodePorts."]]],
+        ["ClientIP Affinity", "Sticky external IP.", "spec:\n  type: NodePort\n  sessionAffinity: ClientIP\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80, nodePort: 30085 }", [["sessionAffinity", "Sticky routing."]]],
+        ["UDP NodePort", "UDP listener.", "spec:\n  type: NodePort\n  selector:\n    app: udp\n  ports:\n    - { protocol: UDP, port: 514, targetPort: 5514, nodePort: 30514 }", [["UDP", "Datagram port."]]],
+        ["Named TargetPort", "Named port target.", "spec:\n  type: NodePort\n  selector:\n    app: api\n  ports:\n    - { port: 80, targetPort: http-api, nodePort: 30086 }", [["targetPort", "Named port."]]],
+        ["Annotated NodePort", "Ops metadata.", "  annotations:\n    lab.k8s.io/port: \"30087\"\nspec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80, nodePort: 30087 }", [["annotations", "Metadata notes."]]]
+      ])
     ),
-    mk("1. Core Service Types", "loadbalancer", "LoadBalancer", "v1 / Service (type: LoadBalancer)",
-      "Provisions an external cloud or local load balancer forwarding to cluster nodes/Pods.",
-      `<p><strong>LoadBalancer</strong> exposes a Service externally via a cloud controller (such as AWS NLB/ALB) or local provider (MetalLB). Plain <code>kind</code> clusters leave <code>EXTERNAL-IP</code> as <code>&lt;pending&gt;</code> until a controller fulfills it.</p>`,
-      [
-        ["Standard LoadBalancer", "Exposes port 80 externally.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: web-lb\nspec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["type: LoadBalancer", "Triggers external LB provisioning."]]],
-        ["CIDR Source Allowlist", "Restricts external client IPs via loadBalancerSourceRanges.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: restricted-lb\nspec:\n  type: LoadBalancer\n  loadBalancerSourceRanges:\n    - "203.0.113.0/24"\n    - "10.0.0.0/8"\n  selector:\n    app: admin\n  ports:\n    - port: 443\n      targetPort: 8443`, [["loadBalancerSourceRanges", "Firewall allowlist applied by supported LB providers."]]],
-        ["Local ExternalTrafficPolicy", "Preserves client source IP on LB traffic.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-local\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["externalTrafficPolicy: Local", "Avoids cross-node SNAT hops."]]],
-        ["Custom LoadBalancerClass", "Targets a specific LB controller implementation.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-classed\nspec:\n  type: LoadBalancer\n  loadBalancerClass: service.k8s.aws/nlb\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["loadBalancerClass", "Selects which controller reconciles this Service."]]],
-        ["Disable NodePort Allocation", "Sets allocateLoadBalancerNodePorts: false for direct Pod-IP routing.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-no-np\nspec:\n  type: LoadBalancer\n  allocateLoadBalancerNodePorts: false\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 8080`, [["allocateLoadBalancerNodePorts: false", "Skips NodePort allocation when routing straight to Pod IPs."]]],
-        ["Dual-Port HTTP + HTTPS LB", "Exposes ports 80 and 443.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: edge-lb\nspec:\n  type: LoadBalancer\n  selector:\n    app: ingress-nginx\n  ports:\n    - name: http\n      port: 80\n      targetPort: 80\n    - name: https\n      port: 443\n      targetPort: 443`, [["ports[]", "Multiple external listeners on one LB."]]],
-        ["AWS Internal NLB Annotation", "Creates an internal-only load balancer in AWS.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: internal-nlb\n  annotations:\n    service.beta.kubernetes.io/aws-load-balancer-scheme: "internal"\nspec:\n  type: LoadBalancer\n  selector:\n    app: internal-api\n  ports:\n    - port: 80\n      targetPort: 8080`, [["annotations", "Provider-specific tuning flags."]]],
-        ["Pinned NodePort Under LB", "Controls the backing nodePort explicitly.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-pinned-np\nspec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30100`, [["nodePort: 30100", "Explicit backing port on cluster nodes."]]],
-        ["LB With HealthCheckNodePort", "Pins the node health check port.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-hc\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  healthCheckNodePort: 31501\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["healthCheckNodePort", "Used by external LB target health checks."]]],
-        ["LB With Session Affinity", "Enables ClientIP affinity.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-sticky\nspec:\n  type: LoadBalancer\n  sessionAffinity: ClientIP\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["sessionAffinity", "Sticks client IP to the same Pod."]]]
-      ]
+    mk("1. Services & Networking", "loadbalancer", "LoadBalancer Service", "v1 / Service (type: LoadBalancer)", "AWS: NLB / ALB",
+      "Requests an external cloud or local load balancer in front of cluster traffic.",
+      `<p><strong>LoadBalancer</strong> asks your cloud/local controller to provision an external load balancer with optional CIDR allowlists and traffic policies.</p>`,
+      gen10("lb", "Service", "v1", [
+        ["Standard LB", "External port 80.", "spec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["type: LoadBalancer", "External LB."]]],
+        ["Source CIDR Allowlist", "Restricts caller IPs.", "spec:\n  type: LoadBalancer\n  loadBalancerSourceRanges: [\"203.0.113.0/24\"]\n  selector:\n    app: admin\n  ports:\n    - { port: 443, targetPort: 8443 }", [["loadBalancerSourceRanges", "IP allowlist."]]],
+        ["Local Policy", "Preserves client IP.", "spec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["Local", "No SNAT hop."]]],
+        ["LoadBalancerClass", "Selects controller.", "spec:\n  type: LoadBalancer\n  loadBalancerClass: service.k8s.aws/nlb\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["loadBalancerClass", "Controller selector."]]],
+        ["No NodePort Alloc", "Direct Pod-IP LB.", "spec:\n  type: LoadBalancer\n  allocateLoadBalancerNodePorts: false\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 8080 }", [["allocateLoadBalancerNodePorts", "Skips NodePort."]]],
+        ["HTTP + HTTPS LB", "Dual listeners.", "spec:\n  type: LoadBalancer\n  selector:\n    app: edge\n  ports:\n    - { name: http, port: 80, targetPort: 80 }\n    - { name: https, port: 443, targetPort: 443 }", [["ports[]", "Two listeners."]]],
+        ["AWS Internal NLB", "Private VPC LB.", "  annotations:\n    service.beta.kubernetes.io/aws-load-balancer-scheme: \"internal\"\nspec:\n  type: LoadBalancer\n  selector:\n    app: internal\n  ports:\n    - { port: 80, targetPort: 8080 }", [["scheme: internal", "Private LB."]]],
+        ["Pinned NodePort", "Explicit node port.", "spec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80, nodePort: 30100 }", [["nodePort", "Backing port."]]],
+        ["HealthCheckNodePort", "Target health port.", "spec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  healthCheckNodePort: 31501\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["healthCheckNodePort", "Health port."]]],
+        ["Session Affinity", "ClientIP stickiness.", "spec:\n  type: LoadBalancer\n  sessionAffinity: ClientIP\n  selector:\n    app: web\n  ports:\n    - { port: 80, targetPort: 80 }", [["sessionAffinity", "Sticky IP."]]]
+      ])
     ),
-    mk("1. Core Service Types", "externalname", "ExternalName", "v1 / Service (type: ExternalName)",
-      "Returns a DNS CNAME alias pointing to an external FQDN with no selector, ClusterIP, or endpoints.",
-      `<p><strong>ExternalName</strong> maps an in-cluster Service name directly to an external DNS hostname via a <code>CNAME</code> record in CoreDNS. Useful when decoupling workloads from external SaaS or managed database hostnames.</p>`,
-      [
-        ["External Managed Database", "Aliases db-prod to an external RDS endpoint.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: db-prod\nspec:\n  type: ExternalName\n  externalName: prod-db.c12345.ap-south-1.rds.amazonaws.com`, [["externalName", "Target FQDN returned as a CNAME record."]]],
-        ["External SaaS Redis", "Points internal redis-saas lookups to a managed Redis FQDN.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: redis-saas\nspec:\n  type: ExternalName\n  externalName: redis.managed.internal.example`, [["No selector/ports", "ExternalName omits selector, clusterIP, and ports."]]],
-        ["Staging Swap Target", "Swap externalName between environments without changing app code.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: payments-ext\n  namespace: staging\nspec:\n  type: ExternalName\n  externalName: sandbox.payments.example.com`, [["Environment portability", "App always calls http://payments-ext."]]],
-        ["External SMTP Relay", "Centralizes mail relay hostname.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: smtp-relay\nspec:\n  type: ExternalName\n  externalName: email-smtp.ap-south-1.amazonaws.com`, [["CNAME alias", "Resolves via CoreDNS."]]],
-        ["External Object Store", "Aliases S3-compatible endpoint.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: obj-store\nspec:\n  type: ExternalName\n  externalName: s3.ap-south-1.amazonaws.com`, [["externalName", "Must be a valid DNS name, not an IP literal."]]],
-        ["Cross-Namespace Service Alias", "Shorthand alias to a Service in another namespace.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: auth-alias\n  namespace: app-a\nspec:\n  type: ExternalName\n  externalName: auth-svc.platform.svc.cluster.local`, [["Cross-namespace", "Lets apps call http://auth-alias locally."]]],
-        ["Legacy API Alias", "Routes legacy-api calls to an external VM hostname.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: legacy-api\nspec:\n  type: ExternalName\n  externalName: legacy.internal.corp`, [["Migration helper", "Eases migration into Kubernetes."]]],
-        ["Webhook Endpoint Alias", "Points to external webhook receiver.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: webhook-target\nspec:\n  type: ExternalName\n  externalName: hooks.example.org`, [["externalName", "DNS-only redirection."]]],
-        ["Analytics Warehouse Alias", "Abstracts external BI/warehouse endpoint.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: warehouse\nspec:\n  type: ExternalName\n  externalName: warehouse.analytics.internal`, [["warehouse", "Decouples connection string."]]],
-        ["Label-Tagged ExternalName", "Adds governance labels for inventory.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: partner-api\n  labels:\n    egress: external\n    owner: platform\nspec:\n  type: ExternalName\n  externalName: api.partner.example.com`, [["metadata.labels", "Documents external dependencies."]]]
-      ]
+    mk("1. Services & Networking", "externalname", "ExternalName Service", "v1 / Service (type: ExternalName)", "AWS: CNAME / Private DNS Alias",
+      "Returns a DNS CNAME record pointing to an external FQDN.",
+      `<p><strong>ExternalName</strong> maps an internal Service name to an external hostname without creating a ClusterIP or EndpointSlice.</p>`,
+      gen10("ext", "Service", "v1", [
+        ["External RDS Alias", "Points to RDS FQDN.", "spec:\n  type: ExternalName\n  externalName: db.example.rds.amazonaws.com", [["externalName", "Target FQDN."]]],
+        ["SaaS Redis Alias", "External cache host.", "spec:\n  type: ExternalName\n  externalName: redis.saas.example.net", [["CNAME", "DNS alias."]]],
+        ["Staging Override", "Env-specific target.", "spec:\n  type: ExternalName\n  externalName: staging-api.example.com", [["Portability", "Same Service name."]]],
+        ["SMTP Relay", "Mail relay FQDN.", "spec:\n  type: ExternalName\n  externalName: email-smtp.ap-south-1.amazonaws.com", [["SMTP", "External relay."]]],
+        ["Object Store", "S3 endpoint alias.", "spec:\n  type: ExternalName\n  externalName: s3.ap-south-1.amazonaws.com", [["S3", "External endpoint."]]],
+        ["Cross-NS Alias", "Shorthand DNS alias.", "spec:\n  type: ExternalName\n  externalName: auth.platform.svc.cluster.local", [["FQDN", "Cluster DNS target."]]],
+        ["Legacy VM", "Migration alias.", "spec:\n  type: ExternalName\n  externalName: legacy-vm.internal.corp", [["Migration", "VM target."]]],
+        ["Webhook Host", "External callback.", "spec:\n  type: ExternalName\n  externalName: hooks.partner.org", [["Webhook", "External host."]]],
+        ["Warehouse Host", "BI endpoint.", "spec:\n  type: ExternalName\n  externalName: bi.analytics.internal", [["BI", "External host."]]],
+        ["Labeled Alias", "Inventory tags.", "  annotations:\n    owner: platform\nspec:\n  type: ExternalName\n  externalName: api.vendor.example", [["annotations", "Ownership note."]]]
+      ])
     ),
-    mk("2. Discovery & L7 Routing", "endpointslice", "EndpointSlice", "discovery.k8s.io/v1",
-      "Scalable endpoint tracking mapping Services to ready Pod IPs, ports, and topology hints.",
-      `<p><strong>EndpointSlice</strong> replaced legacy monolithic <code>Endpoints</code> objects to scale efficiently. Each slice tracks up to 100 endpoints by default, carrying readiness flags (<code>ready</code>, <code>serving</code>, <code>terminating</code>) and optional zone/node hints.</p>`,
-      [
-        ["Manual External IP Target", "Routes a selectorless Service to an external VM IP (172.29.0.20).", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: saas-redis-1\n  labels:\n    kubernetes.io/service-name: saas-redis\naddressType: IPv4\nports:\n  - name: redis\n    protocol: TCP\n    port: 6379\nendpoints:\n  - addresses:\n      - "172.29.0.20"\n    conditions:\n      ready: true`, [["kubernetes.io/service-name", "Links this EndpointSlice to Service saas-redis."]]],
-        ["Multiple Ready Backend IPs", "Lists two backend endpoints.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: custom-svc-1\n  labels:\n    kubernetes.io/service-name: custom-svc\naddressType: IPv4\nports:\n  - name: http\n    protocol: TCP\n    port: 8080\nendpoints:\n  - addresses: ["10.244.1.10"]\n    conditions: { ready: true }\n  - addresses: ["10.244.2.15"]\n    conditions: { ready: true }`, [["endpoints[]", "Each entry holds addresses and conditions."]]],
-        ["Endpoint With Zone & NodeName", "Adds topology metadata for topology-aware routing.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: zoned-svc-1\n  labels:\n    kubernetes.io/service-name: zoned-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.20"]\n    zone: ap-south-1a\n    nodeName: worker-1\n    conditions: { ready: true }`, [["zone / nodeName", "Enables topology-aware forwarding decisions."]]],
-        ["Draining / Terminating Endpoint", "Represents a Pod shutting down gracefully.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: drain-svc-1\n  labels:\n    kubernetes.io/service-name: drain-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.30"]\n    conditions:\n      ready: false\n      serving: true\n      terminating: true`, [["serving vs terminating", "Allows in-flight traffic completion while removing from new routing."]]],
-        ["FQDN AddressType Slice", "Targets endpoints by hostname.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: fqdn-svc-1\n  labels:\n    kubernetes.io/service-name: fqdn-svc\naddressType: FQDN\nports:\n  - name: https\n    port: 443\nendpoints:\n  - addresses: ["backend.example.internal"]\n    conditions: { ready: true }`, [["addressType: FQDN", "Supported values: IPv4, IPv6, FQDN."]]],
-        ["IPv6 EndpointSlice", "Tracks IPv6 Pod addresses.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: v6-svc-1\n  labels:\n    kubernetes.io/service-name: v6-svc\naddressType: IPv6\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["fd00::10"]\n    conditions: { ready: true }`, [["addressType: IPv6", "Separate slices per address family."]]],
-        ["Multi-Port EndpointSlice", "Declares HTTP and metrics ports.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: multi-svc-1\n  labels:\n    kubernetes.io/service-name: multi-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\n  - name: metrics\n    port: 9090\nendpoints:\n  - addresses: ["10.244.1.40"]\n    conditions: { ready: true }`, [["ports[]", "Matches port names on the parent Service."]]],
-        ["Topology Hints Enabled", "Advertises preferred consumer zone hints.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: hint-svc-1\n  labels:\n    kubernetes.io/service-name: hint-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.50"]\n    conditions: { ready: true }\n    hints:\n      forZones:\n        - name: ap-south-1a`, [["hints.forZones", "Guides kube-proxy to prefer same-zone traffic."]]],
-        ["Unready Endpoint Example", "Marks an endpoint failing readinessProbe.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: unready-svc-1\n  labels:\n    kubernetes.io/service-name: unready-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.60"]\n    conditions: { ready: false }`, [["ready: false", "Excluded from normal Service load balancing."]]],
-        ["UDP EndpointSlice", "Tracks UDP backend endpoints.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: udp-svc-1\n  labels:\n    kubernetes.io/service-name: udp-svc\naddressType: IPv4\nports:\n  - name: dns\n    protocol: UDP\n    port: 5353\nendpoints:\n  - addresses: ["10.244.1.70"]\n    conditions: { ready: true }`, [["protocol: UDP", "Matches UDP port on parent Service."]]]
-      ]
+    mk("1. Services & Networking", "ingress", "Ingress", "networking.k8s.io/v1", "AWS: ALB Path/Host Rules",
+      "Smart HTTP/HTTPS router mapping hosts and paths to backend Services.",
+      `<p><strong>Ingress</strong> defines routing rules and TLS certs; an <strong>Ingress Controller</strong> fulfills them.</p>`,
+      gen10("ing", "Ingress", "networking.k8s.io/v1", [
+        ["Host + Prefix", "Routes / to web-svc.", "spec:\n  ingressClassName: nginx\n  rules:\n    - host: app.localtest.me\n      http:\n        paths:\n          - { path: /, pathType: Prefix, backend: { service: { name: web-svc, port: { number: 80 } } } }", [["pathType: Prefix", "Prefix routing."]]],
+        ["/api & / Split", "Multi-path routing.", "spec:\n  ingressClassName: nginx\n  rules:\n    - host: shop.localtest.me\n      http:\n        paths:\n          - { path: /api, pathType: Prefix, backend: { service: { name: api-svc, port: { number: 8000 } } } }\n          - { path: /, pathType: Prefix, backend: { service: { name: web-svc, port: { number: 80 } } } }", [["paths[]", "Ordered routes."]]],
+        ["Exact Path", "Exact /healthz match.", "spec:\n  ingressClassName: nginx\n  rules:\n    - host: status.localtest.me\n      http:\n        paths:\n          - { path: /healthz, pathType: Exact, backend: { service: { name: web-svc, port: { number: 80 } } } }", [["Exact", "Exact match."]]],
+        ["TLS Ingress", "HTTPS with Secret.", "spec:\n  ingressClassName: nginx\n  tls:\n    - { hosts: [\"secure.localtest.me\"], secretName: app-tls }\n  rules:\n    - host: secure.localtest.me\n      http:\n        paths:\n          - { path: /, pathType: Prefix, backend: { service: { name: web-svc, port: { number: 80 } } } }", [["tls[]", "TLS Secret ref."]]],
+        ["DefaultBackend", "Fallback Service.", "spec:\n  ingressClassName: nginx\n  defaultBackend:\n    service: { name: fallback-svc, port: { number: 80 } }", [["defaultBackend", "Unmatched fallback."]]],
+        ["Catch-All", "Any Host header.", "spec:\n  ingressClassName: nginx\n  rules:\n    - http:\n        paths:\n          - { path: /, pathType: Prefix, backend: { service: { name: web-svc, port: { number: 80 } } } }", [["No host", "Catch-all rule."]]],
+        ["Multi-Host", "Two domains.", "spec:\n  ingressClassName: nginx\n  rules:\n    - host: a.localtest.me\n      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: a-svc, port: { number: 80 } } } }] }\n    - host: b.localtest.me\n      http: { paths: [{ path: /, pathType: Prefix, backend: { service: { name: b-svc, port: { number: 80 } } } }] }", [["rules[]", "Host fan-out."]]],
+        ["Named Port", "Service port name.", "spec:\n  ingressClassName: nginx\n  rules:\n    - host: named.localtest.me\n      http:\n        paths:\n          - { path: /, pathType: Prefix, backend: { service: { name: web-svc, port: { name: http } } } }", [["port.name", "Named backend port."]]],
+        ["Rewrite Rule", "NGINX rewrite.", "  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: rw.localtest.me\n      http:\n        paths:\n          - { path: /v1(/|$)(.*), pathType: ImplementationSpecific, backend: { service: { name: api-svc, port: { number: 80 } } } }", [["ImplementationSpecific", "Regex rewrite."]]],
+        ["Body Size Limit", "Upload tuning.", "  annotations:\n    nginx.ingress.kubernetes.io/proxy-body-size: \"32m\"\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: up.localtest.me\n      http:\n        paths:\n          - { path: /, pathType: Prefix, backend: { service: { name: up-svc, port: { number: 80 } } } }", [["proxy-body-size", "Upload limit."]]]
+      ])
     ),
-    mk("2. Discovery & L7 Routing", "ingress", "Ingress", "networking.k8s.io/v1",
-      "Declarative Layer-7 HTTP/HTTPS routing rules fulfilled by an Ingress Controller (e.g., NGINX, AWS LB Controller).",
-      `<p><strong>Ingress</strong> defines host headers, URL path rules (<code>Prefix</code>, <code>Exact</code>, <code>ImplementationSpecific</code>), and TLS certificates. An Ingress object alone has no effect without an active <strong>Ingress Controller</strong> matching its <code>ingressClassName</code>.</p>`,
-      [
-        ["Basic Host & Prefix Routing", "Routes app.localtest.me/ to web-svc:80.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: basic-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: app.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: web-svc\n                port:\n                  number: 80`, [["ingressClassName", "Selects the controller reconciling this Ingress."], ["pathType: Prefix", "Matches URL path prefix."]]],
-        ["Multi-Path (/api & /)", "Splits API and frontend paths under one hostname.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: paths-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: shop.localtest.me\n      http:\n        paths:\n          - path: /api\n            pathType: Prefix\n            backend:\n              service: { name: api-svc, port: { number: 8000 } }\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["paths[]", "Evaluated from most specific path to root /."]]],
-        ["Exact Path Match", "Matches only /healthz exactly.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: exact-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: status.localtest.me\n      http:\n        paths:\n          - path: /healthz\n            pathType: Exact\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["pathType: Exact", "Case-sensitive exact path match."]]],
-        ["TLS Termination With Secret", "Terminates HTTPS using a kubernetes.io/tls Secret.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tls-ing\nspec:\n  ingressClassName: nginx\n  tls:\n    - hosts: ["secure.localtest.me"]\n      secretName: app-tls-secret\n  rules:\n    - host: secure.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["spec.tls", "Links hostname to TLS certificate Secret."]]],
-        ["DefaultBackend Fallback", "Handles unmatched requests.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: default-ing\nspec:\n  ingressClassName: nginx\n  defaultBackend:\n    service: { name: fallback-svc, port: { number: 80 } }`, [["defaultBackend", "Catches traffic matching no host/path rule."]]],
-        ["Catch-All Hostless Rule", "Matches any Host header.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: catchall-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["Omitted host", "Wildcard matching for any incoming Host header."]]],
-        ["Multi-Host Routing", "Routes two domains to two Services.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: multihost-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: docs.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: docs-svc, port: { number: 80 } }\n    - host: api.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: api-svc, port: { number: 8000 } }`, [["rules[]", "Host-based virtual routing."]]],
-        ["Named Backend Service Port", "Uses port name 'http' instead of number.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: named-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: named.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { name: http } }`, [["port.name", "References named port on backend Service."]]],
-        ["Rewrite Annotation & Regex", "Rewrites URL prefix before forwarding.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: rewrite-ing\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: rw.localtest.me\n      http:\n        paths:\n          - path: /v1(/|$)(.*)\n            pathType: ImplementationSpecific\n            backend:\n              service: { name: api-svc, port: { number: 80 } }`, [["ImplementationSpecific", "Follows controller-specific regex semantics."]]],
-        ["Body Size & SSL Redirect", "Production NGINX tuning annotations.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tuned-ing\n  annotations:\n    nginx.ingress.kubernetes.io/ssl-redirect: "true"\n    nginx.ingress.kubernetes.io/proxy-body-size: "16m"\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: upload.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: upload-svc, port: { number: 80 } }`, [["annotations", "Tunes controller timeouts, redirects, and body limits."]]]
-      ]
+    mk("1. Services & Networking", "ingress-controller", "Ingress Controller", "apps/v1 / Deployment + Service", "AWS: AWS LB Controller",
+      "The engine (NGINX, Traefik, AWS LB Controller) that watches Ingress objects and routes traffic.",
+      `<p>Matches PDF page 9: <strong>Ingress</strong> is just rules; the <strong>Ingress Controller</strong> is the running workload that implements them.</p>`,
+      gen10("ingc", "Deployment", "apps/v1", [
+        ["NGINX Controller", "Offline kind Deployment.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      containers:\n        - name: controller\n          image: registry.k8s.io/ingress-nginx/controller:v1.11.0\n          imagePullPolicy: Never\n          ports:\n            - { name: http, containerPort: 80 }\n            - { name: https, containerPort: 443 }", [["replicas", "Controller replicas."]]],
+        ["Controller Service", "Exposes controller ports.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\nspec:\n  type: NodePort\n  selector:\n    app: ingress-nginx\n  ports:\n    - { name: http, port: 80, targetPort: 80, nodePort: 30080 }`, [["type: NodePort", "Node entry port."]]],
+        ["IngressClass Entry", "Registers controller.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx\nspec:\n  controller: k8s.io/ingress-nginx`, [["controller", "Matches controller."]]],
+        ["Controller ConfigMap", "Global proxy settings.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: ingress-nginx-controller\n  namespace: ingress-nginx\ndata:\n  use-forwarded-headers: \"true\"`, [["data", "Proxy tuning."]]],
+        ["Watch-Ingress Args", "Scoping controller.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      containers:\n        - name: controller\n          image: busybox:1.36\n          imagePullPolicy: Never\n          args: [\"sh\", \"-c\", \"sleep 3600\"]`, [["args", "Runtime flags."]]],
+        ["Metrics Port", "Prometheus scrape.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      containers:\n        - name: controller\n          image: busybox:1.36\n          imagePullPolicy: Never\n          command: [\"sh\", \"-c\", \"sleep 3600\"]\n          ports:\n            - { name: metrics, containerPort: 10254 }", [["10254", "Metrics port."]]],
+        ["HostPort Binding", "Direct node port.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      containers:\n        - name: controller\n          image: busybox:1.36\n          imagePullPolicy: Never\n          command: [\"sh\", \"-c\", \"sleep 3600\"]\n          ports:\n            - { containerPort: 80, hostPort: 80 }", [["hostPort", "Binds on node."]]],
+        ["Anti-Affinity", "Spread across nodes.", "spec:\n  replicas: 2\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      affinity:\n        podAntiAffinity:\n          preferredDuringSchedulingIgnoredDuringExecution:\n            - weight: 100\n              podAffinityTerm:\n                topologyKey: kubernetes.io/hostname\n                labelSelector:\n                  matchLabels: { app: ingress-nginx }\n      containers:\n        - name: controller\n          image: busybox:1.36\n          imagePullPolicy: Never\n          command: [\"sh\", \"-c\", \"sleep 3600\"]", [["podAntiAffinity", "HA spread."]]],
+        ["Graceful Drain", "Termination window.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      terminationGracePeriodSeconds: 60\n      containers:\n        - name: controller\n          image: busybox:1.36\n          imagePullPolicy: Never\n          command: [\"sh\", \"-c\", \"sleep 3600\"]", [["terminationGracePeriodSeconds", "Drain grace."]]],
+        ["Readiness Check", "Controller health.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: ingress-nginx }\n  template:\n    metadata:\n      labels: { app: ingress-nginx }\n    spec:\n      containers:\n        - name: controller\n          image: busybox:1.36\n          imagePullPolicy: Never\n          command: [\"sh\", \"-c\", \"sleep 3600\"]\n          readinessProbe:\n            exec:\n              command: [\"true\"]", [["readinessProbe", "Health gate."]]]
+      ])
     ),
-    mk("3. Zero-Trust & Policy", "networkpolicy", "NetworkPolicy", "networking.k8s.io/v1",
-      "L3/L4 firewall rules isolating Pod ingress and egress traffic via selectors and CIDR blocks.",
-      `<p>Without a <strong>NetworkPolicy</strong>, all Pod-to-Pod traffic is typically allowed. Once a policy selects a Pod, only explicitly permitted directions/peers pass through (enforced by CNIs such as Calico or Cilium). Watch out for the <strong>AND vs. OR</strong> selector trap in <code>from:</code> / <code>to:</code> lists.</p>`,
-      [
-        ["Default Deny All Ingress", "Blocks all inbound traffic to every Pod in the namespace.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-ingress\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]`, [["podSelector: {}", "Matches every Pod in the namespace."]]],
-        ["Default Deny All Egress", "Blocks all outbound traffic (combine with DNS allow!).", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-egress\nspec:\n  podSelector: {}\n  policyTypes: ["Egress"]`, [["Warning", "Also blocks CoreDNS UDP/53 unless explicitly allowed."]]],
-        ["Default Deny Both Ingress & Egress", "Full zero-trust baseline for a namespace.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-all\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress", "Egress"]`, [["policyTypes", "Isolates both directions."]]],
-        ["Allow DNS Egress (UDP/TCP 53)", "Permits CoreDNS resolution to kube-system.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-dns-egress\nspec:\n  podSelector: {}\n  policyTypes: ["Egress"]\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: kube-system\n      ports:\n        - { protocol: UDP, port: 53 }\n        - { protocol: TCP, port: 53 }`, [["kubernetes.io/metadata.name", "Standard immutable label auto-set on every namespace."]]],
-        ["Allow Same-Namespace Traffic", "Permits Pods in the same namespace to reach each other.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-same-ns\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - podSelector: {}`, [["podSelector: {}", "Matches all Pods in the policy's own namespace."]]],
-        ["Allow Frontend -> Backend on 8080", "Least-privilege microservice ingress rule.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-fe-to-api\nspec:\n  podSelector:\n    matchLabels: { app: api }\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels: { app: frontend }\n      ports:\n        - { protocol: TCP, port: 8080 }`, [["from.podSelector", "Only frontend Pods can reach api:8080."]]],
-        ["AND Selector (Namespace + Pod)", "Matches Pods labeled prometheus ONLY inside monitoring ns.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-prom-and\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels: { kubernetes.io/metadata.name: monitoring }\n          podSelector:\n            matchLabels: { app: prometheus }\n      ports:\n        - { protocol: TCP, port: 9090 }`, [["Single list item", "Same dash combines namespaceSelector AND podSelector."]]],
-        ["OR Selector (Separate Dashes)", "Matches either monitoring ns OR prometheus Pods in same ns.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-prom-or\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels: { kubernetes.io/metadata.name: monitoring }\n        - podSelector:\n            matchLabels: { app: prometheus }`, [["Two list items", "Separate dashes combine selectors with logical OR."]]],
-        ["Egress to External CIDR With Except", "Allows 10.0.0.0/8 except 10.0.10.0/24.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-cidr-except\nspec:\n  podSelector:\n    matchLabels: { app: worker }\n  policyTypes: ["Egress"]\n  egress:\n    - to:\n        - ipBlock:\n            cidr: 10.0.0.0/8\n            except: ["10.0.10.0/24"]\n      ports:\n        - { protocol: TCP, port: 443 }`, [["ipBlock.except", "Excludes sub-CIDR from the allowed range."]]],
-        ["Port Range Using endPort", "Allows TCP ports 32000 through 32768.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-port-range\nspec:\n  podSelector:\n    matchLabels: { role: media }\n  policyTypes: ["Egress"]\n  egress:\n    - to:\n        - ipBlock: { cidr: 10.0.0.0/24 }\n      ports:\n        - protocol: TCP\n          port: 32000\n          endPort: 32768`, [["endPort", "Stable port-range filtering field."]]]
-      ]
+    mk("1. Services & Networking", "coredns", "CoreDNS", "kube-system / ConfigMap & Service", "AWS: Route 53 Private Zone",
+      "Cluster DNS server resolving Service names to ClusterIPs or Pod IPs.",
+      `<p>Matches PDF page 9: <strong>CoreDNS</strong> is the phone book of the cluster, configured via its <code>Corefile</code> ConfigMap and exposed via <code>kube-dns</code> Service.</p>`,
+      gen10("dns", "ConfigMap", "v1", [
+        ["Standard Corefile", "Cluster DNS + forward.", "data:\n  Corefile: |\n    .:53 {\n        errors\n        health\n        kubernetes cluster.local in-addr.arpa ip6.arpa {\n            pods insecure\n            fallthrough in-addr.arpa ip6.arpa\n        }\n        forward . /etc/resolv.conf\n        cache 30\n    }", [["Corefile", "DNS server config."]]],
+        ["kube-dns Service", "ClusterIP 53/UDP & TCP.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: kube-dns\n  namespace: kube-system\nspec:\n  clusterIP: 10.96.0.10\n  selector:\n    k8s-app: kube-dns\n  ports:\n    - { name: dns, protocol: UDP, port: 53, targetPort: 53 }\n    - { name: dns-tcp, protocol: TCP, port: 53, targetPort: 53 }`, [["10.96.0.10", "Default DNS VIP."]]],
+        ["Cache TTL Tuning", "Shortens negative cache.", "data:\n  Corefile: |\n    .:53 {\n        kubernetes cluster.local\n        cache 30\n    }", [["cache 30", "30s TTL cache."]]],
+        ["Stub Domain / Forward", "Custom internal zone.", "data:\n  Corefile: |\n    corp.local:53 {\n        forward . 10.0.0.2\n    }", [["forward", "Upstream resolver."]]],
+        ["Log Plugin", "Query debugging.", "data:\n  Corefile: |\n    .:53 {\n        log\n        kubernetes cluster.local\n    }", [["log", "Logs DNS queries."]]],
+        ["Reload Plugin", "Hot-reload Corefile.", "data:\n  Corefile: |\n    .:53 {\n        reload\n        kubernetes cluster.local\n    }", [["reload", "Watches config changes."]]],
+        ["Prometheus Metrics", "Port 9153 metrics.", "data:\n  Corefile: |\n    .:53 {\n        prometheus :9153\n        kubernetes cluster.local\n    }", [["prometheus", "DNS metrics."]]],
+        ["Loop Detection", "Prevents DNS loops.", "data:\n  Corefile: |\n    .:53 {\n        loop\n        kubernetes cluster.local\n    }", [["loop", "Loop guard."]]],
+        ["Hosts Override", "Static cluster entries.", "data:\n  Corefile: |\n    .:53 {\n        hosts {\n            10.96.0.1 kubernetes.default\n            fallthrough\n        }\n    }", [["hosts", "Local DNS overrides."]]],
+        ["Autopath Plugin", "Search domain speedup.", "data:\n  Corefile: |\n    .:53 {\n        autopath @kubernetes\n    }", [["autopath", "Reduces NXDOMAINs."]]]
+      ])
     ),
-    mk("4. Companion Networking", "ingressclass", "IngressClass", "networking.k8s.io/v1",
-      "Registers an Ingress Controller implementation and marks an optional cluster default.",
-      `<p><strong>IngressClass</strong> decouples <code>Ingress</code> manifests from specific controllers via <code>spec.controller</code> and optional <code>parameters</code> references.</p>`,
-      [
-        ["Default NGINX IngressClass", "Marks nginx as the cluster default IngressClass.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx\n  annotations:\n    ingressclass.kubernetes.io/is-default-class: "true"\nspec:\n  controller: k8s.io/ingress-nginx`, [["is-default-class", "Used when an Ingress omits ingressClassName."]]],
-        ["Internal NGINX Class", "Separate class for internal-only Ingresses.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx-internal\nspec:\n  controller: k8s.io/ingress-nginx`, [["controller", "Controller identifier string."]]],
-        ["AWS ALB IngressClass", "Binds to AWS Load Balancer Controller.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: alb\nspec:\n  controller: ingress.k8s.aws/alb`, [["ingress.k8s.aws/alb", "AWS LB Controller identifier."]]],
-        ["Traefik IngressClass", "Binds to Traefik Ingress Controller.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: traefik\nspec:\n  controller: traefik.io/ingress-controller`, [["controller", "Traefik controller string."]]],
-        ["HAProxy IngressClass", "Binds to HAProxy Ingress.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: haproxy\nspec:\n  controller: haproxy.org/ingress-controller/haproxy`, [["haproxy", "HAProxy controller string."]]],
-        ["With Parameters Reference", "Links controller-specific CRD parameters.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: alb-custom\nspec:\n  controller: ingress.k8s.aws/alb\n  parameters:\n    apiGroup: elbv2.k8s.aws\n    kind: IngressClassParams\n    name: shared-alb-params`, [["spec.parameters", "References an external CRD config object."]]],
-        ["Namespace-Scoped Params", "Points parameters to a namespaced config.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: custom-ns-class\nspec:\n  controller: example.com/ingress\n  parameters:\n    scope: Namespace\n    namespace: ingress-system\n    apiGroup: example.com\n    kind: IngressConfig\n    name: default-cfg`, [["scope: Namespace", "Allows namespaced parameter CRDs."]]],
-        ["Cluster-Scoped Params", "Explicit Cluster scope.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: custom-cluster-class\nspec:\n  controller: example.com/ingress\n  parameters:\n    scope: Cluster\n    apiGroup: example.com\n    kind: GlobalIngressConfig\n    name: prod-cfg`, [["scope: Cluster", "Cluster-wide parameter object."]]],
-        ["Multi-Tenant Team Class", "Dedicated class for team-a.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx-team-a\n  labels:\n    team: alpha\nspec:\n  controller: k8s.io/ingress-nginx`, [["Multi-tenant", "Isolates controller instances per team."]]],
-        ["Staging Class (Non-Default)", "Explicit non-default class.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx-staging\n  annotations:\n    ingressclass.kubernetes.io/is-default-class: "false"\nspec:\n  controller: k8s.io/ingress-nginx`, [["is-default-class: false", "Requires explicit selection on Ingress."]]]
-      ]
+    mk("1. Services & Networking", "networkpolicy", "NetworkPolicy", "networking.k8s.io/v1", "AWS: Security Groups",
+      "Pod-level firewall controlling ingress and egress traffic.",
+      `<p>Matches PDF page 9: restricts which Pods or CIDRs can communicate with target Pods.</p>`,
+      gen10("np", "NetworkPolicy", "networking.k8s.io/v1", [
+        ["Deny All Ingress", "Zero inbound.", "spec:\n  podSelector: {}\n  policyTypes: [\"Ingress\"]", [["podSelector: {}", "All Pods in ns."]]],
+        ["Deny All Egress", "Zero outbound.", "spec:\n  podSelector: {}\n  policyTypes: [\"Egress\"]", [["Egress", "Blocks outbound."]]],
+        ["Allow DNS Egress", "UDP/TCP 53 to kube-system.", "spec:\n  podSelector: {}\n  policyTypes: [\"Egress\"]\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels: { kubernetes.io/metadata.name: kube-system }\n      ports:\n        - { protocol: UDP, port: 53 }", [["UDP 53", "CoreDNS access."]]],
+        ["Frontend -> API", "Pod-to-Pod allow.", "spec:\n  podSelector:\n    matchLabels: { app: api }\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - podSelector: { matchLabels: { app: fe } }\n      ports:\n        - { protocol: TCP, port: 8080 }", [["from.podSelector", "Source Pods."]]],
+        ["Namespace Selector", "Cross-ns ingress.", "spec:\n  podSelector: {}\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels: { env: prod }", [["namespaceSelector", "Source ns."]]],
+        ["CIDR ipBlock", "External IP allow.", "spec:\n  podSelector:\n    matchLabels: { app: egress-pod }\n  policyTypes: [\"Egress\"]\n  egress:\n    - to:\n        - ipBlock: { cidr: 10.0.0.0/8, except: [\"10.0.5.0/24\"] }", [["ipBlock.except", "CIDR exclusion."]]],
+        ["Port Range", "endPort range.", "spec:\n  podSelector: {}\n  policyTypes: [\"Egress\"]\n  egress:\n    - to:\n        - ipBlock: { cidr: 172.29.0.0/16 }\n      ports:\n        - { protocol: TCP, port: 30000, endPort: 30100 }", [["endPort", "Port range."]]],
+        ["AND Selector", "Same list entry.", "spec:\n  podSelector: {}\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - namespaceSelector: { matchLabels: { ns: mon } }\n          podSelector: { matchLabels: { app: prom } }", [["AND", "Both must match."]]],
+        ["OR Selector", "Separate entries.", "spec:\n  podSelector: {}\n  policyTypes: [\"Ingress\"]\n  ingress:\n    - from:\n        - namespaceSelector: { matchLabels: { ns: mon } }\n        - podSelector: { matchLabels: { app: prom } }", [["OR", "Either matches."]]],
+        ["Deny Both", "Full isolation.", "spec:\n  podSelector: {}\n  policyTypes: [\"Ingress\", \"Egress\"]", [["Ingress, Egress", "Full lock."]]]
+      ])
     ),
-    mk("4. Companion Networking", "gateway", "Gateway API (HTTPRoute)", "gateway.networking.k8s.io/v1",
-      "Modern role-oriented L4/L7 routing API succeeding Ingress for weighted traffic, headers, and cross-namespace routes.",
-      `<p><strong>Gateway API</strong> splits responsibilities across <code>GatewayClass</code>, <code>Gateway</code>, and <code>HTTPRoute</code>—supporting canary header matching, traffic splitting weights, and URL filters natively in YAML.</p>`,
-      [
-        ["Basic HTTTPRoute", "Attaches to a Gateway and routes / to web-svc.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: web-route\nspec:\n  parentRefs:\n    - name: main-gateway\n  hostnames: ["app.localtest.me"]\n  rules:\n    - backendRefs:\n        - name: web-svc\n          port: 80`, [["parentRefs", "Attaches route to Gateway resource."]]],
-        ["Canary Traffic Split (90/10)", "Splits traffic across v1 and v2 Services.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: canary-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - backendRefs:\n        - { name: api-v1, port: 80, weight: 90 }\n        - { name: api-v2, port: 80, weight: 10 }`, [["weight", "Native weighted traffic splitting."]]],
-        ["Header-Based Routing", "Routes X-Env: canary header to v2.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: header-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - headers:\n            - name: X-Env\n              value: canary\n      backendRefs:\n        - { name: api-v2, port: 80 }`, [["matches.headers", "Matches HTTP request headers."]]],
-        ["PathPrefix Routing", "Routes /api prefix to api-svc.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: api-path-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - path: { type: PathPrefix, value: /api }\n      backendRefs:\n        - { name: api-svc, port: 8000 }`, [["PathPrefix", "Native prefix path match."]]],
-        ["Exact Path Match", "Matches exact /health path.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: exact-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - path: { type: Exact, value: /health }\n      backendRefs:\n        - { name: web-svc, port: 80 }`, [["Exact", "Exact URL match."]]],
-        ["HTTP to HTTPS Redirect", "Returns 301 redirect to HTTPS.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: https-redirect\nspec:\n  parentRefs: [{ name: main-gateway, sectionName: http }]\n  rules:\n    - filters:\n        - type: RequestRedirect\n          requestRedirect: { scheme: https, statusCode: 301 }`, [["RequestRedirect", "Built-in redirect filter without annotations."]]],
-        ["Request Header Modifier", "Adds X-Forwarded-By header.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: hdr-mod-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - filters:\n        - type: RequestHeaderModifier\n          requestHeaderModifier:\n            add: [{ name: X-Forwarded-By, value: gw }]\n      backendRefs:\n        - { name: web-svc, port: 80 }`, [["RequestHeaderModifier", "Add/set/remove request headers declaratively."]]],
-        ["URL Rewrite Filter", "Rewrites /v1 prefix to /.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: rewrite-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - path: { type: PathPrefix, value: /v1 }\n      filters:\n        - type: URLRewrite\n          urlRewrite:\n            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }\n      backendRefs:\n        - { name: api-svc, port: 80 }`, [["URLRewrite", "Standardized rewrite filter."]]],
-        ["Query Parameter Match", "Matches ?debug=true.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: query-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - queryParams: [{ name: debug, value: "true" }]\n      backendRefs:\n        - { name: debug-svc, port: 80 }`, [["queryParams", "Routes by URL query string."]]],
-        ["Basic Gateway Listener", "Defines HTTP listener on port 80.", `apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: main-gateway\nspec:\n  gatewayClassName: eg\n  listeners:\n    - name: http\n      protocol: HTTP\n      port: 80`, [["listeners[]", "Exposes protocol and port on the Gateway."]]]
-      ]
+
+    // ==================== 2. WORKLOADS & PODS (PDF Pages 5-7) ====================
+    mk("2. Workloads & Pods", "pod", "Pod & Init/Sidecar Containers", "v1 / Pod", "AWS: ECS Task",
+      "Smallest deployable unit; supports initContainers and sidecar containers.",
+      `<p>Matches PDF pages 5 &amp; 13: wraps one or more containers sharing network/IPC namespaces, with probes and resource bounds.</p>`,
+      gen10("pod", "Pod", "v1", [
+        ["Standard Pod", "Offline nginx Pod.", "spec:\n  containers:\n    - name: web\n      image: nginx:1.27-alpine\n      imagePullPolicy: Never\n      ports:\n        - { containerPort: 80 }", [["imagePullPolicy", "Never for offline."]]],
+        ["Init Container", "Runs before app.", "spec:\n  initContainers:\n    - name: wait-db\n      image: busybox:1.36\n      imagePullPolicy: Never\n      command: [\"sh\", \"-c\", \"echo ready\"]\n  containers:\n    - name: app\n      image: nginx:1.27-alpine\n      imagePullPolicy: Never", [["initContainers", "Pre-start setup."]]],
+        ["Sidecar Container", "Log shipper companion.", "spec:\n  volumes:\n    - { name: logs, emptyDir: {} }\n  containers:\n    - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], volumeMounts: [{ name: logs, mountPath: /logs }] }\n    - { name: sidecar, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], volumeMounts: [{ name: logs, mountPath: /logs }] }", [["Sidecar", "Shared volume."]]],
+        ["Liveness + Readiness", "Health probes.", "spec:\n  containers:\n    - name: web\n      image: nginx:1.27-alpine\n      imagePullPolicy: Never\n      readinessProbe: { httpGet: { path: /, port: 80 }, periodSeconds: 5 }\n      livenessProbe: { httpGet: { path: /, port: 80 }, periodSeconds: 10 }", [["Probes", "Traffic & restart."]]],
+        ["Requests & Limits", "QoS Guaranteed.", "spec:\n  containers:\n    - name: web\n      image: nginx:1.27-alpine\n      imagePullPolicy: Never\n      resources:\n        requests: { cpu: \"200m\", memory: \"128Mi\" }\n        limits: { cpu: \"200m\", memory: \"128Mi\" }", [["resources", "CPU/RAM bounds."]]],
+        ["SecurityContext", "Non-root hardened.", "spec:\n  securityContext: { runAsNonRoot: true, runAsUser: 1000 }\n  containers:\n    - name: app\n      image: busybox:1.36\n      imagePullPolicy: Never\n      command: [\"sh\", \"-c\", \"sleep 3600\"]", [["runAsNonRoot", "Prevents root."]]],
+        ["Shared PID NS", "Cross-container /proc.", "spec:\n  shareProcessNamespace: true\n  containers:\n    - { name: c1, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }\n    - { name: c2, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["shareProcessNamespace", "Shared PID."]]],
+        ["HostAliases", "Custom /etc/hosts.", "spec:\n  hostAliases:\n    - { ip: \"127.0.0.1\", hostnames: [\"local.test\"] }\n  containers:\n    - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["hostAliases", "Static hosts."]]],
+        ["Graceful Shutdown", "SIGTERM window.", "spec:\n  terminationGracePeriodSeconds: 30\n  containers:\n    - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["terminationGracePeriodSeconds", "Drain time."]]],
+        ["One-Shot Pod", "restartPolicy: Never.", "spec:\n  restartPolicy: Never\n  containers:\n    - { name: job, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo ok\"] }", [["restartPolicy", "Never restarts."]]]
+      ])
     ),
-    mk("5. Config, Policy & Scaling", "config-secret", "ConfigMap & Secret", "v1 / ConfigMap & Secret",
-      "Decoupled configuration and sensitive data consumed by Pods and Ingress TLS rules.",
-      `<p><strong>ConfigMap</strong> stores non-sensitive strings and files, while <strong>Secret</strong> stores credentials and TLS cert/key pairs (base64-encoded in <code>.data</code>, plaintext on write via <code>stringData</code>).</p>`,
-      [
-        ["Literal ConfigMap", "Key-value runtime settings.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-cm\ndata:\n  ENV: "prod"\n  LOG_LEVEL: "info"`, [["data", "String key-value map."]]],
-        ["Embedded File ConfigMap", "Full nginx.conf block.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: nginx-cm\ndata:\n  default.conf: |\n    server { listen 80; }`, [["|", "Preserves newlines."]]],
-        ["Immutable ConfigMap", "Locks config after creation.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-cm-v1\nimmutable: true\ndata:\n  VERSION: "1.0"`, [["immutable: true", "Reduces watch load and prevents drift."]]],
-        ["Opaque Secret (stringData)", "Plaintext write converted to base64.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: db-sec\ntype: Opaque\nstringData:\n  USER: "app"\n  PASS: "dev-only"`, [["stringData", "Encoded to base64 by API server."]]],
-        ["TLS Secret", "Used by Ingress spec.tls[].secretName.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: app-tls\ntype: kubernetes.io/tls\nstringData:\n  tls.crt: "-----BEGIN CERTIFICATE-----\\n..."\n  tls.key: "-----BEGIN PRIVATE KEY-----\\n..."`, [["kubernetes.io/tls", "Requires tls.crt and tls.key."]]],
-        ["Docker Registry Secret", "Used in Pod imagePullSecrets.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: reg-cred\ntype: kubernetes.io/dockerconfigjson\nstringData:\n  .dockerconfigjson: '{"auths":{}}'`, [["dockerconfigjson", "Private registry credentials."]]],
-        ["Immutable Secret", "Prevents accidental overwrite.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: jwt-sec-v1\nimmutable: true\ntype: Opaque\nstringData:\n  KEY: "dev-key"`, [["immutable: true", "Rotate via new Secret name."]]],
-        ["BinaryData ConfigMap", "Base64 non-UTF-8 data.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: bin-cm\nbinaryData:\n  blob.bin: "AQID"`, [["binaryData", "Binary payloads."]]],
-        ["Base64 Secret .data", "Pre-encoded Secret data.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: b64-sec\ntype: Opaque\ndata:\n  TOKEN: "aGVsbG8="`, [["data", "Base64 encoded string."]]],
-        ["ServiceAccount Token Secret", "Annotated for ServiceAccount.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: sa-tok\n  annotations:\n    kubernetes.io/service-account.name: default\ntype: kubernetes.io/service-account-token`, [["annotation", "Links token secret to SA."]]]
-      ]
+    mk("2. Workloads & Pods", "deployment", "Deployment & Rollouts", "apps/v1 / Deployment", "AWS: ASG + Launch Template",
+      "Manages ReplicaSets, rolling updates, and rollbacks for stateless apps.",
+      `<p>Matches PDF page 6: 90% of stateless workloads use <strong>Deployment</strong> for zero-downtime rolling updates and rollbacks.</p>`,
+      gen10("dep", "Deployment", "apps/v1", [
+        ["Basic Deployment", "3 stateless replicas.", "spec:\n  replicas: 3\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["replicas", "Desired count."]]],
+        ["RollingUpdate", "Zero-downtime surge.", "spec:\n  replicas: 4\n  strategy:\n    type: RollingUpdate\n    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["maxUnavailable: 0", "Zero drop."]]],
+        ["Recreate Strategy", "Stop before start.", "spec:\n  replicas: 1\n  strategy: { type: Recreate }\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["Recreate", "Full replace."]]],
+        ["Revision History", "Rollback depth.", "spec:\n  replicas: 2\n  revisionHistoryLimit: 5\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["revisionHistoryLimit", "Kept RS count."]]],
+        ["MinReadySeconds", "Soak time.", "spec:\n  replicas: 2\n  minReadySeconds: 10\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["minReadySeconds", "Stabilization."]]],
+        ["ProgressDeadline", "Stall timeout.", "spec:\n  replicas: 2\n  progressDeadlineSeconds: 180\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["progressDeadlineSeconds", "Rollout limit."]]],
+        ["ConfigMap Env", "Injects config.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never, envFrom: [{ configMapRef: { name: app-cm, optional: true } }] }", [["envFrom", "Env injection."]]],
+        ["Topology Spread", "Balanced nodes.", "spec:\n  replicas: 2\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      topologySpreadConstraints:\n        - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: web } } }\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["topologySpreadConstraints", "Pod spread."]]],
+        ["Resource Bounds", "Requests & limits.", "spec:\n  replicas: 2\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never, resources: { requests: { cpu: \"100m\", memory: \"64Mi\" } } }", [["resources", "Scheduling fit."]]],
+        ["Paused Rollout", "Hold updates.", "spec:\n  replicas: 2\n  paused: true\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["paused: true", "Batches edits."]]]
+      ])
     ),
-    mk("5. Config, Policy & Scaling", "storage", "PV, PVC & StorageClass", "v1 / storage.k8s.io/v1",
-      "Persistent storage objects binding workloads to durable disks or shared filesystems.",
-      `<p><strong>StorageClass</strong> defines dynamic provisioning, <strong>PersistentVolume (PV)</strong> represents the cluster disk, and <strong>PersistentVolumeClaim (PVC)</strong> is the workload's storage request.</p>`,
-      [
-        ["Standard RWO PVC", "Requests 5Gi ReadWriteOnce.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: app-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  resources:\n    requests: { storage: 5Gi }`, [["ReadWriteOnce", "Single-node read/write mount."]]],
-        ["PVC With StorageClass", "Targets specific class.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: fast-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  storageClassName: standard\n  resources:\n    requests: { storage: 2Gi }`, [["storageClassName", "Selects provisioner class."]]],
-        ["Static HostPath PV", "10Gi static local volume.", `apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-01\nspec:\n  capacity: { storage: 10Gi }\n  accessModes: ["ReadWriteOnce"]\n  persistentVolumeReclaimPolicy: Retain\n  hostPath: { path: /mnt/pv-01 }`, [["Retain", "Keeps data after PVC delete."]]],
-        ["Dynamic StorageClass", "WaitForFirstConsumer binding.", `apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: standard-sc\nprovisioner: rancher.io/local-path\nvolumeBindingMode: WaitForFirstConsumer\nreclaimPolicy: Delete`, [["WaitForFirstConsumer", "Aligns volume with Pod node/zone."]]],
-        ["Expandable StorageClass", "Allows growing PVCs online.", `apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: gp3-expand\nprovisioner: ebs.csi.aws.com\nallowVolumeExpansion: true\nvolumeBindingMode: WaitForFirstConsumer`, [["allowVolumeExpansion", "Enables online resize."]]],
-        ["ReadWriteMany PVC", "Multi-node shared storage.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: shared-pvc\nspec:\n  accessModes: ["ReadWriteMany"]\n  resources:\n    requests: { storage: 10Gi }`, [["ReadWriteMany", "Requires NFS/EFS/CephFS backend."]]],
-        ["Block VolumeMode PVC", "Raw block device claim.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: block-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  volumeMode: Block\n  resources:\n    requests: { storage: 5Gi }`, [["volumeMode: Block", "No filesystem formatting."]]],
-        ["PVC Label Selector", "Matches labeled static PV.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: sel-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  selector:\n    matchLabels: { tier: local }\n  resources:\n    requests: { storage: 1Gi }`, [["selector", "Binds to matching PV labels."]]],
-        ["PV With NodeAffinity", "Pins PV to Linux nodes.", `apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-aff\nspec:\n  capacity: { storage: 2Gi }\n  accessModes: ["ReadWriteOnce"]\n  hostPath: { path: /mnt/pv-aff }\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n        - matchExpressions:\n            - { key: kubernetes.io/os, operator: In, values: ["linux"] }`, [["nodeAffinity", "Guides scheduler node placement."]]],
-        ["PV With MountOptions", "Adds noatime mount option.", `apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-opts\nspec:\n  capacity: { storage: 1Gi }\n  accessModes: ["ReadWriteOnce"]\n  mountOptions: ["noatime"]\n  hostPath: { path: /mnt/pv-opts }`, [["mountOptions", "Passed to OS mount command."]]]
-      ]
+    mk("2. Workloads & Pods", "replicaset", "ReplicaSet", "apps/v1 / ReplicaSet", "AWS: ASG Desired Capacity",
+      "Ensures N identical Pod replicas match a label selector.",
+      `<p>Matches PDF page 6: maintains replica counts continuously.</p>`,
+      gen10("rs", "ReplicaSet", "apps/v1", [
+        ["Basic RS", "3 replicas.", "spec:\n  replicas: 3\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["replicas", "Target count."]]],
+        ["matchExpressions", "Set selector.", "spec:\n  replicas: 2\n  selector:\n    matchExpressions:\n      - { key: app, operator: In, values: [\"web\"] }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["matchExpressions", "Set filter."]]],
+        ["MinReadySeconds", "Availability delay.", "spec:\n  replicas: 2\n  minReadySeconds: 5\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["minReadySeconds", "Ready soak."]]],
+        ["Env Var", "Injected env.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], env: [{ name: MODE, value: \"rs\" }] }", [["env", "Env vars."]]],
+        ["EmptyDir Vol", "Scratch mount.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      volumes: [{ name: tmp, emptyDir: {} }]\n      containers:\n        - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], volumeMounts: [{ name: tmp, mountPath: /tmp }] }", [["volumes", "Ephemeral disk."]]],
+        ["NodeSelector", "Linux nodes.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      nodeSelector: { kubernetes.io/os: linux }\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["nodeSelector", "Node filter."]]],
+        ["Requests", "CPU/RAM reqs.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never, resources: { requests: { cpu: \"100m\", memory: \"64Mi\" } } }", [["requests", "Capacity."]]],
+        ["Single Guard", "1 replica.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["replicas: 1", "Singleton."]]],
+        ["Port Declared", "Port 80.", "spec:\n  replicas: 2\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never, ports: [{ containerPort: 80 }] }", [["ports", "Port info."]]],
+        ["Labels Only", "Metadata tags.", "spec:\n  replicas: 1\n  selector:\n    matchLabels: { app: web }\n  template:\n    metadata: { labels: { app: web, env: lab } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["labels", "Pod tags."]]]
+      ])
     ),
-    mk("5. Config, Policy & Scaling", "rbac-hpa", "RBAC, HPA & PDB", "rbac / autoscaling / policy",
-      "Least-privilege access control, horizontal autoscaling, and voluntary disruption budgets.",
-      `<p>Combine <strong>ServiceAccount / Role / RoleBinding</strong> for API authorization with <strong>HPA</strong> for replica scaling and <strong>PDB</strong> for drain safety.</p>`,
-      [
-        ["ServiceAccount (No Auto-Token)", "Least-privilege Pod identity.", `apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: app-sa\nautomountServiceAccountToken: false`, [["automountServiceAccountToken", "Opt-in token mounting."]]],
-        ["Read-Only Pod Role", "Allows get/list/watch on Pods.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-reader\nrules:\n  - apiGroups: [""]\n    resources: ["pods"]\n    verbs: ["get", "list", "watch"]`, [["verbs", "Exact permitted API actions."]]],
-        ["RoleBinding", "Binds Role to ServiceAccount.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: bind-pod-reader\nsubjects:\n  - { kind: ServiceAccount, name: app-sa, namespace: default }\nroleRef:\n  apiGroup: rbac.authorization.k8s.io\n  kind: Role\n  name: pod-reader`, [["roleRef", "Immutable reference to Role."]]],
-        ["ClusterRole (Nodes View)", "Cluster-wide read access.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: node-viewer\nrules:\n  - apiGroups: [""]\n    resources: ["nodes"]\n    verbs: ["get", "list"]`, [["ClusterRole", "Cluster-scoped permissions."]]],
-        ["ClusterRoleBinding", "Binds ClusterRole globally.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: bind-node-viewer\nsubjects:\n  - { kind: ServiceAccount, name: app-sa, namespace: default }\nroleRef:\n  apiGroup: rbac.authorization.k8s.io\n  kind: ClusterRole\n  name: node-viewer`, [["ClusterRoleBinding", "Applies cluster-wide."]]],
-        ["CPU-Based HPA v2", "Scales 2–8 replicas at 70% CPU.", `apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-hpa\nspec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 8\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: { type: Utilization, averageUtilization: 70 }`, [["averageUtilization", "Requires metrics-server."]]],
-        ["HPA ScaleDown Stabilization", "Smooths scale-down over 5 minutes.", `apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-hpa-stable\nspec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 8\n  behavior:\n    scaleDown: { stabilizationWindowSeconds: 300 }\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: { type: Utilization, averageUtilization: 70 }`, [["stabilizationWindowSeconds", "Prevents replica flapping."]]],
-        ["PDB minAvailable", "Keeps at least 2 Pods up on drain.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: web-pdb\nspec:\n  minAvailable: 2\n  selector:\n    matchLabels: { app: web }`, [["minAvailable", "Guards voluntary disruptions."]]],
-        ["PDB maxUnavailable", "Allows at most 1 Pod disrupted.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: api-pdb\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels: { app: api }`, [["maxUnavailable", "Caps simultaneous evictions."]]],
-        ["Namespace ResourceQuota", "Limits Pods and CPU/RAM totals.", `apiVersion: v1\nkind: ResourceQuota\nmetadata:\n  name: team-quota\nspec:\n  hard:\n    pods: "25"\n    requests.cpu: "4"\n    requests.memory: 8Gi`, [["spec.hard", "Enforced at admission."]]]
-      ]
+    mk("2. Workloads & Pods", "statefulset", "StatefulSet", "apps/v1 / StatefulSet", "AWS: EC2 + EBS",
+      "Fixed ordinal identities (db-0, db-1) and dedicated persistent storage.",
+      `<p>Matches PDF page 7: used for databases and stateful clusters requiring sticky DNS and volumes.</p>`,
+      gen10("sts", "StatefulSet", "apps/v1", [
+        ["Basic StatefulSet", "Ordinal Pods.", "spec:\n  serviceName: db-headless\n  replicas: 2\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["serviceName", "Headless Service."]]],
+        ["volumeClaimTemplates", "Per-Pod PVC.", "spec:\n  serviceName: db-headless\n  replicas: 2\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], volumeMounts: [{ name: data, mountPath: /data }] }\n  volumeClaimTemplates:\n    - metadata: { name: data }\n      spec: { accessModes: [\"ReadWriteOnce\"], resources: { requests: { storage: 1Gi } } }", [["volumeClaimTemplates", "Auto PVCs."]]],
+        ["Parallel Scaling", "Fast startup.", "spec:\n  serviceName: db-headless\n  replicas: 3\n  podManagementPolicy: Parallel\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["Parallel", "Concurrent ordinals."]]],
+        ["Partition Canary", "Update >= 2.", "spec:\n  serviceName: db-headless\n  replicas: 3\n  updateStrategy:\n    type: RollingUpdate\n    rollingUpdate: { partition: 2 }\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["partition", "Canary gate."]]],
+        ["PVC Retention", "Retain on delete.", "spec:\n  serviceName: db-headless\n  replicas: 1\n  persistentVolumeClaimRetentionPolicy: { whenDeleted: Retain, whenScaled: Retain }\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["RetentionPolicy", "Protects data."]]],
+        ["Anti-Affinity", "Spread replicas.", "spec:\n  serviceName: db-headless\n  replicas: 2\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      affinity:\n        podAntiAffinity:\n          preferredDuringSchedulingIgnoredDuringExecution:\n            - weight: 100\n              podAffinityTerm: { topologyKey: kubernetes.io/hostname, labelSelector: { matchLabels: { app: db } } }\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["podAntiAffinity", "Node spread."]]],
+        ["Readiness Probe", "Quorum gating.", "spec:\n  serviceName: db-headless\n  replicas: 1\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: web, image: nginx:1.27-alpine, imagePullPolicy: Never, readinessProbe: { httpGet: { path: /, port: 80 } } }", [["readinessProbe", "Ready check."]]],
+        ["Resource Limits", "DB memory.", "spec:\n  serviceName: db-headless\n  replicas: 1\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], resources: { requests: { cpu: \"200m\", memory: \"256Mi\" } } }", [["resources", "DB sizing."]]],
+        ["OnDelete Update", "Manual rollout.", "spec:\n  serviceName: db-headless\n  replicas: 1\n  updateStrategy: { type: OnDelete }\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["OnDelete", "Manual Pod delete."]]],
+        ["Non-Root DB", "Hardened UID.", "spec:\n  serviceName: db-headless\n  replicas: 1\n  selector:\n    matchLabels: { app: db }\n  template:\n    metadata: { labels: { app: db } }\n    spec:\n      securityContext: { runAsNonRoot: true, runAsUser: 1000 }\n      containers:\n        - { name: db, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["runAsNonRoot", "Non-root user."]]]
+      ])
+    ),
+    mk("2. Workloads & Pods", "daemonset", "DaemonSet", "apps/v1 / DaemonSet", "AWS: Per-EC2 Agent",
+      "Runs one Pod on every (or matching) node.",
+      `<p>Matches PDF page 7: ideal for logging, monitoring, and CNI/storage node agents.</p>`,
+      gen10("ds", "DaemonSet", "apps/v1", [
+        ["Cluster-Wide DS", "Every node.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["selector", "Matches Pods."]]],
+        ["Control-Plane Toleration", "Includes CP nodes.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      tolerations:\n        - { key: node-role.kubernetes.io/control-plane, operator: Exists, effect: NoSchedule }\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["tolerations", "CP placement."]]],
+        ["RollingUpdate DS", "MaxUnavailable 1.", "spec:\n  updateStrategy: { type: RollingUpdate, rollingUpdate: { maxUnavailable: 1 } }\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["maxUnavailable", "Rollout cap."]]],
+        ["Host /var/log Mount", "Read-only logs.", "spec:\n  selector:\n    matchLabels: { app: logs }\n  template:\n    metadata: { labels: { app: logs } }\n    spec:\n      volumes: [{ name: logs, hostPath: { path: /var/log, type: Directory } }]\n      containers:\n        - { name: shipper, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], volumeMounts: [{ name: logs, mountPath: /host/logs, readOnly: true }] }", [["hostPath", "Host logs."]]],
+        ["NodeSelector DS", "Linux only.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      nodeSelector: { kubernetes.io/os: linux }\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["nodeSelector", "OS filter."]]],
+        ["PriorityClass", "Node critical.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      priorityClassName: system-node-critical\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["priorityClassName", "Preemption."]]],
+        ["Resource Reqs", "Low footprint.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], resources: { requests: { cpu: \"50m\", memory: \"32Mi\" } } }", [["requests", "Small footprint."]]],
+        ["Exec Probe", "Agent health.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], livenessProbe: { exec: { command: [\"true\"] } } }", [["livenessProbe", "Health check."]]],
+        ["Drop Caps", "Hardened agent.", "spec:\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"], securityContext: { capabilities: { drop: [\"ALL\"] } } }", [["capabilities", "Drops caps."]]],
+        ["OnDelete DS", "Manual update.", "spec:\n  updateStrategy: { type: OnDelete }\n  selector:\n    matchLabels: { app: agent }\n  template:\n    metadata: { labels: { app: agent } }\n    spec:\n      containers:\n        - { name: agent, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["OnDelete", "Manual rollout."]]]
+      ])
+    ),
+    mk("2. Workloads & Pods", "job-cronjob", "Job & CronJob", "batch/v1", "AWS: AWS Batch / EventBridge",
+      "Run-to-completion tasks and recurring scheduled Jobs.",
+      `<p>Matches PDF page 7: <strong>Job</strong> runs a task once until completion; <strong>CronJob</strong> schedules Jobs on a cron expression.</p>`,
+      gen10("job", "Job", "batch/v1", [
+        ["Single Job", "One-time task.", "spec:\n  backoffLimit: 3\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - { name: task, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo done\"] }", [["backoffLimit", "Retry count."]]],
+        ["Parallel Job", "4 completions, 2 workers.", "spec:\n  completions: 4\n  parallelism: 2\n  template:\n    spec:\n      restartPolicy: OnFailure\n      containers:\n        - { name: task, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo ok\"] }", [["parallelism", "Concurrency."]]],
+        ["Indexed Job", "0..N-1 index.", "spec:\n  completions: 3\n  completionMode: Indexed\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - { name: task, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo $JOB_COMPLETION_INDEX\"] }", [["completionMode", "Indexed items."]]],
+        ["TTL Cleanup", "Auto-delete.", "spec:\n  ttlSecondsAfterFinished: 60\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - { name: task, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo ttl\"] }", [["ttlSecondsAfterFinished", "Auto cleanup."]]],
+        ["Timeout Job", "activeDeadlineSeconds.", "spec:\n  activeDeadlineSeconds: 120\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - { name: task, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo fast\"] }", [["activeDeadlineSeconds", "Hard timeout."]]],
+        ["Basic CronJob", "Hourly schedule.", `apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: hourly-cj\nspec:\n  schedule: "0 * * * *"\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - { name: job, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo tick\"] }`, [["schedule", "Cron expression."]]],
+        ["Forbid Overlap", "Skips if active.", `apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: forbid-cj\nspec:\n  schedule: "*/5 * * * *"\n  concurrencyPolicy: Forbid\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - { name: job, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo run\"] }`, [["Forbid", "No overlap."]]],
+        ["Replace Active", "Cancels old Job.", `apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: replace-cj\nspec:\n  schedule: "*/10 * * * *"\n  concurrencyPolicy: Replace\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - { name: job, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo latest\"] }`, [["Replace", "Supersedes run."]]],
+        ["History Limits", "Prunes old Jobs.", `apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: hist-cj\nspec:\n  schedule: "0 2 * * *"\n  successfulJobsHistoryLimit: 3\n  failedJobsHistoryLimit: 2\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - { name: job, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo backup\"] }`, [["HistoryLimit", "Retention."]]],
+        ["Suspended CronJob", "Paused schedule.", `apiVersion: batch/v1\nkind: CronJob\nmetadata:\n  name: pause-cj\nspec:\n  schedule: "0 * * * *"\n  suspend: true\n  jobTemplate:\n    spec:\n      template:\n        spec:\n          restartPolicy: Never\n          containers:\n            - { name: job, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"echo paused\"] }`, [["suspend: true", "Pauses runs."]]]
+      ])
+    ),
+
+    // ==================== 3. CONFIG, STORAGE & SCHEDULING (PDF Pages 10-13) ====================
+    mk("3. Config, Storage & Scheduling", "namespace", "Namespace", "v1 / Namespace", "AWS: Accounts / Tags",
+      "Logical isolation boundary inside a cluster.",
+      `<p>Matches PDF page 10: separates teams, environments, quotas, and Pod Security policies.</p>`,
+      gen10("ns", "Namespace", "v1", [
+        ["Basic NS", "Team boundary.", "{}", [["name", "Unique NS."]]],
+        ["PSS Baseline", "Enforce baseline.", "  annotations:\n    pod-security.kubernetes.io/enforce: baseline\n{}", [["enforce", "Admission rule."]]],
+        ["PSS Restricted", "Warn restricted.", "  annotations:\n    pod-security.kubernetes.io/warn: restricted\n{}", [["warn", "Audit warning."]]],
+        ["Env Labels", "Selector labels.", "{}" , [["labels", "Policy match."]]],
+        ["Dev NS", "Development.", "{}", [["dev", "Environment."]]],
+        ["Prod NS", "Production.", "{}", [["prod", "Environment."]]],
+        ["Monitoring NS", "Telemetry.", "{}", [["monitoring", "Ops scope."]]],
+        ["Ingress NS", "Edge routing.", "{}", [["ingress", "Edge scope."]]],
+        ["Storage NS", "Stateful lab.", "{}", [["storage", "Data scope."]]],
+        ["Owner Note", "Annotations.", "  annotations:\n    owner: sre\n{}", [["annotations", "Ownership."]]]
+      ])
+    ),
+    mk("3. Config, Storage & Scheduling", "configmap-secret", "ConfigMap & Secret", "v1", "AWS: SSM / Secrets Manager",
+      "Non-sensitive configuration and sensitive credentials/TLS secrets.",
+      `<p>Matches PDF page 10: externalizes config and secrets outside container images.</p>`,
+      gen10("cfg", "ConfigMap", "v1", [
+        ["Literals CM", "Key-value config.", "data:\n  ENV: prod\n  LOG_LEVEL: info", [["data", "Config map."]]],
+        ["File CM", "Embedded nginx.conf.", "data:\n  nginx.conf: |\n    server { listen 80; }", [["|", "Literal file."]]],
+        ["Immutable CM", "Locked config.", "immutable: true\ndata:\n  VER: \"1.0\"", [["immutable", "No edits."]]],
+        ["Binary CM", "Base64 blob.", "binaryData:\n  bin.dat: AQID", [["binaryData", "Binary data."]]],
+        ["Opaque Secret", "stringData write.", `apiVersion: v1\nkind: Secret\nmetadata: { name: sec-1 }\ntype: Opaque\nstringData: { USER: app, PASS: dev }`, [["stringData", "Plaintext input."]]],
+        ["TLS Secret", "Cert + key pair.", `apiVersion: v1\nkind: Secret\nmetadata: { name: sec-tls }\ntype: kubernetes.io/tls\nstringData: { tls.crt: "CRT", tls.key: "KEY" }`, [["kubernetes.io/tls", "HTTPS cert."]]],
+        ["Registry Secret", "Pull credentials.", `apiVersion: v1\nkind: Secret\nmetadata: { name: sec-reg }\ntype: kubernetes.io/dockerconfigjson\nstringData: { .dockerconfigjson: "{}" }`, [["dockerconfigjson", "Image pull."]]],
+        ["Immutable Secret", "Locked secret.", `apiVersion: v1\nkind: Secret\nmetadata: { name: sec-imm }\ntype: Opaque\nimmutable: true\nstringData: { TOKEN: dev }`, [["immutable", "Rotation safe."]]],
+        ["Base64 Secret", "Explicit .data.", `apiVersion: v1\nkind: Secret\nmetadata: { name: sec-b64 }\ntype: Opaque\ndata: { KEY: aGVsbG8= }`, [["data", "Base64 value."]]],
+        ["SA Token Secret", "Token binding.", `apiVersion: v1\nkind: Secret\nmetadata: { name: sec-sa, annotations: { kubernetes.io/service-account.name: default } }\ntype: kubernetes.io/service-account-token`, [["annotation", "SA link."]]]
+      ])
+    ),
+    mk("3. Config, Storage & Scheduling", "storage", "Volume, PV, PVC & StorageClass", "v1 / storage.k8s.io/v1", "AWS: EBS / EFS",
+      "Pod volumes, cluster disks, storage claims, and dynamic provisioners.",
+      `<p>Matches PDF page 11: persists data across container restarts and node rescheduling.</p>`,
+      gen10("vol", "PersistentVolumeClaim", "v1", [
+        ["Standard PVC", "5Gi RWO.", "spec:\n  accessModes: [\"ReadWriteOnce\"]\n  resources: { requests: { storage: 5Gi } }", [["accessModes", "RWO mount."]]],
+        ["StorageClass PVC", "Dynamic class.", "spec:\n  accessModes: [\"ReadWriteOnce\"]\n  storageClassName: standard\n  resources: { requests: { storage: 2Gi } }", [["storageClassName", "Provisioner."]]],
+        ["Static PV", "10Gi Retain.", `apiVersion: v1\nkind: PersistentVolume\nmetadata: { name: pv-1 }\nspec:\n  capacity: { storage: 10Gi }\n  accessModes: [\"ReadWriteOnce\"]\n  persistentVolumeReclaimPolicy: Retain\n  hostPath: { path: /mnt/pv-1 }`, [["Retain", "Keeps data."]]],
+        ["StorageClass", "WaitForFirstConsumer.", `apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata: { name: sc-local }\nprovisioner: rancher.io/local-path\nvolumeBindingMode: WaitForFirstConsumer`, [["WaitForFirstConsumer", "Node locality."]]],
+        ["Expandable SC", "Online resize.", `apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata: { name: sc-expand }\nprovisioner: ebs.csi.aws.com\nallowVolumeExpansion: true`, [["allowVolumeExpansion", "Grow PVCs."]]],
+        ["RWX PVC", "Shared multi-node.", "spec:\n  accessModes: [\"ReadWriteMany\"]\n  resources: { requests: { storage: 5Gi } }", [["ReadWriteMany", "Shared mount."]]],
+        ["Block PVC", "Raw device.", "spec:\n  accessModes: [\"ReadWriteOnce\"]\n  volumeMode: Block\n  resources: { requests: { storage: 2Gi } }", [["volumeMode: Block", "Raw block."]]],
+        ["PV Selector", "Label match.", "spec:\n  accessModes: [\"ReadWriteOnce\"]\n  selector: { matchLabels: { disk: ssd } }\n  resources: { requests: { storage: 1Gi } }", [["selector", "PV filter."]]],
+        ["emptyDir Pod", "Ephemeral Pod vol.", `apiVersion: v1\nkind: Pod\nmetadata: { name: pod-emptydir }\nspec:\n  volumes: [{ name: scratch, emptyDir: {} }]\n  containers: [{ name: app, image: busybox:1.36, imagePullPolicy: Never, command: ["sh","-c","sleep 3600"], volumeMounts: [{ name: scratch, mountPath: /scratch }] }]`, [["emptyDir", "Pod lifetime."]]],
+        ["tmpfs Pod", "Memory volume.", `apiVersion: v1\nkind: Pod\nmetadata: { name: pod-tmpfs }\nspec:\n  volumes: [{ name: mem, emptyDir: { medium: Memory, sizeLimit: 64Mi } }]\n  containers: [{ name: app, image: busybox:1.36, imagePullPolicy: Never, command: ["sh","-c","sleep 3600"], volumeMounts: [{ name: mem, mountPath: /mem }] }]`, [["medium: Memory", "RAM-backed."]]]
+      ])
+    ),
+    mk("3. Config, Storage & Scheduling", "scheduling", "Scheduling (Labels, Taints, Affinity)", "v1 / Pod", "AWS: Tags / AZ Placement",
+      "Controls where Pods schedule using labels, taints/tolerations, and node affinity.",
+      `<p>Matches PDF page 12: guides <code>kube-scheduler</code> placement decisions.</p>`,
+      gen10("sched", "Pod", "v1", [
+        ["nodeSelector", "Label match.", "spec:\n  nodeSelector: { kubernetes.io/os: linux }\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["nodeSelector", "Required label."]]],
+        ["Toleration Equal", "GPU/dedicated taint.", "spec:\n  tolerations:\n    - { key: dedicated, operator: Equal, value: gpu, effect: NoSchedule }\n  containers:\n    - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["tolerations", "Bypass taint."]]],
+        ["Required Affinity", "Hard node rule.", "spec:\n  affinity:\n    nodeAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        nodeSelectorTerms:\n          - matchExpressions: [{ key: kubernetes.io/os, operator: In, values: [\"linux\"] }]\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["required", "Hard filter."]]],
+        ["Preferred Affinity", "Weighted scoring.", "spec:\n  affinity:\n    nodeAffinity:\n      preferredDuringSchedulingIgnoredDuringExecution:\n        - weight: 80\n          preference: { matchExpressions: [{ key: pool, operator: In, values: [\"fast\"] }] }\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["preferred", "Soft score."]]],
+        ["PodAntiAffinity", "Spread replicas.", "spec:\n  affinity:\n    podAntiAffinity:\n      preferredDuringSchedulingIgnoredDuringExecution:\n        - weight: 100\n          podAffinityTerm: { topologyKey: kubernetes.io/hostname, labelSelector: { matchLabels: { app: web } } }\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["podAntiAffinity", "Avoid co-host."]]],
+        ["PodAffinity", "Co-locate cache.", "spec:\n  affinity:\n    podAffinity:\n      preferredDuringSchedulingIgnoredDuringExecution:\n        - weight: 50\n          podAffinityTerm: { topologyKey: kubernetes.io/hostname, labelSelector: { matchLabels: { app: cache } } }\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["podAffinity", "Co-location."]]],
+        ["NoExecute Toleration", "Eviction grace.", "spec:\n  tolerations:\n    - { key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60 }\n  containers:\n    - { name: app, image: busybox:1.36, imagePullPolicy: Never, command: [\"sh\", \"-c\", \"sleep 3600\"] }", [["tolerationSeconds", "Eviction delay."]]],
+        ["TopologySpread", "maxSkew: 1.", "spec:\n  topologySpreadConstraints:\n    - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: { matchLabels: { app: web } } }\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["maxSkew", "Even balance."]]],
+        ["PriorityClass", "Queue priority.", "spec:\n  priorityClassName: system-cluster-critical\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["priorityClassName", "Preemption."]]],
+        ["Explicit Scheduler", "default-scheduler.", "spec:\n  schedulerName: default-scheduler\n  containers:\n    - { name: app, image: nginx:1.27-alpine, imagePullPolicy: Never }", [["schedulerName", "Scheduler name."]]]
+      ])
+    ),
+
+    // ==================== 4. SECURITY & AUTOSCALING (PDF Pages 13-14) ====================
+    mk("4. Security & Autoscaling", "rbac", "RBAC (SA, Role, ClusterRole, Bindings)", "rbac.authorization.k8s.io/v1", "AWS: IAM Roles & Policies",
+      "ServiceAccount identity, Roles, ClusterRoles, and RoleBindings/ClusterRoleBindings.",
+      `<p>Matches PDF page 14: enforces least-privilege API server access.</p>`,
+      gen10("rbac", "Role", "rbac.authorization.k8s.io/v1", [
+        ["Namespace Role", "Read Pods.", "rules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\", \"watch\"]", [["Role", "NS-scoped."]]],
+        ["RoleBinding", "Bind SA to Role.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata: { name: rb-1 }\nsubjects: [{ kind: ServiceAccount, name: app-sa, namespace: default }]\nroleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: role-1 }`, [["RoleBinding", "NS binding."]]],
+        ["ClusterRole", "Cluster read.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata: { name: cr-1 }\nrules:\n  - { apiGroups: [""], resources: ["nodes"], verbs: ["get", "list"] }`, [["ClusterRole", "Cluster-wide."]]],
+        ["ClusterRoleBinding", "Global bind.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata: { name: crb-1 }\nsubjects: [{ kind: ServiceAccount, name: app-sa, namespace: default }]\nroleRef: { apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: cr-1 }`, [["ClusterRoleBinding", "Global scope."]]],
+        ["ServiceAccount", "No auto token.", `apiVersion: v1\nkind: ServiceAccount\nmetadata: { name: app-sa }\nautomountServiceAccountToken: false`, [["automountServiceAccountToken", "Opt-in."]]],
+        ["Deploy Maintainer", "Edit Deployments.", "rules:\n  - apiGroups: [\"apps\"]\n    resources: [\"deployments\"]\n    verbs: [\"get\", \"list\", \"create\", \"update\", \"patch\"]", [["apps", "Workload edit."]]],
+        ["Config Viewer", "Read ConfigMaps.", "rules:\n  - apiGroups: [\"\"]\n    resources: [\"configmaps\"]\n    verbs: [\"get\", \"list\"]", [["configmaps", "Read-only."]]],
+        ["EndpointSlice Read", "Discovery read.", "rules:\n  - apiGroups: [\"discovery.k8s.io\"]\n    resources: [\"endpointslices\"]\n    verbs: [\"get\", \"list\", \"watch\"]", [["endpointslices", "Endpoints."]]],
+        ["Events Reader", "Triage events.", "rules:\n  - apiGroups: [\"\"]\n    resources: [\"events\"]\n    verbs: [\"get\", \"list\", \"watch\"]", [["events", "Diagnostics."]]],
+        ["ResourceNames", "Single object.", "rules:\n  - apiGroups: [\"\"]\n    resources: [\"configmaps\"]\n    resourceNames: [\"app-cm\"]\n    verbs: [\"get\"]", [["resourceNames", "Scoped name."]]]
+      ])
+    ),
+    mk("4. Security & Autoscaling", "hpa-pdb", "HPA & PDB", "autoscaling/v2 & policy/v1", "AWS: ASG Scaling",
+      "Horizontal Pod Autoscaler and PodDisruptionBudget resilience rules.",
+      `<p>Matches PDF page 13: scales replicas on metrics and protects availability during drains.</p>`,
+      gen10("hpa", "HorizontalPodAutoscaler", "autoscaling/v2", [
+        ["CPU HPA", "70% target.", "spec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 8\n  metrics:\n    - type: Resource\n      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }", [["averageUtilization", "CPU target."]]],
+        ["ScaleDown Window", "300s dampening.", "spec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 10\n  behavior:\n    scaleDown: { stabilizationWindowSeconds: 300 }\n  metrics:\n    - type: Resource\n      resource: { name: cpu, target: { type: Utilization, averageUtilization: 65 } }", [["stabilizationWindowSeconds", "Anti-flap."]]],
+        ["Memory HPA", "80% RAM target.", "spec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 1\n  maxReplicas: 6\n  metrics:\n    - type: Resource\n      resource: { name: memory, target: { type: Utilization, averageUtilization: 80 } }", [["memory", "RAM metric."]]],
+        ["PDB minAvailable", "Keep 2 ready.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata: { name: pdb-min }\nspec:\n  minAvailable: 2\n  selector: { matchLabels: { app: web } }`, [["minAvailable", "Drain guard."]]],
+        ["PDB maxUnavailable", "Max 1 down.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata: { name: pdb-max }\nspec:\n  maxUnavailable: 1\n  selector: { matchLabels: { app: api } }`, [["maxUnavailable", "Eviction cap."]]],
+        ["ScaleUp Policy", "Burst cap.", "spec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 1\n  maxReplicas: 12\n  behavior:\n    scaleUp:\n      policies:\n        - { type: Pods, value: 4, periodSeconds: 60 }\n  metrics:\n    - type: Resource\n      resource: { name: cpu, target: { type: Utilization, averageUtilization: 70 } }", [["scaleUp", "Rate limit."]]],
+        ["StatefulSet HPA", "Targets STS.", "spec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: StatefulSet, name: worker-sts }\n  minReplicas: 1\n  maxReplicas: 4\n  metrics:\n    - type: Resource\n      resource: { name: cpu, target: { type: Utilization, averageUtilization: 75 } }", [["StatefulSet", "Target ref."]]],
+        ["Quota Guard", "Namespace cap.", `apiVersion: v1\nkind: ResourceQuota\nmetadata: { name: rq-1 }\nspec:\n  hard: { pods: "20", requests.cpu: "4" }`, [["ResourceQuota", "NS cap."]]],
+        ["LimitRange", "Default sizing.", `apiVersion: v1\nkind: LimitRange\nmetadata: { name: lr-1 }\nspec:\n  limits: [{ type: Container, default: { cpu: "200m", memory: "128Mi" } }]`, [["LimitRange", "Defaults."]]],
+        ["PDB Percent", "50% minAvailable.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata: { name: pdb-pct }\nspec:\n  minAvailable: "50%"\n  selector: { matchLabels: { app: web } }`, [["50%", "Percentage."]]]
+      ])
     )
   ];
 
-  const TOTAL_EX = SERVICES.reduce((s, x) => s + x.examples.length, 0);
-  let activeId = SERVICES[0].id;
+  const TOTAL_EX = TOPICS.reduce((s, t) => s + t.examples.length, 0);
+  let activeId = TOPICS[0].id;
   let query = "";
   let reviewed = new Set();
 
   try {
-    const saved = JSON.parse(localStorage.getItem("k8s_svc_ref_done") || "[]");
+    const saved = JSON.parse(localStorage.getItem("k8s_pdf_ref_done") || "[]");
     if (Array.isArray(saved)) reviewed = new Set(saved);
   } catch (e) {}
 
   function save() {
-    try { localStorage.setItem("k8s_svc_ref_done", JSON.stringify(Array.from(reviewed))); } catch (e) {}
+    try { localStorage.setItem("k8s_pdf_ref_done", JSON.stringify(Array.from(reviewed))); } catch (e) {}
   }
 
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
-    try { localStorage.setItem("k8s_svc_ref_theme", t); } catch (e) {}
+    try { localStorage.setItem("k8s_pdf_ref_theme", t); } catch (e) {}
     document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
   }
   document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
   let st = "auto";
-  try { st = localStorage.getItem("k8s_svc_ref_theme") || "auto"; } catch (e) {}
+  try { st = localStorage.getItem("k8s_pdf_ref_theme") || "auto"; } catch (e) {}
   setTheme(st);
 
   function esc(s) {
@@ -409,30 +556,29 @@ pre code{background:none;border:0;padding:0;color:inherit}
     document.getElementById("prog-bar").style.width = `${Math.round((cnt / TOTAL_EX) * 100)}%`;
   }
 
-  function exMatch(s, ex, q) {
+  function exMatch(t, ex, q) {
     if (!q) return true;
-    return s.name.toLowerCase().includes(q) || s.api.toLowerCase().includes(q) ||
-      ex[0].toLowerCase().includes(q) || ex[1].toLowerCase().includes(q) ||
-      ex[2].toLowerCase().includes(q) || ex[3].some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q));
+    return t.name.toLowerCase().includes(q) || t.api.toLowerCase().includes(q) || t.awsMap.toLowerCase().includes(q) ||
+      ex[0].toLowerCase().includes(q) || ex[1].toLowerCase().includes(q) || ex[2].toLowerCase().includes(q);
   }
 
   function renderNav() {
     const q = query.trim().toLowerCase();
     const groups = [];
-    SERVICES.forEach(s => {
-      const mCnt = s.examples.filter(ex => exMatch(s, ex, q)).length;
-      if (q && mCnt === 0 && !s.name.toLowerCase().includes(q)) return;
-      let g = groups.find(x => x.cat === s.cat);
-      if (!g) { g = { cat: s.cat, items: [] }; groups.push(g); }
-      const dCnt = s.examples.filter((_, i) => reviewed.has(`${s.id}-${i}`)).length;
-      g.items.push({ s, tag: q ? `${mCnt}/${s.examples.length}` : `${dCnt}/${s.examples.length}` });
+    TOPICS.forEach(t => {
+      const mCnt = t.examples.filter(ex => exMatch(t, ex, q)).length;
+      if (q && mCnt === 0 && !t.name.toLowerCase().includes(q)) return;
+      let g = groups.find(x => x.cat === t.cat);
+      if (!g) { g = { cat: t.cat, items: [] }; groups.push(g); }
+      const dCnt = t.examples.filter((_, i) => reviewed.has(`${t.id}-${i}`)).length;
+      g.items.push({ t, tag: q ? `${mCnt}/${t.examples.length}` : `${dCnt}/${t.examples.length}` });
     });
     const navEl = document.getElementById("nav-list");
     navEl.innerHTML = groups.map(g => `
       <div class="sec-hdr">${esc(g.cat)}</div>
-      ${g.items.map(({ s, tag }) => `
-        <button type="button" class="nav-btn ${s.id === activeId ? "active" : ""}" data-id="${s.id}">
-          <span>${esc(s.name)}</span>
+      ${g.items.map(({ t, tag }) => `
+        <button type="button" class="nav-btn ${t.id === activeId ? "active" : ""}" data-id="${t.id}">
+          <span>${esc(t.name)}</span>
           <span class="badge">${tag}</span>
         </button>
       `).join("")}
@@ -443,22 +589,22 @@ pre code{background:none;border:0;padding:0;color:inherit}
   }
 
   function renderMain() {
-    const s = SERVICES.find(x => x.id === activeId) || SERVICES[0];
-    const idx = SERVICES.findIndex(x => x.id === s.id);
+    const t = TOPICS.find(x => x.id === activeId) || TOPICS[0];
+    const idx = TOPICS.findIndex(x => x.id === t.id);
     const q = query.trim().toLowerCase();
-    const list = s.examples.map((ex, i) => ({ ex, i })).filter(({ ex }) => exMatch(s, ex, q));
+    const list = t.examples.map((ex, i) => ({ ex, i })).filter(({ ex }) => exMatch(t, ex, q));
 
     const el = document.getElementById("content-area");
     el.innerHTML = `
-      <div class="crumb">${esc(s.cat)} · ${esc(s.api)} · ${s.examples.length} Annotated YAMLs</div>
-      <h2>${esc(s.name)}</h2>
-      <div class="lead-role">${esc(s.role)}</div>
+      <div class="crumb">${esc(t.cat)} · ${esc(t.api)} · ${esc(t.awsMap)} · ${t.examples.length} YAMLs</div>
+      <h2>${esc(t.name)}</h2>
+      <div class="lead-role">${esc(t.role)}</div>
       <section class="overview-box">
-        <h3>Overview &amp; Master YAML Configuration Notes</h3>
-        ${s.overviewHtml}
+        <h3>Concept Notes &amp; Master YAML Guidance</h3>
+        ${t.overviewHtml}
       </section>
       ${list.map(({ ex, i }) => {
-        const key = `${s.id}-${i}`;
+        const key = `${t.id}-${i}`;
         const done = reviewed.has(key);
         return `
           <article class="card ${done ? "done" : ""}">
@@ -481,8 +627,8 @@ pre code{background:none;border:0;padding:0;color:inherit}
         `;
       }).join("")}
       <div class="pager">
-        <button type="button" id="prev-btn" ${idx <= 0 ? "disabled" : ""}>&larr; Previous Service</button>
-        <button type="button" class="primary" id="next-btn" ${idx >= SERVICES.length - 1 ? "disabled" : ""}>Next Service &rarr;</button>
+        <button type="button" id="prev-btn" ${idx <= 0 ? "disabled" : ""}>&larr; Previous Topic</button>
+        <button type="button" class="primary" id="next-btn" ${idx >= TOPICS.length - 1 ? "disabled" : ""}>Next Topic &rarr;</button>
       </div>
     `;
 
@@ -490,7 +636,7 @@ pre code{background:none;border:0;padding:0;color:inherit}
       btn.onclick = async () => {
         const i = Number(btn.dataset.key.split("-").pop());
         try {
-          await navigator.clipboard.writeText(s.examples[i][2]);
+          await navigator.clipboard.writeText(t.examples[i][2]);
           btn.textContent = "Copied ✓";
           setTimeout(() => { btn.textContent = "Copy"; }, 1100);
         } catch (e) {}
@@ -503,8 +649,8 @@ pre code{background:none;border:0;padding:0;color:inherit}
         save(); updateProg(); renderNav(); renderMain();
       };
     });
-    document.getElementById("prev-btn").onclick = () => { if (idx > 0) { activeId = SERVICES[idx - 1].id; renderNav(); renderMain(); } };
-    document.getElementById("next-btn").onclick = () => { if (idx < SERVICES.length - 1) { activeId = SERVICES[idx + 1].id; renderNav(); renderMain(); } };
+    document.getElementById("prev-btn").onclick = () => { if (idx > 0) { activeId = TOPICS[idx - 1].id; renderNav(); renderMain(); } };
+    document.getElementById("next-btn").onclick = () => { if (idx < TOPICS.length - 1) { activeId = TOPICS[idx + 1].id; renderNav(); renderMain(); } };
   }
 
   document.getElementById("search-input").addEventListener("input", ev => {
