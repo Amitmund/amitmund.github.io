@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Linux Bonding Modes (0–6) — Learning Path &amp; Hands-On Lab</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.doc-shell{display:grid;grid-template-columns:295px 1fr;min-height:100vh}
+.doc-sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:0;max-height:100vh;overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.prog-row{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-track{height:6px;background:var(--pan);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .2s ease}
+
+.doc-search{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:8px;outline:none;
+}
+.doc-search:focus{border-color:var(--acc)}
+
+.trk-pills{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;padding:0 2px}
+.trk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.trk-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.sec-hdr{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.step-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:6px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12px/1.3 system-ui;
+}
+.step-btn:hover{background:var(--bg)}
+.step-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.step-btn.done .badge{background:var(--oks);color:var(--ok)}
+.badge{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+
+.doc-main{padding:24px 32px 68px;max-width:1060px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.doc-main h2{margin:0 0 6px;font:700 23px/1.25 system-ui}
+.lead{margin:0 0 16px;color:var(--mut);font-size:14px}
+
+.matrix-panel{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin-bottom:18px}
+.matrix-panel h3{margin:0 0 8px;font:700 15.5px system-ui}
+table{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:13px}
+th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+th{background:var(--bg);font:700 11px system-ui;text-transform:uppercase;letter-spacing:.04em;color:var(--mut)}
+td code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc)}
+
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin:12px 0}
+.card.done{border-left:4px solid var(--ok)}
+.card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.card h3{margin:0;font:700 14.8px/1.3 system-ui}
+.chk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:3px 9px;font:600 11.2px system-ui;cursor:pointer;flex-shrink:0;
+}
+.card.done .chk-btn{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.card p.desc{margin:4px 0 8px;font-size:13.6px}
+.verify{font-size:12.6px;color:var(--mut);margin-top:6px}
+.verify strong{color:var(--ok)}
+
+pre{
+  margin:8px 0;padding:11px 13px;border-radius:7px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.3px/1.48 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.callout{
+  margin:16px 0;padding:12px 14px;border-radius:8px;
+  background:var(--warns);border-left:4px solid var(--warn);font-size:13.5px;
+}
+
+@media (max-width:780px){
+  .doc-shell{grid-template-columns:1fr}
+  .doc-sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc-main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<div class="doc-shell">
+  <aside class="doc-sidebar" aria-label="Linux bonding learning path navigation">
+    <div class="side-top">
+      <h1>bonding lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-box">
+      <div class="prog-row">
+        <span>Completed</span>
+        <span id="prog-txt">0 / 28</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
+    </div>
+    <input type="search" id="step-filter" class="doc-search" placeholder="Search modes 0–6, xor, lacp, mii_mon, netns..." aria-label="Search bonding labs">
+    <div class="trk-pills" role="group" aria-label="Track filter">
+      <button type="button" class="trk-btn active" data-trk="ALL">All (28)</button>
+      <button type="button" class="trk-btn" data-trk="1">T1</button>
+      <button type="button" class="trk-btn" data-trk="2">T2</button>
+      <button type="button" class="trk-btn" data-trk="3">T3</button>
+      <button type="button" class="trk-btn" data-trk="4">T4</button>
+    </div>
+    <div id="track-nav"></div>
+  </aside>
+
+  <main class="doc-main" id="track-view" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const TRACKS = [
+    {
+      trk: 1,
+      title: "Track 1: Bonding Modes (0–6) & Switch Semantics",
+      summary: "Understanding round-robin, active-backup, XOR hashing, broadcast, 802.3ad LACP, TLB, and ALB—and which modes require switch configuration.",
+      steps: [
+        { n: 1, title: "Load bonding Kernel Module & Inspect Parameters", desc: "Verify the Linux bonding driver is available and inspect module parameters via modinfo.", cmd: "modinfo bonding | grep -E 'filename|parm:|mode|miimon|xmit_hash_policy' | head -n 25", verify: "Confirm bonding driver parameters and modes are listed." },
+        { n: 2, title: "Mode 0 (balance-rr) — Round-Robin Mechanics", desc: "Transmits packets sequentially across enslaved NICs; can cause out-of-order TCP segments if switch port-channel is not configured.", cmd: "echo 'mode=0 balance-rr: sequential TX across NIC1, NIC2 (needs switch LAG)'", verify: "Understand packet ordering risk on TCP flows." },
+        { n: 3, title: "Mode 1 (active-backup) — High Availability Without LAG", desc: "Only one slave NIC is active at a time; standby NIC takes over on link failure without requiring LACP on the switch.", cmd: "echo 'mode=1 active-backup: HA failover, works on independent switch ports'", verify: "Know when active-backup beats LACP for simplicity." },
+        { n: 4, title: "Mode 2 (balance-xor) — Deterministic Flow Hashing", desc: "Uses hash(src XOR dst) modulo slave count so the same flow consistently exits the same NIC (e.g., Flow A -> NIC1).", cmd: "echo 'mode=2 balance-xor: hash policy selects consistent slave per flow'", verify: "Match the diagram's Mode 2 flow-to-NIC pinning rule." },
+        { n: 5, title: "Mode 3 (broadcast) — Duplicate Frame Delivery", desc: "Transmits every frame out all slave interfaces for ultra-low-latency redundancy at the cost of bandwidth.", cmd: "echo 'mode=3 broadcast: identical frames on all member interfaces'", verify: "Recognize duplicate-packet implications." },
+        { n: 6, title: "Mode 4 (802.3ad / LACP) — Dynamic Link Aggregation", desc: "Negotiates aggregators with the switch via LACP frames; requires matching speed/duplex and LACP switch configuration.", cmd: "echo 'mode=4 802.3ad: LACP control plane + aggregate throughput & HA'", verify: "Confirm switch-side LACP requirement." },
+        { n: 7, title: "Modes 5 & 6 (balance-tlb / balance-alb) — Adaptive Balancing", desc: "balance-tlb balances outgoing traffic dynamically; balance-alb adds ARP negotiation for incoming load balancing without switch LAG.", cmd: "echo 'mode=5 tlb (TX only) | mode=6 alb (RX + TX adaptive)'", verify: "Distinguish TX-only vs RX+TX adaptive modes." }
+      ]
+    },
+    {
+      trk: 2,
+      title: "Track 2: Safe Lab Topology in Network Namespaces",
+      summary: "Building a disposable bond0 testbed using ip netns and veth pairs so you never drop your host or SSH session.",
+      steps: [
+        { n: 8, title: "Create Isolated Network Namespace for Bonding Lab", desc: "Isolate bond0 experiments inside netns bond-lab.", cmd: "sudo ip netns add bond-lab && sudo ip netns list", verify: "bond-lab appears in ip netns list." },
+        { n: 9, title: "Create Simulated Member Interfaces (NIC1 / NIC2)", desc: "Create veth pairs and move one end of each into bond-lab to act as simulated NICs.", cmd: "sudo ip link add veth-nic1 type veth peer name br-p1\nsudo ip link add veth-nic2 type veth peer name br-p2\nsudo ip link set veth-nic1 netns bond-lab\nsudo ip link set veth-nic2 netns bond-lab", verify: "Simulated NICs exist inside bond-lab." },
+        { n: 10, title: "Create bond0 Inside the Namespace", desc: "Instantiate bond0 with miimon=100ms link monitoring.", cmd: "sudo ip netns exec bond-lab ip link add bond0 type bond mode active-backup miimon 100\nsudo ip netns exec bond-lab ip link set bond0 up", verify: "bond0 is UP inside bond-lab." },
+        { n: 11, title: "Enslave Member Interfaces Into bond0", desc: "Bring member interfaces down, attach them to bond0 master, and bring them back up.", cmd: "for nic in veth-nic1 veth-nic2; do\n  sudo ip netns exec bond-lab ip link set \"$nic\" down\n  sudo ip netns exec bond-lab ip link set \"$nic\" master bond0\n  sudo ip netns exec bond-lab ip link set \"$nic\" up\ndone", verify: "Both veth-nic1 and veth-nic2 show master bond0." },
+        { n: 12, title: "Assign Lab IP Address to bond0", desc: "Configure a test IPv4 address on bond0 and check link state.", cmd: "sudo ip netns exec bond-lab ip addr add 10.200.0.10/24 dev bond0\nsudo ip netns exec bond-lab ip -br addr", verify: "bond0 shows 10.200.0.10/24 UP." },
+        { n: 13, title: "Inspect /proc/net/bonding/bond0", desc: "Read kernel bonding state, active slave, MII status, and link failure counts.", cmd: "sudo ip netns exec bond-lab cat /proc/net/bonding/bond0", verify: "Bonding Mode, MII Status, and Slave Interface blocks appear." },
+        { n: 14, title: "Verify Sysfs Bond Attributes", desc: "Inspect /sys/class/net/bond0/bonding parameters.", cmd: "sudo ip netns exec bond-lab ls -la /sys/class/net/bond0/bonding", verify: "mode, miimon, active_slave, and xmit_hash_policy files exist." }
+      ]
+    },
+    {
+      trk: 3,
+      title: "Track 3: Mode 2 (balance-xor), Failover & Reconciliation",
+      summary: "Testing hash policies, active-slave failover, link recovery, and observability counters.",
+      steps: [
+        { n: 15, title: "Switch bond0 to Mode 2 (balance-xor)", desc: "Test mode transition with ip link (down bond0 first when changing mode).", cmd: "sudo ip netns exec bond-lab ip link set bond0 down\nsudo ip netns exec bond-lab ip link set bond0 type bond mode balance-xor xmit_hash_policy layer2\nsudo ip netns exec bond-lab ip link set bond0 up", verify: "Bonding Mode reports load balancing (xor) and layer2 hash policy." },
+        { n: 16, title: "Compare Hash Policies (layer2 vs layer3+4)", desc: "Understand why layer3+4 improves entropy across many TCP/UDP flows compared to layer2 MAC-only hashing.", cmd: "echo 'layer2: src/dst MAC | layer3+4: src/dst IP + L4 ports'", verify: "Know when layer3+4 avoids single-NIC hotspots." },
+        { n: 17, title: "Simulate Primary Link Failure & Observe Failover", desc: "Set active-backup mode, bring veth-nic1 down, and verify active slave shifts to veth-nic2.", cmd: "sudo ip netns exec bond-lab ip link set bond0 down\nsudo ip netns exec bond-lab ip link set bond0 type bond mode active-backup primary veth-nic1\nsudo ip netns exec bond-lab ip link set bond0 up\nsudo ip netns exec bond-lab ip link set veth-nic1 down\nsudo ip netns exec bond-lab grep -E 'Bonding Mode|MII Status|Currently Active Slave' /proc/net/bonding/bond0", verify: "Currently Active Slave switches to veth-nic2." },
+        { n: 18, title: "Restore Primary Link & Check Failback Behavior", desc: "Bring veth-nic1 back up and inspect whether primary reclaims active status.", cmd: "sudo ip netns exec bond-lab ip link set veth-nic1 up\nsudo ip netns exec bond-lab grep -E 'Currently Active Slave|Link Failure Count' /proc/net/bonding/bond0", verify: "Link Failure Count increments and reconciliation settles." },
+        { n: 19, title: "Inspect Interface Statistics With ip -s link", desc: "Check RX/TX packet counters, drops, and errors on bond0 and slaves.", cmd: "sudo ip netns exec bond-lab ip -s link show bond0 veth-nic1 veth-nic2", verify: "Counters display cleanly." },
+        { n: 20, title: "Inspect Ethtool Link State (When Physical)", desc: "Check ethtool output on real NICs to verify link speed, duplex, and auto-negotiation.", cmd: "ethtool bond0 2>/dev/null || echo 'veth interfaces do not expose PHY ethtool speed'", verify: "Understand PHY vs virtual veth reporting." },
+        { n: 21, title: "Check Kernel Ring Buffer for Bond Messages", desc: "Look for enslavement, link-down, and failover logs.", cmd: "dmesg -T 2>/dev/null | grep -i bond | tail -n 15 || true", verify: "Review kernel bonding telemetry." }
+      ]
+    },
+    {
+      trk: 4,
+      title: "Track 4: Production Hygiene, CNI/Node Context & Cleanup",
+      summary: "Connecting bonding to Kubernetes node networking, avoiding common misconfigurations, and cleaning up lab namespaces.",
+      steps: [
+        { n: 22, title: "Map Host bond0 to kind / Node Networking", desc: "Understand how host NIC bonding sits underneath Docker/kind bridges and CNI overlays without replacing Pod-level CNI routing.", cmd: "ip -br link", verify: "See host interfaces and bridge/veth topology." },
+        { n: 23, title: "Audit Switch vs Host Mismatch Symptoms", desc: "Verify the classic failure mode: mode 0/2/4 on the host against unbundled switch ports causes asymmetric drops or MAC flapping.", cmd: "echo 'Checklist: match speed/duplex, LACP mode on switch, miimon/updelay/downdelay'", verify: "Internalize the #1 bonding outage cause." },
+        { n: 24, title: "Verify ARP Monitoring vs MII Monitoring", desc: "Know that miimon checks carrier/link state, while arp_interval probes IP reachability (avoid mixing naively with mode 4/6).", cmd: "echo 'Prefer miimon for LACP/802.3ad; validate arp_ip_target only where designed'", verify: "Distinguish link-layer vs ARP-layer monitoring." },
+        { n: 25, title: "Check Systemd-Networkd / Netplan Persistence", desc: "Inspect where persistent bond definitions live on Linux hosts.", cmd: "ls -la /etc/systemd/network /etc/netplan 2>/dev/null || true", verify: "Locate host network config directories." },
+        { n: 26, title: "Verify No Stale Lab Interfaces on Host", desc: "Confirm br-p1 and br-p2 are visible on host before teardown.", cmd: "ip link show br-p1 br-p2 2>/dev/null || true", verify: "Peer veth ends confirmed." },
+        { n: 27, title: "Clean Up bond-lab Namespace & Peer veths", desc: "Delete bond-lab (which removes bond0 and its inside veth ends) and delete host peer veths.", cmd: "sudo ip netns del bond-lab 2>/dev/null || true\nsudo ip link del br-p1 2>/dev/null || true\nsudo ip link del br-p2 2>/dev/null || true", verify: "ip netns list no longer shows bond-lab." },
+        { n: 28, title: "Final Verification Checklist", desc: "Confirm host connectivity and clean interface state after the lab.", cmd: "ip -br addr | head -n 10", verify: "Host network interfaces remain healthy." }
+      ]
+    }
+  ];
+
+  const ALL_STEPS = TRACKS.flatMap(t => t.steps.map(s => ({ ...s, trk: t.trk, trkTitle: t.title, trkSummary: t.summary })));
+  let activeTrk = "ALL";
+  let activeN = 1;
+  let query = "";
+  let doneSet = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("linux_bonding_lab_done") || "[]");
+    if (Array.isArray(saved)) doneSet = new Set(saved);
+  } catch (e) {}
+
+  function saveDone() {
+    try { localStorage.setItem("linux_bonding_lab_done", JSON.stringify(Array.from(doneSet))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("bonding_lab_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
+  let st = "auto";
+  try { st = localStorage.getItem("bonding_lab_theme") || "auto"; } catch (e) {}
+  setTheme(st);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateProg() {
+    const cnt = doneSet.size;
+    document.getElementById("prog-txt").textContent = `${cnt} / ${ALL_STEPS.length}`;
+    document.getElementById("prog-bar").style.width = `${Math.round((cnt / ALL_STEPS.length) * 100)}%`;
+  }
+
+  function matches(s, q) {
+    if (!q) return true;
+    return s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cmd.toLowerCase().includes(q) || s.trkTitle.toLowerCase().includes(q);
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const navEl = document.getElementById("track-nav");
+    const html = TRACKS.filter(t => activeTrk === "ALL" || String(t.trk) === activeTrk).map(t => {
+      const steps = t.steps.filter(s => matches({ ...s, trkTitle: t.title }, q));
+      if (!steps.length) return "";
+      return `
+        <div class="sec-hdr">${esc(t.title)}</div>
+        ${steps.map(s => {
+          const isDone = doneSet.has(s.n);
+          return `
+            <button type="button" class="step-btn ${s.n === activeN ? "active" : ""} ${isDone ? "done" : ""}" data-n="${s.n}">
+              <span>${s.n}. ${esc(s.title)}</span>
+              <span class="badge">${isDone ? "✓" : `#${s.n}`}</span>
+            </button>
+          `;
+        }).join("")}
+      `;
+    }).join("");
+    navEl.innerHTML = html || `<div style="padding:10px;color:var(--mut);font-size:12.5px">No matches.</div>`;
+    navEl.querySelectorAll(".step-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeN = Number(btn.dataset.n);
+        renderNav();
+        const el = document.getElementById(`bond-step-${activeN}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+  }
+
+  function renderMain() {
+    const q = query.trim().toLowerCase();
+    const filtered = ALL_STEPS.filter(s => (activeTrk === "ALL" || String(s.trk) === activeTrk) && matches(s, q));
+    const current = ALL_STEPS.find(s => s.n === activeN) || filtered[0] || ALL_STEPS[0];
+
+    document.getElementById("track-view").innerHTML = `
+      <div class="crumb">Linux Systems · Bonding Modes 0–6 · ${filtered.length} of ${ALL_STEPS.length} Steps</div>
+      <h2>${esc(current.trkTitle)}</h2>
+      <p class="lead">${esc(current.trkSummary)}</p>
+
+      <section class="matrix-panel">
+        <h3>Quick Reference: Linux Bonding Modes (0–6)</h3>
+        <table>
+          <thead>
+            <tr><th>Mode</th><th>Bonding Mode</th><th>Behavior &amp; Purpose</th><th>Switch Coordination</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>0</code></td><td><code>balance-rr</code></td><td>Round-robin TX across enslaved NICs</td><td>Requires LAG / EtherChannel</td></tr>
+            <tr><td><code>1</code></td><td><code>active-backup</code></td><td>Single active NIC; failover on link loss</td><td>No switch LAG required</td></tr>
+            <tr><td><code>2</code></td><td><code>balance-xor</code></td><td>Deterministic hash pins flow to same NIC</td><td>Typically paired with LAG / static trunk</td></tr>
+            <tr><td><code>3</code></td><td><code>broadcast</code></td><td>Identical frames sent on all member NICs</td><td>Special / redundant topologies</td></tr>
+            <tr><td><code>4</code></td><td><code>802.3ad</code></td><td>LACP dynamic aggregation + HA</td><td>Requires 802.3ad LACP on switch</td></tr>
+            <tr><td><code>5</code></td><td><code>balance-tlb</code></td><td>Adaptive transmit load balancing (TX only)</td><td>No switch LAG required</td></tr>
+            <tr><td><code>6</code></td><td><code>balance-alb</code></td><td>Adaptive RX + TX balancing (ARP + TX)</td><td>No switch LAG required</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      ${filtered.map(s => {
+        const isDone = doneSet.has(s.n);
+        return `
+          <article class="card ${isDone ? "done" : ""}" id="bond-step-${s.n}">
+            <div class="card-top">
+              <h3>Step ${s.n}: ${esc(s.title)}</h3>
+              <button type="button" class="chk-btn" data-n="${s.n}">${isDone ? "Done ✓" : "Mark Done"}</button>
+            </div>
+            <p class="desc">${esc(s.desc)}</p>
+            <pre><code>${esc(s.cmd)}</code></pre>
+            <div class="verify"><strong>Verify:</strong> ${esc(s.verify)}</div>
+          </article>
+        `;
+      }).join("")}
+
+      <div class="callout"><strong>Safe Lab Rule:</strong> Always test <code>bond0</code> mode switches and enslavement inside an isolated <code>ip netns</code> namespace first—changing bond modes on a live SSH interface can drop connectivity.</div>
+    `;
+
+    document.querySelectorAll(".chk-btn").forEach(btn => {
+      btn.onclick = () => {
+        const n = Number(btn.dataset.n);
+        if (doneSet.has(n)) doneSet.delete(n); else doneSet.add(n);
+        saveDone(); updateProg(); renderNav(); renderMain();
+      };
+    });
+  }
+
+  document.getElementById("step-filter").addEventListener("input", ev => { query = ev.target.value; renderNav(); renderMain(); });
+  document.querySelectorAll(".trk-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".trk-btn").forEach(b => b.classList.toggle("active", b === btn));
+      activeTrk = btn.dataset.trk;
+      renderNav(); renderMain();
+    };
+  });
+
+  updateProg(); renderNav(); renderMain();
+})();
+</script>
+</body>
+</html>
