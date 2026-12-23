@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kubernetes Services &amp; Networking YAML Reference — 100+ Annotated Examples</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.doc-shell{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+.doc-sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:0;max-height:100vh;overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.prog-row{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-track{height:6px;background:var(--pan);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .2s ease}
+
+.doc-search{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:10px;outline:none;
+}
+.doc-search:focus{border-color:var(--acc)}
+
+.sec-hdr{
+  font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;
+  color:var(--mut);margin:14px 8px 6px;
+}
+.nav-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:7px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12.2px/1.3 system-ui;
+}
+.nav-btn:hover{background:var(--bg)}
+.nav-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.badge{
+  font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;
+  color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0;
+}
+
+.doc-main{padding:24px 32px 68px;max-width:1080px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.doc-main h2{margin:0 0 6px;font:700 23px/1.25 system-ui}
+.lead-role{margin:0 0 14px;font:600 13.8px system-ui;color:var(--acc)}
+
+.overview-box{
+  background:var(--pan);border:1px solid var(--line);border-left:4px solid var(--acc);
+  border-radius:10px;padding:15px 18px;margin-bottom:18px;font-size:14px;
+}
+.overview-box h3{margin:0 0 8px;font:700 15.5px system-ui}
+.overview-box p{margin:0 0 10px}
+.overview-box ul{margin:4px 0 0;padding-left:20px}
+.overview-box li{margin:4px 0}
+.overview-box code{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);padding:1px 5px;border-radius:4px;border:1px solid var(--line)}
+
+.card{
+  background:var(--pan);border:1px solid var(--line);border-radius:10px;
+  padding:16px 18px;margin:14px 0;
+}
+.card.done{border-left:4px solid var(--ok)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:6px}
+.card h3{margin:0;font:700 15.5px/1.3 system-ui}
+.actions{display:flex;gap:6px;flex-shrink:0}
+.btn-sm{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:4px 9px;font:600 11.2px system-ui;cursor:pointer;
+}
+.card.done .btn-sm.mark{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.card p.desc{margin:4px 0 10px;font-size:13.6px;color:var(--mut)}
+
+pre{
+  margin:8px 0 12px;padding:12px 14px;border-radius:8px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.3px/1.48 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.parts-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:13.3px}
+.parts-hdr{font:700 10.8px/1 system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:6px}
+.parts-box ul{margin:0;padding-left:18px}
+.parts-box li{margin:4px 0}
+.parts-box code{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--acc);font-weight:700}
+
+.pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:26px;padding-top:16px;border-top:1px solid var(--line);
+}
+.pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .doc-shell{grid-template-columns:1fr}
+  .doc-sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc-main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<div class="doc-shell">
+  <aside class="doc-sidebar" aria-label="Kubernetes Services reference navigation">
+    <div class="side-top">
+      <h1>k8s services ref</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-box">
+      <div class="prog-row">
+        <span>Examples Reviewed</span>
+        <span id="prog-txt">0 / 100</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
+    </div>
+    <input type="search" id="search-input" class="doc-search" placeholder="Search services, fields, or YAMLs..." aria-label="Search Kubernetes services">
+    <div id="nav-list"></div>
+  </aside>
+
+  <main class="doc-main" id="content-area" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  function mk(cat, id, name, api, role, overviewHtml, examples) {
+    return { cat, id, name, api, role, overviewHtml, examples };
+  }
+
+  const SERVICES = [
+    mk("1. Core Service Types", "clusterip", "ClusterIP", "v1 / Service",
+      "Default internal-only virtual IP (VIP) and CoreDNS name for Pod-to-Pod traffic inside the cluster.",
+      `<p><strong>ClusterIP</strong> allocates an internal virtual IP from the cluster <code>serviceSubnet</code> (such as <code>10.96.0.0/12</code>) and registers DNS at <code>&lt;svc&gt;.&lt;ns&gt;.svc.cluster.local</code>. Only clients inside the cluster network can reach it directly.</p>
+       <ul>
+         <li><strong>Key YAML fields:</strong> <code>spec.type: ClusterIP</code>, <code>spec.clusterIP</code>, <code>spec.selector</code>, <code>spec.ports[]</code> (<code>name</code>, <code>protocol</code>, <code>port</code>, <code>targetPort</code>, <code>appProtocol</code>), <code>spec.internalTrafficPolicy</code>, <code>spec.sessionAffinity</code>, <code>spec.ipFamilyPolicy</code>.</li>
+         <li><strong>Master YAML tip:</strong> Keep service names aligned with Deployment selectors so EndpointSlices populate automatically.</li>
+       </ul>`,
+      [
+        ["Standard Internal ClusterIP", "Routes Service port 80 to container port 8080 across Pods labeled app=api.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: api-svc\n  namespace: default\nspec:\n  type: ClusterIP\n  selector:\n    app: api\n  ports:\n    - name: http\n      protocol: TCP\n      port: 80\n      targetPort: 8080`, [["spec.type: ClusterIP", "Default internal-only virtual IP."], ["spec.selector", "Matches Pods labeled app=api."], ["port vs targetPort", "Service listens on 80 and forwards to Pod port 8080."]]],
+        ["Named Container TargetPort", "Targets container port name 'http-web' so numeric port changes do not break the Service.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: web-named-port\nspec:\n  type: ClusterIP\n  selector:\n    app: web\n  ports:\n    - name: http\n      port: 80\n      targetPort: http-web`, [["targetPort: http-web", "Matches ports[].name on the container spec."]]],
+        ["Multi-Port (HTTP + Metrics)", "Exposes both application traffic and Prometheus metrics on one ClusterIP.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: orders-svc\nspec:\n  type: ClusterIP\n  selector:\n    app: orders\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8000\n    - name: metrics\n      port: 9090\n      targetPort: 9090`, [["ports[].name", "Required on every entry when defining multiple ports."]]],
+        ["Static ClusterIP Assignment", "Requests a specific VIP inside the cluster serviceSubnet.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: fixed-vip-svc\nspec:\n  type: ClusterIP\n  clusterIP: 10.96.40.10\n  selector:\n    app: auth\n  ports:\n    - port: 80\n      targetPort: 8080`, [["spec.clusterIP", "Fixed IP allocated from serviceSubnet if unused."]]],
+        ["ClientIP Session Affinity", "Keeps repeated requests from the same client IP routed to the same Pod.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: sticky-svc\nspec:\n  type: ClusterIP\n  sessionAffinity: ClientIP\n  sessionAffinityConfig:\n    clientIP:\n      timeoutSeconds: 1800\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["sessionAffinity: ClientIP", "Pins source IP to the same backend Pod."], ["timeoutSeconds: 1800", "30-minute stickiness window."]]],
+        ["Local InternalTrafficPolicy", "Prefers endpoints running on the same node as the calling Pod.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: node-local-cache\nspec:\n  type: ClusterIP\n  internalTrafficPolicy: Local\n  selector:\n    app: cache\n  ports:\n    - port: 6379\n      targetPort: 6379`, [["internalTrafficPolicy: Local", "Avoids cross-node hops when local Pod exists."]]],
+        ["PreferDualStack IPv4/IPv6", "Allocates dual-stack VIPs when enabled in the cluster.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: dualstack-svc\nspec:\n  type: ClusterIP\n  ipFamilyPolicy: PreferDualStack\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["ipFamilyPolicy: PreferDualStack", "Requests both IPv4 and IPv6 where supported."]]],
+        ["gRPC / h2c AppProtocol Hint", "Hints HTTP/2 cleartext wire protocol to proxies and meshes.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: grpc-payments\nspec:\n  type: ClusterIP\n  selector:\n    app: payments\n  ports:\n    - name: grpc\n      port: 50051\n      targetPort: 50051\n      appProtocol: kubernetes.io/h2c`, [["appProtocol", "Communicates application protocol semantics."]]],
+        ["UDP Internal Service", "Forwards UDP datagrams on port 5353.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: telemetry-udp\nspec:\n  type: ClusterIP\n  selector:\n    app: collector\n  ports:\n    - name: udp\n      protocol: UDP\n      port: 5353\n      targetPort: 5353`, [["protocol: UDP", "Selects UDP transport instead of TCP."]]],
+        ["Multi-Label Selector Service", "Narrows selection to Pods matching both app and tier labels.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: backend-v2-svc\nspec:\n  type: ClusterIP\n  selector:\n    app: backend\n    version: v2\n  ports:\n    - port: 80\n      targetPort: 8080`, [["selector", "All key-value pairs are ANDed when matching Pods."]]]
+      ]
+    ),
+    mk("1. Core Service Types", "headless", "Headless Service", "v1 / Service (clusterIP: None)",
+      "Returns individual Pod IPs directly in CoreDNS instead of load-balancing behind a virtual IP.",
+      `<p>Setting <code>spec.clusterIP: None</code> creates a <strong>Headless Service</strong>. CoreDNS answers with A/AAAA records for every backing Pod (and SRV records for named ports), which is essential for <code>StatefulSet</code> peer discovery and custom client-side load balancing.</p>`,
+      [
+        ["Basic Headless Service", "Publishes DNS records for StatefulSet Pods.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: db-headless\nspec:\n  clusterIP: None\n  selector:\n    app: db\n  ports:\n    - name: pg\n      port: 5432\n      targetPort: 5432`, [["clusterIP: None", "Disables virtual IP allocation."]]],
+        ["Publish NotReady Addresses", "Includes unready Pods in DNS during cluster quorum bootstrap.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: etcd-peer\nspec:\n  clusterIP: None\n  publishNotReadyAddresses: true\n  selector:\n    app: etcd\n  ports:\n    - name: peer\n      port: 2380\n      targetPort: 2380`, [["publishNotReadyAddresses: true", "Allows peers to find each other before passing readiness probes."]]],
+        ["Headless Redis Cluster", "Exposes client and cluster bus ports.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: redis-headless\nspec:\n  clusterIP: None\n  selector:\n    app: redis\n  ports:\n    - name: client\n      port: 6379\n      targetPort: 6379\n    - name: gossip\n      port: 16379\n      targetPort: 16379`, [["ports[]", "Generates SRV records per named port."]]],
+        ["Headless Kafka Broker Discovery", "Stable broker DNS records for kafka-0, kafka-1.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: kafka-headless\nspec:\n  clusterIP: None\n  selector:\n    app: kafka\n  ports:\n    - name: broker\n      port: 9092\n      targetPort: 9092`, [["serviceName pairing", "Matches StatefulSet.spec.serviceName: kafka-headless."]]],
+        ["Selectorless Headless Service", "Pairs with a manual EndpointSlice.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: manual-headless\nspec:\n  clusterIP: None\n  ports:\n    - name: http\n      port: 8080\n      targetPort: 8080`, [["No selector", "Targets are supplied via a matching EndpointSlice."]]],
+        ["Headless gRPC Service", "Lets gRPC clients load-balance directly across Pods.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: grpc-direct\nspec:\n  clusterIP: None\n  selector:\n    app: grpc-worker\n  ports:\n    - name: grpc\n      port: 50051\n      targetPort: 50051`, [["Client-side LB", "Clients receive all Pod IPs via DNS lookup."]]],
+        ["Headless Monitoring Targets", "Lets Prometheus scrape every individual Pod directly.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: workers-scrape\nspec:\n  clusterIP: None\n  selector:\n    app: worker\n  ports:\n    - name: metrics\n      port: 9100\n      targetPort: 9100`, [["metrics port", "Every worker Pod IP is returned by DNS."]]],
+        ["Headless IPv6/DualStack", "Dual-stack DNS records for Pods.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: dual-headless\nspec:\n  clusterIP: None\n  ipFamilyPolicy: PreferDualStack\n  selector:\n    app: mesh\n  ports:\n    - port: 80\n      targetPort: 80`, [["ipFamilyPolicy", "Returns both IPv4 and IPv6 A/AAAA records when available."]]],
+        ["Headless Named TargetPort", "Targets named container port.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: named-headless\nspec:\n  clusterIP: None\n  selector:\n    app: db\n  ports:\n    - name: data\n      port: 3306\n      targetPort: mysql`, [["targetPort: mysql", "Resolves to named port on each Pod."]]],
+        ["Headless Namespace-Scoped", "Isolates peer discovery in a dedicated namespace.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: cluster-peers\n  namespace: data-tier\nspec:\n  clusterIP: None\n  selector:\n    app: node\n  ports:\n    - name: peer\n      port: 7000\n      targetPort: 7000`, [["DNS FQDN", "cluster-peers.data-tier.svc.cluster.local."]]]
+      ]
+    ),
+    mk("1. Core Service Types", "nodeport", "NodePort", "v1 / Service (type: NodePort)",
+      "Opens a static port (default 30000–32767) on every cluster node IP forwarding to the Service.",
+      `<p><strong>NodePort</strong> builds on ClusterIP and reserves a port on every node so traffic reaching <code>&lt;NodeIP&gt;:&lt;NodePort&gt;</code> forwards to matching Pods. In local <code>kind</code> labs, map <code>nodePort: 30080</code> with <code>extraPortMappings</code> to expose it on your host.</p>`,
+      [
+        ["Pinned NodePort 30080", "Classic kind lab NodePort mapped to hostPort.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: web-nodeport\nspec:\n  type: NodePort\n  selector:\n    app: web-echo\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n      nodePort: 30080`, [["nodePort: 30080", "Static port on every node (30000–32767 default range)."]]],
+        ["Auto-Assigned NodePort", "Lets Kubernetes choose an unused port in the NodePort range.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-auto\nspec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["Omitted nodePort", "Automatically assigned from the cluster pool."]]],
+        ["Local ExternalTrafficPolicy", "Preserves source IP and avoids cross-node SNAT hops.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-local\nspec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30081`, [["externalTrafficPolicy: Local", "Routes only to ready Pods on the receiving node."]]],
+        ["Cluster ExternalTrafficPolicy", "Balances incoming traffic across all ready Pods cluster-wide.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-cluster\nspec:\n  type: NodePort\n  externalTrafficPolicy: Cluster\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30082`, [["externalTrafficPolicy: Cluster", "May forward across nodes with SNAT."]]],
+        ["Custom HealthCheckNodePort", "Dedicated node port for external LB health checks.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-hc\nspec:\n  type: NodePort\n  externalTrafficPolicy: Local\n  healthCheckNodePort: 31500\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30083`, [["healthCheckNodePort", "Used with externalTrafficPolicy: Local."]]],
+        ["Dual-Port NodePort", "Publishes HTTP and HTTPS on separate NodePorts.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-dual\nspec:\n  type: NodePort\n  selector:\n    app: ingress\n  ports:\n    - name: http\n      port: 80\n      targetPort: 80\n      nodePort: 30084\n    - name: https\n      port: 443\n      targetPort: 443\n      nodePort: 30443`, [["ports[]", "Each port entry receives its own NodePort."]]],
+        ["NodePort With ClientIP Affinity", "Pins external source IP to a consistent Pod.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-sticky\nspec:\n  type: NodePort\n  sessionAffinity: ClientIP\n  selector:\n    app: session-app\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30085`, [["sessionAffinity: ClientIP", "Sticky routing per source IP."]]],
+        ["UDP NodePort Service", "Exposes a UDP listener across nodes.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-udp\nspec:\n  type: NodePort\n  selector:\n    app: udp-app\n  ports:\n    - name: syslog\n      protocol: UDP\n      port: 514\n      targetPort: 5514\n      nodePort: 30514`, [["protocol: UDP", "UDP forwarding on NodePort 30514."]]],
+        ["Named TargetPort NodePort", "Targets named container port.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-named\nspec:\n  type: NodePort\n  selector:\n    app: api\n  ports:\n    - name: http\n      port: 80\n      targetPort: http-api\n      nodePort: 30086`, [["targetPort: http-api", "Decouples container port number from Service."]]],
+        ["NodePort in Custom Namespace", "Places NodePort inside lab-net.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: np-ns\n  namespace: lab-net\nspec:\n  type: NodePort\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30087`, [["metadata.namespace", "NodePorts are still unique cluster-wide across namespaces."]]]
+      ]
+    ),
+    mk("1. Core Service Types", "loadbalancer", "LoadBalancer", "v1 / Service (type: LoadBalancer)",
+      "Provisions an external cloud or local load balancer forwarding to cluster nodes/Pods.",
+      `<p><strong>LoadBalancer</strong> exposes a Service externally via a cloud controller (such as AWS NLB/ALB) or local provider (MetalLB). Plain <code>kind</code> clusters leave <code>EXTERNAL-IP</code> as <code>&lt;pending&gt;</code> until a controller fulfills it.</p>`,
+      [
+        ["Standard LoadBalancer", "Exposes port 80 externally.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: web-lb\nspec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["type: LoadBalancer", "Triggers external LB provisioning."]]],
+        ["CIDR Source Allowlist", "Restricts external client IPs via loadBalancerSourceRanges.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: restricted-lb\nspec:\n  type: LoadBalancer\n  loadBalancerSourceRanges:\n    - "203.0.113.0/24"\n    - "10.0.0.0/8"\n  selector:\n    app: admin\n  ports:\n    - port: 443\n      targetPort: 8443`, [["loadBalancerSourceRanges", "Firewall allowlist applied by supported LB providers."]]],
+        ["Local ExternalTrafficPolicy", "Preserves client source IP on LB traffic.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-local\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["externalTrafficPolicy: Local", "Avoids cross-node SNAT hops."]]],
+        ["Custom LoadBalancerClass", "Targets a specific LB controller implementation.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-classed\nspec:\n  type: LoadBalancer\n  loadBalancerClass: service.k8s.aws/nlb\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["loadBalancerClass", "Selects which controller reconciles this Service."]]],
+        ["Disable NodePort Allocation", "Sets allocateLoadBalancerNodePorts: false for direct Pod-IP routing.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-no-np\nspec:\n  type: LoadBalancer\n  allocateLoadBalancerNodePorts: false\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 8080`, [["allocateLoadBalancerNodePorts: false", "Skips NodePort allocation when routing straight to Pod IPs."]]],
+        ["Dual-Port HTTP + HTTPS LB", "Exposes ports 80 and 443.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: edge-lb\nspec:\n  type: LoadBalancer\n  selector:\n    app: ingress-nginx\n  ports:\n    - name: http\n      port: 80\n      targetPort: 80\n    - name: https\n      port: 443\n      targetPort: 443`, [["ports[]", "Multiple external listeners on one LB."]]],
+        ["AWS Internal NLB Annotation", "Creates an internal-only load balancer in AWS.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: internal-nlb\n  annotations:\n    service.beta.kubernetes.io/aws-load-balancer-scheme: "internal"\nspec:\n  type: LoadBalancer\n  selector:\n    app: internal-api\n  ports:\n    - port: 80\n      targetPort: 8080`, [["annotations", "Provider-specific tuning flags."]]],
+        ["Pinned NodePort Under LB", "Controls the backing nodePort explicitly.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-pinned-np\nspec:\n  type: LoadBalancer\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80\n      nodePort: 30100`, [["nodePort: 30100", "Explicit backing port on cluster nodes."]]],
+        ["LB With HealthCheckNodePort", "Pins the node health check port.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-hc\nspec:\n  type: LoadBalancer\n  externalTrafficPolicy: Local\n  healthCheckNodePort: 31501\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["healthCheckNodePort", "Used by external LB target health checks."]]],
+        ["LB With Session Affinity", "Enables ClientIP affinity.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: lb-sticky\nspec:\n  type: LoadBalancer\n  sessionAffinity: ClientIP\n  selector:\n    app: web\n  ports:\n    - port: 80\n      targetPort: 80`, [["sessionAffinity", "Sticks client IP to the same Pod."]]]
+      ]
+    ),
+    mk("1. Core Service Types", "externalname", "ExternalName", "v1 / Service (type: ExternalName)",
+      "Returns a DNS CNAME alias pointing to an external FQDN with no selector, ClusterIP, or endpoints.",
+      `<p><strong>ExternalName</strong> maps an in-cluster Service name directly to an external DNS hostname via a <code>CNAME</code> record in CoreDNS. Useful when decoupling workloads from external SaaS or managed database hostnames.</p>`,
+      [
+        ["External Managed Database", "Aliases db-prod to an external RDS endpoint.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: db-prod\nspec:\n  type: ExternalName\n  externalName: prod-db.c12345.ap-south-1.rds.amazonaws.com`, [["externalName", "Target FQDN returned as a CNAME record."]]],
+        ["External SaaS Redis", "Points internal redis-saas lookups to a managed Redis FQDN.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: redis-saas\nspec:\n  type: ExternalName\n  externalName: redis.managed.internal.example`, [["No selector/ports", "ExternalName omits selector, clusterIP, and ports."]]],
+        ["Staging Swap Target", "Swap externalName between environments without changing app code.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: payments-ext\n  namespace: staging\nspec:\n  type: ExternalName\n  externalName: sandbox.payments.example.com`, [["Environment portability", "App always calls http://payments-ext."]]],
+        ["External SMTP Relay", "Centralizes mail relay hostname.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: smtp-relay\nspec:\n  type: ExternalName\n  externalName: email-smtp.ap-south-1.amazonaws.com`, [["CNAME alias", "Resolves via CoreDNS."]]],
+        ["External Object Store", "Aliases S3-compatible endpoint.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: obj-store\nspec:\n  type: ExternalName\n  externalName: s3.ap-south-1.amazonaws.com`, [["externalName", "Must be a valid DNS name, not an IP literal."]]],
+        ["Cross-Namespace Service Alias", "Shorthand alias to a Service in another namespace.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: auth-alias\n  namespace: app-a\nspec:\n  type: ExternalName\n  externalName: auth-svc.platform.svc.cluster.local`, [["Cross-namespace", "Lets apps call http://auth-alias locally."]]],
+        ["Legacy API Alias", "Routes legacy-api calls to an external VM hostname.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: legacy-api\nspec:\n  type: ExternalName\n  externalName: legacy.internal.corp`, [["Migration helper", "Eases migration into Kubernetes."]]],
+        ["Webhook Endpoint Alias", "Points to external webhook receiver.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: webhook-target\nspec:\n  type: ExternalName\n  externalName: hooks.example.org`, [["externalName", "DNS-only redirection."]]],
+        ["Analytics Warehouse Alias", "Abstracts external BI/warehouse endpoint.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: warehouse\nspec:\n  type: ExternalName\n  externalName: warehouse.analytics.internal`, [["warehouse", "Decouples connection string."]]],
+        ["Label-Tagged ExternalName", "Adds governance labels for inventory.", `apiVersion: v1\nkind: Service\nmetadata:\n  name: partner-api\n  labels:\n    egress: external\n    owner: platform\nspec:\n  type: ExternalName\n  externalName: api.partner.example.com`, [["metadata.labels", "Documents external dependencies."]]]
+      ]
+    ),
+    mk("2. Discovery & L7 Routing", "endpointslice", "EndpointSlice", "discovery.k8s.io/v1",
+      "Scalable endpoint tracking mapping Services to ready Pod IPs, ports, and topology hints.",
+      `<p><strong>EndpointSlice</strong> replaced legacy monolithic <code>Endpoints</code> objects to scale efficiently. Each slice tracks up to 100 endpoints by default, carrying readiness flags (<code>ready</code>, <code>serving</code>, <code>terminating</code>) and optional zone/node hints.</p>`,
+      [
+        ["Manual External IP Target", "Routes a selectorless Service to an external VM IP (172.29.0.20).", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: saas-redis-1\n  labels:\n    kubernetes.io/service-name: saas-redis\naddressType: IPv4\nports:\n  - name: redis\n    protocol: TCP\n    port: 6379\nendpoints:\n  - addresses:\n      - "172.29.0.20"\n    conditions:\n      ready: true`, [["kubernetes.io/service-name", "Links this EndpointSlice to Service saas-redis."]]],
+        ["Multiple Ready Backend IPs", "Lists two backend endpoints.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: custom-svc-1\n  labels:\n    kubernetes.io/service-name: custom-svc\naddressType: IPv4\nports:\n  - name: http\n    protocol: TCP\n    port: 8080\nendpoints:\n  - addresses: ["10.244.1.10"]\n    conditions: { ready: true }\n  - addresses: ["10.244.2.15"]\n    conditions: { ready: true }`, [["endpoints[]", "Each entry holds addresses and conditions."]]],
+        ["Endpoint With Zone & NodeName", "Adds topology metadata for topology-aware routing.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: zoned-svc-1\n  labels:\n    kubernetes.io/service-name: zoned-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.20"]\n    zone: ap-south-1a\n    nodeName: worker-1\n    conditions: { ready: true }`, [["zone / nodeName", "Enables topology-aware forwarding decisions."]]],
+        ["Draining / Terminating Endpoint", "Represents a Pod shutting down gracefully.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: drain-svc-1\n  labels:\n    kubernetes.io/service-name: drain-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.30"]\n    conditions:\n      ready: false\n      serving: true\n      terminating: true`, [["serving vs terminating", "Allows in-flight traffic completion while removing from new routing."]]],
+        ["FQDN AddressType Slice", "Targets endpoints by hostname.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: fqdn-svc-1\n  labels:\n    kubernetes.io/service-name: fqdn-svc\naddressType: FQDN\nports:\n  - name: https\n    port: 443\nendpoints:\n  - addresses: ["backend.example.internal"]\n    conditions: { ready: true }`, [["addressType: FQDN", "Supported values: IPv4, IPv6, FQDN."]]],
+        ["IPv6 EndpointSlice", "Tracks IPv6 Pod addresses.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: v6-svc-1\n  labels:\n    kubernetes.io/service-name: v6-svc\naddressType: IPv6\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["fd00::10"]\n    conditions: { ready: true }`, [["addressType: IPv6", "Separate slices per address family."]]],
+        ["Multi-Port EndpointSlice", "Declares HTTP and metrics ports.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: multi-svc-1\n  labels:\n    kubernetes.io/service-name: multi-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\n  - name: metrics\n    port: 9090\nendpoints:\n  - addresses: ["10.244.1.40"]\n    conditions: { ready: true }`, [["ports[]", "Matches port names on the parent Service."]]],
+        ["Topology Hints Enabled", "Advertises preferred consumer zone hints.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: hint-svc-1\n  labels:\n    kubernetes.io/service-name: hint-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.50"]\n    conditions: { ready: true }\n    hints:\n      forZones:\n        - name: ap-south-1a`, [["hints.forZones", "Guides kube-proxy to prefer same-zone traffic."]]],
+        ["Unready Endpoint Example", "Marks an endpoint failing readinessProbe.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: unready-svc-1\n  labels:\n    kubernetes.io/service-name: unready-svc\naddressType: IPv4\nports:\n  - name: http\n    port: 80\nendpoints:\n  - addresses: ["10.244.1.60"]\n    conditions: { ready: false }`, [["ready: false", "Excluded from normal Service load balancing."]]],
+        ["UDP EndpointSlice", "Tracks UDP backend endpoints.", `apiVersion: discovery.k8s.io/v1\nkind: EndpointSlice\nmetadata:\n  name: udp-svc-1\n  labels:\n    kubernetes.io/service-name: udp-svc\naddressType: IPv4\nports:\n  - name: dns\n    protocol: UDP\n    port: 5353\nendpoints:\n  - addresses: ["10.244.1.70"]\n    conditions: { ready: true }`, [["protocol: UDP", "Matches UDP port on parent Service."]]]
+      ]
+    ),
+    mk("2. Discovery & L7 Routing", "ingress", "Ingress", "networking.k8s.io/v1",
+      "Declarative Layer-7 HTTP/HTTPS routing rules fulfilled by an Ingress Controller (e.g., NGINX, AWS LB Controller).",
+      `<p><strong>Ingress</strong> defines host headers, URL path rules (<code>Prefix</code>, <code>Exact</code>, <code>ImplementationSpecific</code>), and TLS certificates. An Ingress object alone has no effect without an active <strong>Ingress Controller</strong> matching its <code>ingressClassName</code>.</p>`,
+      [
+        ["Basic Host & Prefix Routing", "Routes app.localtest.me/ to web-svc:80.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: basic-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: app.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: web-svc\n                port:\n                  number: 80`, [["ingressClassName", "Selects the controller reconciling this Ingress."], ["pathType: Prefix", "Matches URL path prefix."]]],
+        ["Multi-Path (/api & /)", "Splits API and frontend paths under one hostname.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: paths-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: shop.localtest.me\n      http:\n        paths:\n          - path: /api\n            pathType: Prefix\n            backend:\n              service: { name: api-svc, port: { number: 8000 } }\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["paths[]", "Evaluated from most specific path to root /."]]],
+        ["Exact Path Match", "Matches only /healthz exactly.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: exact-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: status.localtest.me\n      http:\n        paths:\n          - path: /healthz\n            pathType: Exact\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["pathType: Exact", "Case-sensitive exact path match."]]],
+        ["TLS Termination With Secret", "Terminates HTTPS using a kubernetes.io/tls Secret.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tls-ing\nspec:\n  ingressClassName: nginx\n  tls:\n    - hosts: ["secure.localtest.me"]\n      secretName: app-tls-secret\n  rules:\n    - host: secure.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["spec.tls", "Links hostname to TLS certificate Secret."]]],
+        ["DefaultBackend Fallback", "Handles unmatched requests.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: default-ing\nspec:\n  ingressClassName: nginx\n  defaultBackend:\n    service: { name: fallback-svc, port: { number: 80 } }`, [["defaultBackend", "Catches traffic matching no host/path rule."]]],
+        ["Catch-All Hostless Rule", "Matches any Host header.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: catchall-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { number: 80 } }`, [["Omitted host", "Wildcard matching for any incoming Host header."]]],
+        ["Multi-Host Routing", "Routes two domains to two Services.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: multihost-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: docs.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: docs-svc, port: { number: 80 } }\n    - host: api.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: api-svc, port: { number: 8000 } }`, [["rules[]", "Host-based virtual routing."]]],
+        ["Named Backend Service Port", "Uses port name 'http' instead of number.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: named-ing\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: named.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: web-svc, port: { name: http } }`, [["port.name", "References named port on backend Service."]]],
+        ["Rewrite Annotation & Regex", "Rewrites URL prefix before forwarding.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: rewrite-ing\n  annotations:\n    nginx.ingress.kubernetes.io/rewrite-target: /\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: rw.localtest.me\n      http:\n        paths:\n          - path: /v1(/|$)(.*)\n            pathType: ImplementationSpecific\n            backend:\n              service: { name: api-svc, port: { number: 80 } }`, [["ImplementationSpecific", "Follows controller-specific regex semantics."]]],
+        ["Body Size & SSL Redirect", "Production NGINX tuning annotations.", `apiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: tuned-ing\n  annotations:\n    nginx.ingress.kubernetes.io/ssl-redirect: "true"\n    nginx.ingress.kubernetes.io/proxy-body-size: "16m"\nspec:\n  ingressClassName: nginx\n  rules:\n    - host: upload.localtest.me\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service: { name: upload-svc, port: { number: 80 } }`, [["annotations", "Tunes controller timeouts, redirects, and body limits."]]]
+      ]
+    ),
+    mk("3. Zero-Trust & Policy", "networkpolicy", "NetworkPolicy", "networking.k8s.io/v1",
+      "L3/L4 firewall rules isolating Pod ingress and egress traffic via selectors and CIDR blocks.",
+      `<p>Without a <strong>NetworkPolicy</strong>, all Pod-to-Pod traffic is typically allowed. Once a policy selects a Pod, only explicitly permitted directions/peers pass through (enforced by CNIs such as Calico or Cilium). Watch out for the <strong>AND vs. OR</strong> selector trap in <code>from:</code> / <code>to:</code> lists.</p>`,
+      [
+        ["Default Deny All Ingress", "Blocks all inbound traffic to every Pod in the namespace.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-ingress\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]`, [["podSelector: {}", "Matches every Pod in the namespace."]]],
+        ["Default Deny All Egress", "Blocks all outbound traffic (combine with DNS allow!).", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-egress\nspec:\n  podSelector: {}\n  policyTypes: ["Egress"]`, [["Warning", "Also blocks CoreDNS UDP/53 unless explicitly allowed."]]],
+        ["Default Deny Both Ingress & Egress", "Full zero-trust baseline for a namespace.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-all\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress", "Egress"]`, [["policyTypes", "Isolates both directions."]]],
+        ["Allow DNS Egress (UDP/TCP 53)", "Permits CoreDNS resolution to kube-system.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-dns-egress\nspec:\n  podSelector: {}\n  policyTypes: ["Egress"]\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: kube-system\n      ports:\n        - { protocol: UDP, port: 53 }\n        - { protocol: TCP, port: 53 }`, [["kubernetes.io/metadata.name", "Standard immutable label auto-set on every namespace."]]],
+        ["Allow Same-Namespace Traffic", "Permits Pods in the same namespace to reach each other.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-same-ns\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - podSelector: {}`, [["podSelector: {}", "Matches all Pods in the policy's own namespace."]]],
+        ["Allow Frontend -> Backend on 8080", "Least-privilege microservice ingress rule.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-fe-to-api\nspec:\n  podSelector:\n    matchLabels: { app: api }\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - podSelector:\n            matchLabels: { app: frontend }\n      ports:\n        - { protocol: TCP, port: 8080 }`, [["from.podSelector", "Only frontend Pods can reach api:8080."]]],
+        ["AND Selector (Namespace + Pod)", "Matches Pods labeled prometheus ONLY inside monitoring ns.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-prom-and\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels: { kubernetes.io/metadata.name: monitoring }\n          podSelector:\n            matchLabels: { app: prometheus }\n      ports:\n        - { protocol: TCP, port: 9090 }`, [["Single list item", "Same dash combines namespaceSelector AND podSelector."]]],
+        ["OR Selector (Separate Dashes)", "Matches either monitoring ns OR prometheus Pods in same ns.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-prom-or\nspec:\n  podSelector: {}\n  policyTypes: ["Ingress"]\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels: { kubernetes.io/metadata.name: monitoring }\n        - podSelector:\n            matchLabels: { app: prometheus }`, [["Two list items", "Separate dashes combine selectors with logical OR."]]],
+        ["Egress to External CIDR With Except", "Allows 10.0.0.0/8 except 10.0.10.0/24.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-cidr-except\nspec:\n  podSelector:\n    matchLabels: { app: worker }\n  policyTypes: ["Egress"]\n  egress:\n    - to:\n        - ipBlock:\n            cidr: 10.0.0.0/8\n            except: ["10.0.10.0/24"]\n      ports:\n        - { protocol: TCP, port: 443 }`, [["ipBlock.except", "Excludes sub-CIDR from the allowed range."]]],
+        ["Port Range Using endPort", "Allows TCP ports 32000 through 32768.", `apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-port-range\nspec:\n  podSelector:\n    matchLabels: { role: media }\n  policyTypes: ["Egress"]\n  egress:\n    - to:\n        - ipBlock: { cidr: 10.0.0.0/24 }\n      ports:\n        - protocol: TCP\n          port: 32000\n          endPort: 32768`, [["endPort", "Stable port-range filtering field."]]]
+      ]
+    ),
+    mk("4. Companion Networking", "ingressclass", "IngressClass", "networking.k8s.io/v1",
+      "Registers an Ingress Controller implementation and marks an optional cluster default.",
+      `<p><strong>IngressClass</strong> decouples <code>Ingress</code> manifests from specific controllers via <code>spec.controller</code> and optional <code>parameters</code> references.</p>`,
+      [
+        ["Default NGINX IngressClass", "Marks nginx as the cluster default IngressClass.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx\n  annotations:\n    ingressclass.kubernetes.io/is-default-class: "true"\nspec:\n  controller: k8s.io/ingress-nginx`, [["is-default-class", "Used when an Ingress omits ingressClassName."]]],
+        ["Internal NGINX Class", "Separate class for internal-only Ingresses.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx-internal\nspec:\n  controller: k8s.io/ingress-nginx`, [["controller", "Controller identifier string."]]],
+        ["AWS ALB IngressClass", "Binds to AWS Load Balancer Controller.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: alb\nspec:\n  controller: ingress.k8s.aws/alb`, [["ingress.k8s.aws/alb", "AWS LB Controller identifier."]]],
+        ["Traefik IngressClass", "Binds to Traefik Ingress Controller.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: traefik\nspec:\n  controller: traefik.io/ingress-controller`, [["controller", "Traefik controller string."]]],
+        ["HAProxy IngressClass", "Binds to HAProxy Ingress.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: haproxy\nspec:\n  controller: haproxy.org/ingress-controller/haproxy`, [["haproxy", "HAProxy controller string."]]],
+        ["With Parameters Reference", "Links controller-specific CRD parameters.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: alb-custom\nspec:\n  controller: ingress.k8s.aws/alb\n  parameters:\n    apiGroup: elbv2.k8s.aws\n    kind: IngressClassParams\n    name: shared-alb-params`, [["spec.parameters", "References an external CRD config object."]]],
+        ["Namespace-Scoped Params", "Points parameters to a namespaced config.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: custom-ns-class\nspec:\n  controller: example.com/ingress\n  parameters:\n    scope: Namespace\n    namespace: ingress-system\n    apiGroup: example.com\n    kind: IngressConfig\n    name: default-cfg`, [["scope: Namespace", "Allows namespaced parameter CRDs."]]],
+        ["Cluster-Scoped Params", "Explicit Cluster scope.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: custom-cluster-class\nspec:\n  controller: example.com/ingress\n  parameters:\n    scope: Cluster\n    apiGroup: example.com\n    kind: GlobalIngressConfig\n    name: prod-cfg`, [["scope: Cluster", "Cluster-wide parameter object."]]],
+        ["Multi-Tenant Team Class", "Dedicated class for team-a.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx-team-a\n  labels:\n    team: alpha\nspec:\n  controller: k8s.io/ingress-nginx`, [["Multi-tenant", "Isolates controller instances per team."]]],
+        ["Staging Class (Non-Default)", "Explicit non-default class.", `apiVersion: networking.k8s.io/v1\nkind: IngressClass\nmetadata:\n  name: nginx-staging\n  annotations:\n    ingressclass.kubernetes.io/is-default-class: "false"\nspec:\n  controller: k8s.io/ingress-nginx`, [["is-default-class: false", "Requires explicit selection on Ingress."]]]
+      ]
+    ),
+    mk("4. Companion Networking", "gateway", "Gateway API (HTTPRoute)", "gateway.networking.k8s.io/v1",
+      "Modern role-oriented L4/L7 routing API succeeding Ingress for weighted traffic, headers, and cross-namespace routes.",
+      `<p><strong>Gateway API</strong> splits responsibilities across <code>GatewayClass</code>, <code>Gateway</code>, and <code>HTTPRoute</code>—supporting canary header matching, traffic splitting weights, and URL filters natively in YAML.</p>`,
+      [
+        ["Basic HTTTPRoute", "Attaches to a Gateway and routes / to web-svc.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: web-route\nspec:\n  parentRefs:\n    - name: main-gateway\n  hostnames: ["app.localtest.me"]\n  rules:\n    - backendRefs:\n        - name: web-svc\n          port: 80`, [["parentRefs", "Attaches route to Gateway resource."]]],
+        ["Canary Traffic Split (90/10)", "Splits traffic across v1 and v2 Services.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: canary-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - backendRefs:\n        - { name: api-v1, port: 80, weight: 90 }\n        - { name: api-v2, port: 80, weight: 10 }`, [["weight", "Native weighted traffic splitting."]]],
+        ["Header-Based Routing", "Routes X-Env: canary header to v2.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: header-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - headers:\n            - name: X-Env\n              value: canary\n      backendRefs:\n        - { name: api-v2, port: 80 }`, [["matches.headers", "Matches HTTP request headers."]]],
+        ["PathPrefix Routing", "Routes /api prefix to api-svc.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: api-path-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - path: { type: PathPrefix, value: /api }\n      backendRefs:\n        - { name: api-svc, port: 8000 }`, [["PathPrefix", "Native prefix path match."]]],
+        ["Exact Path Match", "Matches exact /health path.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: exact-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - path: { type: Exact, value: /health }\n      backendRefs:\n        - { name: web-svc, port: 80 }`, [["Exact", "Exact URL match."]]],
+        ["HTTP to HTTPS Redirect", "Returns 301 redirect to HTTPS.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: https-redirect\nspec:\n  parentRefs: [{ name: main-gateway, sectionName: http }]\n  rules:\n    - filters:\n        - type: RequestRedirect\n          requestRedirect: { scheme: https, statusCode: 301 }`, [["RequestRedirect", "Built-in redirect filter without annotations."]]],
+        ["Request Header Modifier", "Adds X-Forwarded-By header.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: hdr-mod-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - filters:\n        - type: RequestHeaderModifier\n          requestHeaderModifier:\n            add: [{ name: X-Forwarded-By, value: gw }]\n      backendRefs:\n        - { name: web-svc, port: 80 }`, [["RequestHeaderModifier", "Add/set/remove request headers declaratively."]]],
+        ["URL Rewrite Filter", "Rewrites /v1 prefix to /.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: rewrite-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - path: { type: PathPrefix, value: /v1 }\n      filters:\n        - type: URLRewrite\n          urlRewrite:\n            path: { type: ReplacePrefixMatch, replacePrefixMatch: / }\n      backendRefs:\n        - { name: api-svc, port: 80 }`, [["URLRewrite", "Standardized rewrite filter."]]],
+        ["Query Parameter Match", "Matches ?debug=true.", `apiVersion: gateway.networking.k8s.io/v1\nkind: HTTTPRoute\nmetadata:\n  name: query-route\nspec:\n  parentRefs: [{ name: main-gateway }]\n  rules:\n    - matches:\n        - queryParams: [{ name: debug, value: "true" }]\n      backendRefs:\n        - { name: debug-svc, port: 80 }`, [["queryParams", "Routes by URL query string."]]],
+        ["Basic Gateway Listener", "Defines HTTP listener on port 80.", `apiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata:\n  name: main-gateway\nspec:\n  gatewayClassName: eg\n  listeners:\n    - name: http\n      protocol: HTTP\n      port: 80`, [["listeners[]", "Exposes protocol and port on the Gateway."]]]
+      ]
+    ),
+    mk("5. Config, Policy & Scaling", "config-secret", "ConfigMap & Secret", "v1 / ConfigMap & Secret",
+      "Decoupled configuration and sensitive data consumed by Pods and Ingress TLS rules.",
+      `<p><strong>ConfigMap</strong> stores non-sensitive strings and files, while <strong>Secret</strong> stores credentials and TLS cert/key pairs (base64-encoded in <code>.data</code>, plaintext on write via <code>stringData</code>).</p>`,
+      [
+        ["Literal ConfigMap", "Key-value runtime settings.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-cm\ndata:\n  ENV: "prod"\n  LOG_LEVEL: "info"`, [["data", "String key-value map."]]],
+        ["Embedded File ConfigMap", "Full nginx.conf block.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: nginx-cm\ndata:\n  default.conf: |\n    server { listen 80; }`, [["|", "Preserves newlines."]]],
+        ["Immutable ConfigMap", "Locks config after creation.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-cm-v1\nimmutable: true\ndata:\n  VERSION: "1.0"`, [["immutable: true", "Reduces watch load and prevents drift."]]],
+        ["Opaque Secret (stringData)", "Plaintext write converted to base64.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: db-sec\ntype: Opaque\nstringData:\n  USER: "app"\n  PASS: "dev-only"`, [["stringData", "Encoded to base64 by API server."]]],
+        ["TLS Secret", "Used by Ingress spec.tls[].secretName.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: app-tls\ntype: kubernetes.io/tls\nstringData:\n  tls.crt: "-----BEGIN CERTIFICATE-----\\n..."\n  tls.key: "-----BEGIN PRIVATE KEY-----\\n..."`, [["kubernetes.io/tls", "Requires tls.crt and tls.key."]]],
+        ["Docker Registry Secret", "Used in Pod imagePullSecrets.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: reg-cred\ntype: kubernetes.io/dockerconfigjson\nstringData:\n  .dockerconfigjson: '{"auths":{}}'`, [["dockerconfigjson", "Private registry credentials."]]],
+        ["Immutable Secret", "Prevents accidental overwrite.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: jwt-sec-v1\nimmutable: true\ntype: Opaque\nstringData:\n  KEY: "dev-key"`, [["immutable: true", "Rotate via new Secret name."]]],
+        ["BinaryData ConfigMap", "Base64 non-UTF-8 data.", `apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: bin-cm\nbinaryData:\n  blob.bin: "AQID"`, [["binaryData", "Binary payloads."]]],
+        ["Base64 Secret .data", "Pre-encoded Secret data.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: b64-sec\ntype: Opaque\ndata:\n  TOKEN: "aGVsbG8="`, [["data", "Base64 encoded string."]]],
+        ["ServiceAccount Token Secret", "Annotated for ServiceAccount.", `apiVersion: v1\nkind: Secret\nmetadata:\n  name: sa-tok\n  annotations:\n    kubernetes.io/service-account.name: default\ntype: kubernetes.io/service-account-token`, [["annotation", "Links token secret to SA."]]]
+      ]
+    ),
+    mk("5. Config, Policy & Scaling", "storage", "PV, PVC & StorageClass", "v1 / storage.k8s.io/v1",
+      "Persistent storage objects binding workloads to durable disks or shared filesystems.",
+      `<p><strong>StorageClass</strong> defines dynamic provisioning, <strong>PersistentVolume (PV)</strong> represents the cluster disk, and <strong>PersistentVolumeClaim (PVC)</strong> is the workload's storage request.</p>`,
+      [
+        ["Standard RWO PVC", "Requests 5Gi ReadWriteOnce.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: app-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  resources:\n    requests: { storage: 5Gi }`, [["ReadWriteOnce", "Single-node read/write mount."]]],
+        ["PVC With StorageClass", "Targets specific class.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: fast-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  storageClassName: standard\n  resources:\n    requests: { storage: 2Gi }`, [["storageClassName", "Selects provisioner class."]]],
+        ["Static HostPath PV", "10Gi static local volume.", `apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-01\nspec:\n  capacity: { storage: 10Gi }\n  accessModes: ["ReadWriteOnce"]\n  persistentVolumeReclaimPolicy: Retain\n  hostPath: { path: /mnt/pv-01 }`, [["Retain", "Keeps data after PVC delete."]]],
+        ["Dynamic StorageClass", "WaitForFirstConsumer binding.", `apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: standard-sc\nprovisioner: rancher.io/local-path\nvolumeBindingMode: WaitForFirstConsumer\nreclaimPolicy: Delete`, [["WaitForFirstConsumer", "Aligns volume with Pod node/zone."]]],
+        ["Expandable StorageClass", "Allows growing PVCs online.", `apiVersion: storage.k8s.io/v1\nkind: StorageClass\nmetadata:\n  name: gp3-expand\nprovisioner: ebs.csi.aws.com\nallowVolumeExpansion: true\nvolumeBindingMode: WaitForFirstConsumer`, [["allowVolumeExpansion", "Enables online resize."]]],
+        ["ReadWriteMany PVC", "Multi-node shared storage.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: shared-pvc\nspec:\n  accessModes: ["ReadWriteMany"]\n  resources:\n    requests: { storage: 10Gi }`, [["ReadWriteMany", "Requires NFS/EFS/CephFS backend."]]],
+        ["Block VolumeMode PVC", "Raw block device claim.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: block-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  volumeMode: Block\n  resources:\n    requests: { storage: 5Gi }`, [["volumeMode: Block", "No filesystem formatting."]]],
+        ["PVC Label Selector", "Matches labeled static PV.", `apiVersion: v1\nkind: PersistentVolumeClaim\nmetadata:\n  name: sel-pvc\nspec:\n  accessModes: ["ReadWriteOnce"]\n  selector:\n    matchLabels: { tier: local }\n  resources:\n    requests: { storage: 1Gi }`, [["selector", "Binds to matching PV labels."]]],
+        ["PV With NodeAffinity", "Pins PV to Linux nodes.", `apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-aff\nspec:\n  capacity: { storage: 2Gi }\n  accessModes: ["ReadWriteOnce"]\n  hostPath: { path: /mnt/pv-aff }\n  nodeAffinity:\n    required:\n      nodeSelectorTerms:\n        - matchExpressions:\n            - { key: kubernetes.io/os, operator: In, values: ["linux"] }`, [["nodeAffinity", "Guides scheduler node placement."]]],
+        ["PV With MountOptions", "Adds noatime mount option.", `apiVersion: v1\nkind: PersistentVolume\nmetadata:\n  name: pv-opts\nspec:\n  capacity: { storage: 1Gi }\n  accessModes: ["ReadWriteOnce"]\n  mountOptions: ["noatime"]\n  hostPath: { path: /mnt/pv-opts }`, [["mountOptions", "Passed to OS mount command."]]]
+      ]
+    ),
+    mk("5. Config, Policy & Scaling", "rbac-hpa", "RBAC, HPA & PDB", "rbac / autoscaling / policy",
+      "Least-privilege access control, horizontal autoscaling, and voluntary disruption budgets.",
+      `<p>Combine <strong>ServiceAccount / Role / RoleBinding</strong> for API authorization with <strong>HPA</strong> for replica scaling and <strong>PDB</strong> for drain safety.</p>`,
+      [
+        ["ServiceAccount (No Auto-Token)", "Least-privilege Pod identity.", `apiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: app-sa\nautomountServiceAccountToken: false`, [["automountServiceAccountToken", "Opt-in token mounting."]]],
+        ["Read-Only Pod Role", "Allows get/list/watch on Pods.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: pod-reader\nrules:\n  - apiGroups: [""]\n    resources: ["pods"]\n    verbs: ["get", "list", "watch"]`, [["verbs", "Exact permitted API actions."]]],
+        ["RoleBinding", "Binds Role to ServiceAccount.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: bind-pod-reader\nsubjects:\n  - { kind: ServiceAccount, name: app-sa, namespace: default }\nroleRef:\n  apiGroup: rbac.authorization.k8s.io\n  kind: Role\n  name: pod-reader`, [["roleRef", "Immutable reference to Role."]]],
+        ["ClusterRole (Nodes View)", "Cluster-wide read access.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRole\nmetadata:\n  name: node-viewer\nrules:\n  - apiGroups: [""]\n    resources: ["nodes"]\n    verbs: ["get", "list"]`, [["ClusterRole", "Cluster-scoped permissions."]]],
+        ["ClusterRoleBinding", "Binds ClusterRole globally.", `apiVersion: rbac.authorization.k8s.io/v1\nkind: ClusterRoleBinding\nmetadata:\n  name: bind-node-viewer\nsubjects:\n  - { kind: ServiceAccount, name: app-sa, namespace: default }\nroleRef:\n  apiGroup: rbac.authorization.k8s.io\n  kind: ClusterRole\n  name: node-viewer`, [["ClusterRoleBinding", "Applies cluster-wide."]]],
+        ["CPU-Based HPA v2", "Scales 2–8 replicas at 70% CPU.", `apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-hpa\nspec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 8\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: { type: Utilization, averageUtilization: 70 }`, [["averageUtilization", "Requires metrics-server."]]],
+        ["HPA ScaleDown Stabilization", "Smooths scale-down over 5 minutes.", `apiVersion: autoscaling/v2\nkind: HorizontalPodAutoscaler\nmetadata:\n  name: web-hpa-stable\nspec:\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: web }\n  minReplicas: 2\n  maxReplicas: 8\n  behavior:\n    scaleDown: { stabilizationWindowSeconds: 300 }\n  metrics:\n    - type: Resource\n      resource:\n        name: cpu\n        target: { type: Utilization, averageUtilization: 70 }`, [["stabilizationWindowSeconds", "Prevents replica flapping."]]],
+        ["PDB minAvailable", "Keeps at least 2 Pods up on drain.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: web-pdb\nspec:\n  minAvailable: 2\n  selector:\n    matchLabels: { app: web }`, [["minAvailable", "Guards voluntary disruptions."]]],
+        ["PDB maxUnavailable", "Allows at most 1 Pod disrupted.", `apiVersion: policy/v1\nkind: PodDisruptionBudget\nmetadata:\n  name: api-pdb\nspec:\n  maxUnavailable: 1\n  selector:\n    matchLabels: { app: api }`, [["maxUnavailable", "Caps simultaneous evictions."]]],
+        ["Namespace ResourceQuota", "Limits Pods and CPU/RAM totals.", `apiVersion: v1\nkind: ResourceQuota\nmetadata:\n  name: team-quota\nspec:\n  hard:\n    pods: "25"\n    requests.cpu: "4"\n    requests.memory: 8Gi`, [["spec.hard", "Enforced at admission."]]]
+      ]
+    )
+  ];
+
+  const TOTAL_EX = SERVICES.reduce((s, x) => s + x.examples.length, 0);
+  let activeId = SERVICES[0].id;
+  let query = "";
+  let reviewed = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("k8s_svc_ref_done") || "[]");
+    if (Array.isArray(saved)) reviewed = new Set(saved);
+  } catch (e) {}
+
+  function save() {
+    try { localStorage.setItem("k8s_svc_ref_done", JSON.stringify(Array.from(reviewed))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("k8s_svc_ref_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
+  let st = "auto";
+  try { st = localStorage.getItem("k8s_svc_ref_theme") || "auto"; } catch (e) {}
+  setTheme(st);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateProg() {
+    const cnt = reviewed.size;
+    document.getElementById("prog-txt").textContent = `${cnt} / ${TOTAL_EX}`;
+    document.getElementById("prog-bar").style.width = `${Math.round((cnt / TOTAL_EX) * 100)}%`;
+  }
+
+  function exMatch(s, ex, q) {
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) || s.api.toLowerCase().includes(q) ||
+      ex[0].toLowerCase().includes(q) || ex[1].toLowerCase().includes(q) ||
+      ex[2].toLowerCase().includes(q) || ex[3].some(p => p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q));
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const groups = [];
+    SERVICES.forEach(s => {
+      const mCnt = s.examples.filter(ex => exMatch(s, ex, q)).length;
+      if (q && mCnt === 0 && !s.name.toLowerCase().includes(q)) return;
+      let g = groups.find(x => x.cat === s.cat);
+      if (!g) { g = { cat: s.cat, items: [] }; groups.push(g); }
+      const dCnt = s.examples.filter((_, i) => reviewed.has(`${s.id}-${i}`)).length;
+      g.items.push({ s, tag: q ? `${mCnt}/${s.examples.length}` : `${dCnt}/${s.examples.length}` });
+    });
+    const navEl = document.getElementById("nav-list");
+    navEl.innerHTML = groups.map(g => `
+      <div class="sec-hdr">${esc(g.cat)}</div>
+      ${g.items.map(({ s, tag }) => `
+        <button type="button" class="nav-btn ${s.id === activeId ? "active" : ""}" data-id="${s.id}">
+          <span>${esc(s.name)}</span>
+          <span class="badge">${tag}</span>
+        </button>
+      `).join("")}
+    `).join("") || `<div style="padding:10px;color:var(--mut);font-size:12.5px">No matches.</div>`;
+    navEl.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.onclick = () => { activeId = btn.dataset.id; renderNav(); renderMain(); };
+    });
+  }
+
+  function renderMain() {
+    const s = SERVICES.find(x => x.id === activeId) || SERVICES[0];
+    const idx = SERVICES.findIndex(x => x.id === s.id);
+    const q = query.trim().toLowerCase();
+    const list = s.examples.map((ex, i) => ({ ex, i })).filter(({ ex }) => exMatch(s, ex, q));
+
+    const el = document.getElementById("content-area");
+    el.innerHTML = `
+      <div class="crumb">${esc(s.cat)} · ${esc(s.api)} · ${s.examples.length} Annotated YAMLs</div>
+      <h2>${esc(s.name)}</h2>
+      <div class="lead-role">${esc(s.role)}</div>
+      <section class="overview-box">
+        <h3>Overview &amp; Master YAML Configuration Notes</h3>
+        ${s.overviewHtml}
+      </section>
+      ${list.map(({ ex, i }) => {
+        const key = `${s.id}-${i}`;
+        const done = reviewed.has(key);
+        return `
+          <article class="card ${done ? "done" : ""}">
+            <div class="card-top">
+              <h3>Example ${i + 1}: ${esc(ex[0])}</h3>
+              <div class="actions">
+                <button type="button" class="btn-sm copy" data-key="${key}">Copy</button>
+                <button type="button" class="btn-sm mark" data-key="${key}">${done ? "Reviewed ✓" : "Mark Reviewed"}</button>
+              </div>
+            </div>
+            <p class="desc">${esc(ex[1])}</p>
+            <pre><code>${esc(ex[2])}</code></pre>
+            <div class="parts-box">
+              <div class="parts-hdr">YAML Fields Explained</div>
+              <ul>
+                ${ex[3].map(p => `<li><code>${esc(p[0])}</code> — ${esc(p[1])}</li>`).join("")}
+              </ul>
+            </div>
+          </article>
+        `;
+      }).join("")}
+      <div class="pager">
+        <button type="button" id="prev-btn" ${idx <= 0 ? "disabled" : ""}>&larr; Previous Service</button>
+        <button type="button" class="primary" id="next-btn" ${idx >= SERVICES.length - 1 ? "disabled" : ""}>Next Service &rarr;</button>
+      </div>
+    `;
+
+    el.querySelectorAll(".copy").forEach(btn => {
+      btn.onclick = async () => {
+        const i = Number(btn.dataset.key.split("-").pop());
+        try {
+          await navigator.clipboard.writeText(s.examples[i][2]);
+          btn.textContent = "Copied ✓";
+          setTimeout(() => { btn.textContent = "Copy"; }, 1100);
+        } catch (e) {}
+      };
+    });
+    el.querySelectorAll(".mark").forEach(btn => {
+      btn.onclick = () => {
+        const k = btn.dataset.key;
+        if (reviewed.has(k)) reviewed.delete(k); else reviewed.add(k);
+        save(); updateProg(); renderNav(); renderMain();
+      };
+    });
+    document.getElementById("prev-btn").onclick = () => { if (idx > 0) { activeId = SERVICES[idx - 1].id; renderNav(); renderMain(); } };
+    document.getElementById("next-btn").onclick = () => { if (idx < SERVICES.length - 1) { activeId = SERVICES[idx + 1].id; renderNav(); renderMain(); } };
+  }
+
+  document.getElementById("search-input").addEventListener("input", ev => {
+    query = ev.target.value;
+    renderNav(); renderMain();
+  });
+
+  updateProg(); renderNav(); renderMain();
+})();
+</script>
+</body>
+</html>
