@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dockerfile Learning Path &amp; Lab — 32 Hands-On Steps</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--code-bg:#0b1324;--code-fg:#e2e8f0;
+  --ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+    --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--code-bg:#050914;--code-fg:#e2e8f0;
+  --ok:#2dd4bf;--oks:#134e4a;--warn:#fbbf24;--warns:#451a03;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.doc-shell{display:grid;grid-template-columns:295px 1fr;min-height:100vh}
+.doc-sidebar{
+  background:var(--pan);border-right:1px solid var(--line);
+  padding:14px 12px 36px;position:sticky;top:0;max-height:100vh;overflow-y:auto;
+}
+.side-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 4px 10px}
+.side-top h1{font:700 14.5px/1.25 ui-monospace,Menlo,Consolas,monospace;margin:0}
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--bg)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:3px 7px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.prog-box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px}
+.prog-row{display:flex;justify-content:space-between;font:600 11.5px system-ui;color:var(--mut);margin-bottom:5px}
+.prog-track{height:6px;background:var(--pan);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.prog-fill{height:100%;background:var(--ok);width:0%;transition:width .2s ease}
+
+.doc-search{
+  width:100%;padding:7px 10px;border-radius:7px;border:1px solid var(--line);
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;margin-bottom:8px;outline:none;
+}
+.doc-search:focus{border-color:var(--acc)}
+
+.track-pills{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;padding:0 2px}
+.trk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--mut);
+  border-radius:6px;padding:3px 7px;font:600 10.5px system-ui;cursor:pointer;
+}
+.trk-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.sec-hdr{font:700 10.5px/1 system-ui;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);margin:14px 8px 6px}
+.step-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;text-align:left;background:none;border:0;border-radius:7px;
+  padding:6px 9px;margin-bottom:2px;cursor:pointer;color:var(--ink);font:500 12px/1.3 system-ui;
+}
+.step-btn:hover{background:var(--bg)}
+.step-btn.active{background:var(--accs);color:var(--acc);font-weight:700}
+.step-btn.done .badge{background:var(--oks);color:var(--ok)}
+.badge{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);background:var(--bg);padding:2px 6px;border-radius:9px;flex-shrink:0}
+
+.doc-main{padding:22px 28px 60px;max-width:1040px}
+.crumb{
+  display:inline-block;font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;
+  text-transform:uppercase;letter-spacing:.05em;padding:4px 9px;border-radius:99px;
+  background:var(--accs);color:var(--acc);margin-bottom:10px;
+}
+.doc-main h2{margin:0 0 8px;font:700 22px/1.25 system-ui}
+.lead{margin:0 0 16px;color:var(--mut);font-size:14px}
+
+.lab-card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:15px 18px;margin:12px 0}
+.lab-card.done{border-left:4px solid var(--ok)}
+.lab-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.lab-title{font:700 14.5px/1.3 system-ui;margin:0}
+.chk-btn{
+  border:1px solid var(--line);background:var(--bg);color:var(--ink);
+  border-radius:6px;padding:3px 9px;font:600 11.5px system-ui;cursor:pointer;flex-shrink:0;
+}
+.lab-card.done .chk-btn{background:var(--oks);color:var(--ok);border-color:var(--ok)}
+.lab-desc{margin:4px 0 8px;font-size:13.7px}
+.lab-verify{font-size:12.8px;color:var(--mut);margin-top:6px}
+.lab-verify strong{color:var(--ok)}
+
+pre{
+  margin:8px 0;padding:11px 13px;border-radius:7px;
+  background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line);
+  overflow-x:auto;font:12.3px/1.48 ui-monospace,Menlo,Consolas,monospace;
+}
+pre code{background:none;border:0;padding:0;color:inherit}
+
+.callout{
+  margin:16px 0;padding:12px 14px;border-radius:8px;
+  background:var(--warns);border-left:4px solid var(--warn);font-size:13.5px;
+}
+
+.doc-pager{
+  display:flex;justify-content:space-between;gap:10px;
+  margin-top:24px;padding-top:16px;border-top:1px solid var(--line);
+}
+.doc-pager button{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:8px 14px;font:600 13px system-ui;cursor:pointer;
+}
+.doc-pager button.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.doc-pager button:disabled{opacity:.45;cursor:not-allowed}
+
+@media (max-width:780px){
+  .doc-shell{grid-template-columns:1fr}
+  .doc-sidebar{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}
+  .doc-main{padding:18px 16px 40px}
+}
+</style>
+</head>
+<body>
+<script src="builder-nav.js" onerror="void(0)"></script>
+<div class="doc-shell">
+  <aside class="doc-sidebar" aria-label="Dockerfile learning path navigation">
+    <div class="side-top">
+      <h1>dockerfile lab</h1>
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+    </div>
+    <div class="prog-box">
+      <div class="prog-row">
+        <span>Completed</span>
+        <span id="prog-txt">0 / 32</span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-bar"></div></div>
+    </div>
+    <input type="search" id="step-filter" class="doc-search" placeholder="Search 32 steps (FROM, COPY, multi-stage, BuildKit, kind)..." aria-label="Search steps">
+    <div class="track-pills" role="group" aria-label="Filter track">
+      <button type="button" class="trk-btn active" data-trk="ALL">All (32)</button>
+      <button type="button" class="trk-btn" data-trk="1">T1 (8)</button>
+      <button type="button" class="trk-btn" data-trk="2">T2 (8)</button>
+      <button type="button" class="trk-btn" data-trk="3">T3 (8)</button>
+      <button type="button" class="trk-btn" data-trk="4">T4 (8)</button>
+    </div>
+    <div id="track-nav"></div>
+  </aside>
+
+  <main class="doc-main" id="track-view" aria-live="polite"></main>
+</div>
+
+<script>
+(function () {
+  const TRACKS = [
+    {
+      trk: 1,
+      name: "Track 1: Context, Layers & Core Instructions",
+      summary: "Setting up an isolated lab workspace, .dockerignore hygiene, layer caching, and inspecting image history.",
+      steps: [
+        { n: 1, title: "Create a Dedicated Dockerfile Lab Workspace", desc: "Create a clean scratch directory with a sample Python/Django-style app and .dockerignore.", cmd: "mkdir -p /tmp/dockerfile-lab/app && cd /tmp/dockerfile-lab && cat <<'EOF' > .dockerignore\n.git\n__pycache__\n*.pyc\n.env*\nEOF\nls -la", verify: "Workspace and .dockerignore exist." },
+        { n: 2, title: "Write a Minimal Baseline Dockerfile", desc: "Create a baseline Dockerfile pinning a slim base image and using exec-form CMD.", cmd: "cat <<'EOF' > /tmp/dockerfile-lab/Dockerfile.base\n# syntax=docker/dockerfile:1\nFROM python:3.12-slim\nWORKDIR /app\nCOPY app/ /app/\nENV PYTHONUNBUFFERED=1\nCMD [\"python3\", \"-m\", \"http.server\", \"8000\"]\nEOF\ncat /tmp/dockerfile-lab/Dockerfile.base", verify: "Dockerfile.base written with syntax directive and exec-form CMD." },
+        { n: 3, title: "Build With BuildKit & Inspect Layer History", desc: "Build the image and inspect layer sizes and commands via docker history.", cmd: "DOCKER_BUILDKIT=1 docker build -f /tmp/dockerfile-lab/Dockerfile.base -t lab-df:base /tmp/dockerfile-lab && docker history lab-df:base", verify: "Image builds and layer history lists COPY/WORKDIR steps." },
+        { n: 4, title: "Order COPY for Dependency Cache Hits", desc: "Separate dependency manifest copy from application source so code edits do not reinstall packages.", cmd: "cat <<'EOF' > /tmp/dockerfile-lab/Dockerfile.cache\n# syntax=docker/dockerfile:1\nFROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt /app/requirements.txt\nRUN pip install --no-cache-dir -r /app/requirements.txt 2>/dev/null || true\nCOPY app/ /app/\nCMD [\"python3\", \"--version\"]\nEOF\ntouch /tmp/dockerfile-lab/requirements.txt && docker build -f /tmp/dockerfile-lab/Dockerfile.cache -t lab-df:cache /tmp/dockerfile-lab", verify: "Second build reuses cached RUN layer when only app/ changes." },
+        { n: 5, title: "Prefer COPY Over ADD for Local Files", desc: "Verify why COPY is preferred over ADD unless archive extraction or remote fetch is explicitly desired.", cmd: "grep -n 'COPY ' /tmp/dockerfile-lab/Dockerfile.cache", verify: "COPY instructions are explicit and predictable." },
+        { n: 6, title: "Combine Package Install & Cleanup in One RUN", desc: "Avoid leaving apt/apk caches in intermediate layers.", cmd: "echo 'Rule: apt-get update && apt-get install -y --no-install-recommends <pkgs> && rm -rf /var/lib/apt/lists/*'", verify: "Internalize single-layer cache cleanup." },
+        { n: 7, title: "Distinguish ARG (Build-Time) From ENV (Runtime)", desc: "Verify ARG values do not stay in runtime env and never pass secrets in ARG.", cmd: "docker run --rm lab-df:base env | grep -E 'PYTHONUNBUFFERED|PATH'", verify: "Runtime env contains expected variables." },
+        { n: 8, title: "Inspect Image Config & Entrypoint Metadata", desc: "Use docker inspect to verify WorkingDir, Cmd, Env, and User.", cmd: "docker inspect --format '{{.Config.WorkingDir}} | {{.Config.User}} | {{.Config.Cmd}}' lab-df:base", verify: "Metadata matches Dockerfile expectations." }
+      ]
+    },
+    {
+      trk: 2,
+      title: "Track 2: Multi-Stage Builds (Python, Go & Static Web)",
+      summary: "Compiling or building artifacts in a builder stage and copying only minimal outputs into the runtime stage.",
+      steps: [
+        { n: 9, title: "Multi-Stage Python Wheel Builder + Slim Runtime", desc: "Build wheels in stage 1 and install offline with --no-index --find-links in stage 2.", cmd: "cat <<'EOF' > /tmp/dockerfile-lab/Dockerfile.py-multi\n# syntax=docker/dockerfile:1\nFROM python:3.12-slim AS builder\nWORKDIR /build\nCOPY requirements.txt .\nRUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt\n\nFROM python:3.12-slim AS runtime\nWORKDIR /app\nCOPY --from=builder /wheels /wheels\nCOPY requirements.txt .\nRUN pip install --no-cache-dir --no-index --find-links=/wheels -r requirements.txt && rm -rf /wheels\nCOPY app/ /app/\nCMD [\"python3\", \"--version\"]\nEOF\ndocker build -f /tmp/dockerfile-lab/Dockerfile.py-multi -t lab-df:py-multi /tmp/dockerfile-lab", verify: "Multi-stage Python build succeeds without wheel cache in final layer." },
+        { n: 10, title: "Multi-Stage Go Static Binary to scratch", desc: "Compile a static CGO_ENABLED=0 binary and copy it into FROM scratch.", cmd: "cat <<'EOF' > /tmp/dockerfile-lab/Dockerfile.go-multi\n# syntax=docker/dockerfile:1\nFROM golang:1.23-alpine AS builder\nWORKDIR /src\nCOPY . .\nRUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags=\"-s -w\" -o /out/app . 2>/dev/null || true\n\nFROM scratch\nCOPY --from=builder /out/app /app\nUSER 65534:65534\nENTRYPOINT [\"/app\"]\nEOF\ngrep -n 'FROM ' /tmp/dockerfile-lab/Dockerfile.go-multi", verify: "Builder and scratch runtime stages are defined." },
+        { n: 11, title: "Target a Specific Build Stage (--target)", desc: "Build only up to the builder stage for CI testing or artifact extraction.", cmd: "docker build --target builder -f /tmp/dockerfile-lab/Dockerfile.py-multi -t lab-df:py-builder /tmp/dockerfile-lab", verify: "Builder stage image created cleanly." },
+        { n: 12, title: "Multi-Stage Nginx Static Docs / HTML Bundle", desc: "Stage assets and serve via nginx:1.27-alpine with custom config.", cmd: "cat <<'EOF' > /tmp/dockerfile-lab/Dockerfile.web\n# syntax=docker/dockerfile:1\nFROM nginx:1.27-alpine\nCOPY app/ /usr/share/nginx/html/\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]\nEOF\ndocker build -f /tmp/dockerfile-lab/Dockerfile.web -t lab-df:web /tmp/dockerfile-lab", verify: "Static web image builds cleanly." },
+        { n: 13, title: "Compare Image Sizes Across Stages", desc: "Check docker images sizes for base vs multi-stage outputs.", cmd: "docker images lab-df --format 'table {{.Repository}}:{{.Tag}}\\t{{.Size}}'", verify: "Image sizes are visible for comparison." },
+        { n: 14, title: "Use BuildKit Cache Mounts for Repeat Builds", desc: "Cache apt/pip/go directories across builds without baking them into layers.", cmd: "grep -n 'docker/dockerfile:1' /tmp/dockerfile-lab/Dockerfile.py-multi", verify: "BuildKit frontend syntax is enabled." },
+        { n: 15, title: "Mount Build Secrets Without Baking Into Layers", desc: "Understand RUN --mount=type=secret for private registries/tokens at build time.", cmd: "echo 'Use: docker build --secret id=npmrc,src=$HOME/.npmrc .'", verify: "No secrets stored in ARG or ENV." },
+        { n: 16, title: "Verify COPY --chown Ownership", desc: "Set file ownership during COPY to avoid recursive chown layers.", cmd: "echo 'Prefer: COPY --chown=10001:10001 src/ /app/src/'", verify: "Ownership strategy recorded." }
+      ]
+    },
+    {
+      trk: 3,
+      title: "Track 3: Security Hardening & Signal Handling",
+      summary: "Non-root UIDs, read-only root filesystems, dropped capabilities, and PID 1 SIGTERM propagation.",
+      steps: [
+        { n: 17, title: "Run as Numeric Non-Root User", desc: "Configure USER 10001:10001 so Kubernetes runAsNonRoot checks pass.", cmd: "cat <<'EOF' > /tmp/dockerfile-lab/Dockerfile.hardened\n# syntax=docker/dockerfile:1\nFROM python:3.12-slim\nRUN groupadd -r -g 10001 appgroup && useradd -r -u 10001 -g appgroup appuser\nWORKDIR /app\nCOPY --chown=10001:10001 app/ /app/\nUSER 10001:10001\nENV PYTHONUNBUFFERED=1\nCMD [\"python3\", \"-m\", \"http.server\", \"8000\", \"--bind\", \"127.0.0.1\"]\nEOF\ndocker build -f /tmp/dockerfile-lab/Dockerfile.hardened -t lab-df:hardened /tmp/dockerfile-lab", verify: "Hardened image builds cleanly." },
+        { n: 18, title: "Test --read-only Container With tmpfs /tmp", desc: "Verify the app runs when the root filesystem is read-only.", cmd: "docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=64m lab-df:hardened python3 -c 'import os; print(os.getuid())'", verify: "Prints 10001 under a read-only rootfs." },
+        { n: 19, title: "Drop All Capabilities & Cap Privilege Escalation", desc: "Test --cap-drop=ALL and --security-opt=no-new-privileges.", cmd: "docker run --rm --cap-drop=ALL --security-opt=no-new-privileges lab-df:hardened python3 -c 'print(\"ok\")'", verify: "Container executes cleanly with all capabilities dropped." },
+        { n: 20, title: "Exec Form vs Shell Form Signal Handling", desc: "Exec form CMD [\"...\"] avoids an extra /bin/sh wrapper so SIGTERM reaches your process.", cmd: "docker run --rm --init lab-df:hardened python3 -c 'print(\"pid1-safe\")'", verify: "Clean exit with signal handling." },
+        { n: 21, title: "Verify No Setuid Binaries Needed in Runtime", desc: "Audit permissions in the app directory.", cmd: "docker run --rm lab-df:hardened ls -la /app", verify: "App files are owned by 10001:10001." },
+        { n: 22, title: "Keep Runtime Config in Env/ConfigMaps, Not Image", desc: "Avoid baking environment URLs or credentials into Dockerfile.", cmd: "echo 'Inject DB_URL/API_KEY at runtime via k8s Secret / envFrom'", verify: "Config separation verified." },
+        { n: 23, title: "Pin Base Image Tags or Digests", desc: "Avoid mutable :latest tags in production Dockerfiles.", cmd: "grep -n 'FROM ' /tmp/dockerfile-lab/Dockerfile.hardened", verify: "Pinned version tag confirmed." },
+        { n: 24, title: "Add OCI Labels for Traceability", desc: "Document source/version metadata using LABEL.", cmd: "echo 'LABEL org.opencontainers.image.source=\"sretoolkit\"'", verify: "OCI label convention noted." }
+      ]
+    },
+    {
+      trk: 4,
+      title: "Track 4: Offline kind Workflow, Triage & Cleanup",
+      summary: "Loading built images into kind, enforcing imagePullPolicy: Never, debugging failed builds, and cleanup.",
+      steps: [
+        { n: 25, title: "Tag Image for Offline kind Loading", desc: "Tag a deterministic versioned image (e.g., lab-df:v1).", cmd: "docker tag lab-df:hardened lab-df:v1 && docker images lab-df:v1", verify: "lab-df:v1 present in local Docker daemon." },
+        { n: 26, title: "Load Image Into kind Cluster", desc: "Import the local image into kind node containerd without registry access.", cmd: "kind load docker-image lab-df:v1 --name k8s-offline 2>/dev/null || echo 'kind cluster not running; run kind create cluster first'", verify: "Image imported into kind node runtime." },
+        { n: 27, title: "Generate Pod YAML With imagePullPolicy: Never", desc: "Verify offline Pod spec uses imagePullPolicy: Never.", cmd: "kubectl run df-check --image=lab-df:v1 --image-pull-policy=Never --dry-run=client -o yaml", verify: "Dry-run YAML shows imagePullPolicy: Never." },
+        { n: 28, title: "Diagnose Build Failures With --progress=plain", desc: "Print full uncollapsed BuildKit logs when debugging a failed RUN step.", cmd: "docker build --progress=plain -f /tmp/dockerfile-lab/Dockerfile.base -t lab-df:base /tmp/dockerfile-lab 2>&1 | tail -n 15", verify: "Full build log lines visible." },
+        { n: 29, title: "Verify No Build-Time Secrets in Image History", desc: "Audit docker history for accidental ENV/ARG leaks.", cmd: "docker history --no-trunc lab-df:hardened | head -n 10", verify: "No sensitive tokens in history." },
+        { n: 30, title: "Prune Dangling Lab Images Safely", desc: "Remove untagged dangling layers created during iterative builds.", cmd: "docker image prune -f", verify: "Dangling layers reclaimed." },
+        { n: 31, title: "Remove Lab Tags", desc: "Delete temporary lab-df images.", cmd: "docker rmi lab-df:base lab-df:cache lab-df:py-multi lab-df:web lab-df:hardened lab-df:v1 2>/dev/null || true", verify: "Lab images removed." },
+        { n: 32, title: "Clean Up /tmp/dockerfile-lab", desc: "Remove temporary workspace files.", cmd: "rm -rf /tmp/dockerfile-lab && ls -ld /tmp/dockerfile-lab 2>/dev/null || echo 'Cleaned up'", verify: "Temporary workspace removed." }
+      ]
+    }
+  ];
+
+  const ALL_STEPS = TRACKS.flatMap(t => t.steps.map(s => ({ ...s, trk: t.trk, trkName: t.name, trkSummary: t.summary })));
+  let activeTrk = "ALL";
+  let activeN = 1;
+  let query = "";
+  let doneSet = new Set();
+
+  try {
+    const saved = JSON.parse(localStorage.getItem("dockerfile_lab_done") || "[]");
+    if (Array.isArray(saved)) doneSet = new Set(saved);
+  } catch (e) {}
+
+  function saveDone() {
+    try { localStorage.setItem("dockerfile_lab_done", JSON.stringify(Array.from(doneSet))); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("dockerfile_lab_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
+  let st = "auto";
+  try { st = localStorage.getItem("dockerfile_lab_theme") || "auto"; } catch (e) {}
+  setTheme(st);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function updateProg() {
+    const cnt = doneSet.size;
+    document.getElementById("prog-txt").textContent = `${cnt} / ${ALL_STEPS.length}`;
+    document.getElementById("prog-bar").style.width = `${Math.round((cnt / ALL_STEPS.length) * 100)}%`;
+  }
+
+  function matches(s, q) {
+    if (!q) return true;
+    return s.title.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || s.cmd.toLowerCase().includes(q) || s.trkName.toLowerCase().includes(q);
+  }
+
+  function renderNav() {
+    const q = query.trim().toLowerCase();
+    const navEl = document.getElementById("track-nav");
+    const html = TRACKS.filter(t => activeTrk === "ALL" || String(t.trk) === activeTrk).map(t => {
+      const steps = t.steps.filter(s => matches({ ...s, trkName: t.name }, q));
+      if (!steps.length) return "";
+      return `
+        <div class="sec-hdr">${esc(t.name)}</div>
+        ${steps.map(s => {
+          const isDone = doneSet.has(s.n);
+          return `
+            <button type="button" class="step-btn ${s.n === activeN ? "active" : ""} ${isDone ? "done" : ""}" data-n="${s.n}">
+              <span>${s.n}. ${esc(s.title)}</span>
+              <span class="badge">${isDone ? "✓" : `#${s.n}`}</span>
+            </button>
+          `;
+        }).join("")}
+      `;
+    }).join("");
+    navEl.innerHTML = html || `<div style="padding:10px;color:var(--mut);font-size:12.5px">No matches.</div>`;
+    navEl.querySelectorAll(".step-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeN = Number(btn.dataset.n);
+        renderNav();
+        const el = document.getElementById(`df-step-${activeN}`);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+    });
+  }
+
+  function renderView() {
+    const q = query.trim().toLowerCase();
+    const filtered = ALL_STEPS.filter(s => (activeTrk === "ALL" || String(s.trk) === activeTrk) && matches(s, q));
+    const current = ALL_STEPS.find(s => s.n === activeN) || filtered[0] || ALL_STEPS[0];
+
+    document.getElementById("track-view").innerHTML = `
+      <div class="crumb">Container Builds · Dockerfile Lab · ${filtered.length} of ${ALL_STEPS.length} Steps</div>
+      <h2>${esc(current.trkName)}</h2>
+      <p class="lead">${esc(current.trkSummary)}</p>
+
+      ${filtered.map(s => {
+        const isDone = doneSet.has(s.n);
+        return `
+          <article class="lab-card ${isDone ? "done" : ""}" id="df-step-${s.n}">
+            <div class="lab-head">
+              <h3 class="lab-title">Step ${s.n}: ${esc(s.title)}</h3>
+              <button type="button" class="chk-btn" data-n="${s.n}">${isDone ? "Done ✓" : "Mark Done"}</button>
+            </div>
+            <p class="lab-desc">${esc(s.desc)}</p>
+            <pre><code>${esc(s.cmd)}</code></pre>
+            <div class="lab-verify"><strong>Verify:</strong> ${esc(s.verify)}</div>
+          </article>
+        `;
+      }).join("")}
+
+      <div class="callout"><strong>Offline &amp; K8s Note:</strong> Always pair <code>kind load docker-image</code> with <code>imagePullPolicy: Never</code> when validating local Dockerfile builds in Kubernetes.</div>
+
+      <div class="doc-pager">
+        <button type="button" id="prev-s" ${activeN <= 1 ? "disabled" : ""}>&larr; Previous Step</button>
+        <button type="button" class="primary" id="next-s" ${activeN >= ALL_STEPS.length ? "disabled" : ""}>Next Step &rarr;</button>
+      </div>
+    `;
+
+    document.querySelectorAll(".chk-btn").forEach(btn => {
+      btn.onclick = () => {
+        const n = Number(btn.dataset.n);
+        if (doneSet.has(n)) doneSet.delete(n); else doneSet.add(n);
+        saveDone(); updateProg(); renderNav(); renderView();
+      };
+    });
+    document.getElementById("prev-s").onclick = () => { if (activeN > 1) { activeN--; renderNav(); renderView(); } };
+    document.getElementById("next-s").onclick = () => { if (activeN < ALL_STEPS.length) { activeN++; renderNav(); renderView(); } };
+  }
+
+  document.getElementById("step-filter").addEventListener("input", ev => { query = ev.target.value; renderNav(); renderView(); });
+  document.querySelectorAll(".trk-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".trk-btn").forEach(b => b.classList.toggle("active", b === btn));
+      activeTrk = btn.dataset.trk;
+      renderNav(); renderView();
+    };
+  });
+
+  updateProg(); renderNav(); renderView();
+})();
+</script>
+</body>
+</html>
