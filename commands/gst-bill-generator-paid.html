@@ -480,6 +480,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
             <div class="row2">
               <div class="field"><label for="r-gstin">Receiver GSTIN</label><input type="text" id="r-gstin"></div>
               <div class="field"><label for="r-state">State &amp; Code</label><input type="text" id="r-state"></div>
+              <div class="field"><label for="r-phone">Customer Phone (WhatsApp)</label><input type="text" id="r-phone" placeholder="e.g. 9876543210"></div>
             </div>
           </div>
           <div>
@@ -663,8 +664,8 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
 
 <script>
 (function () {
-  const KEY = "classic_gst_invoice_v18";
-  const HSN_KEY = "hsn_product_index_v5";
+  const KEY = "classic_gst_invoice_v19";
+  const HSN_KEY = "hsn_product_index_v6";
   const PRESETS = {
     navy: "#0f4c81",
     forest: "#166534",
@@ -798,11 +799,11 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
-    try { localStorage.setItem("inv_v18_theme", t); } catch (e) {}
+    try { localStorage.setItem("inv_v19_theme", t); } catch (e) {}
     document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
   }
   document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
-  let th = "auto"; try { th = localStorage.getItem("inv_v18_theme") || "auto"; } catch (e) {}
+  let th = "auto"; try { th = localStorage.getItem("inv_v19_theme") || "auto"; } catch (e) {}
   setTheme(th);
 
   const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -914,7 +915,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
       "supply-date": v => state.meta.supplyDate = v, "pos": v => state.meta.pos = v,
       "reverse-charge": v => state.meta.reverse = v,
       "r-name": v => state.receiver.name = v, "r-addr": v => state.receiver.addr = v,
-      "r-gstin": v => state.receiver.gstin = v, "r-state": v => state.receiver.state = v,
+      "r-gstin": v => state.receiver.gstin = v, "r-state": v => state.receiver.state = v, "r-phone": v => state.receiver.phone = v,
       "c-name": v => state.consignee.name = v, "c-addr": v => state.consignee.addr = v,
       "c-gstin": v => state.consignee.gstin = v, "c-state": v => state.consignee.state = v,
       "tr-name": v => state.transporter.name = v, "tr-addr": v => state.transporter.addr = v,
@@ -930,7 +931,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
       "challan-no": state.meta.challan, "transport-mode": state.meta.mode, "vehicle-no": state.meta.vehicle,
       "supply-date": state.meta.supplyDate, "pos": state.meta.pos, "reverse-charge": state.meta.reverse,
       "r-name": state.receiver.name, "r-addr": state.receiver.addr, "r-gstin": state.receiver.gstin,
-      "r-state": state.receiver.state, "c-name": state.consignee.name, "c-addr": state.consignee.addr,
+      "r-state": state.receiver.state, "r-phone": state.receiver.phone, "c-name": state.consignee.name, "c-addr": state.consignee.addr,
       "c-gstin": state.consignee.gstin, "c-state": state.consignee.state, "tr-name": state.transporter.name,
       "tr-addr": state.transporter.addr, "bk-holder": state.bank.holder, "bk-ac": state.bank.ac,
       "bk-ifsc": state.bank.ifsc, "bk-name": state.bank.name, "bk-branch": state.bank.branch,
@@ -1451,30 +1452,65 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
     }, 1200);
   }
 
-  // ================= WHATSAPP WEB / APP SHARE (AUTO-SAVES JSON + PDF FLOW) =================
+  // ================= WHATSAPP WEB / APP SHARE (AUTO-SAVE JSON + PDF + FILE SHARE) =================
   document.getElementById("btn-whatsapp").onclick = async () => {
     if (!state.finalizedAt) state.finalizedAt = new Date().toISOString();
     save();
     renderSheet();
     const grand = computeGrand();
     const baseName = buildFilenameBase(grand);
-    await writeJsonToFolder(baseName);
 
-    const rawPhone = (state.receiver.phone || state.supplier.phone || "").replace(/\D/g, "");
+    // 1) Auto-save JSON (and ensure pdf/ dir exists if folder selected)
+    await writeJsonToFolder(baseName);
+    if (saveDirHandle) {
+      try { await saveDirHandle.getDirectoryHandle("pdf", { create: true }); } catch (e) {}
+    }
+
+    // 2) Resolve customer/client phone; prompt if missing
+    let phoneInput = (state.receiver.phone || "").trim();
+    let digits = phoneInput.replace(/\D/g, "");
+    if (digits.length < 10) {
+      const entered = window.prompt("Customer/client phone number not found. Enter WhatsApp number (with or without 91):", "");
+      if (entered === null) return;
+      digits = entered.replace(/\D/g, "");
+      if (digits.length >= 10) {
+        state.receiver.phone = entered.trim();
+        save();
+      }
+    }
+
     const lines = [
       `*TAX INVOICE: ${state.meta.invNo || "—"}*`,
       `Date: ${state.meta.invDate || "—"}`,
       `From: ${state.supplier.name || "Unknown Seller"}`,
       `To: ${state.receiver.name || "Unknown Receiver"}`,
       `Total Amount: ₹ ${fmt(grand)}`,
-      `Saved Ref: pdf/${baseName}.pdf & json/${baseName}.json`,
+      `PDF File: pdf/${baseName}.pdf`,
+      `JSON File: json/${baseName}.json`,
       state.authority.seal ? `Auth Seal: ${state.authority.seal.slice(0, 16)}...` : ""
     ].filter(Boolean).join("\n");
-    const url = rawPhone.length >= 10
-      ? `https://wa.me/${rawPhone.length === 10 ? "91" + rawPhone : rawPhone}?text=${encodeURIComponent(lines)}`
+
+    // 3) Trigger PDF print/save dialog with matching filename
+    openPrintSheet(baseName);
+
+    // 4) Try native file share if available (e.g. mobile/PWA), else open WhatsApp Web/App with message
+    try {
+      const jsonFile = new File([JSON.stringify(state, null, 2)], `${baseName}.json`, { type: "application/json" });
+      if (navigator.canShare && navigator.canShare({ files: [jsonFile] })) {
+        await navigator.share({
+          title: `${baseName}.pdf`,
+          text: `${lines}\n(Attach the saved ${baseName}.pdf from your pdf/ folder if not pre-attached.)`,
+          files: [jsonFile]
+        });
+        return;
+      }
+    } catch (e) {}
+
+    const waPhone = digits.length >= 10 ? (digits.length === 10 ? "91" + digits : digits) : "";
+    const url = waPhone
+      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(lines)}`
       : `https://wa.me/?text=${encodeURIComponent(lines)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    openPrintSheet(baseName);
   };
 
   // ================= HSN PRODUCT INDEX =================
