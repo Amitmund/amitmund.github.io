@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Farm Bill &amp; GST Invoice Generator — Per-Record CGST / SGST / IGST</title>
+<style>
+:root{
+  --bg:#f2f5fa;--pan:#ffffff;--ink:#14213d;--mut:#5b6784;--line:#d5dcea;
+  --acc:#2563eb;--accs:#e6eefc;--ok:#0f766e;--oks:#ccfbf1;--danger:#b91c1c;--dangers:#fee2e2;
+  --warn:#b45309;--warns:#fef3c7;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--accs:#172554;--ok:#2dd4bf;--oks:#134e4a;--danger:#f87171;--dangers:#450a0a;
+    --warn:#fbbf24;--warns:#451a03;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--accs:#172554;--ok:#2dd4bf;--oks:#134e4a;--danger:#f87171;--dangers:#450a0a;
+  --warn:#fbbf24;--warns:#451a03;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{max-width:1380px;margin:0 auto;padding:18px 20px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.topbar h1{margin:0;font:700 20px/1.2 system-ui}
+.topbar p{margin:3px 0 0;color:var(--mut);font-size:12.5px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+.btn{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:7px 12px;font:600 12.5px system-ui;cursor:pointer;
+}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:var(--dangers)}
+.btn.sm{padding:4px 8px;font-size:11.5px}
+
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:var(--pan)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:6px 9px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.grid{display:grid;grid-template-columns:1.12fr 0.88fr;gap:18px;align-items:start}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.panel h2{margin:0 0 12px;font:700 13px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font:600 11.5px system-ui;color:var(--mut)}
+.field input,.field select,.field textarea{
+  width:100%;padding:7px 9px;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--ink);font:13px system-ui;outline:none;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc)}
+
+/* Logo Upload */
+.logo-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.logo-box{
+  width:92px;height:92px;border:1.5px dashed var(--line);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;background:var(--bg);
+  overflow:hidden;font-size:11px;color:var(--mut);text-align:center;flex-shrink:0;
+}
+.logo-box img{width:100%;height:100%;object-fit:contain;display:block}
+.logo-actions{display:flex;flex-direction:column;gap:6px}
+.logo-actions .btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* Line Items Editor Table */
+.tbl-wrap{overflow-x:auto}
+table.items{width:100%;min-width:740px;border-collapse:collapse;margin-top:4px;font-size:12.2px}
+table.items th{background:var(--bg);text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);font:700 10.8px system-ui;color:var(--mut);text-transform:uppercase}
+table.items td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.items input, table.items select{
+  width:100%;padding:5px 6px;border:1px solid var(--line);border-radius:5px;
+  background:var(--bg);color:var(--ink);font:12.2px system-ui;outline:none;
+}
+table.items input.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+table.items td.calc{
+  text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-weight:700;padding-right:6px;white-space:nowrap;
+}
+.gst-split{display:flex;gap:3px;align-items:center}
+.gst-split input{min-width:44px;padding:4px 4px!important}
+.gst-note{font-size:10px;color:var(--mut);display:block;margin-top:2px;font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* Live Invoice Preview */
+.invoice{
+  background:#ffffff;color:#111827;border:1px solid #d1d5db;border-radius:10px;
+  padding:24px 26px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-shadow:0 4px 16px rgba(0,0,0,0.06);
+}
+.inv-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;border-bottom:2px solid #166534;padding-bottom:14px;margin-bottom:14px}
+.inv-brand-wrap{display:flex;align-items:flex-start;gap:12px}
+.inv-logo{width:64px;height:64px;object-fit:contain;border-radius:6px;border:1px solid #e5e7eb;background:#fff;flex-shrink:0}
+.inv-brand h3{margin:0;font:800 19px/1.2 system-ui;color:#166534}
+.inv-brand p{margin:3px 0 0;font-size:11.8px;color:#374151;white-space:pre-line}
+.inv-meta{text-align:right;font-size:12px;flex-shrink:0}
+.inv-meta .inv-title{font:800 16px system-ui;color:#111827;letter-spacing:.05em;text-transform:uppercase;margin-bottom:3px}
+
+.inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;font-size:12px}
+.inv-parties h4{margin:0 0 3px;font:700 10.5px system-ui;text-transform:uppercase;letter-spacing:.05em;color:#6b7280}
+.inv-parties p{margin:0;white-space:pre-line;color:#1f2937}
+
+table.inv-tbl{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:11.5px}
+table.inv-tbl th{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;padding:6px 6px;text-align:left;font-weight:700}
+table.inv-tbl td{border:1px solid #e5e7eb;padding:6px 6px;color:#1f2937;vertical-align:top}
+table.inv-tbl .r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+
+.inv-totals{display:flex;justify-content:flex-end}
+.inv-totals table{width:300px;border-collapse:collapse;font-size:12.4px}
+.inv-totals td{padding:5px 8px;border-bottom:1px solid #e5e7eb}
+.inv-totals td.r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.inv-totals tr.grand td{background:#166534;color:#ffffff;font-weight:800;font-size:13.8px;border:0}
+
+.inv-words{margin-top:10px;padding:7px 10px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:6px;font-size:11.8px;color:#374151}
+.inv-foot{margin-top:20px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px;font-size:11.2px;color:#4b5563}
+.inv-sign{text-align:right;min-width:160px;border-top:1px solid #9ca3af;padding-top:5px;color:#111827;font-weight:600}
+
+@media (max-width:1060px){.grid{grid-template-columns:1fr}}
+
+@media print{
+  body{background:#fff}
+  .topbar,.editor-col{display:none!important}
+  .app{max-width:100%;padding:0}
+  .grid{display:block}
+  .invoice{border:0;box-shadow:none;padding:8mm;border-radius:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>Farm Bill &amp; GST Invoice Generator</h1>
+      <p>Upload farm logo, manage farm &amp; buyer details, add records with per-row CGST / SGST / IGST percentages, and auto-calculate updated &amp; final prices.</p>
+    </div>
+    <div class="toolbar">
+      <div class="theme-sw" role="group" aria-label="Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+      <button type="button" class="btn" id="btn-export-json">Save JSON</button>
+      <button type="button" class="btn" id="btn-import-json">Load JSON</button>
+      <input type="file" id="file-import" accept=".json" style="display:none">
+      <button type="button" class="btn danger" id="btn-reset">Reset</button>
+      <button type="button" class="btn primary" id="btn-print">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- EDITOR COLUMN -->
+    <div class="editor-col">
+      <!-- Farm Details & Logo -->
+      <div class="panel">
+        <h2>Farm Details &amp; Logo</h2>
+        <div class="logo-row">
+          <div class="logo-box" id="logo-preview">No Logo</div>
+          <div class="logo-actions">
+            <div style="font-size:12px;color:var(--mut)">Upload farm logo (PNG, JPG, SVG, or WebP) — embedded offline in your bill &amp; JSON export.</div>
+            <div class="btns">
+              <button type="button" class="btn ok sm" id="btn-upload-logo">Upload Logo</button>
+              <button type="button" class="btn danger sm" id="btn-remove-logo">Remove Logo</button>
+              <input type="file" id="logo-input" accept="image/*" style="display:none">
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-name">Farm / Business Name</label><input type="text" id="f-name" placeholder="e.g., Green Valley Organics Farm"></div>
+          <div class="field"><label for="f-owner">Owner / Proprietor Name</label><input type="text" id="f-owner" placeholder="Owner / Contact Person"></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="f-addr">Farm Address</label><textarea id="f-addr" rows="2" placeholder="Village/Street, City, District, State, PIN"></textarea></div>
+          <div class="field"><label for="f-contact">Phone / Email</label><textarea id="f-contact" rows="2" placeholder="+91 90000 00000&#10;farm@example.com"></textarea></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="f-gstin">Farm GSTIN (Optional)</label><input type="text" id="f-gstin" placeholder="21AAAAA0000A1Z5"></div>
+          <div class="field"><label for="f-reg">Reg / FPO / License No.</label><input type="text" id="f-reg" placeholder="Optional ID"></div>
+          <div class="field"><label for="currency">Currency</label><input type="text" id="currency" value="₹" maxlength="4"></div>
+        </div>
+      </div>
+
+      <!-- Invoice & Buyer Details -->
+      <div class="panel">
+        <h2>Bill &amp; Customer Details</h2>
+        <div class="row3">
+          <div class="field">
+            <label for="inv-type">Document Type</label>
+            <select id="inv-type">
+              <option value="TAX INVOICE">Tax Invoice</option>
+              <option value="BILL OF SUPPLY">Bill of Supply (0% / Exempt)</option>
+              <option value="FARM BILL">Farm Bill</option>
+              <option value="PROFORMA INVOICE">Proforma Invoice</option>
+            </select>
+          </div>
+          <div class="field"><label for="inv-no">Bill / Invoice No.</label><input type="text" id="inv-no"></div>
+          <div class="field"><label for="inv-date">Bill Date</label><input type="date" id="inv-date"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="b-name">Customer / Buyer Name</label><input type="text" id="b-name" placeholder="Customer or Trader Name"></div>
+          <div class="field"><label for="b-gstin">Buyer GSTIN (Optional)</label><input type="text" id="b-gstin" placeholder="Unregistered / GSTIN"></div>
+          <div class="field"><label for="b-pos">Place of Supply</label><input type="text" id="b-pos" placeholder="Odisha (21)"></div>
+        </div>
+        <div class="field"><label for="b-addr">Buyer Address &amp; Phone</label><textarea id="b-addr" rows="2" placeholder="Address, Phone"></textarea></div>
+      </div>
+
+      <!-- Line Items with Per-Record GST Type & Percentages -->
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h2 style="margin:0">Records (Per-Row CGST / SGST / IGST)</h2>
+          <button type="button" class="btn ok" id="btn-add-item">+ Add New Record</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="items">
+            <thead>
+              <tr>
+                <th style="width:22%">Item / Produce</th>
+                <th style="width:10%">HSN</th>
+                <th style="width:8%">Qty</th>
+                <th style="width:10%">Rate</th>
+                <th style="width:13%">GST Type</th>
+                <th style="width:15%">GST % (Editable)</th>
+                <th style="width:10%;text-align:right">Taxable</th>
+                <th style="width:9%;text-align:right">Final</th>
+                <th style="width:3%"></th>
+              </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+          </table>
+        </div>
+        <p style="margin:8px 0 0;font-size:11.5px;color:var(--mut)">
+          Each record lets you choose <strong>CGST+SGST</strong> (editable separately), <strong>IGST</strong>, <strong>CGST only</strong>, <strong>SGST only</strong>, or <strong>None (0%)</strong>. All taxable amounts, tax amounts, updated prices, and grand totals recalculate automatically.
+        </p>
+      </div>
+
+      <!-- Payment & Notes -->
+      <div class="panel">
+        <h2>Payment Details &amp; Notes</h2>
+        <div class="row2">
+          <div class="field"><label for="bank-notes">Bank / UPI Details</label><textarea id="bank-notes" rows="2" placeholder="UPI ID / Bank Account / IFSC"></textarea></div>
+          <div class="field"><label for="terms">Terms &amp; Remarks</label><textarea id="terms" rows="2" placeholder="Goods once sold will not be taken back."></textarea></div>
+        </div>
+        <div class="field"><label for="sign-label">Authorized Signatory</label><input type="text" id="sign-label"></div>
+      </div>
+    </div>
+
+    <!-- LIVE PREVIEW COLUMN -->
+    <div>
+      <div class="invoice" id="invoice-preview"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const STORAGE_KEY = "farm_gst_bill_v1";
+
+  const defaultState = () => ({
+    logoDataUrl: "",
+    docType: "TAX INVOICE",
+    invNo: "FB-2026-001",
+    invDate: new Date().toISOString().slice(0, 10),
+    currency: "₹",
+    farm: {
+      name: "Green Valley Farm",
+      owner: "",
+      addr: "Bhawanipatna, Kalahandi, Odisha",
+      contact: "",
+      gstin: "",
+      reg: ""
+    },
+    buyer: {
+      name: "Walk-in Buyer",
+      addr: "Odisha, India",
+      gstin: "",
+      pos: "Odisha (21)"
+    },
+    items: [
+      { desc: "Organic Vermicompost (50 kg bag)", hsn: "3101", qty: 10, rate: 450, gstType: "CGST_SGST", cgst: 2.5, sgst: 2.5, igst: 5 },
+      { desc: "Fresh Farm Produce (Exempt)", hsn: "0709", qty: 5, rate: 120, gstType: "NONE", cgst: 0, sgst: 0, igst: 0 }
+    ],
+    bankNotes: "UPI / Cash / Bank Transfer accepted.",
+    terms: "Thank you for supporting our farm!",
+    signLabel: "Authorized Signatory"
+  });
+
+  let state = defaultState();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && Array.isArray(saved.items)) state = saved;
+  } catch (e) {}
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("farm_bill_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
+  let st = "auto";
+  try { st = localStorage.getItem("farm_bill_theme") || "auto"; } catch (e) {}
+  setTheme(st);
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  }
+
+  function fmt(n) {
+    return (Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcItem(it) {
+    const qty = Number(it.qty) || 0;
+    const rate = Number(it.rate) || 0;
+    const taxable = qty * rate;
+    let cgstAmt = 0, sgstAmt = 0, igstAmt = 0;
+    let cgstPct = Number(it.cgst) || 0;
+    let sgstPct = Number(it.sgst) || 0;
+    let igstPct = Number(it.igst) || 0;
+
+    if (it.gstType === "CGST_SGST") {
+      cgstAmt = taxable * (cgstPct / 100);
+      sgstAmt = taxable * (sgstPct / 100);
+    } else if (it.gstType === "IGST") {
+      igstAmt = taxable * (igstPct / 100);
+    } else if (it.gstType === "CGST") {
+      cgstAmt = taxable * (cgstPct / 100);
+    } else if (it.gstType === "SGST") {
+      sgstAmt = taxable * (sgstPct / 100);
+    }
+    const taxTotal = cgstAmt + sgstAmt + igstAmt;
+    const finalAmt = taxable + taxTotal;
+    return { taxable, cgstAmt, sgstAmt, igstAmt, taxTotal, finalAmt, cgstPct, sgstPct, igstPct };
+  }
+
+  function numToWords(amount) {
+    const a = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
+      "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+    const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+    function inWords(num) {
+      if (num === 0) return "";
+      if (num < 20) return a[num] + " ";
+      if (num < 100) return b[Math.floor(num / 10)] + " " + a[num % 10] + " ";
+      if (num < 1000) return a[Math.floor(num / 100)] + " Hundred " + inWords(num % 100);
+      if (num < 100000) return inWords(Math.floor(num / 1000)) + "Thousand " + inWords(num % 1000);
+      if (num < 10000000) return inWords(Math.floor(num / 100000)) + "Lakh " + inWords(num % 100000);
+      return inWords(Math.floor(num / 10000000)) + "Crore " + inWords(num % 10000000);
+    }
+    const whole = Math.floor(Math.max(0, amount));
+    const paise = Math.round((Math.max(0, amount) - whole) * 100);
+    let out = (whole === 0 ? "Zero " : inWords(whole)) + "Rupees";
+    if (paise > 0) out += " and " + inWords(paise) + "Paise";
+    return out.trim() + " Only";
+  }
+
+  function renderLogoPreview() {
+    const box = document.getElementById("logo-preview");
+    if (state.logoDataUrl) {
+      box.innerHTML = `<img src="${state.logoDataUrl}" alt="Farm Logo">`;
+    } else {
+      box.textContent = "No Logo";
+    }
+  }
+
+  function syncInputsFromState() {
+    renderLogoPreview();
+    document.getElementById("inv-type").value = state.docType;
+    document.getElementById("inv-no").value = state.invNo;
+    document.getElementById("inv-date").value = state.invDate;
+    document.getElementById("currency").value = state.currency;
+    document.getElementById("f-name").value = state.farm.name;
+    document.getElementById("f-owner").value = state.farm.owner;
+    document.getElementById("f-addr").value = state.farm.addr;
+    document.getElementById("f-contact").value = state.farm.contact;
+    document.getElementById("f-gstin").value = state.farm.gstin;
+    document.getElementById("f-reg").value = state.farm.reg;
+    document.getElementById("b-name").value = state.buyer.name;
+    document.getElementById("b-addr").value = state.buyer.addr;
+    document.getElementById("b-gstin").value = state.buyer.gstin;
+    document.getElementById("b-pos").value = state.buyer.pos;
+    document.getElementById("bank-notes").value = state.bankNotes;
+    document.getElementById("terms").value = state.terms;
+    document.getElementById("sign-label").value = state.signLabel;
+  }
+
+  function gstInputsHtml(it, idx) {
+    if (it.gstType === "CGST_SGST") {
+      return `<div class="gst-split">
+        <input type="number" class="num" min="0" max="100" step="any" data-idx="${idx}" data-k="cgst" value="${it.cgst}" title="CGST %">
+        <span style="color:var(--mut)">+</span>
+        <input type="number" class="num" min="0" max="100" step="any" data-idx="${idx}" data-k="sgst" value="${it.sgst}" title="SGST %">
+      </div>
+      <span class="gst-note">CGST ${it.cgst}% / SGST ${it.sgst}%</span>`;
+    } else if (it.gstType === "IGST") {
+      return `<input type="number" class="num" min="0" max="100" step="any" data-idx="${idx}" data-k="igst" value="${it.igst}" title="IGST %">
+      <span class="gst-note">IGST ${it.igst}%</span>`;
+    } else if (it.gstType === "CGST") {
+      return `<input type="number" class="num" min="0" max="100" step="any" data-idx="${idx}" data-k="cgst" value="${it.cgst}" title="CGST %">
+      <span class="gst-note">CGST ${it.cgst}%</span>`;
+    } else if (it.gstType === "SGST") {
+      return `<input type="number" class="num" min="0" max="100" step="any" data-idx="${idx}" data-k="sgst" value="${it.sgst}" title="SGST %">
+      <span class="gst-note">SGST ${it.sgst}%</span>`;
+    }
+    return `<span style="color:var(--mut);font-size:12px">0% Exempt</span>`;
+  }
+
+  function renderItemsTable() {
+    const body = document.getElementById("items-body");
+    body.innerHTML = state.items.map((it, idx) => {
+      const c = calcItem(it);
+      return `
+        <tr data-row="${idx}">
+          <td><input type="text" data-idx="${idx}" data-k="desc" value="${esc(it.desc)}" placeholder="Item / Produce"></td>
+          <td><input type="text" data-idx="${idx}" data-k="hsn" value="${esc(it.hsn)}" placeholder="HSN"></td>
+          <td><input type="number" class="num" min="0" step="any" data-idx="${idx}" data-k="qty" value="${it.qty}"></td>
+          <td><input type="number" class="num" min="0" step="any" data-idx="${idx}" data-k="rate" value="${it.rate}"></td>
+          <td>
+            <select data-idx="${idx}" data-k="gstType">
+              <option value="CGST_SGST" ${it.gstType === "CGST_SGST" ? "selected" : ""}>CGST + SGST</option>
+              <option value="IGST" ${it.gstType === "IGST" ? "selected" : ""}>IGST</option>
+              <option value="CGST" ${it.gstType === "CGST" ? "selected" : ""}>CGST Only</option>
+              <option value="SGST" ${it.gstType === "SGST" ? "selected" : ""}>SGST Only</option>
+              <option value="NONE" ${it.gstType === "NONE" ? "selected" : ""}>No GST (0%)</option>
+            </select>
+          </td>
+          <td id="gst-cell-${idx}">${gstInputsHtml(it, idx)}</td>
+          <td class="calc" id="taxable-cell-${idx}">${fmt(c.taxable)}</td>
+          <td class="calc" id="final-cell-${idx}" style="color:var(--ok)">${fmt(c.finalAmt)}</td>
+          <td style="text-align:center"><button type="button" class="btn danger sm" data-del="${idx}" title="Delete record">×</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    attachItemListeners();
+  }
+
+  function attachItemListeners() {
+    const body = document.getElementById("items-body");
+    body.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.idx);
+        const k = el.dataset.k;
+        const it = state.items[i];
+        if (!it) return;
+
+        if (k === "gstType") {
+          it.gstType = el.value;
+          saveState();
+          renderItemsTable();
+          renderPreview();
+          return;
+        }
+        if (["qty", "rate", "cgst", "sgst", "igst"].includes(k)) {
+          it[k] = parseFloat(el.value) || 0;
+        } else {
+          it[k] = el.value;
+        }
+        saveState();
+        const c = calcItem(it);
+        const tCell = document.getElementById(`taxable-cell-${i}`);
+        const fCell = document.getElementById(`final-cell-${i}`);
+        if (tCell) tCell.textContent = fmt(c.taxable);
+        if (fCell) fCell.textContent = fmt(c.finalAmt);
+        const note = el.closest("td")?.querySelector(".gst-note");
+        if (note && it.gstType === "CGST_SGST") note.textContent = `CGST ${it.cgst}% / SGST ${it.sgst}%`;
+        if (note && it.gstType === "IGST") note.textContent = `IGST ${it.igst}%`;
+        if (note && it.gstType === "CGST") note.textContent = `CGST ${it.cgst}%`;
+        if (note && it.gstType === "SGST") note.textContent = `SGST ${it.sgst}%`;
+        renderPreview();
+      });
+    });
+
+    body.querySelectorAll("button[data-del]").forEach(btn => {
+      btn.onclick = () => {
+        state.items.splice(Number(btn.dataset.del), 1);
+        if (!state.items.length) {
+          state.items.push({ desc: "", hsn: "", qty: 1, rate: 0, gstType: "CGST_SGST", cgst: 2.5, sgst: 2.5, igst: 5 });
+        }
+        saveState();
+        renderItemsTable();
+        renderPreview();
+      };
+    });
+  }
+
+  function renderPreview() {
+    const cur = state.currency || "₹";
+    let totalTaxable = 0, totalCGST = 0, totalSGST = 0, totalIGST = 0;
+
+    const rowsHtml = state.items.map((it, idx) => {
+      const c = calcItem(it);
+      totalTaxable += c.taxable;
+      totalCGST += c.cgstAmt;
+      totalSGST += c.sgstAmt;
+      totalIGST += c.igstAmt;
+
+      let taxLabel = "0%";
+      if (it.gstType === "CGST_SGST") taxLabel = `C:${c.cgstPct}% + S:${c.sgstPct}%`;
+      else if (it.gstType === "IGST") taxLabel = `IGST ${c.igstPct}%`;
+      else if (it.gstType === "CGST") taxLabel = `CGST ${c.cgstPct}%`;
+      else if (it.gstType === "SGST") taxLabel = `SGST ${c.sgstPct}%`;
+
+      return `
+        <tr>
+          <td>${idx + 1}</td>
+          <td>${esc(it.desc || "—")}</td>
+          <td>${esc(it.hsn || "")}</td>
+          <td class="r">${it.qty}</td>
+          <td class="r">${fmt(it.rate)}</td>
+          <td class="r">${fmt(c.taxable)}</td>
+          <td class="r">${esc(taxLabel)}<br><span style="color:#6b7280;font-size:10.5px">${fmt(c.taxTotal)}</span></td>
+          <td class="r"><strong>${fmt(c.finalAmt)}</strong></td>
+        </tr>
+      `;
+    }).join("");
+
+    const totalTax = totalCGST + totalSGST + totalIGST;
+    const rawGrand = totalTaxable + totalTax;
+    const roundedGrand = Math.round(rawGrand);
+    const roundOff = roundedGrand - rawGrand;
+
+    const logoTag = state.logoDataUrl
+      ? `<img class="inv-logo" src="${state.logoDataUrl}" alt="Farm Logo">`
+      : "";
+
+    const farmMetaLines = [
+      state.farm.owner ? `Prop.: ${state.farm.owner}` : "",
+      state.farm.addr || "",
+      state.farm.contact || "",
+      state.farm.gstin ? `GSTIN: ${state.farm.gstin}` : "",
+      state.farm.reg ? `Reg/Lic: ${state.farm.reg}` : ""
+    ].filter(Boolean).join("\n");
+
+    document.getElementById("invoice-preview").innerHTML = `
+      <div class="inv-head">
+        <div class="inv-brand-wrap">
+          ${logoTag}
+          <div class="inv-brand">
+            <h3>${esc(state.farm.name || "Farm Name")}</h3>
+            <p>${esc(farmMetaLines)}</p>
+          </div>
+        </div>
+        <div class="inv-meta">
+          <div class="inv-title">${esc(state.docType)}</div>
+          <div><strong>Bill No:</strong> ${esc(state.invNo)}</div>
+          <div><strong>Date:</strong> ${esc(state.invDate)}</div>
+        </div>
+      </div>
+
+      <div class="inv-parties">
+        <div>
+          <h4>Bill To (Customer)</h4>
+          <p><strong>${esc(state.buyer.name || "Customer")}</strong>\n${esc(state.buyer.addr)}${state.buyer.gstin ? "\nGSTIN: " + esc(state.buyer.gstin) : ""}</p>
+        </div>
+        <div style="text-align:right">
+          <h4>Place of Supply</h4>
+          <p>${esc(state.buyer.pos || "—")}</p>
+        </div>
+      </div>
+
+      <table class="inv-tbl">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Description</th>
+            <th>HSN</th>
+            <th class="r">Qty</th>
+            <th class="r">Rate</th>
+            <th class="r">Taxable</th>
+            <th class="r">GST (%) / Amt</th>
+            <th class="r">Final (${esc(cur)})</th>
+          </tr>
+        </thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+
+      <div class="inv-totals">
+        <table>
+          <tr><td>Total Taxable Value</td><td class="r">${cur} ${fmt(totalTaxable)}</td></tr>
+          ${totalCGST > 0 ? `<tr><td>Total CGST</td><td class="r">${cur} ${fmt(totalCGST)}</td></tr>` : ""}
+          ${totalSGST > 0 ? `<tr><td>Total SGST</td><td class="r">${cur} ${fmt(totalSGST)}</td></tr>` : ""}
+          ${totalIGST > 0 ? `<tr><td>Total IGST</td><td class="r">${cur} ${fmt(totalIGST)}</td></tr>` : ""}
+          <tr><td>Total GST</td><td class="r">${cur} ${fmt(totalTax)}</td></tr>
+          <tr><td>Round Off</td><td class="r">${roundOff >= 0 ? "+" : ""}${cur} ${fmt(roundOff)}</td></tr>
+          <tr class="grand"><td>Final Price</td><td class="r">${cur} ${fmt(roundedGrand)}</td></tr>
+        </table>
+      </div>
+
+      <div class="inv-words"><strong>Amount in Words:</strong> ${esc(cur === "₹" ? numToWords(roundedGrand) : cur + " " + fmt(roundedGrand))}</div>
+
+      <div class="inv-foot">
+        <div style="white-space:pre-line;max-width:65%">
+          ${state.bankNotes ? `<strong>Payment Details:</strong>\n${esc(state.bankNotes)}\n\n` : ""}
+          ${state.terms ? `<strong>Terms &amp; Remarks:</strong>\n${esc(state.terms)}` : ""}
+        </div>
+        <div class="inv-sign">For ${esc(state.farm.name || "Farm")}\n<br>${esc(state.signLabel || "Authorized Signatory")}</div>
+      </div>
+    `;
+  }
+
+  const bind = (id, fn) => {
+    document.getElementById(id).addEventListener("input", e => {
+      fn(e.target.value);
+      saveState();
+      renderPreview();
+    });
+  };
+  bind("inv-type", v => state.docType = v);
+  bind("inv-no", v => state.invNo = v);
+  bind("inv-date", v => state.invDate = v);
+  bind("currency", v => state.currency = v);
+  bind("f-name", v => state.farm.name = v);
+  bind("f-owner", v => state.farm.owner = v);
+  bind("f-addr", v => state.farm.addr = v);
+  bind("f-contact", v => state.farm.contact = v);
+  bind("f-gstin", v => state.farm.gstin = v);
+  bind("f-reg", v => state.farm.reg = v);
+  bind("b-name", v => state.buyer.name = v);
+  bind("b-addr", v => state.buyer.addr = v);
+  bind("b-gstin", v => state.buyer.gstin = v);
+  bind("b-pos", v => state.buyer.pos = v);
+  bind("bank-notes", v => state.bankNotes = v);
+  bind("terms", v => state.terms = v);
+  bind("sign-label", v => state.signLabel = v);
+
+  document.getElementById("btn-upload-logo").onclick = () => document.getElementById("logo-input").click();
+  document.getElementById("logo-input").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.logoDataUrl = String(reader.result || "");
+      saveState();
+      renderLogoPreview();
+      renderPreview();
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("btn-remove-logo").onclick = () => {
+    state.logoDataUrl = "";
+    saveState();
+    renderLogoPreview();
+    renderPreview();
+  };
+
+  document.getElementById("btn-add-item").onclick = () => {
+    state.items.push({ desc: "", hsn: "", qty: 1, rate: 0, gstType: "CGST_SGST", cgst: 2.5, sgst: 2.5, igst: 5 });
+    saveState();
+    renderItemsTable();
+    renderPreview();
+  };
+
+  document.getElementById("btn-print").onclick = () => window.print();
+
+  document.getElementById("btn-reset").onclick = () => {
+    state = defaultState();
+    saveState();
+    syncInputsFromState();
+    renderItemsTable();
+    renderPreview();
+  };
+
+  document.getElementById("btn-export-json").onclick = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${(state.invNo || "farm-bill").replace(/[^a-zA-Z0-9_-]/g, "_")}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  document.getElementById("btn-import-json").onclick = () => document.getElementById("file-import").click();
+  document.getElementById("file-import").addEventListener("change", e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        if (parsed && Array.isArray(parsed.items)) {
+          state = parsed;
+          saveState();
+          syncInputsFromState();
+          renderItemsTable();
+          renderPreview();
+        }
+      } catch (err) {}
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  syncInputsFromState();
+  renderItemsTable();
+  renderPreview();
+})();
+</script>
+</body>
+</html>
