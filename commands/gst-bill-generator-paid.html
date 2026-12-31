@@ -291,6 +291,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
       <button type="button" class="btn" id="btn-export-json">Save JSON</button>
       <button type="button" class="btn" id="btn-import-json">Load JSON</button>
       <input type="file" id="file-import" accept=".json" style="display:none">
+      <input type="file" id="wa-pdf-file" accept="application/pdf,.pdf" style="display:none">
       <button type="button" class="btn danger" id="btn-reset">Reset</button>
       <button type="button" class="btn primary" id="btn-print">Print / Save PDF</button>
     </div>
@@ -664,8 +665,8 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
 
 <script>
 (function () {
-  const KEY = "classic_gst_invoice_v19";
-  const HSN_KEY = "hsn_product_index_v6";
+  const KEY = "classic_gst_invoice_v21";
+  const HSN_KEY = "hsn_product_index_v8";
   const PRESETS = {
     navy: "#0f4c81",
     forest: "#166534",
@@ -799,11 +800,11 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
-    try { localStorage.setItem("inv_v19_theme", t); } catch (e) {}
+    try { localStorage.setItem("inv_v21_theme", t); } catch (e) {}
     document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
   }
   document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
-  let th = "auto"; try { th = localStorage.getItem("inv_v19_theme") || "auto"; } catch (e) {}
+  let th = "auto"; try { th = localStorage.getItem("inv_v21_theme") || "auto"; } catch (e) {}
   setTheme(th);
 
   const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -1452,66 +1453,37 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
     }, 1200);
   }
 
-  // ================= WHATSAPP WEB / APP SHARE (AUTO-SAVE JSON + PDF + FILE SHARE) =================
+  // ================= WHATSAPP SHARE (MANUAL PDF PICKER + SHARE) =================
+  const waPdfInput = document.getElementById("wa-pdf-file");
   document.getElementById("btn-whatsapp").onclick = async () => {
     if (!state.finalizedAt) state.finalizedAt = new Date().toISOString();
     save();
     renderSheet();
-    const grand = computeGrand();
-    const baseName = buildFilenameBase(grand);
+    const baseName = buildFilenameBase(computeGrand());
 
-    // 1) Auto-save JSON (and ensure pdf/ dir exists if folder selected)
-    await writeJsonToFolder(baseName);
     if (saveDirHandle) {
       try { await saveDirHandle.getDirectoryHandle("pdf", { create: true }); } catch (e) {}
     }
-
-    // 2) Resolve customer/client phone; prompt if missing
-    let phoneInput = (state.receiver.phone || "").trim();
-    let digits = phoneInput.replace(/\D/g, "");
-    if (digits.length < 10) {
-      const entered = window.prompt("Customer/client phone number not found. Enter WhatsApp number (with or without 91):", "");
-      if (entered === null) return;
-      digits = entered.replace(/\D/g, "");
-      if (digits.length >= 10) {
-        state.receiver.phone = entered.trim();
-        save();
-      }
+    if (document.getElementById("autosave-json").checked) {
+      await writeJsonToFolder(baseName);
     }
 
-    const lines = [
-      `*TAX INVOICE: ${state.meta.invNo || "—"}*`,
-      `Date: ${state.meta.invDate || "—"}`,
-      `From: ${state.supplier.name || "Unknown Seller"}`,
-      `To: ${state.receiver.name || "Unknown Receiver"}`,
-      `Total Amount: ₹ ${fmt(grand)}`,
-      `PDF File: pdf/${baseName}.pdf`,
-      `JSON File: json/${baseName}.json`,
-      state.authority.seal ? `Auth Seal: ${state.authority.seal.slice(0, 16)}...` : ""
-    ].filter(Boolean).join("\n");
-
-    // 3) Trigger PDF print/save dialog with matching filename
-    openPrintSheet(baseName);
-
-    // 4) Try native file share if available (e.g. mobile/PWA), else open WhatsApp Web/App with message
-    try {
-      const jsonFile = new File([JSON.stringify(state, null, 2)], `${baseName}.json`, { type: "application/json" });
-      if (navigator.canShare && navigator.canShare({ files: [jsonFile] })) {
-        await navigator.share({
-          title: `${baseName}.pdf`,
-          text: `${lines}\n(Attach the saved ${baseName}.pdf from your pdf/ folder if not pre-attached.)`,
-          files: [jsonFile]
-        });
-        return;
-      }
-    } catch (e) {}
-
-    const waPhone = digits.length >= 10 ? (digits.length === 10 ? "91" + digits : digits) : "";
-    const url = waPhone
-      ? `https://wa.me/${waPhone}?text=${encodeURIComponent(lines)}`
-      : `https://wa.me/?text=${encodeURIComponent(lines)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    waPdfInput.value = "";
+    waPdfInput.click();
   };
+
+  waPdfInput.addEventListener("change", async e => {
+    const picked = e.target.files && e.target.files[0];
+    if (!picked) return;
+    const pdfFile = new File([picked], picked.name, { type: "application/pdf" });
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      try {
+        await navigator.share({ title: picked.name, files: [pdfFile] });
+        return;
+      } catch (err) {}
+    }
+    alert(`Selected PDF: ${picked.name}. Your browser does not support direct PDF file sharing here; attach it from your pdf/ folder in WhatsApp Web.`);
+  });
 
   // ================= HSN PRODUCT INDEX =================
   let hsnCatalog = [
