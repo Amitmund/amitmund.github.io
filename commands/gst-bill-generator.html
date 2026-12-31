@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>GST Tax Invoice Generator — Authentic Seal, GPG/Passcode Sign, Light Tints &amp; Layout v8</title>
+<title>GST Tax Invoice Generator — Authentic Seal, GPG/Passcode Sign, Light Tints &amp; Layout v10</title>
 <style>
 :root{
   --bg:#eef2f7;--pan:#ffffff;--ink:#111827;--mut:#4b5563;--line:#cbd5e1;
@@ -220,7 +220,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
 @page{margin:6mm}
 @media print{
   body{background:#fff}
-  .topbar,.editor-col{display:none!important}
+  .topbar,.editor-col,nav,header#builder-nav,.builder-nav{display:none!important}
   .app{max-width:100%;padding:0}
   .grid{display:block}
   .sheet{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -228,6 +228,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
 </style>
 </head>
 <body>
+<script src="builder-nav.js" onerror="void(0)"></script>
 <div class="app">
   <div class="topbar">
     <div>
@@ -488,7 +489,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
 
 <script>
 (function () {
-  const KEY = "classic_gst_invoice_v8";
+  const KEY = "classic_gst_invoice_v10";
   const PRESETS = {
     navy: "#0f4c81",
     forest: "#166534",
@@ -509,50 +510,50 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
     authority: { enabled: true, gpg: "", verifyNote: "", seal: "", signedAt: "" },
     flags: { orig: true, dup: false, trip: false },
     supplier: {
-      name: "A V STRUCTURE",
-      addr: "SADDU PLOT NO 41 Raipur, Raipur, Chhattisgarh, 492014",
-      phone: "7509659999",
-      email: "avstructure56@gmail.com",
-      gstin: "22AVHPV7944E2ZA",
-      state: "Chhattisgarh  State: 22"
+      name: "SAMPLE TRADERS & SUPPLIES",
+      addr: "123 Market Road, Example City, Odisha, 766001",
+      phone: "9876543210",
+      email: "billing@exampletraders.test",
+      gstin: "21ABCDE1234F1Z5",
+      state: "Odisha  State: 21"
     },
     meta: {
-      invNo: "227",
-      invDate: "18-12-2026",
-      eway: "881784498012",
-      challan: "",
+      invNo: "INV-2026-001",
+      invDate: "31-12-2026",
+      eway: "000012345678",
+      challan: "CH-101",
       mode: "Road",
-      vehicle: "CG04MY2766",
-      supplyDate: "18-12-2026",
-      pos: "nuapada",
+      vehicle: "OD00AB1234",
+      supplyDate: "31-12-2026",
+      pos: "Example City, Odisha",
       reverse: "No"
     },
     receiver: {
-      name: "THE SOLAR POINT",
-      addr: "Jugenpadar, PLTNO 191/615, Nuapada, Odisha, 766108",
-      gstin: "21BJYPB8455L2ZN",
+      name: "ACME ENTERPRISES",
+      addr: "45 Industrial Estate, Sample Town, Odisha, 766002",
+      gstin: "21XYZAB5678C1Z9",
       state: "Odisha  State: 21"
     },
     consignee: {
-      name: "THE SOLAR POINT",
-      addr: "Jugenpadar, PLTNO 191/615, Nuapada, Odisha, 766108",
-      gstin: "21BJYPB8455L2ZN",
+      name: "ACME ENTERPRISES",
+      addr: "45 Industrial Estate, Sample Town, Odisha, 766002",
+      gstin: "21XYZAB5678C1Z9",
       state: "Odisha  State: 21"
     },
-    transporter: { name: "Shiv", addr: "" },
+    transporter: { name: "Demo Logistics", addr: "Main Highway, Example City" },
     items: [
-      { desc: "24w light, 18 ah battery, 60 w panel", hsn: "8541", qty: 16, unit: "Nos", rate: 5714.29, taxType: "IGST", igst: 5, cgst: 2.5, sgst: 2.5 },
-      { desc: "6 meter pole structure", hsn: "7308", qty: 16, unit: "Nos", rate: 1864.41, taxType: "IGST", igst: 18, cgst: 9, sgst: 9 }
+      { desc: "Sample Product A (Standard Pack)", hsn: "8541", qty: 10, unit: "Nos", rate: 1000.00, taxType: "CGST_SGST", igst: 12, cgst: 6, sgst: 6 },
+      { desc: "Sample Product B (Bulk Unit)", hsn: "7308", qty: 5, unit: "Nos", rate: 500.00, taxType: "IGST", igst: 18, cgst: 9, sgst: 9 }
     ],
     bank: {
-      holder: "AV structure",
-      ac: "77109026979",
-      ifsc: "CRGB0000108",
-      name: "Chhattisgarh Rajya Gramin Bank",
-      branch: "BHANPURI"
+      holder: "Sample Traders & Supplies",
+      ac: "123456789012",
+      ifsc: "SBIN0000001",
+      name: "Example National Bank",
+      branch: "MAIN BRANCH"
     },
     roundMode: "AUTO",
-    terms: "1. Prices quoted are net F.O.R.\n2. Transport charges extra.\n3. Installation charges extra.\n4. Warranty 1 year.\n5. Subject to local jurisdiction."
+    terms: "1. Prices quoted are net F.O.R. warehouse.\n2. Transport & loading charges extra as applicable.\n3. Payment due within 15 days of invoice date.\n4. Goods once sold will not be taken back.\n5. All disputes subject to local jurisdiction."
   });
 
   let state = defState();
@@ -616,32 +617,34 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
   function setTheme(t) {
     if (t === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = t;
-    try { localStorage.setItem("inv_v8_theme", t); } catch (e) {}
+    try { localStorage.setItem("inv_v10_theme", t); } catch (e) {}
     document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
   }
   document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
-  let th = "auto"; try { th = localStorage.getItem("inv_v8_theme") || "auto"; } catch (e) {}
+  let th = "auto"; try { th = localStorage.getItem("inv_v10_theme") || "auto"; } catch (e) {}
   setTheme(th);
+
+  const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
 
   function calcRow(it) {
     const qty = Number(it.qty) || 0;
     const rate = Number(it.rate) || 0;
-    const taxable = qty * rate;
+    const taxable = r2(qty * rate);
     let cgstAmt = 0, sgstAmt = 0, igstAmt = 0;
     const cgst = Number(it.cgst) || 0, sgst = Number(it.sgst) || 0, igst = Number(it.igst) || 0;
-    if (it.taxType === "CGST_SGST") { cgstAmt = taxable * cgst / 100; sgstAmt = taxable * sgst / 100; }
-    else if (it.taxType === "IGST") { igstAmt = taxable * igst / 100; }
-    else if (it.taxType === "CGST") { cgstAmt = taxable * cgst / 100; }
-    else if (it.taxType === "SGST") { sgstAmt = taxable * sgst / 100; }
-    const taxAmt = cgstAmt + sgstAmt + igstAmt;
-    return { taxable, cgstAmt, sgstAmt, igstAmt, taxAmt, total: taxable + taxAmt, qty, cgst, sgst, igst };
+    if (it.taxType === "CGST_SGST") { cgstAmt = r2(taxable * cgst / 100); sgstAmt = r2(taxable * sgst / 100); }
+    else if (it.taxType === "IGST") { igstAmt = r2(taxable * igst / 100); }
+    else if (it.taxType === "CGST") { cgstAmt = r2(taxable * cgst / 100); }
+    else if (it.taxType === "SGST") { sgstAmt = r2(taxable * sgst / 100); }
+    const taxAmt = r2(cgstAmt + sgstAmt + igstAmt);
+    return { taxable, cgstAmt, sgstAmt, igstAmt, taxAmt, total: r2(taxable + taxAmt), qty, cgst, sgst, igst };
   }
 
   function computeGrand() {
     let sumTaxable = 0, sumTax = 0;
-    state.items.forEach(it => { const c = calcRow(it); sumTaxable += c.taxable; sumTax += c.taxAmt; });
-    const raw = sumTaxable + sumTax;
-    return state.roundMode === "AUTO" ? Math.round(raw) : Number(raw.toFixed(2));
+    state.items.forEach(it => { const c = calcRow(it); sumTaxable = r2(sumTaxable + c.taxable); sumTax = r2(sumTax + c.taxAmt); });
+    const raw = r2(sumTaxable + sumTax);
+    return state.roundMode === "AUTO" ? Math.round(raw) : raw;
   }
 
   function canonicalPayload() {
@@ -814,7 +817,7 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
 
     const rows = state.items.map((it, i) => {
       const c = calcRow(it);
-      sumQty += c.qty; sumTaxable += c.taxable; sumCGST += c.cgstAmt; sumSGST += c.sgstAmt; sumIGST += c.igstAmt; sumRowTotal += c.total;
+      sumQty = r2(sumQty + c.qty); sumTaxable = r2(sumTaxable + c.taxable); sumCGST = r2(sumCGST + c.cgstAmt); sumSGST = r2(sumSGST + c.sgstAmt); sumIGST = r2(sumIGST + c.igstAmt); sumRowTotal = r2(sumRowTotal + c.total);
       const rateLbl = it.taxType === "CGST_SGST" ? `C:${c.cgst}%+S:${c.sgst}%`
         : it.taxType === "IGST" ? `${c.igst}%`
         : it.taxType === "CGST" ? `C:${c.cgst}%`
@@ -835,10 +838,16 @@ table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:7
       `;
     }).join("");
 
-    const totalTax = sumCGST + sumSGST + sumIGST;
-    const rawGrand = sumTaxable + totalTax;
-    const finalGrand = state.roundMode === "AUTO" ? Math.round(rawGrand) : Number(rawGrand.toFixed(2));
-    const roundOff = finalGrand - rawGrand;
+    sumQty = r2(sumQty);
+    sumTaxable = r2(sumTaxable);
+    sumCGST = r2(sumCGST);
+    sumSGST = r2(sumSGST);
+    sumIGST = r2(sumIGST);
+    sumRowTotal = r2(sumRowTotal);
+    const totalTax = r2(sumCGST + sumSGST + sumIGST);
+    const rawGrand = r2(sumTaxable + totalTax);
+    const finalGrand = state.roundMode === "AUTO" ? Math.round(rawGrand) : rawGrand;
+    const roundOff = r2(finalGrand - rawGrand);
 
     const logoHtml = state.logo ? `<img class="sh-logo" src="${state.logo}" alt="Logo">` : "";
     const supInfo = [state.supplier.addr, state.supplier.phone, state.supplier.email, `GSTIN: ${state.supplier.gstin}`, state.supplier.state].filter(Boolean).join("\n");
