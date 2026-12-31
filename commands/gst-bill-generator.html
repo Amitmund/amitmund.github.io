@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GST Tax Invoice Generator — Authentic Seal, GPG/Passcode Sign, Light Tints &amp; Layout v8</title>
+<style>
+:root{
+  --bg:#eef2f7;--pan:#ffffff;--ink:#111827;--mut:#4b5563;--line:#cbd5e1;
+  --acc:#1d4ed8;--ok:#0f766e;--danger:#b91c1c;--dangers:#fee2e2;
+  --inv-hdr:#0f4c81;--inv-hdr-ink:#ffffff;--inv-sub:#e6f0fa;--inv-border:#0f4c81;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--ok:#2dd4bf;--danger:#f87171;--dangers:#450a0a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--ok:#2dd4bf;--danger:#f87171;--dangers:#450a0a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{max-width:1480px;margin:0 auto;padding:16px 18px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.topbar h1{margin:0;font:700 19px/1.2 system-ui}
+.topbar p{margin:2px 0 0;color:var(--mut);font-size:12px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+.btn{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:6px;padding:6px 11px;font:600 12px system-ui;cursor:pointer;
+}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:var(--dangers)}
+.btn.sm{padding:4px 8px;font-size:11px}
+
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--pan)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:5px 8px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.grid{display:grid;grid-template-columns:1fr 1.02fr;gap:16px;align-items:start}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font:700 12px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.field label{font:600 11px system-ui;color:var(--mut)}
+.field input,.field select,.field textarea{
+  width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.field input[type="color"]{padding:2px;height:32px;cursor:pointer}
+.field input[type="range"]{padding:2px 0;background:transparent}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc)}
+
+.upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.thumb-box{
+  width:68px;height:56px;border:1.5px dashed var(--line);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;background:var(--bg);
+  overflow:hidden;font-size:10px;color:var(--mut);text-align:center;flex-shrink:0;
+}
+.thumb-box img{width:100%;height:100%;object-fit:contain}
+
+.tbl-wrap{overflow-x:auto}
+table.ed-items{width:100%;min-width:760px;border-collapse:collapse;font-size:11.8px}
+table.ed-items th{background:var(--bg);padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:10.5px;color:var(--mut);text-transform:uppercase}
+table.ed-items td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.ed-items input,table.ed-items select{width:100%;padding:4px 5px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:11.8px system-ui}
+table.ed-items input.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+table.ed-items td.calc{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;white-space:nowrap}
+.split2{display:flex;gap:3px;align-items:center}
+.split2 input{min-width:42px}
+
+.fn-preview{
+  font:500 11px ui-monospace,Menlo,Consolas,monospace;color:var(--mut);
+  background:var(--bg);border:1px solid var(--line);border-radius:5px;
+  padding:4px 8px;margin-top:6px;word-break:break-all;
+}
+.auth-status{
+  font:600 11px ui-monospace,Menlo,Consolas,monospace;
+  padding:5px 8px;border-radius:5px;margin-top:4px;
+  background:var(--bg);border:1px solid var(--line);color:var(--mut);
+}
+.auth-status.ok{color:var(--ok);border-color:var(--ok)}
+.auth-status.bad{color:var(--danger);border-color:var(--danger)}
+
+/* ========== STACKED TAX INVOICE SHEET ========== */
+.sheet{
+  position:relative;overflow:hidden;
+  background:#ffffff;color:#0f172a;border:1.5px solid var(--inv-border);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-shadow:0 4px 18px rgba(15,23,42,.08);
+}
+.sh-content{position:relative;z-index:2}
+
+/* Watermark layer */
+.sh-watermark{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.sh-watermark img{max-width:65%;max-height:65%;object-fit:contain}
+.sh-watermark-text{
+  font:800 54px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--inv-hdr);transform:rotate(-28deg);user-select:none;white-space:nowrap;
+}
+
+/* 1) Seller Banner: Separate Logo Position (left / top / right) & Text Alignment (left / center / right) */
+.sh-seller-banner{
+  display:flex;align-items:center;gap:18px;
+  padding:14px 16px;border-bottom:2px solid var(--inv-border);background:transparent;
+}
+.sh-seller-banner.logo-left{flex-direction:row}
+.sh-seller-banner.logo-right{flex-direction:row-reverse}
+.sh-seller-banner.logo-top{flex-direction:column;gap:10px}
+.sh-seller-banner.logo-top.txt-left{align-items:flex-start}
+.sh-seller-banner.logo-top.txt-center{align-items:center}
+.sh-seller-banner.logo-top.txt-right{align-items:flex-end}
+.sh-logo{width:68px;height:68px;object-fit:contain;border:none;padding:4px;background:transparent;flex-shrink:0}
+.sh-seller-text{flex:1;min-width:0;width:100%}
+.sh-seller-text.align-left{text-align:left}
+.sh-seller-text.align-center{text-align:center}
+.sh-seller-text.align-right{text-align:right}
+.sh-seller-name{margin:0 0 2px;font:800 18px/1.15 system-ui;color:var(--inv-hdr);text-transform:uppercase;letter-spacing:.02em}
+.sh-seller-meta{margin:0;font-size:11px;line-height:1.38;color:#1e293b;white-space:pre-line}
+
+.sh-title-bar{
+  background:var(--inv-hdr);color:var(--inv-hdr-ink);
+  padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--inv-border);
+}
+.sh-title-bar h2{margin:0;font:800 15px/1.1 system-ui;letter-spacing:.08em;text-transform:uppercase}
+.sh-flags{display:flex;gap:10px;font-size:10.2px;font-weight:600;flex-wrap:wrap}
+
+.sh-meta{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--inv-border);font-size:10.8px}
+.meta-col{padding:4px 0}
+.meta-col:first-child{border-right:1px solid var(--inv-border)}
+.meta-row{display:grid;grid-template-columns:124px 1fr;padding:1.5px 9px;gap:4px}
+.meta-row .k{font-weight:700;color:#1e293b}
+
+.sh-parties{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--inv-border);font-size:10.8px}
+.party-box{padding:7px 9px}
+.party-box:first-child{border-right:1px solid var(--inv-border)}
+.party-hdr{
+  background:var(--inv-sub);color:var(--inv-hdr);
+  font:700 10.5px/1.25 system-ui;text-transform:uppercase;
+  padding:3px 6px;margin:-7px -9px 6px;border-bottom:1px solid var(--inv-border);
+}
+.party-line{display:grid;grid-template-columns:72px 1fr;gap:4px;margin:1.5px 0}
+.party-line span:first-child{font-weight:600;color:#334155}
+.party-sub{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px dashed #94a3b8;margin-top:5px;padding-top:4px;font-size:10.2px}
+
+table.sh-tbl{width:100%;border-collapse:collapse;font-size:10.5px}
+table.sh-tbl th{
+  background:var(--inv-hdr);color:var(--inv-hdr-ink);
+  border:1px solid var(--inv-border);padding:5px 5px;text-align:center;font-weight:700;
+}
+table.sh-tbl td{border:1px solid #64748b;padding:5px 5px;vertical-align:top}
+/* 5) Light theme tint spread to Taxable Value column (col 7) */
+table.sh-tbl td.col-tint{background:var(--inv-sub)}
+table.sh-tbl .r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+table.sh-tbl .c{text-align:center}
+table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:700;border-top:1.5px solid var(--inv-border);border-bottom:1.5px solid var(--inv-border)}
+
+.sh-bottom{display:grid;grid-template-columns:1.25fr 0.75fr;border-bottom:1px solid var(--inv-border);font-size:10.5px}
+.sh-left{border-right:1px solid var(--inv-border);display:flex;flex-direction:column}
+.sh-words{padding:6px 9px;border-bottom:1px solid var(--inv-border);background:var(--inv-sub)}
+.sh-bank{padding:7px 9px;flex:1}
+.bank-grid{display:grid;grid-template-columns:118px 1fr;gap:3px 10px;font-size:10.2px;align-items:baseline}
+.bank-grid .k{font-weight:600;color:#334155}
+.bank-grid .v{text-align:right;font-weight:600;color:#0f172a;word-break:break-word}
+
+/* 5) Light theme tint spread across Tax summary rows (Taxable, CGST/SGST/IGST, Tax Amount: GST, Round Off) */
+.sh-right table{width:100%;border-collapse:collapse;font-size:10.8px;height:100%}
+.sh-right td{padding:4.5px 8px;border-bottom:1px solid #cbd5e1;background:var(--inv-sub)}
+.sh-right td.r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;font-weight:600}
+.sh-right tr.final td{background:var(--inv-hdr);color:var(--inv-hdr-ink);font-weight:800;border-bottom:0}
+
+/* 2) Certified text inside Authorised Signatory side; 3) Terms at down-left corner */
+.sh-sign{display:grid;grid-template-columns:1.25fr 0.75fr;font-size:10.4px}
+.sh-terms-box{padding:8px 10px;border-right:1px solid var(--inv-border);white-space:pre-line;line-height:1.4}
+.sh-terms-hdr{font:700 10.5px/1.2 system-ui;text-transform:uppercase;color:var(--inv-hdr);margin-bottom:4px}
+.sh-auth{
+  padding:8px 10px;text-align:center;display:flex;flex-direction:column;
+  justify-content:space-between;align-items:center;min-height:112px;gap:4px;
+}
+.sh-cert-inline{font-size:9.6px;font-weight:600;color:#334155;line-height:1.3;margin-bottom:2px}
+.sh-sig-img{max-height:44px;max-width:150px;object-fit:contain;display:block}
+.sh-sig-line{width:100%;max-width:190px;border-top:1px solid #1e293b;padding-top:3px;font-weight:700}
+
+/* 6) Document Authority / Authenticity Strip */
+.sh-authority{
+  border-top:1px solid var(--inv-border);
+  background:var(--inv-sub);
+  padding:4.5px 10px;
+  font:500 9.4px/1.35 ui-monospace,Menlo,Consolas,monospace;
+  color:#1e293b;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+
+.sh-print-ref{
+  border-top:1px dashed #94a3b8;
+  background:#ffffff;
+  padding:4px 10px;
+  font:500 9px/1.25 ui-monospace,Menlo,Consolas,monospace;
+  color:#475569;
+  display:flex;
+}
+.sh-print-ref.ref-left{justify-content:flex-start;text-align:left}
+.sh-print-ref.ref-right{justify-content:flex-end;text-align:right}
+
+@page{margin:6mm}
+@media print{
+  body{background:#fff}
+  .topbar,.editor-col{display:none!important}
+  .app{max-width:100%;padding:0}
+  .grid{display:block}
+  .sheet{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>GST Tax Invoice Generator</h1>
+      <p>Print filename reference footer (Left/Right toggle), @page margin suppression notes, password-derived owner verification seal (PBKDF2/HMAC-SHA256), and v6 layout.</p>
+    </div>
+    <div class="toolbar">
+      <div class="theme-sw" role="group" aria-label="UI Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+      <button type="button" class="btn" id="btn-export-json">Save JSON</button>
+      <button type="button" class="btn" id="btn-import-json">Load JSON</button>
+      <input type="file" id="file-import" accept=".json" style="display:none">
+      <button type="button" class="btn danger" id="btn-reset">Reset</button>
+      <button type="button" class="btn primary" id="btn-print">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <!-- EDITOR -->
+    <div class="editor-col">
+      <!-- 1. Seller Branding, Logo (Upload + Position side-by-side) & Seller Details -->
+      <div class="panel">
+        <h2>Seller Details, Logo &amp; Alignment</h2>
+        <div class="row2" style="align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+          <div class="upload-row" style="margin-bottom:0">
+            <div class="thumb-box" id="logo-box" style="width:68px;height:68px">Logo</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <span style="font-size:11px;font-weight:600;color:var(--mut)">Farm / Company Logo</span>
+              <div style="display:flex;gap:5px">
+                <button type="button" class="btn ok sm" id="btn-logo">Upload</button>
+                <button type="button" class="btn danger sm" id="btn-logo-clear">Clear</button>
+              </div>
+              <input type="file" id="logo-file" accept="image/*" style="display:none">
+            </div>
+          </div>
+          <div class="row2" style="gap:8px">
+            <div class="field" style="margin-bottom:0">
+              <label for="logo-pos">Logo Position</label>
+              <select id="logo-pos">
+                <option value="left">Left</option>
+                <option value="top">Top</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label for="seller-align">Seller Text Align</label>
+              <select id="seller-align">
+                <option value="left">Left</option>
+                <option value="center">Center</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="s-name">Seller / Farm Name</label><input type="text" id="s-name"></div>
+          <div class="field"><label for="s-gstin">Seller GSTIN</label><input type="text" id="s-gstin"></div>
+        </div>
+        <div class="field"><label for="s-addr">Seller Address</label><textarea id="s-addr" rows="2"></textarea></div>
+        <div class="row3">
+          <div class="field"><label for="s-phone">Phone</label><input type="text" id="s-phone"></div>
+          <div class="field"><label for="s-email">Email</label><input type="text" id="s-email"></div>
+          <div class="field"><label for="s-state">State &amp; Code</label><input type="text" id="s-state"></div>
+        </div>
+      </div>
+
+      <!-- 2. Color Theme, Watermark & Print Options -->
+      <div class="panel">
+        <h2>Theme, Watermark &amp; Print Settings</h2>
+        <div class="row2">
+          <div class="field">
+            <label for="color-preset">Color Template</label>
+            <select id="color-preset">
+              <option value="navy">Classic Navy</option>
+              <option value="forest">Forest Green</option>
+              <option value="slate">Slate Blue</option>
+              <option value="maroon">Burgundy</option>
+              <option value="teal">Deep Teal</option>
+              <option value="custom">Custom Color</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="color-hex">Custom Header Color</label>
+            <input type="color" id="color-hex" value="#0f4c81">
+          </div>
+        </div>
+
+        <div class="row3" style="align-items:center;padding-top:8px;border-top:1px solid var(--line)">
+          <label style="font-size:12px;font-weight:600"><input type="checkbox" id="wm-enabled"> Enable Watermark</label>
+          <div class="field" style="margin-bottom:0">
+            <label for="wm-opacity">Watermark Opacity (<span id="wm-op-val">10%</span>)</label>
+            <input type="range" id="wm-opacity" min="0.03" max="0.45" step="0.01" value="0.10">
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="wm-text">Fallback Text Watermark</label>
+            <input type="text" id="wm-text" placeholder="e.g., ORIGINAL / PAID">
+          </div>
+        </div>
+        <div class="upload-row" style="margin-top:8px">
+          <div class="thumb-box" id="wm-box" style="width:82px;height:48px">WM Img</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn ok sm" id="btn-wm">Upload Watermark Image</button>
+            <button type="button" class="btn danger sm" id="btn-wm-clear">Clear</button>
+            <input type="file" id="wm-file" accept="image/*" style="display:none">
+          </div>
+        </div>
+
+        <div class="row2" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);align-items:center">
+          <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="pref-enabled"> Print Filename Reference at Bottom
+          </label>
+          <div class="field" style="margin-bottom:0">
+            <label for="pref-align">Reference Side</label>
+            <select id="pref-align">
+              <option value="left">Bottom Left</option>
+              <option value="right">Bottom Right</option>
+            </select>
+          </div>
+        </div>
+        <div class="fn-preview" id="fn-preview">Export / Print filename: —</div>
+      </div>
+
+      <!-- 3. Digital Signature & Document Authority Together -->
+      <div class="panel">
+        <h2>Digital Signature &amp; Document Authority</h2>
+        <div class="upload-row" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+          <div class="thumb-box" id="sig-box" style="width:126px;height:60px">Signature</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <span style="font-size:11px;font-weight:600;color:var(--mut)">Authorised Signatory Image</span>
+            <div style="display:flex;gap:5px">
+              <button type="button" class="btn ok sm" id="btn-sig">Upload Signature</button>
+              <button type="button" class="btn danger sm" id="btn-sig-clear">Clear</button>
+            </div>
+            <input type="file" id="sig-file" accept="image/*" style="display:none">
+          </div>
+        </div>
+        <div class="row2">
+          <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="auth-enabled"> Print Authority Seal on Invoice
+          </label>
+          <div class="field" style="margin-bottom:0">
+            <label for="auth-pass">Owner Passcode / Secret (Not Printed!)</label>
+            <input type="password" id="auth-pass" placeholder="Enter owner secret to compute HMAC-SHA256 seal">
+          </div>
+        </div>
+        <div class="row2" style="margin-top:8px">
+          <div class="field"><label for="auth-gpg">GPG Key Fingerprint (Optional Public ID)</label><input type="text" id="auth-gpg" placeholder="e.g., ABCD 1234 EF56 7890 ..."></div>
+          <div class="field"><label for="auth-verify-url">Verify Note / URL (Optional)</label><input type="text" id="auth-verify-url" placeholder="e.g., Verify at yoursite.com/verify"></div>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn ok sm" id="btn-sign-seal">Generate / Sign Seal</button>
+          <button type="button" class="btn sm" id="btn-verify-seal">Verify Seal</button>
+          <button type="button" class="btn danger sm" id="btn-clear-seal">Clear Seal</button>
+        </div>
+        <div class="auth-status" id="auth-status">No seal generated yet. Use a secret passcode to generate a tamper-evident HMAC-SHA256 code over Invoice No, Date, Seller/Buyer GSTIN, and Final Amount.</div>
+      </div>
+
+      <div class="panel">
+        <h2>Tax Invoice Details &amp; Transport</h2>
+        <div class="row3">
+          <div class="field"><label for="inv-no">Invoice No.</label><input type="text" id="inv-no"></div>
+          <div class="field"><label for="inv-date">Invoice Date</label><input type="text" id="inv-date"></div>
+          <div class="field"><label for="eway-no">E-Way Bill No.</label><input type="text" id="eway-no"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="challan-no">Challan No.</label><input type="text" id="challan-no"></div>
+          <div class="field"><label for="transport-mode">Transportation Mode</label><input type="text" id="transport-mode"></div>
+          <div class="field"><label for="vehicle-no">Vehicle No.</label><input type="text" id="vehicle-no"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="supply-date">Date of Supply</label><input type="text" id="supply-date"></div>
+          <div class="field"><label for="pos">Place of Supply</label><input type="text" id="pos"></div>
+          <div class="field"><label for="reverse-charge">Reverse Charge</label><select id="reverse-charge"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+        </div>
+        <div class="row3">
+          <label style="font-size:12px"><input type="checkbox" id="f-orig"> Original for Recipient</label>
+          <label style="font-size:12px"><input type="checkbox" id="f-dup"> Duplicate for Transporter</label>
+          <label style="font-size:12px"><input type="checkbox" id="f-trip"> Triplicate for Supplier</label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Receiver (Billed To), Consignee (Shipped To) &amp; Transporter</h2>
+        <div class="row2">
+          <div>
+            <div class="field"><label for="r-name">Receiver Name</label><input type="text" id="r-name"></div>
+            <div class="field"><label for="r-addr">Receiver Address</label><textarea id="r-addr" rows="2"></textarea></div>
+            <div class="row2">
+              <div class="field"><label for="r-gstin">Receiver GSTIN</label><input type="text" id="r-gstin"></div>
+              <div class="field"><label for="r-state">State &amp; Code</label><input type="text" id="r-state"></div>
+            </div>
+          </div>
+          <div>
+            <div class="field"><label for="c-name">Consignee Name</label><input type="text" id="c-name"></div>
+            <div class="field"><label for="c-addr">Consignee Address</label><textarea id="c-addr" rows="2"></textarea></div>
+            <div class="row2">
+              <div class="field"><label for="c-gstin">Consignee GSTIN</label><input type="text" id="c-gstin"></div>
+              <div class="field"><label for="c-state">State &amp; Code</label><input type="text" id="c-state"></div>
+            </div>
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="tr-name">Transporter Name</label><input type="text" id="tr-name"></div>
+          <div class="field"><label for="tr-addr">Transporter Address</label><input type="text" id="tr-addr"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h2 style="margin:0">Records (Per-Row CGST / SGST / IGST)</h2>
+          <button type="button" class="btn ok" id="btn-add-rec">+ Add Record</button>
+        </div>
+        <div class="tbl-wrap">
+          <table class="ed-items">
+            <thead>
+              <tr>
+                <th style="width:24%">Product / Produce</th>
+                <th style="width:9%">HSN</th>
+                <th style="width:7%">Qty</th>
+                <th style="width:7%">Unit</th>
+                <th style="width:10%">Rate</th>
+                <th style="width:12%">Tax Type</th>
+                <th style="width:15%">Tax %</th>
+                <th style="width:9%;text-align:right">Total</th>
+                <th style="width:4%"></th>
+              </tr>
+            </thead>
+            <tbody id="ed-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Bank Details, Round Off &amp; Terms</h2>
+        <div class="row3">
+          <div class="field"><label for="bk-holder">Account Holder</label><input type="text" id="bk-holder"></div>
+          <div class="field"><label for="bk-ac">Account Number</label><input type="text" id="bk-ac"></div>
+          <div class="field"><label for="bk-ifsc">IFSC Code</label><input type="text" id="bk-ifsc"></div>
+        </div>
+        <div class="row3">
+          <div class="field"><label for="bk-name">Bank Name</label><input type="text" id="bk-name"></div>
+          <div class="field"><label for="bk-branch">Branch Name</label><input type="text" id="bk-branch"></div>
+          <div class="field"><label for="round-mode">Round Off</label><select id="round-mode"><option value="AUTO">Auto Nearest Rupee</option><option value="NONE">Exact (0.00)</option></select></div>
+        </div>
+        <div class="field"><label for="terms">Terms &amp; Conditions (Bottom-Left Corner)</label><textarea id="terms" rows="3"></textarea></div>
+      </div>
+    </div>
+
+    <!-- LIVE PREVIEW -->
+    <div>
+      <div class="sheet" id="sheet-preview"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY = "classic_gst_invoice_v8";
+  const PRESETS = {
+    navy: "#0f4c81",
+    forest: "#166534",
+    slate: "#1e293b",
+    maroon: "#7f1d1d",
+    teal: "#0f766e"
+  };
+
+  const defState = () => ({
+    logo: "",
+    signature: "",
+    logoPos: "left",
+    sellerAlign: "left",
+    colorPreset: "navy",
+    customColor: "#0f4c81",
+    watermark: { enabled: false, image: "", text: "", opacity: 0.10 },
+    printRef: { enabled: true, align: "left" },
+    authority: { enabled: true, gpg: "", verifyNote: "", seal: "", signedAt: "" },
+    flags: { orig: true, dup: false, trip: false },
+    supplier: {
+      name: "A V STRUCTURE",
+      addr: "SADDU PLOT NO 41 Raipur, Raipur, Chhattisgarh, 492014",
+      phone: "7509659999",
+      email: "avstructure56@gmail.com",
+      gstin: "22AVHPV7944E2ZA",
+      state: "Chhattisgarh  State: 22"
+    },
+    meta: {
+      invNo: "227",
+      invDate: "18-12-2026",
+      eway: "881784498012",
+      challan: "",
+      mode: "Road",
+      vehicle: "CG04MY2766",
+      supplyDate: "18-12-2026",
+      pos: "nuapada",
+      reverse: "No"
+    },
+    receiver: {
+      name: "THE SOLAR POINT",
+      addr: "Jugenpadar, PLTNO 191/615, Nuapada, Odisha, 766108",
+      gstin: "21BJYPB8455L2ZN",
+      state: "Odisha  State: 21"
+    },
+    consignee: {
+      name: "THE SOLAR POINT",
+      addr: "Jugenpadar, PLTNO 191/615, Nuapada, Odisha, 766108",
+      gstin: "21BJYPB8455L2ZN",
+      state: "Odisha  State: 21"
+    },
+    transporter: { name: "Shiv", addr: "" },
+    items: [
+      { desc: "24w light, 18 ah battery, 60 w panel", hsn: "8541", qty: 16, unit: "Nos", rate: 5714.29, taxType: "IGST", igst: 5, cgst: 2.5, sgst: 2.5 },
+      { desc: "6 meter pole structure", hsn: "7308", qty: 16, unit: "Nos", rate: 1864.41, taxType: "IGST", igst: 18, cgst: 9, sgst: 9 }
+    ],
+    bank: {
+      holder: "AV structure",
+      ac: "77109026979",
+      ifsc: "CRGB0000108",
+      name: "Chhattisgarh Rajya Gramin Bank",
+      branch: "BHANPURI"
+    },
+    roundMode: "AUTO",
+    terms: "1. Prices quoted are net F.O.R.\n2. Transport charges extra.\n3. Installation charges extra.\n4. Warranty 1 year.\n5. Subject to local jurisdiction."
+  });
+
+  let state = defState();
+  try {
+    const s = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (s && Array.isArray(s.items)) {
+      const d = defState();
+      state = {
+        ...d, ...s,
+        watermark: { ...d.watermark, ...(s.watermark || {}) },
+        printRef: { ...d.printRef, ...(s.printRef || {}) },
+        authority: { ...d.authority, ...(s.authority || {}) },
+        supplier: { ...d.supplier, ...(s.supplier || {}) },
+        meta: { ...d.meta, ...(s.meta || {}) },
+        receiver: { ...d.receiver, ...(s.receiver || {}) },
+        consignee: { ...d.consignee, ...(s.consignee || {}) },
+        transporter: { ...d.transporter, ...(s.transporter || {}) },
+        bank: { ...d.bank, ...(s.bank || {}) },
+        flags: { ...d.flags, ...(s.flags || {}) }
+      };
+    }
+  } catch (e) {}
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+  function fmt(n) { return (Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  function hexToRgbaTint(hex) {
+    const clean = (hex || "#0f4c81").replace("#", "");
+    const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+    if (Number.isNaN(n)) return "#e6f0fa";
+    const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return `rgba(${r}, ${g}, ${b}, 0.12)`;
+  }
+
+  function applyColor() {
+    const hex = state.colorPreset === "custom" ? (state.customColor || "#0f4c81") : (PRESETS[state.colorPreset] || "#0f4c81");
+    document.documentElement.style.setProperty("--inv-hdr", hex);
+    document.documentElement.style.setProperty("--inv-sub", hexToRgbaTint(hex));
+    document.documentElement.style.setProperty("--inv-border", hex);
+    document.getElementById("color-preset").value = state.colorPreset || "navy";
+    document.getElementById("color-hex").value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#0f4c81";
+  }
+
+  function slug(v) { return String(v || "").trim().replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, ""); }
+
+  function buildFilenameBase(amount) {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    const ts = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+    const parts = [ts];
+    const inv = slug(state.meta.invNo);
+    const buyer = slug(state.receiver.name);
+    const amt = Number.isFinite(amount) ? String(Math.round(amount)) : "";
+    if (inv) parts.push(inv);
+    if (buyer) parts.push(buyer);
+    if (amt) parts.push(amt);
+    return parts.join("-");
+  }
+
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("inv_v8_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
+  let th = "auto"; try { th = localStorage.getItem("inv_v8_theme") || "auto"; } catch (e) {}
+  setTheme(th);
+
+  function calcRow(it) {
+    const qty = Number(it.qty) || 0;
+    const rate = Number(it.rate) || 0;
+    const taxable = qty * rate;
+    let cgstAmt = 0, sgstAmt = 0, igstAmt = 0;
+    const cgst = Number(it.cgst) || 0, sgst = Number(it.sgst) || 0, igst = Number(it.igst) || 0;
+    if (it.taxType === "CGST_SGST") { cgstAmt = taxable * cgst / 100; sgstAmt = taxable * sgst / 100; }
+    else if (it.taxType === "IGST") { igstAmt = taxable * igst / 100; }
+    else if (it.taxType === "CGST") { cgstAmt = taxable * cgst / 100; }
+    else if (it.taxType === "SGST") { sgstAmt = taxable * sgst / 100; }
+    const taxAmt = cgstAmt + sgstAmt + igstAmt;
+    return { taxable, cgstAmt, sgstAmt, igstAmt, taxAmt, total: taxable + taxAmt, qty, cgst, sgst, igst };
+  }
+
+  function computeGrand() {
+    let sumTaxable = 0, sumTax = 0;
+    state.items.forEach(it => { const c = calcRow(it); sumTaxable += c.taxable; sumTax += c.taxAmt; });
+    const raw = sumTaxable + sumTax;
+    return state.roundMode === "AUTO" ? Math.round(raw) : Number(raw.toFixed(2));
+  }
+
+  function canonicalPayload() {
+    return [
+      state.meta.invNo.trim(),
+      state.meta.invDate.trim(),
+      state.supplier.gstin.trim(),
+      state.receiver.gstin.trim(),
+      String(computeGrand()),
+      (state.authority.gpg || "").trim()
+    ].join("|");
+  }
+
+  async function computeHmacHex(secret, message) {
+    const enc = new TextEncoder();
+    if (window.crypto && window.crypto.subtle) {
+      const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+      const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+      return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+    throw new Error("Web Crypto API unavailable in this browser context.");
+  }
+
+  function wordsIN(amount) {
+    const a = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+    const b = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+    function w(n){
+      if(!n) return "";
+      if(n<20) return a[n]+" ";
+      if(n<100) return b[Math.floor(n/10)]+" "+a[n%10]+" ";
+      if(n<1000) return a[Math.floor(n/100)]+" Hundred "+w(n%100);
+      if(n<100000) return w(Math.floor(n/1000))+"Thousand "+w(n%1000);
+      if(n<10000000) return w(Math.floor(n/100000))+"Lakh "+w(n%100000);
+      return w(Math.floor(n/10000000))+"Crore "+w(n%10000000);
+    }
+    const whole = Math.floor(Math.max(0, amount));
+    return (whole === 0 ? "Zero " : w(whole)) + "Rupees Only";
+  }
+
+  function renderThumbs() {
+    document.getElementById("logo-box").innerHTML = state.logo ? `<img src="${state.logo}" alt="Logo">` : "Logo";
+    document.getElementById("sig-box").innerHTML = state.signature ? `<img src="${state.signature}" alt="Signature">` : "Signature";
+    document.getElementById("wm-box").innerHTML = state.watermark.image ? `<img src="${state.watermark.image}" alt="Watermark">` : "WM Img";
+  }
+
+  function syncForm() {
+    applyColor();
+    renderThumbs();
+    document.getElementById("logo-pos").value = state.logoPos || "left";
+    document.getElementById("seller-align").value = state.sellerAlign || "left";
+    document.getElementById("wm-enabled").checked = !!state.watermark.enabled;
+    document.getElementById("wm-opacity").value = state.watermark.opacity ?? 0.10;
+    document.getElementById("wm-op-val").textContent = `${Math.round((state.watermark.opacity ?? 0.10) * 100)}%`;
+    document.getElementById("wm-text").value = state.watermark.text || "";
+    document.getElementById("pref-enabled").checked = !!state.printRef.enabled;
+    document.getElementById("pref-align").value = state.printRef.align || "left";
+    document.getElementById("auth-enabled").checked = !!state.authority.enabled;
+    document.getElementById("auth-gpg").value = state.authority.gpg || "";
+    document.getElementById("auth-verify-url").value = state.authority.verifyNote || "";
+
+    const map = {
+      "s-name": v => state.supplier.name = v, "s-gstin": v => state.supplier.gstin = v,
+      "s-addr": v => state.supplier.addr = v, "s-phone": v => state.supplier.phone = v,
+      "s-email": v => state.supplier.email = v, "s-state": v => state.supplier.state = v,
+      "inv-no": v => state.meta.invNo = v, "inv-date": v => state.meta.invDate = v,
+      "eway-no": v => state.meta.eway = v, "challan-no": v => state.meta.challan = v,
+      "transport-mode": v => state.meta.mode = v, "vehicle-no": v => state.meta.vehicle = v,
+      "supply-date": v => state.meta.supplyDate = v, "pos": v => state.meta.pos = v,
+      "reverse-charge": v => state.meta.reverse = v,
+      "r-name": v => state.receiver.name = v, "r-addr": v => state.receiver.addr = v,
+      "r-gstin": v => state.receiver.gstin = v, "r-state": v => state.receiver.state = v,
+      "c-name": v => state.consignee.name = v, "c-addr": v => state.consignee.addr = v,
+      "c-gstin": v => state.consignee.gstin = v, "c-state": v => state.consignee.state = v,
+      "tr-name": v => state.transporter.name = v, "tr-addr": v => state.transporter.addr = v,
+      "bk-holder": v => state.bank.holder = v, "bk-ac": v => state.bank.ac = v,
+      "bk-ifsc": v => state.bank.ifsc = v, "bk-name": v => state.bank.name = v,
+      "bk-branch": v => state.bank.branch = v, "round-mode": v => state.roundMode = v,
+      "terms": v => state.terms = v
+    };
+    const vals = {
+      "s-name": state.supplier.name, "s-gstin": state.supplier.gstin, "s-addr": state.supplier.addr,
+      "s-phone": state.supplier.phone, "s-email": state.supplier.email, "s-state": state.supplier.state,
+      "inv-no": state.meta.invNo, "inv-date": state.meta.invDate, "eway-no": state.meta.eway,
+      "challan-no": state.meta.challan, "transport-mode": state.meta.mode, "vehicle-no": state.meta.vehicle,
+      "supply-date": state.meta.supplyDate, "pos": state.meta.pos, "reverse-charge": state.meta.reverse,
+      "r-name": state.receiver.name, "r-addr": state.receiver.addr, "r-gstin": state.receiver.gstin,
+      "r-state": state.receiver.state, "c-name": state.consignee.name, "c-addr": state.consignee.addr,
+      "c-gstin": state.consignee.gstin, "c-state": state.consignee.state, "tr-name": state.transporter.name,
+      "tr-addr": state.transporter.addr, "bk-holder": state.bank.holder, "bk-ac": state.bank.ac,
+      "bk-ifsc": state.bank.ifsc, "bk-name": state.bank.name, "bk-branch": state.bank.branch,
+      "round-mode": state.roundMode, "terms": state.terms
+    };
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      el.value = vals[id] ?? "";
+      el.oninput = () => { map[id](el.value); save(); renderSheet(); };
+    });
+    [["f-orig","orig"],["f-dup","dup"],["f-trip","trip"]].forEach(([id, k]) => {
+      const el = document.getElementById(id);
+      el.checked = !!state.flags[k];
+      el.onchange = () => { state.flags[k] = el.checked; save(); renderSheet(); };
+    });
+  }
+
+  function taxInputHtml(it, i) {
+    if (it.taxType === "CGST_SGST") {
+      return `<div class="split2">
+        <input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="cgst" value="${it.cgst}" title="CGST %">
+        <input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="sgst" value="${it.sgst}" title="SGST %">
+      </div>`;
+    }
+    if (it.taxType === "IGST") return `<input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="igst" value="${it.igst}" title="IGST %">`;
+    if (it.taxType === "CGST") return `<input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="cgst" value="${it.cgst}" title="CGST %">`;
+    if (it.taxType === "SGST") return `<input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="sgst" value="${it.sgst}" title="SGST %">`;
+    return `<span style="color:var(--mut)">0%</span>`;
+  }
+
+  function renderEditorItems() {
+    const body = document.getElementById("ed-body");
+    body.innerHTML = state.items.map((it, i) => {
+      const c = calcRow(it);
+      return `
+        <tr>
+          <td><input type="text" data-i="${i}" data-k="desc" value="${esc(it.desc)}"></td>
+          <td><input type="text" data-i="${i}" data-k="hsn" value="${esc(it.hsn)}"></td>
+          <td><input type="number" class="num" min="0" step="any" data-i="${i}" data-k="qty" value="${it.qty}"></td>
+          <td><input type="text" data-i="${i}" data-k="unit" value="${esc(it.unit)}"></td>
+          <td><input type="number" class="num" min="0" step="any" data-i="${i}" data-k="rate" value="${it.rate}"></td>
+          <td>
+            <select data-i="${i}" data-k="taxType">
+              <option value="IGST" ${it.taxType==="IGST"?"selected":""}>IGST</option>
+              <option value="CGST_SGST" ${it.taxType==="CGST_SGST"?"selected":""}>CGST+SGST</option>
+              <option value="CGST" ${it.taxType==="CGST"?"selected":""}>CGST</option>
+              <option value="SGST" ${it.taxType==="SGST"?"selected":""}>SGST</option>
+              <option value="NONE" ${it.taxType==="NONE"?"selected":""}>None</option>
+            </select>
+          </td>
+          <td>${taxInputHtml(it, i)}</td>
+          <td class="calc" id="ed-tot-${i}">${fmt(c.total)}</td>
+          <td><button type="button" class="btn danger sm" data-del="${i}">×</button></td>
+        </tr>
+      `;
+    }).join("");
+
+    body.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.i), k = el.dataset.k, it = state.items[i];
+        if (!it) return;
+        if (k === "taxType") { it.taxType = el.value; save(); renderEditorItems(); renderSheet(); return; }
+        it[k] = ["qty","rate","cgst","sgst","igst"].includes(k) ? (parseFloat(el.value) || 0) : el.value;
+        save();
+        const c = calcRow(it);
+        const t = document.getElementById(`ed-tot-${i}`);
+        if (t) t.textContent = fmt(c.total);
+        renderSheet();
+      });
+    });
+
+    body.querySelectorAll("button[data-del]").forEach(btn => {
+      btn.onclick = () => {
+        state.items.splice(Number(btn.dataset.del), 1);
+        if (!state.items.length) state.items.push({ desc:"", hsn:"", qty:1, unit:"Nos", rate:0, taxType:"IGST", igst:18, cgst:9, sgst:9 });
+        save(); renderEditorItems(); renderSheet();
+      };
+    });
+  }
+
+  function renderSheet() {
+    let sumQty = 0, sumTaxable = 0, sumCGST = 0, sumSGST = 0, sumIGST = 0, sumRowTotal = 0;
+
+    const rows = state.items.map((it, i) => {
+      const c = calcRow(it);
+      sumQty += c.qty; sumTaxable += c.taxable; sumCGST += c.cgstAmt; sumSGST += c.sgstAmt; sumIGST += c.igstAmt; sumRowTotal += c.total;
+      const rateLbl = it.taxType === "CGST_SGST" ? `C:${c.cgst}%+S:${c.sgst}%`
+        : it.taxType === "IGST" ? `${c.igst}%`
+        : it.taxType === "CGST" ? `C:${c.cgst}%`
+        : it.taxType === "SGST" ? `S:${c.sgst}%` : "0%";
+      return `
+        <tr>
+          <td class="c">${i + 1}</td>
+          <td>${esc(it.desc)}</td>
+          <td class="c">${esc(it.hsn)}</td>
+          <td class="r">${c.qty}</td>
+          <td class="c">${esc(it.unit)}</td>
+          <td class="r">${fmt(it.rate)}</td>
+          <td class="r col-tint">${fmt(c.taxable)}</td>
+          <td class="c">${esc(rateLbl)}</td>
+          <td class="r">${fmt(c.taxAmt)}</td>
+          <td class="r">${fmt(c.total)}</td>
+        </tr>
+      `;
+    }).join("");
+
+    const totalTax = sumCGST + sumSGST + sumIGST;
+    const rawGrand = sumTaxable + totalTax;
+    const finalGrand = state.roundMode === "AUTO" ? Math.round(rawGrand) : Number(rawGrand.toFixed(2));
+    const roundOff = finalGrand - rawGrand;
+
+    const logoHtml = state.logo ? `<img class="sh-logo" src="${state.logo}" alt="Logo">` : "";
+    const supInfo = [state.supplier.addr, state.supplier.phone, state.supplier.email, `GSTIN: ${state.supplier.gstin}`, state.supplier.state].filter(Boolean).join("\n");
+    const sigHtml = state.signature ? `<img class="sh-sig-img" src="${state.signature}" alt="Digital Signature">` : "";
+
+    let wmHtml = "";
+    if (state.watermark.enabled) {
+      const op = Number(state.watermark.opacity ?? 0.10);
+      if (state.watermark.image) {
+        wmHtml = `<div class="sh-watermark" style="opacity:${op}"><img src="${state.watermark.image}" alt=""></div>`;
+      } else if (state.watermark.text) {
+        wmHtml = `<div class="sh-watermark" style="opacity:${op}"><div class="sh-watermark-text">${esc(state.watermark.text)}</div></div>`;
+      }
+    }
+
+    const alignCls = ["left", "center", "right"].includes(state.sellerAlign) ? `align-${state.sellerAlign}` : "align-left";
+    const logoPosCls = ["left", "top", "right"].includes(state.logoPos) ? `logo-${state.logoPos}` : "logo-left";
+    const txtPosCls = ["left", "center", "right"].includes(state.sellerAlign) ? `txt-${state.sellerAlign}` : "txt-left";
+    const fnBase = buildFilenameBase(finalGrand);
+    document.getElementById("fn-preview").textContent = `Save/Print filename: ${fnBase}.pdf / .json`;
+
+    let authStripHtml = "";
+    if (state.authority.enabled && (state.authority.seal || state.authority.gpg)) {
+      const sealShort = state.authority.seal ? `${state.authority.seal.slice(0, 16)}...${state.authority.seal.slice(-8)}` : "UNSIGNED";
+      authStripHtml = `
+        <div class="sh-authority">
+          <span><strong>AUTH SEAL (HMAC-SHA256):</strong> ${esc(sealShort)}</span>
+          ${state.authority.gpg ? `<span><strong>GPG:</strong> ${esc(state.authority.gpg)}</span>` : ""}
+          ${state.authority.verifyNote ? `<span>${esc(state.authority.verifyNote)}</span>` : ""}
+        </div>
+      `;
+    }
+
+    document.getElementById("sheet-preview").innerHTML = `
+      ${wmHtml}
+      <div class="sh-content">
+        <!-- 1) Logo locked on LEFT; seller text aligns Left / Center / Right -->
+        <div class="sh-seller-banner ${logoPosCls} ${txtPosCls}">
+          ${logoHtml}
+          <div class="sh-seller-text ${alignCls}">
+            <h3 class="sh-seller-name">${esc(state.supplier.name)}</h3>
+            <p class="sh-seller-meta">${esc(supInfo)}</p>
+          </div>
+        </div>
+
+        <div class="sh-title-bar">
+          <h2>TAX INVOICE</h2>
+          <div class="sh-flags">
+            <span>${state.flags.orig ? "☑" : "☐"} Original for Recipient</span>
+            <span>${state.flags.dup ? "☑" : "☐"} Duplicate for Transporter</span>
+            <span>${state.flags.trip ? "☑" : "☐"} Triplicate for Supplier</span>
+          </div>
+        </div>
+
+        <div class="sh-meta">
+          <div class="meta-col">
+            <div class="meta-row"><span class="k">Reverse Charge</span><span>: ${esc(state.meta.reverse)}</span></div>
+            <div class="meta-row"><span class="k">Invoice No.</span><span>: ${esc(state.meta.invNo)}</span></div>
+            <div class="meta-row"><span class="k">Invoice Date</span><span>: ${esc(state.meta.invDate)}</span></div>
+            <div class="meta-row"><span class="k">E-Way Bill No</span><span>: ${esc(state.meta.eway)}</span></div>
+          </div>
+          <div class="meta-col">
+            <div class="meta-row"><span class="k">Challan No.</span><span>: ${esc(state.meta.challan)}</span></div>
+            <div class="meta-row"><span class="k">Transport Mode</span><span>: ${esc(state.meta.mode)}</span></div>
+            <div class="meta-row"><span class="k">Vehicle No.</span><span>: ${esc(state.meta.vehicle)}</span></div>
+            <div class="meta-row"><span class="k">Date of Supply</span><span>: ${esc(state.meta.supplyDate)}</span></div>
+            <div class="meta-row"><span class="k">Place of Supply</span><span>: ${esc(state.meta.pos)}</span></div>
+          </div>
+        </div>
+
+        <div class="sh-parties">
+          <div class="party-box">
+            <div class="party-hdr">Details of Receiver (Billed to)</div>
+            <div class="party-line"><span>Name</span><span>: ${esc(state.receiver.name)}</span></div>
+            <div class="party-line"><span>Address</span><span>: ${esc(state.receiver.addr)}</span></div>
+            <div class="party-line"><span>GSTIN</span><span>: ${esc(state.receiver.gstin)}</span></div>
+            <div class="party-sub"><span>${esc(state.receiver.state)}</span><span>Transporter: ${esc(state.transporter.name)}</span></div>
+          </div>
+          <div class="party-box">
+            <div class="party-hdr">Details of Consignee (Shipped to)</div>
+            <div class="party-line"><span>Name</span><span>: ${esc(state.consignee.name)}</span></div>
+            <div class="party-line"><span>Address</span><span>: ${esc(state.consignee.addr)}</span></div>
+            <div class="party-line"><span>GSTIN</span><span>: ${esc(state.consignee.gstin)}</span></div>
+            <div class="party-sub"><span>${esc(state.consignee.state)}</span><span>${esc(state.transporter.addr)}</span></div>
+          </div>
+        </div>
+
+        <table class="sh-tbl">
+          <thead>
+            <tr>
+              <th>Sr. No.</th><th>Name of Product</th><th>HSN/SAC</th><th>QTY</th><th>Unit</th>
+              <th>Rate</th><th>Taxable Value</th><th>GST Rate</th><th>Tax Amt</th><th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+            <tr class="tot-row">
+              <td colspan="3" class="r">Total Quantity</td>
+              <td class="r">${sumQty}</td>
+              <td colspan="2"></td>
+              <td class="r">${fmt(sumTaxable)}</td>
+              <td></td>
+              <td class="r">${fmt(totalTax)}</td>
+              <td class="r">${fmt(sumRowTotal)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Amount in words + Bank Details on left; Tinted Tax/GST/Round Off on right -->
+        <div class="sh-bottom">
+          <div class="sh-left">
+            <div class="sh-words"><strong>Total Invoice Amount in words:</strong> ${esc(wordsIN(finalGrand))}</div>
+            <div class="sh-bank">
+              <div style="font-weight:700;margin-bottom:4px;color:var(--inv-hdr);text-transform:uppercase;font-size:10.5px">Bank Details</div>
+              <div class="bank-grid">
+                <span class="k">Account Holder</span><span class="v">${esc(state.bank.holder)}</span>
+                <span class="k">Account No.</span><span class="v">${esc(state.bank.ac)}</span>
+                <span class="k">IFSC Code</span><span class="v">${esc(state.bank.ifsc)}</span>
+                <span class="k">Bank Name</span><span class="v">${esc(state.bank.name)}</span>
+                <span class="k">Branch</span><span class="v">${esc(state.bank.branch)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="sh-right">
+            <table>
+              <tr><td>Total Amount Before Tax</td><td class="r">${fmt(sumTaxable)}</td></tr>
+              ${sumCGST>0?`<tr><td>Add: CGST</td><td class="r">${fmt(sumCGST)}</td></tr>`:""}
+              ${sumSGST>0?`<tr><td>Add: SGST</td><td class="r">${fmt(sumSGST)}</td></tr>`:""}
+              ${sumIGST>0?`<tr><td>Add: IGST</td><td class="r">${fmt(sumIGST)}</td></tr>`:""}
+              <tr><td>Tax Amount: GST</td><td class="r">${fmt(totalTax)}</td></tr>
+              <tr><td>Round Off Value</td><td class="r">${roundOff>=0?"+":""}${fmt(roundOff)}</td></tr>
+              <tr class="final"><td>Amount With Tax</td><td class="r">${fmt(finalGrand)}</td></tr>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3) Terms at down-left corner; 2) Certification moved above Authorised Signatory -->
+        <div class="sh-sign">
+          <div class="sh-terms-box">
+            <div class="sh-terms-hdr">Terms And Conditions</div>${esc(state.terms)}
+          </div>
+          <div class="sh-auth">
+            <div class="sh-cert-inline">Certified that the particulars given above are true and correct</div>
+            <div style="font-size:10px;font-weight:700">For, ${esc(state.supplier.name)}</div>
+            ${sigHtml}
+            <div class="sh-sig-line">Authorised Signatory</div>
+          </div>
+        </div>
+
+        ${authStripHtml}
+        ${state.printRef.enabled ? `<div class="sh-print-ref ${state.printRef.align === "right" ? "ref-right" : "ref-left"}">Ref: ${esc(fnBase)}.pdf</div>` : ""}
+      </div>
+    `;
+  }
+
+  document.getElementById("logo-pos").onchange = e => { state.logoPos = e.target.value; save(); renderSheet(); };
+  document.getElementById("seller-align").onchange = e => { state.sellerAlign = e.target.value; save(); renderSheet(); };
+  document.getElementById("color-preset").onchange = e => {
+    state.colorPreset = e.target.value;
+    if (e.target.value !== "custom" && PRESETS[e.target.value]) state.customColor = PRESETS[e.target.value];
+    save(); applyColor(); renderSheet();
+  };
+  document.getElementById("color-hex").oninput = e => {
+    state.colorPreset = "custom";
+    state.customColor = e.target.value;
+    save(); applyColor(); renderSheet();
+  };
+
+  document.getElementById("wm-enabled").onchange = e => { state.watermark.enabled = e.target.checked; save(); renderSheet(); };
+  document.getElementById("wm-opacity").oninput = e => {
+    state.watermark.opacity = parseFloat(e.target.value) || 0.10;
+    document.getElementById("wm-op-val").textContent = `${Math.round(state.watermark.opacity * 100)}%`;
+    save(); renderSheet();
+  };
+  document.getElementById("wm-text").oninput = e => { state.watermark.text = e.target.value; save(); renderSheet(); };
+  document.getElementById("pref-enabled").onchange = e => { state.printRef.enabled = e.target.checked; save(); renderSheet(); };
+  document.getElementById("pref-align").onchange = e => { state.printRef.align = e.target.value; save(); renderSheet(); };
+
+  document.getElementById("auth-enabled").onchange = e => { state.authority.enabled = e.target.checked; save(); renderSheet(); };
+  document.getElementById("auth-gpg").oninput = e => { state.authority.gpg = e.target.value; save(); renderSheet(); };
+  document.getElementById("auth-verify-url").oninput = e => { state.authority.verifyNote = e.target.value; save(); renderSheet(); };
+
+  document.getElementById("btn-sign-seal").onclick = async () => {
+    const pass = document.getElementById("auth-pass").value;
+    const status = document.getElementById("auth-status");
+    if (!pass) { status.className = "auth-status bad"; status.textContent = "Enter an Owner Passcode / Secret first."; return; }
+    try {
+      const hex = await computeHmacHex(pass, canonicalPayload());
+      state.authority.seal = hex;
+      state.authority.signedAt = new Date().toISOString();
+      state.authority.enabled = true;
+      document.getElementById("auth-enabled").checked = true;
+      save(); renderSheet();
+      status.className = "auth-status ok";
+      status.textContent = `Signed! Seal: ${hex.slice(0, 16)}...${hex.slice(-8)} (Passcode is NOT saved or printed).`;
+    } catch (err) {
+      status.className = "auth-status bad";
+      status.textContent = String(err.message || err);
+    }
+  };
+
+  document.getElementById("btn-verify-seal").onclick = async () => {
+    const pass = document.getElementById("auth-pass").value;
+    const status = document.getElementById("auth-status");
+    if (!pass || !state.authority.seal) {
+      status.className = "auth-status bad";
+      status.textContent = "Need both an existing seal and the Owner Passcode to verify.";
+      return;
+    }
+    try {
+      const expected = await computeHmacHex(pass, canonicalPayload());
+      if (expected === state.authority.seal) {
+        status.className = "auth-status ok";
+        status.textContent = "VERIFIED ✓ Invoice fields match the signed seal.";
+      } else {
+        status.className = "auth-status bad";
+        status.textContent = "MISMATCH ✕ Wrong passcode or invoice details were modified after signing.";
+      }
+    } catch (err) {
+      status.className = "auth-status bad";
+      status.textContent = String(err.message || err);
+    }
+  };
+
+  document.getElementById("btn-clear-seal").onclick = () => {
+    state.authority.seal = "";
+    state.authority.signedAt = "";
+    save(); renderSheet();
+    const status = document.getElementById("auth-status");
+    status.className = "auth-status";
+    status.textContent = "Seal cleared.";
+  };
+
+  function bindImage(btnId, clearId, inputId, setter) {
+    document.getElementById(btnId).onclick = () => document.getElementById(inputId).click();
+    document.getElementById(inputId).addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { setter(String(r.result || "")); save(); renderThumbs(); renderSheet(); };
+      r.readAsDataURL(f); e.target.value = "";
+    });
+    document.getElementById(clearId).onclick = () => { setter(""); save(); renderThumbs(); renderSheet(); };
+  }
+  bindImage("btn-logo", "btn-logo-clear", "logo-file", v => state.logo = v);
+  bindImage("btn-sig", "btn-sig-clear", "sig-file", v => state.signature = v);
+  bindImage("btn-wm", "btn-wm-clear", "wm-file", v => state.watermark.image = v);
+
+  document.getElementById("btn-add-rec").onclick = () => {
+    state.items.push({ desc:"", hsn:"", qty:1, unit:"Nos", rate:0, taxType:"IGST", igst:18, cgst:9, sgst:9 });
+    save(); renderEditorItems(); renderSheet();
+  };
+
+  document.getElementById("btn-print").onclick = () => {
+    const oldTitle = document.title;
+    document.title = buildFilenameBase(computeGrand());
+    window.print();
+    setTimeout(() => { document.title = oldTitle; }, 1200);
+  };
+
+  document.getElementById("btn-reset").onclick = () => { state = defState(); save(); syncForm(); renderEditorItems(); renderSheet(); };
+
+  document.getElementById("btn-export-json").onclick = () => {
+    const b = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = `${buildFilenameBase(computeGrand())}.json`;
+    a.click();
+    URL.revokeObjectURL(u);
+  };
+
+  document.getElementById("btn-import-json").onclick = () => document.getElementById("file-import").click();
+  document.getElementById("file-import").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const p = JSON.parse(r.result);
+        if (p && Array.isArray(p.items)) {
+          const d = defState();
+          state = {
+            ...d, ...p,
+            watermark: { ...d.watermark, ...(p.watermark || {}) },
+            printRef: { ...d.printRef, ...(p.printRef || {}) },
+            authority: { ...d.authority, ...(p.authority || {}) }
+          };
+          save(); syncForm(); renderEditorItems(); renderSheet();
+        }
+      } catch (err) {}
+    };
+    r.readAsText(f); e.target.value = "";
+  });
+
+  syncForm(); renderEditorItems(); renderSheet();
+})();
+</script>
+</body>
+</html>
