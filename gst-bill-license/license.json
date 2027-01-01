@@ -1,1 +1,9 @@
-
+{
+  "schemaVersion": "license-v1",
+  "updatedAt": "2027-01-01",
+  "creditText": "Built by Amit Mund (sretoolkit.com) — UPPAID USE. Contact amitmund+gstbill@gmail.com to remove this line.",
+  "paidHashes": [
+    "0ab39b28b2b31a71f13517ff6d29f041bc4edd29e2fb5b6d4602fcdbaf978c81",
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  ]
+}
