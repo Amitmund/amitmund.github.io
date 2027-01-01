@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GST Billing, Inventory &amp; Reporting Suite (Local-First HTML + JSON)</title>
+<style>
+:root{
+  --bg:#eef2f7;--pan:#ffffff;--ink:#111827;--mut:#4b5563;--line:#cbd5e1;
+  --acc:#1d4ed8;--ok:#0f766e;--oks:#ccfbf1;--warn:#b45309;--warns:#fef3c7;--danger:#b91c1c;--dangers:#fee2e2;
+  --inv-hdr:#0f4c81;--inv-hdr-ink:#ffffff;--inv-sub:#e6f0fa;--inv-border:#0f4c81;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+    --acc:#60a5fa;--ok:#2dd4bf;--oks:#042f2e;--warn:#fbbf24;--warns:#451a03;--danger:#f87171;--dangers:#450a0a;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--pan:#111a2e;--ink:#e2e8f0;--mut:#94a3b8;--line:#24324d;
+  --acc:#60a5fa;--ok:#2dd4bf;--oks:#042f2e;--warn:#fbbf24;--warns:#451a03;--danger:#f87171;--dangers:#450a0a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+.app{max-width:1520px;margin:0 auto;padding:16px 18px 56px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.topbar h1{margin:0;font:700 19px/1.2 system-ui}
+.topbar p{margin:2px 0 0;color:var(--mut);font-size:12px}
+.toolbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+
+.btn{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:6px;padding:6px 11px;font:600 12px system-ui;cursor:pointer;
+}
+.btn:hover{border-color:var(--acc)}
+.btn.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.btn.warn{background:var(--warn);color:#fff;border-color:var(--warn)}
+.btn.danger{color:var(--danger)}
+.btn.danger:hover{background:var(--dangers)}
+.btn.sm{padding:4px 8px;font-size:11px}
+
+.theme-sw{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--pan)}
+.theme-sw button{border:0;background:none;color:var(--mut);padding:5px 8px;font:600 11px system-ui;cursor:pointer}
+.theme-sw button.active{background:var(--acc);color:#fff}
+
+.grid{display:grid;grid-template-columns:1fr 1.02fr;gap:16px;align-items:start}
+.panel{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:12px}
+.panel h2{margin:0 0 10px;font:700 12px system-ui;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+.row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:9px}
+.field{display:flex;flex-direction:column;gap:3px;margin-bottom:8px}
+.field label{font:600 11px system-ui;color:var(--mut)}
+.field input,.field select,.field textarea{
+  width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:5px;
+  background:var(--bg);color:var(--ink);font:12.5px system-ui;outline:none;
+}
+.field input[type="color"]{padding:2px;height:32px;cursor:pointer}
+.field input[type="range"]{padding:2px 0;background:transparent}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--acc)}
+
+.upload-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.thumb-box{
+  width:68px;height:56px;border:1.5px dashed var(--line);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;background:var(--bg);
+  overflow:hidden;font-size:10px;color:var(--mut);text-align:center;flex-shrink:0;
+}
+.thumb-box img{width:100%;height:100%;object-fit:contain}
+
+.tbl-wrap{overflow-x:auto}
+table.ed-items{width:100%;min-width:980px;border-collapse:collapse;font-size:12px}
+table.ed-items input.num{min-width:66px;padding:5px 6px}
+table.ed-items input[data-k="sku"]{min-width:86px}
+table.ed-items input[data-k="hsn"]{min-width:74px}
+table.ed-items input[data-k="desc"]{min-width:210px}
+table.ed-items select[data-k="taxType"]{min-width:104px}
+table.ed-items th{background:var(--bg);padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;font-size:10.5px;color:var(--mut);text-transform:uppercase;white-space:nowrap}
+table.ed-items td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.ed-items input,table.ed-items select{width:100%;padding:4px 5px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:11.8px system-ui}
+table.ed-items input.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+table.ed-items td.calc,.r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;white-space:nowrap}
+.c{text-align:center}
+.split2{display:flex;gap:4px;align-items:center}
+.split2 input{min-width:54px;padding:5px 4px}
+
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font:700 10.5px/1.2 system-ui;text-transform:uppercase;letter-spacing:.03em;white-space:nowrap}
+.badge.paid{background:var(--oks);color:var(--ok);border:1px solid var(--ok)}
+.badge.partial{background:var(--warns);color:var(--warn);border:1px solid var(--warn)}
+.badge.unpaid{background:var(--dangers);color:var(--danger);border:1px solid var(--danger)}
+.badge.in{background:var(--oks);color:var(--ok)}
+.badge.out{background:var(--warns);color:var(--warn)}
+
+.fn-preview{
+  font:500 11px ui-monospace,Menlo,Consolas,monospace;color:var(--mut);
+  background:var(--bg);border:1px solid var(--line);border-radius:5px;
+  padding:4px 8px;margin-top:6px;word-break:break-all;
+}
+.auth-status{
+  font:600 11px ui-monospace,Menlo,Consolas,monospace;
+  padding:5px 8px;border-radius:5px;margin-top:4px;
+  background:var(--bg);border:1px solid var(--line);color:var(--mut);
+}
+.auth-status.ok{color:var(--ok);border-color:var(--ok)}
+.auth-status.bad{color:var(--danger);border-color:var(--danger)}
+
+.hsn-cell{position:relative}
+.hsn-picker-wrap{display:flex;gap:4px;align-items:center}
+.hsn-picker-btn{
+  flex-shrink:0;padding:5px 7px;font-size:11px;line-height:1;
+  border:1px solid var(--line);border-radius:4px;background:var(--pan);color:var(--ink);cursor:pointer;
+}
+.hsn-picker-btn:hover{border-color:var(--acc)}
+.hsn-menu{
+  position:fixed;z-index:9999;width:min(680px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:380px;overflow:auto;
+  background:var(--pan);border:1.5px solid var(--acc);border-radius:7px;
+  box-shadow:0 10px 28px rgba(15,23,42,.22);padding:5px;display:none;
+}
+.hsn-menu.open{display:block}
+.hsn-opt{
+  display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;
+  border:0;border-bottom:1px dashed var(--line);background:transparent;color:var(--ink);
+  padding:8px 10px;border-radius:5px;cursor:pointer;
+  white-space:normal;overflow-wrap:anywhere;
+}
+.hsn-opt:last-child{border-bottom:0}
+.hsn-opt:hover,.hsn-opt.active{background:var(--inv-sub)}
+.hsn-opt-title{font:700 13px/1.35 system-ui;color:var(--ink);white-space:normal;overflow-wrap:anywhere}
+.hsn-opt-sub{font:500 11.5px/1.35 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);white-space:normal;overflow-wrap:anywhere}
+.hsn-row-meta{font:500 10px/1.3 ui-monospace,Menlo,Consolas,monospace;color:var(--mut);margin-top:2px}
+
+.app-tabs{
+  display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;
+  border-bottom:2px solid var(--line);padding-bottom:8px;
+}
+.tab-btn{
+  border:1px solid var(--line);background:var(--pan);color:var(--ink);
+  border-radius:7px;padding:7px 14px;font:700 12.5px system-ui;cursor:pointer;
+}
+.tab-btn:hover{border-color:var(--acc)}
+.tab-btn.active{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+
+.rep-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.rep-grid table.ed-items{min-width:0;width:100%}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0}
+.chart-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px}
+.chart-card h3{margin:0 0 8px;font:700 11.5px system-ui;text-transform:uppercase;color:var(--mut);letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+.chart-card svg{width:100%;height:auto;display:block}
+@media (max-width:960px){.rep-grid,.chart-grid,.row4{grid-template-columns:1fr}}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kpi-card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:11px 13px}
+.kpi-card .k-lbl{font:600 10.5px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.kpi-card .k-val{font:800 18px/1.25 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);margin-top:3px}
+.kpi-card .k-sub{font:500 10.5px system-ui;color:var(--mut);margin-top:2px}
+.kpi-card.ok .k-val{color:var(--ok)}
+.kpi-card.warn .k-val{color:var(--warn)}
+.kpi-card.danger .k-val{color:var(--danger)}
+
+.mode-pill{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:6px;
+  background:var(--bg);border:1px solid var(--line);font:600 11.5px system-ui;color:var(--ink);
+}
+
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:12px;color:var(--mut)}
+
+.sheet{
+  position:relative;overflow:hidden;
+  background:#ffffff;color:#0f172a;border:1.5px solid var(--inv-border);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-shadow:0 4px 18px rgba(15,23,42,.08);
+}
+.sh-content{position:relative;z-index:2}
+.sh-watermark{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.sh-watermark img{max-width:65%;max-height:65%;object-fit:contain}
+.sh-watermark-text{
+  font:800 54px/1 system-ui;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--inv-hdr);transform:rotate(-28deg);user-select:none;white-space:nowrap;
+}
+.sh-seller-banner{
+  display:flex;align-items:center;gap:18px;
+  padding:14px 16px;border-bottom:2px solid var(--inv-border);background:transparent;
+}
+.sh-seller-banner.logo-left{flex-direction:row}
+.sh-seller-banner.logo-right{flex-direction:row-reverse}
+.sh-seller-banner.logo-top{flex-direction:column;gap:10px}
+.sh-seller-banner.logo-top.txt-left{align-items:flex-start}
+.sh-seller-banner.logo-top.txt-center{align-items:center}
+.sh-seller-banner.logo-top.txt-right{align-items:flex-end}
+.sh-logo{width:var(--inv-logo-size,68px);height:var(--inv-logo-size,68px);max-width:160px;max-height:140px;object-fit:contain;border:none;padding:4px;background:transparent;flex-shrink:0}
+.sh-seller-text{flex:1;min-width:0;width:100%}
+.sh-seller-text.align-left{text-align:left}
+.sh-seller-text.align-center{text-align:center}
+.sh-seller-text.align-right{text-align:right}
+.sh-seller-name{margin:0 0 2px;font:800 18px/1.15 system-ui;color:var(--inv-hdr);text-transform:uppercase;letter-spacing:.02em}
+.sh-seller-meta{margin:0;font-size:11px;line-height:1.38;color:#1e293b;white-space:pre-line}
+
+.sh-title-bar{
+  background:var(--inv-hdr);color:var(--inv-hdr-ink);
+  padding:7px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--inv-border);
+}
+.sh-title-bar h2{margin:0;font:800 15px/1.1 system-ui;letter-spacing:.08em;text-transform:uppercase}
+.sh-flags{display:flex;gap:10px;font-size:10.2px;font-weight:600;flex-wrap:wrap}
+
+.sh-meta{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--inv-border);font-size:10.8px}
+.meta-col{padding:4px 0}
+.meta-col:first-child{border-right:1px solid var(--inv-border)}
+.meta-row{display:grid;grid-template-columns:124px 1fr;padding:1.5px 9px;gap:4px}
+.meta-row .k{font-weight:700;color:#1e293b}
+
+.sh-parties{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--inv-border);font-size:10.8px}
+.party-box{padding:7px 9px}
+.party-box:first-child{border-right:1px solid var(--inv-border)}
+.party-hdr{
+  background:var(--inv-sub);color:var(--inv-hdr);
+  font:700 10.5px/1.25 system-ui;text-transform:uppercase;
+  padding:3px 6px;margin:-7px -9px 6px;border-bottom:1px solid var(--inv-border);
+}
+.party-line{display:grid;grid-template-columns:72px 1fr;gap:4px;margin:1.5px 0}
+.party-line span:first-child{font-weight:600;color:#334155}
+.party-sub{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px dashed #94a3b8;margin-top:5px;padding-top:4px;font-size:10.2px}
+
+table.sh-tbl{width:100%;border-collapse:collapse;font-size:10.5px}
+table.sh-tbl th{
+  background:var(--inv-hdr);color:var(--inv-hdr-ink);
+  border:1px solid var(--inv-border);padding:5px 5px;text-align:center;font-weight:700;
+}
+table.sh-tbl td{border:1px solid #64748b;padding:5px 5px;vertical-align:top}
+table.sh-tbl td.col-tint{background:var(--inv-sub)}
+table.sh-tbl .r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap}
+table.sh-tbl .c{text-align:center}
+table.sh-tbl tr.tot-row td{background:var(--inv-sub);color:#0f172a;font-weight:700;border-top:1.5px solid var(--inv-border);border-bottom:1.5px solid var(--inv-border)}
+
+.sh-bottom{display:grid;grid-template-columns:1.25fr 0.75fr;border-bottom:1px solid var(--inv-border);font-size:10.5px}
+.sh-left{border-right:1px solid var(--inv-border);display:flex;flex-direction:column}
+.sh-words{padding:6px 9px;border-bottom:1px solid var(--inv-border);background:var(--inv-sub)}
+.sh-bank{padding:7px 9px;flex:1}
+.bank-grid{display:grid;grid-template-columns:118px 1fr;gap:3px 10px;font-size:10.2px;align-items:baseline}
+.bank-grid .k{font-weight:600;color:#334155}
+.bank-grid .v{text-align:right;font-weight:600;color:#0f172a;word-break:break-word}
+
+.sh-qr-box{display:flex;gap:10px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.sh-qr-img{width:76px;height:76px;object-fit:contain;border:1px solid var(--inv-border);background:#fff;padding:2px}
+.sh-qr-meta{font-size:9.2px;color:#334155;line-height:1.3}
+
+.sh-right table{width:100%;border-collapse:collapse;font-size:10.8px;height:100%}
+.sh-right td{padding:4.5px 8px;border-bottom:1px solid #cbd5e1;background:var(--inv-sub)}
+.sh-right td.r{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;font-weight:600}
+.sh-right tr.final td{background:var(--inv-hdr);color:var(--inv-hdr-ink);font-weight:800;border-bottom:0}
+
+.sh-sign{display:grid;grid-template-columns:1.25fr 0.75fr;font-size:10.4px}
+.sh-terms-box{padding:8px 10px;border-right:1px solid var(--inv-border);white-space:pre-line;line-height:1.4}
+.sh-terms-hdr{font:700 10.5px/1.2 system-ui;text-transform:uppercase;color:var(--inv-hdr);margin-bottom:4px}
+.sh-auth{
+  padding:8px 10px;text-align:center;display:flex;flex-direction:column;
+  justify-content:space-between;align-items:center;min-height:112px;gap:4px;
+}
+.sh-cert-inline{font-size:9.6px;font-weight:600;color:#334155;line-height:1.3;margin-bottom:2px}
+.sh-sig-img{max-height:44px;max-width:150px;object-fit:contain;display:block}
+.sh-sig-line{width:100%;max-width:190px;border-top:1px solid #1e293b;padding-top:3px;font-weight:700}
+
+.sh-authority{
+  border-top:1px solid var(--inv-border);background:var(--inv-sub);padding:4.5px 10px;
+  font:500 9.4px/1.35 ui-monospace,Menlo,Consolas,monospace;color:#1e293b;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.sh-print-ref{
+  border-top:1px dashed #94a3b8;background:#ffffff;padding:4px 10px;
+  font:500 9px/1.25 ui-monospace,Menlo,Consolas,monospace;color:#475569;display:flex;
+}
+.sh-print-ref.ref-left{justify-content:flex-start;text-align:left}
+.sh-print-ref.ref-right{justify-content:flex-end;text-align:right}
+
+@media (max-width:1100px){.grid{grid-template-columns:1fr}}
+
+@page{margin:6mm}
+@media print{
+  body{background:#fff!important;margin:0!important;padding:0!important}
+  body > :not(.app){display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  .topbar,.editor-col,.app-tabs,#tab-hsn,#tab-inventory,#tab-reports,nav,header,[id*="nav"],[class*="nav"]{display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important}
+  .app{max-width:100%!important;padding:0!important;margin:0!important}
+  #tab-billing{display:block!important}
+  .grid{display:block!important}
+  .sheet{box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>GST Billing, Inventory &amp; Reporting Suite</h1>
+      <p>Local-first HTML + <code>localStorage</code> + Slim Report JSON (no base64 blobs), explicit Stock Ledger, Tax-Slab Reconciliation &amp; Offline SVG Charts.</p>
+    </div>
+    <div class="toolbar">
+      <div class="theme-sw" role="group" aria-label="UI Theme">
+        <button type="button" data-th="auto">Auto</button>
+        <button type="button" data-th="light">Light</button>
+        <button type="button" data-th="dark">Dark</button>
+      </div>
+      <label class="mode-pill" title="Downloads a lightweight report JSON (no base64 images) on Finalize/Print">
+        <input type="checkbox" id="autosave-json" checked> Auto-Save Report JSON
+      </label>
+      <label class="mode-pill" title="When checked, Finalize/Print also logs this invoice in the local ledger and deducts matching SKUs">
+        <input type="checkbox" id="autodeduct-stock" checked> Record &amp; Deduct Stock
+      </label>
+      <button type="button" class="btn" id="btn-export-json" title="Downloads full branding/template backup JSON including images">Full Backup JSON</button>
+      <button type="button" class="btn" id="btn-import-json">Load JSON</button>
+      <input type="file" id="file-import" accept=".json" style="display:none">
+      <button type="button" class="btn danger" id="btn-reset">Reset Draft</button>
+      <button type="button" class="btn primary" id="btn-print">Finalize &amp; Print PDF</button>
+    </div>
+  </div>
+
+  <div class="app-tabs" role="tablist">
+    <button type="button" class="tab-btn active" data-tab="tab-billing">1. GST Billing</button>
+    <button type="button" class="tab-btn" data-tab="tab-hsn">2. HSN / SKU Catalog</button>
+    <button type="button" class="tab-btn" data-tab="tab-inventory">3. Stock Ledger (IN/OUT)</button>
+    <button type="button" class="tab-btn" data-tab="tab-reports">4. Reports &amp; Graphs</button>
+  </div>
+
+  <!-- ========== TAB 1: GST BILLING ========== -->
+  <div id="tab-billing" class="tab-pane active">
+    <div class="grid">
+      <div class="editor-col">
+        <div class="panel">
+          <h2>Payment Status &amp; Receivables</h2>
+          <div class="row4">
+            <div class="field"><label for="pay-status">Status</label><select id="pay-status"><option value="UNPAID">Unpaid (Yet to Receive)</option><option value="PARTIAL">Partial Payment</option><option value="PAID">Paid (Money Received)</option></select></div>
+            <div class="field"><label for="pay-received">Amount Received (₹)</label><input type="number" id="pay-received" min="0" step="any" placeholder="0.00"></div>
+            <div class="field"><label for="pay-mode">Payment Mode</label><select id="pay-mode"><option value="CREDIT">Credit / Pending</option><option value="UPI">UPI</option><option value="CASH">Cash</option><option value="BANK">Bank Transfer</option><option value="MIXED">Mixed</option></select></div>
+            <div class="field"><label for="pay-due">Due Date (Optional)</label><input type="date" id="pay-due"></div>
+          </div>
+          <div class="fn-preview" id="pay-balance-note">Balance Due: —</div>
+        </div>
+
+        <div class="panel">
+          <h2>Seller Details, Logo &amp; Alignment</h2>
+          <div class="row2" style="align-items:center;margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+            <div class="upload-row" style="margin-bottom:0">
+              <div class="thumb-box" id="logo-box" style="width:68px;height:68px">Logo</div>
+              <div style="display:flex;flex-direction:column;gap:5px">
+                <span style="font-size:11px;font-weight:600;color:var(--mut)">Farm / Company Logo</span>
+                <div style="display:flex;gap:5px"><button type="button" class="btn ok sm" id="btn-logo">Upload</button><button type="button" class="btn danger sm" id="btn-logo-clear">Clear</button></div>
+                <input type="file" id="logo-file" accept="image/*" style="display:none">
+              </div>
+            </div>
+            <div class="row3" style="gap:6px">
+              <div class="field" style="margin-bottom:0"><label for="logo-pos">Logo Pos</label><select id="logo-pos"><option value="left">Left</option><option value="top">Top</option><option value="right">Right</option></select></div>
+              <div class="field" style="margin-bottom:0"><label for="seller-align">Text Align</label><select id="seller-align"><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></div>
+              <div class="field" style="margin-bottom:0"><label for="logo-size">Size (<span id="logo-size-val">68px</span>)</label><input type="range" id="logo-size" min="36" max="140" step="2" value="68"></div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="s-name">Seller / Farm Name</label><input type="text" id="s-name"></div>
+            <div class="field"><label for="s-gstin">Seller GSTIN</label><input type="text" id="s-gstin"></div>
+          </div>
+          <div class="field"><label for="s-addr">Seller Address</label><textarea id="s-addr" rows="2"></textarea></div>
+          <div class="row3">
+            <div class="field"><label for="s-phone">Phone</label><input type="text" id="s-phone"></div>
+            <div class="field"><label for="s-email">Email</label><input type="text" id="s-email"></div>
+            <div class="field"><label for="s-state">State &amp; Code</label><input type="text" id="s-state"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Theme, Watermark &amp; Print Settings</h2>
+          <div class="row2">
+            <div class="field"><label for="color-preset">Color Template</label><select id="color-preset"><option value="navy">Classic Navy</option><option value="forest">Forest Green</option><option value="slate">Slate Blue</option><option value="maroon">Burgundy</option><option value="teal">Deep Teal</option><option value="custom">Custom Color</option></select></div>
+            <div class="field"><label for="color-hex">Custom Header Color</label><input type="color" id="color-hex" value="#0f4c81"></div>
+          </div>
+          <div class="row3" style="align-items:center;padding-top:8px;border-top:1px solid var(--line)">
+            <label style="font-size:12px;font-weight:600"><input type="checkbox" id="wm-enabled"> Enable Watermark</label>
+            <div class="field" style="margin-bottom:0"><label for="wm-opacity">Opacity (<span id="wm-op-val">10%</span>)</label><input type="range" id="wm-opacity" min="0.03" max="0.45" step="0.01" value="0.10"></div>
+            <div class="field" style="margin-bottom:0"><label for="wm-text">Fallback Text</label><input type="text" id="wm-text" placeholder="e.g., ORIGINAL / PAID"></div>
+          </div>
+          <div class="upload-row" style="margin-top:8px">
+            <div class="thumb-box" id="wm-box" style="width:82px;height:48px">WM Img</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="btn ok sm" id="btn-wm">Upload Watermark Image</button><button type="button" class="btn danger sm" id="btn-wm-clear">Clear</button><input type="file" id="wm-file" accept="image/*" style="display:none"></div>
+          </div>
+          <div class="row2" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line);align-items:center">
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="pref-enabled"> Print Filename Reference</label>
+            <div class="field" style="margin-bottom:0"><label for="pref-align">Reference Side</label><select id="pref-align"><option value="left">Bottom Left</option><option value="right">Bottom Right</option></select></div>
+          </div>
+          <div class="fn-preview" id="fn-preview">Export / Print filename: —</div>
+        </div>
+
+        <div class="panel">
+          <h2>Digital Signature &amp; Document Authority</h2>
+          <div class="upload-row" style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+            <div class="thumb-box" id="sig-box" style="width:126px;height:60px">Signature</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <span style="font-size:11px;font-weight:600;color:var(--mut)">Authorised Signatory Image</span>
+              <div style="display:flex;gap:5px"><button type="button" class="btn ok sm" id="btn-sig">Upload Signature</button><button type="button" class="btn danger sm" id="btn-sig-clear">Clear</button></div>
+              <input type="file" id="sig-file" accept="image/*" style="display:none">
+            </div>
+          </div>
+          <div class="row2">
+            <label style="font-size:12px;font-weight:600;display:flex;align-items:center;gap:6px"><input type="checkbox" id="auth-enabled"> Print Authority Seal on Invoice</label>
+            <div class="field" style="margin-bottom:0"><label for="auth-pass">Owner Passcode (Not Printed/Saved)</label><input type="password" id="auth-pass" placeholder="Enter secret for HMAC-SHA256 seal"></div>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <div class="field"><label for="auth-gpg">GPG Fingerprint (Optional)</label><input type="text" id="auth-gpg" placeholder="ABCD 1234 ..."></div>
+            <div class="field"><label for="auth-verify-url">Verify Note / URL</label><input type="text" id="auth-verify-url" placeholder="yoursite.com/verify"></div>
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="btn ok sm" id="btn-sign-seal">Generate / Sign Seal</button>
+            <button type="button" class="btn sm" id="btn-verify-seal">Verify Seal</button>
+            <button type="button" class="btn danger sm" id="btn-clear-seal">Clear Seal</button>
+          </div>
+          <div class="auth-status" id="auth-status">No seal generated yet.</div>
+        </div>
+
+        <div class="panel">
+          <h2>Tax Invoice Details &amp; Transport</h2>
+          <div class="row3">
+            <div class="field"><label for="inv-no">Invoice No.</label><input type="text" id="inv-no"></div>
+            <div class="field"><label for="inv-date">Invoice Date</label><input type="text" id="inv-date"></div>
+            <div class="field"><label for="eway-no">E-Way Bill No.</label><input type="text" id="eway-no"></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label for="challan-no">Challan No.</label><input type="text" id="challan-no"></div>
+            <div class="field"><label for="transport-mode">Transport Mode</label><input type="text" id="transport-mode"></div>
+            <div class="field"><label for="vehicle-no">Vehicle No.</label><input type="text" id="vehicle-no"></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label for="supply-date">Date of Supply</label><input type="text" id="supply-date"></div>
+            <div class="field"><label for="pos">Place of Supply</label><input type="text" id="pos"></div>
+            <div class="field"><label for="reverse-charge">Reverse Charge</label><select id="reverse-charge"><option value="No">No</option><option value="Yes">Yes</option></select></div>
+          </div>
+          <div class="row3">
+            <label style="font-size:12px"><input type="checkbox" id="f-orig"> Original for Recipient</label>
+            <label style="font-size:12px"><input type="checkbox" id="f-dup"> Duplicate for Transporter</label>
+            <label style="font-size:12px"><input type="checkbox" id="f-trip"> Triplicate for Supplier</label>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Receiver (Billed To), Consignee (Shipped To) &amp; Transporter</h2>
+          <div class="row2">
+            <div>
+              <div class="field"><label for="r-name">Receiver Name</label><input type="text" id="r-name"></div>
+              <div class="field"><label for="r-addr">Receiver Address</label><textarea id="r-addr" rows="2"></textarea></div>
+              <div class="row2">
+                <div class="field"><label for="r-gstin">Receiver GSTIN</label><input type="text" id="r-gstin"></div>
+                <div class="field"><label for="r-state">State &amp; Code</label><input type="text" id="r-state"></div>
+                <div class="field"><label for="r-phone">Customer Phone</label><input type="text" id="r-phone"></div>
+              </div>
+            </div>
+            <div>
+              <div class="field"><label for="c-name">Consignee Name</label><input type="text" id="c-name"></div>
+              <div class="field"><label for="c-addr">Consignee Address</label><textarea id="c-addr" rows="2"></textarea></div>
+              <div class="row2">
+                <div class="field"><label for="c-gstin">Consignee GSTIN</label><input type="text" id="c-gstin"></div>
+                <div class="field"><label for="c-state">State &amp; Code</label><input type="text" id="c-state"></div>
+              </div>
+            </div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="tr-name">Transporter Name</label><input type="text" id="tr-name"></div>
+            <div class="field"><label for="tr-addr">Transporter Address</label><input type="text" id="tr-addr"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+            <h2 style="margin:0">Records (Per-Row CGST / SGST / IGST)</h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <label class="mode-pill"><input type="checkbox" id="price-inclusive"> Final Price (Tax-Inclusive) Mode</label>
+              <button type="button" class="btn sm" id="btn-load-hsn-inline">Load HSN JSON</button>
+              <button type="button" class="btn ok" id="btn-add-rec">+ Add Record</button>
+            </div>
+          </div>
+          <datalist id="hsn-datalist"></datalist>
+          <div class="tbl-wrap">
+            <table class="ed-items">
+              <thead>
+                <tr>
+                  <th style="min-width:230px">Product / Catalog</th>
+                  <th style="min-width:94px">SKU</th>
+                  <th style="min-width:82px">HSN/SAC</th>
+                  <th style="min-width:72px">Qty</th>
+                  <th style="min-width:68px">Unit</th>
+                  <th style="min-width:92px">Rate</th>
+                  <th style="min-width:88px;text-align:right">Base</th>
+                  <th style="min-width:110px">Tax Type</th>
+                  <th style="min-width:116px">Tax %</th>
+                  <th style="min-width:94px;text-align:right">Total</th>
+                  <th style="width:42px"></th>
+                </tr>
+              </thead>
+              <tbody id="ed-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Bank Details, Round Off &amp; Terms</h2>
+          <div class="row3">
+            <div class="field"><label for="bk-holder">Account Holder</label><input type="text" id="bk-holder"></div>
+            <div class="field"><label for="bk-ac">Account Number</label><input type="text" id="bk-ac"></div>
+            <div class="field"><label for="bk-ifsc">IFSC Code</label><input type="text" id="bk-ifsc"></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label for="bk-name">Bank Name</label><input type="text" id="bk-name"></div>
+            <div class="field"><label for="bk-branch">Branch Name</label><input type="text" id="bk-branch"></div>
+            <div class="field"><label for="round-mode">Round Off</label><select id="round-mode"><option value="AUTO">Auto Nearest Rupee</option><option value="NONE">Exact (0.00)</option></select></div>
+          </div>
+          <div class="upload-row" style="margin-top:6px;padding-top:8px;border-top:1px solid var(--line)">
+            <div class="thumb-box" id="qr-box" style="width:64px;height:64px">Pay QR</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <span style="font-size:11px;font-weight:600;color:var(--mut)">Optional Payment QR Code (UPI / Bank)</span>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button type="button" class="btn ok sm" id="btn-qr">Upload QR</button>
+                <button type="button" class="btn danger sm" id="btn-qr-clear">Clear</button>
+                <label class="mode-pill" style="padding:3px 8px;font-size:11px"><input type="checkbox" id="qr-show"> Show on Bill</label>
+              </div>
+              <input type="file" id="qr-file" accept="image/*" style="display:none">
+            </div>
+          </div>
+          <div class="field"><label for="terms">Terms &amp; Conditions (Bottom-Left Corner)</label><textarea id="terms" rows="3"></textarea></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="sheet" id="sheet-preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 2: HSN / SKU CATALOG ========== -->
+  <div id="tab-hsn" class="tab-pane">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">HSN / SKU Product Catalog</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--mut)">Keep a unique <strong>SKU</strong> per pack/unit size so identical HSN codes never collide in stock tracking.</p>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button type="button" class="btn ok" id="btn-hsn-add">+ Add Product</button>
+          <button type="button" class="btn" id="btn-hsn-export">Save Catalog JSON</button>
+          <button type="button" class="btn" id="btn-hsn-import">Load Catalog JSON</button>
+          <input type="file" id="hsn-file-import" accept=".json" style="display:none">
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="ed-items">
+          <thead>
+            <tr>
+              <th style="width:11%">SKU</th><th style="width:20%">Item Name</th><th style="width:10%">HSN/SAC</th>
+              <th style="width:7%">Unit</th><th style="width:9%">Cost (Ex)</th><th style="width:10%">Sale Price</th>
+              <th style="width:11%">Tax Type</th><th style="width:7%">CGST %</th><th style="width:7%">S/IGST %</th>
+              <th style="width:5%" class="r">Stock</th><th style="width:3%"></th>
+            </tr>
+          </thead>
+          <tbody id="hsn-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 3: STOCK LEDGER ========== -->
+  <div id="tab-inventory" class="tab-pane">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">Manual Stock Ledger (IN / OUT)</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--mut)">Append-only stock movements keyed by SKU. Outward (<code>OUT</code> / <code>RETURN_OUT</code>) reduces current net stock.</p>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button type="button" class="btn" id="btn-inv-export">Export Ledger JSON</button>
+          <button type="button" class="btn" id="btn-inv-import">Load Ledger JSON</button>
+          <input type="file" id="inv-file-import" accept=".json" style="display:none">
+          <button type="button" class="btn danger" id="btn-inv-clear">Clear Ledger</button>
+        </div>
+      </div>
+
+      <div class="row4" style="align-items:end;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px">
+        <div class="field" style="margin-bottom:0"><label for="inv-sku">SKU / Product</label><select id="inv-sku"></select></div>
+        <div class="field" style="margin-bottom:0"><label for="inv-dir">Movement</label><select id="inv-dir"><option value="IN">IN (Purchase / Restock)</option><option value="RETURN_IN">RETURN_IN (Sales Return)</option><option value="OUT">OUT (Manual Issue)</option><option value="RETURN_OUT">RETURN_OUT (Purchase Return)</option></select></div>
+        <div class="field" style="margin-bottom:0"><label for="inv-qty">Qty</label><input type="number" id="inv-qty" min="0.01" step="any" placeholder="10"></div>
+        <div class="field" style="margin-bottom:0"><label for="inv-ref">Ref / Note</label><div style="display:flex;gap:6px"><input type="text" id="inv-ref" placeholder="PO-01 / Supplier"><button type="button" class="btn ok" id="btn-inv-add" style="white-space:nowrap">Log</button></div></div>
+      </div>
+
+      <div class="chart-card" style="margin-bottom:12px">
+        <h3><span>Per-SKU Stock IN vs OUT</span><span style="font-weight:500">Teal = IN · Amber = OUT</span></h3>
+        <div id="chart-inv-inout"></div>
+      </div>
+
+      <div class="rep-grid">
+        <div>
+          <h3 style="margin:6px 0;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">Current Stock by SKU</h3>
+          <div class="tbl-wrap"><table class="ed-items"><thead><tr><th>SKU</th><th>Item</th><th>HSN</th><th class="r">IN</th><th class="r">OUT</th><th class="r">Net</th></tr></thead><tbody id="inv-summary-body"></tbody></table></div>
+        </div>
+        <div>
+          <h3 style="margin:6px 0;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">Recent Ledger Entries</h3>
+          <div class="tbl-wrap"><table class="ed-items"><thead><tr><th>Date</th><th>SKU &amp; Name</th><th>Type</th><th class="r">Qty</th><th>Ref</th></tr></thead><tbody id="inv-ledger-body"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== TAB 4: REPORTS & GRAPHS ========== -->
+  <div id="tab-reports" class="tab-pane">
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Sales, Tax-Slab &amp; Receivables Reports</h2>
+          <p style="margin:3px 0 0;font-size:12px;color:var(--mut)">Reads slim JSON content directly. Deduplicates by <code>invNo + date</code>.</p>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <button type="button" class="btn ok" id="btn-rep-load">Load JSON Files</button>
+          <input type="file" id="rep-file-input" accept=".json" multiple style="display:none">
+          <button type="button" class="btn" id="btn-rep-export-all">Export Suite Backup</button>
+          <button type="button" class="btn" id="btn-rep-csv">Export CSV</button>
+          <button type="button" class="btn danger" id="btn-rep-clear">Clear Ledger</button>
+        </div>
+      </div>
+
+      <div class="row4" style="margin-bottom:10px">
+        <div class="field"><label for="rep-from">From Date</label><input type="date" id="rep-from"></div>
+        <div class="field"><label for="rep-to">To Date</label><input type="date" id="rep-to"></div>
+        <div class="field"><label for="rep-status">Payment Status</label><select id="rep-status"><option value="ALL">All Statuses</option><option value="PAID">Paid</option><option value="PARTIAL">Partial</option><option value="UNPAID">Unpaid / Pending</option></select></div>
+        <div class="field"><label for="rep-min">Min Amount (&gt; X)</label><input type="number" id="rep-min" min="0" step="any" placeholder="0"></div>
+      </div>
+      <div class="row2" style="margin-bottom:12px">
+        <div class="field"><label for="rep-cust">Customer Name</label><input type="text" id="rep-cust" placeholder="Filter by customer..."></div>
+        <div class="field"><label for="rep-sell">Seller Name</label><input type="text" id="rep-sell" placeholder="Filter by seller..."></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="k-lbl">Invoices</div><div class="k-val" id="kpi-cnt">0</div><div class="k-sub">Local ledger</div></div>
+        <div class="kpi-card"><div class="k-lbl">Taxable Value</div><div class="k-val" id="kpi-taxable">₹ 0.00</div><div class="k-sub" id="kpi-round">Round off: ₹ 0.00</div></div>
+        <div class="kpi-card"><div class="k-lbl">Total GST</div><div class="k-val" id="kpi-tax">₹ 0.00</div><div class="k-sub" id="kpi-tax-split">C:0 · S:0 · I:0</div></div>
+        <div class="kpi-card"><div class="k-lbl">Grand Sales</div><div class="k-val" id="kpi-sum">₹ 0.00</div><div class="k-sub">Gross billed</div></div>
+        <div class="kpi-card ok"><div class="k-lbl">Received</div><div class="k-val" id="kpi-rec">₹ 0.00</div><div class="k-sub">Collected</div></div>
+        <div class="kpi-card danger"><div class="k-lbl">Pending Due</div><div class="k-val" id="kpi-due">₹ 0.00</div><div class="k-sub">Receivables</div></div>
+      </div>
+
+      <div class="chart-grid">
+        <div class="chart-card"><h3><span>Daily Sales Trend</span><span style="font-weight:500">₹ Gross</span></h3><div id="chart-daily"></div></div>
+        <div class="chart-card"><h3><span>Tax Slab Mix (Taxable Value)</span><span style="font-weight:500">By Rate &amp; Type</span></h3><div id="chart-slab"></div></div>
+      </div>
+
+      <div class="rep-grid">
+        <div><h3 style="margin:6px 0;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">Tax Slab Reconciliation</h3><div class="tbl-wrap"><table class="ed-items"><thead><tr><th>Slab / Type</th><th class="r">Taxable</th><th class="r">CGST</th><th class="r">SGST</th><th class="r">IGST</th></tr></thead><tbody id="rep-slab-body"></tbody></table></div></div>
+        <div><h3 style="margin:6px 0;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">Top Customers (Sales &amp; Due)</h3><div class="tbl-wrap"><table class="ed-items"><thead><tr><th>Customer</th><th class="c">Bills</th><th class="r">Sales</th><th class="r">Pending</th></tr></thead><tbody id="rep-cust-body"></tbody></table></div></div>
+      </div>
+
+      <div class="rep-grid" style="margin-top:14px">
+        <div><h3 style="margin:6px 0;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">Per Day Sales</h3><div class="tbl-wrap"><table class="ed-items"><thead><tr><th>Date</th><th class="c">Bills</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Total</th></tr></thead><tbody id="rep-day-body"></tbody></table></div></div>
+        <div><h3 style="margin:6px 0;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">HSN Sales &amp; Est. Margin</h3><div class="tbl-wrap"><table class="ed-items"><thead><tr><th>HSN</th><th class="r">Qty</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Est. Margin</th></tr></thead><tbody id="rep-hsn-body"></tbody></table></div></div>
+      </div>
+
+      <h3 style="margin:14px 0 6px;font:700 12px system-ui;color:var(--mut);text-transform:uppercase">Matched Invoices (Paginated)</h3>
+      <div class="tbl-wrap"><table class="ed-items" style="min-width:860px"><thead><tr><th>Date</th><th>Inv No</th><th>Customer</th><th class="r">Taxable</th><th class="r">GST</th><th class="r">Grand</th><th class="r">Received</th><th class="c">Status</th><th class="c">Action</th></tr></thead><tbody id="rep-rows-body"></tbody></table></div>
+      <div class="pager"><button type="button" class="btn sm" id="pg-prev">Prev</button><span id="pg-info">Page 1 of 1</span><button type="button" class="btn sm" id="pg-next">Next</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const KEY = "classic_gst_invoice_v29";
+  const HSN_KEY = "hsn_product_index_v16";
+  const LEDGER_KEY = "gst_invoice_ledger_v1";
+  const INV_KEY = "gst_stock_ledger_v1";
+  const PRESETS = { navy:"#0f4c81", forest:"#166534", slate:"#1e293b", maroon:"#7f1d1d", teal:"#0f766e" };
+
+  const defState = () => ({
+    logo: "", signature: "", logoPos: "left", logoSize: 68, sellerAlign: "left",
+    colorPreset: "navy", customColor: "#0f4c81",
+    watermark: { enabled: false, image: "", text: "", opacity: 0.10 },
+    printRef: { enabled: true, align: "left" },
+    authority: { enabled: true, gpg: "", verifyNote: "", seal: "", signedAt: "" },
+    flags: { orig: true, dup: false, trip: false },
+    payment: { status: "UNPAID", amountReceived: 0, mode: "CREDIT", dueDate: "" },
+    supplier: { name: "SAMPLE TRADERS & SUPPLIES", addr: "123 Market Road, Example City, Odisha, 766001", phone: "9876543210", email: "billing@exampletraders.test", gstin: "21ABCDE1234F1Z5", state: "Odisha  State: 21" },
+    meta: { invNo: "INV-2027-001", invDate: "01-01-2027", eway: "", challan: "CH-101", mode: "Road", vehicle: "", supplyDate: "01-01-2027", pos: "Example City, Odisha", reverse: "No" },
+    receiver: { name: "ACME ENTERPRISES", addr: "45 Industrial Estate, Sample Town, Odisha, 766002", gstin: "21XYZAB5678C1Z9", state: "Odisha  State: 21", phone: "" },
+    consignee: { name: "ACME ENTERPRISES", addr: "45 Industrial Estate, Sample Town, Odisha, 766002", gstin: "21XYZAB5678C1Z9", state: "Odisha  State: 21" },
+    transporter: { name: "Demo Logistics", addr: "Main Highway, Example City" },
+    items: [
+      { sku: "SKU-A1", desc: "Sample Product A (Standard Pack)", hsn: "8541", qty: 10, unit: "Nos", rate: 1000.00, taxType: "CGST_SGST", igst: 12, cgst: 6, sgst: 6 },
+      { sku: "SKU-B1", desc: "Sample Product B (Bulk Unit)", hsn: "7308", qty: 5, unit: "Nos", rate: 500.00, taxType: "IGST", igst: 18, cgst: 9, sgst: 9 }
+    ],
+    finalizedAt: "", paymentQr: { enabled: false, image: "" },
+    bank: { holder: "Sample Traders & Supplies", ac: "123456789012", ifsc: "SBIN0000001", name: "Example National Bank", branch: "MAIN BRANCH" },
+    priceInclusive: false, roundMode: "AUTO",
+    terms: "1. Prices quoted are net F.O.R. warehouse.\n2. Transport & loading charges extra as applicable.\n3. Payment due within 15 days of invoice date.\n4. Goods once sold will not be taken back.\n5. All disputes subject to local jurisdiction."
+  });
+
+  const loadJSON = (k, fb) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v ?? fb; } catch (e) { return fb; } };
+  const saveJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+
+  let state = defState();
+  const savedState = loadJSON(KEY, null);
+  if (savedState && Array.isArray(savedState.items)) {
+    const d = defState();
+    state = { ...d, ...savedState, watermark: { ...d.watermark, ...(savedState.watermark||{}) }, printRef: { ...d.printRef, ...(savedState.printRef||{}) }, authority: { ...d.authority, ...(savedState.authority||{}) }, payment: { ...d.payment, ...(savedState.payment||{}) }, paymentQr: { ...d.paymentQr, ...(savedState.paymentQr||{}) }, supplier: { ...d.supplier, ...(savedState.supplier||{}) }, meta: { ...d.meta, ...(savedState.meta||{}) }, receiver: { ...d.receiver, ...(savedState.receiver||{}) }, consignee: { ...d.consignee, ...(savedState.consignee||{}) }, transporter: { ...d.transporter, ...(savedState.transporter||{}) }, bank: { ...d.bank, ...(savedState.bank||{}) }, flags: { ...d.flags, ...(savedState.flags||{}) } };
+  }
+
+  let hsnCatalog = loadJSON(HSN_KEY, [
+    { sku: "SKU-A1", name: "Sample Product A (Standard Pack)", hsn: "8541", unit: "Nos", cost: 750, price: 1120, taxType: "CGST_SGST", cgst: 6, sgst: 6, igst: 12 },
+    { sku: "SKU-B1", name: "Sample Product B (Bulk Unit)", hsn: "7308", unit: "Nos", cost: 380, price: 590, taxType: "IGST", cgst: 9, sgst: 9, igst: 18 }
+  ]);
+  let invoiceLedger = loadJSON(LEDGER_KEY, []);
+  let stockLedger = loadJSON(INV_KEY, [
+    { id: "init-1", date: "2027-01-01", sku: "SKU-A1", dir: "IN", qty: 50, ref: "OPENING" },
+    { id: "init-2", date: "2027-01-01", sku: "SKU-B1", dir: "IN", qty: 30, ref: "OPENING" }
+  ]);
+
+  const save = () => saveJSON(KEY, state);
+  const saveHsn = () => saveJSON(HSN_KEY, hsnCatalog);
+  const saveLedger = () => saveJSON(LEDGER_KEY, invoiceLedger);
+  const saveStock = () => saveJSON(INV_KEY, stockLedger);
+
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const r2 = n => Math.round((Number(n) || 0) * 100) / 100;
+  const fmt = n => (Number(n) || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const slug = v => String(v || "").trim().replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+
+  function hexToRgbaTint(hex) {
+    const clean = (hex || "#0f4c81").replace("#", "");
+    const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+    if (Number.isNaN(n)) return "#e6f0fa";
+    return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, 0.12)`;
+  }
+  function applyColor() {
+    const hex = state.colorPreset === "custom" ? (state.customColor || "#0f4c81") : (PRESETS[state.colorPreset] || "#0f4c81");
+    document.documentElement.style.setProperty("--inv-hdr", hex);
+    document.documentElement.style.setProperty("--inv-sub", hexToRgbaTint(hex));
+    document.documentElement.style.setProperty("--inv-border", hex);
+    document.getElementById("color-preset").value = state.colorPreset || "navy";
+    document.getElementById("color-hex").value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#0f4c81";
+  }
+  function setTheme(t) {
+    if (t === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = t;
+    try { localStorage.setItem("inv_v29_theme", t); } catch (e) {}
+    document.querySelectorAll(".theme-sw button").forEach(b => b.classList.toggle("active", b.dataset.th === t));
+  }
+  document.querySelectorAll(".theme-sw button").forEach(b => { b.onclick = () => setTheme(b.dataset.th); });
+  setTheme(localStorage.getItem("inv_v29_theme") || "auto");
+
+  function formatStamp(isoOrNow) {
+    const d = isoOrNow ? new Date(isoOrNow) : new Date();
+    const p = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}-${p(d.getMinutes())}`;
+  }
+  function buildFilenameBase(amount) {
+    const ts = formatStamp(state.finalizedAt || null);
+    return `${ts}__${slug(state.receiver.name) || "unknown_receiver"}__${slug(state.supplier.name) || "unknown_seller"}__${Math.round(amount || 0)}`;
+  }
+
+  function calcRow(it) {
+    const qty = Number(it.qty) || 0, enteredRate = Number(it.rate) || 0;
+    const cgst = Number(it.cgst) || 0, sgst = Number(it.sgst) || 0, igst = Number(it.igst) || 0;
+    let totalPct = it.taxType === "CGST_SGST" ? cgst + sgst : it.taxType === "IGST" ? igst : it.taxType === "CGST" ? cgst : it.taxType === "SGST" ? sgst : 0;
+    const unitBaseRate = (state.priceInclusive && totalPct > 0) ? r2(enteredRate / (1 + totalPct / 100)) : r2(enteredRate);
+    const taxable = r2(qty * unitBaseRate);
+    let cgstAmt = 0, sgstAmt = 0, igstAmt = 0;
+    if (it.taxType === "CGST_SGST") { cgstAmt = r2(taxable * cgst / 100); sgstAmt = r2(taxable * sgst / 100); }
+    else if (it.taxType === "IGST") igstAmt = r2(taxable * igst / 100);
+    else if (it.taxType === "CGST") cgstAmt = r2(taxable * cgst / 100);
+    else if (it.taxType === "SGST") sgstAmt = r2(taxable * sgst / 100);
+    const taxAmt = r2(cgstAmt + sgstAmt + igstAmt);
+    return { taxable, cgstAmt, sgstAmt, igstAmt, taxAmt, total: r2(taxable + taxAmt), qty, cgst, sgst, igst, unitBaseRate, enteredRate, totalPct };
+  }
+  function computeGrand() {
+    let tx = 0, t = 0;
+    state.items.forEach(it => { const c = calcRow(it); tx = r2(tx + c.taxable); t = r2(t + c.taxAmt); });
+    const raw = r2(tx + t);
+    return state.roundMode === "AUTO" ? Math.round(raw) : raw;
+  }
+  function canonicalPayload() {
+    return [state.meta.invNo.trim(), state.meta.invDate.trim(), state.supplier.gstin.trim(), state.receiver.gstin.trim(), String(computeGrand()), (state.authority.gpg || "").trim()].join("|");
+  }
+  async function computeHmacHex(secret, message) {
+    const enc = new TextEncoder();
+    const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+    return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+  }
+  function wordsIN(amount) {
+    const a = ["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"];
+    const b = ["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+    const w = n => !n ? "" : n < 20 ? a[n] + " " : n < 100 ? b[Math.floor(n/10)] + " " + a[n%10] + " " : n < 1000 ? a[Math.floor(n/100)] + " Hundred " + w(n%100) : n < 100000 ? w(Math.floor(n/1000)) + "Thousand " + w(n%1000) : n < 10000000 ? w(Math.floor(n/100000)) + "Lakh " + w(n%100000) : w(Math.floor(n/10000000)) + "Crore " + w(n%10000000);
+    const whole = Math.floor(Math.max(0, amount));
+    return (whole === 0 ? "Zero " : w(whole)) + "Rupees Only";
+  }
+  function updatePaymentNote() {
+    const grand = computeGrand();
+    const rec = Math.min(grand, Math.max(0, Number(state.payment.amountReceived) || 0));
+    const bal = r2(grand - rec);
+    document.getElementById("pay-balance-note").textContent = `Grand Total: ₹ ${fmt(grand)} · Received: ₹ ${fmt(rec)} · Balance Due: ₹ ${fmt(bal)} · Status: ${state.payment.status || "UNPAID"}`;
+  }
+  function renderThumbs() {
+    document.getElementById("logo-box").innerHTML = state.logo ? `<img src="${state.logo}" alt="Logo">` : "Logo";
+    document.getElementById("sig-box").innerHTML = state.signature ? `<img src="${state.signature}" alt="Signature">` : "Signature";
+    document.getElementById("wm-box").innerHTML = state.watermark.image ? `<img src="${state.watermark.image}" alt="Watermark">` : "WM Img";
+    document.getElementById("qr-box").innerHTML = (state.paymentQr && state.paymentQr.image) ? `<img src="${state.paymentQr.image}" alt="Payment QR">` : "Pay QR";
+  }
+
+  function syncForm() {
+    applyColor(); renderThumbs();
+    document.getElementById("price-inclusive").checked = !!state.priceInclusive;
+    document.getElementById("logo-pos").value = state.logoPos || "left";
+    document.getElementById("logo-size").value = Number(state.logoSize) || 68;
+    document.getElementById("logo-size-val").textContent = `${Number(state.logoSize) || 68}px`;
+    document.getElementById("seller-align").value = state.sellerAlign || "left";
+    document.getElementById("wm-enabled").checked = !!state.watermark.enabled;
+    document.getElementById("wm-opacity").value = state.watermark.opacity ?? 0.10;
+    document.getElementById("wm-op-val").textContent = `${Math.round((state.watermark.opacity ?? 0.10) * 100)}%`;
+    document.getElementById("wm-text").value = state.watermark.text || "";
+    document.getElementById("pref-enabled").checked = !!state.printRef.enabled;
+    document.getElementById("pref-align").value = state.printRef.align || "left";
+    document.getElementById("auth-enabled").checked = !!state.authority.enabled;
+    document.getElementById("auth-gpg").value = state.authority.gpg || "";
+    document.getElementById("auth-verify-url").value = state.authority.verifyNote || "";
+    document.getElementById("qr-show").checked = !!(state.paymentQr && state.paymentQr.enabled);
+    document.getElementById("pay-status").value = state.payment.status || "UNPAID";
+    document.getElementById("pay-received").value = state.payment.amountReceived ?? 0;
+    document.getElementById("pay-mode").value = state.payment.mode || "CREDIT";
+    document.getElementById("pay-due").value = state.payment.dueDate || "";
+
+    const map = {
+      "s-name": v => state.supplier.name = v, "s-gstin": v => state.supplier.gstin = v, "s-addr": v => state.supplier.addr = v,
+      "s-phone": v => state.supplier.phone = v, "s-email": v => state.supplier.email = v, "s-state": v => state.supplier.state = v,
+      "inv-no": v => state.meta.invNo = v, "inv-date": v => state.meta.invDate = v, "eway-no": v => state.meta.eway = v,
+      "challan-no": v => state.meta.challan = v, "transport-mode": v => state.meta.mode = v, "vehicle-no": v => state.meta.vehicle = v,
+      "supply-date": v => state.meta.supplyDate = v, "pos": v => state.meta.pos = v, "reverse-charge": v => state.meta.reverse = v,
+      "r-name": v => state.receiver.name = v, "r-addr": v => state.receiver.addr = v, "r-gstin": v => state.receiver.gstin = v,
+      "r-state": v => state.receiver.state = v, "r-phone": v => state.receiver.phone = v,
+      "c-name": v => state.consignee.name = v, "c-addr": v => state.consignee.addr = v, "c-gstin": v => state.consignee.gstin = v, "c-state": v => state.consignee.state = v,
+      "tr-name": v => state.transporter.name = v, "tr-addr": v => state.transporter.addr = v,
+      "bk-holder": v => state.bank.holder = v, "bk-ac": v => state.bank.ac = v, "bk-ifsc": v => state.bank.ifsc = v, "bk-name": v => state.bank.name = v, "bk-branch": v => state.bank.branch = v,
+      "round-mode": v => state.roundMode = v, "terms": v => state.terms = v
+    };
+    const vals = {
+      "s-name": state.supplier.name, "s-gstin": state.supplier.gstin, "s-addr": state.supplier.addr, "s-phone": state.supplier.phone, "s-email": state.supplier.email, "s-state": state.supplier.state,
+      "inv-no": state.meta.invNo, "inv-date": state.meta.invDate, "eway-no": state.meta.eway, "challan-no": state.meta.challan, "transport-mode": state.meta.mode, "vehicle-no": state.meta.vehicle,
+      "supply-date": state.meta.supplyDate, "pos": state.meta.pos, "reverse-charge": state.meta.reverse,
+      "r-name": state.receiver.name, "r-addr": state.receiver.addr, "r-gstin": state.receiver.gstin, "r-state": state.receiver.state, "r-phone": state.receiver.phone,
+      "c-name": state.consignee.name, "c-addr": state.consignee.addr, "c-gstin": state.consignee.gstin, "c-state": state.consignee.state,
+      "tr-name": state.transporter.name, "tr-addr": state.transporter.addr,
+      "bk-holder": state.bank.holder, "bk-ac": state.bank.ac, "bk-ifsc": state.bank.ifsc, "bk-name": state.bank.name, "bk-branch": state.bank.branch,
+      "round-mode": state.roundMode, "terms": state.terms
+    };
+    Object.keys(map).forEach(id => {
+      const el = document.getElementById(id);
+      el.value = vals[id] ?? "";
+      el.oninput = () => { map[id](el.value); save(); renderSheet(); updatePaymentNote(); };
+    });
+    [["f-orig","orig"],["f-dup","dup"],["f-trip","trip"]].forEach(([id, k]) => {
+      const el = document.getElementById(id); el.checked = !!state.flags[k];
+      el.onchange = () => { state.flags[k] = el.checked; save(); renderSheet(); };
+    });
+    updatePaymentNote();
+  }
+
+  document.getElementById("pay-status").onchange = e => {
+    state.payment.status = e.target.value;
+    if (e.target.value === "PAID") { state.payment.amountReceived = computeGrand(); document.getElementById("pay-received").value = state.payment.amountReceived; }
+    else if (e.target.value === "UNPAID") { state.payment.amountReceived = 0; document.getElementById("pay-received").value = 0; }
+    save(); renderSheet(); updatePaymentNote();
+  };
+  document.getElementById("pay-received").oninput = e => {
+    const val = Math.max(0, parseFloat(e.target.value) || 0), grand = computeGrand();
+    state.payment.amountReceived = val;
+    state.payment.status = val >= grand && grand > 0 ? "PAID" : val > 0 ? "PARTIAL" : "UNPAID";
+    document.getElementById("pay-status").value = state.payment.status;
+    save(); renderSheet(); updatePaymentNote();
+  };
+  document.getElementById("pay-mode").onchange = e => { state.payment.mode = e.target.value; save(); renderSheet(); };
+  document.getElementById("pay-due").onchange = e => { state.payment.dueDate = e.target.value; save(); renderSheet(); };
+
+  function taxInputHtml(it, i) {
+    if (it.taxType === "CGST_SGST") return `<div class="split2"><input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="cgst" value="${it.cgst}"><input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="sgst" value="${it.sgst}"></div>`;
+    if (it.taxType === "IGST") return `<input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="igst" value="${it.igst}">`;
+    if (it.taxType === "CGST") return `<input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="cgst" value="${it.cgst}">`;
+    if (it.taxType === "SGST") return `<input type="number" class="num" min="0" max="100" step="any" data-i="${i}" data-k="sgst" value="${it.sgst}">`;
+    return `<span style="color:var(--mut)">0%</span>`;
+  }
+
+  function renderEditorItems() {
+    const body = document.getElementById("ed-body");
+    body.innerHTML = state.items.map((it, i) => {
+      const c = calcRow(it);
+      return `<tr>
+        <td class="hsn-cell">
+          <div class="hsn-picker-wrap">
+            <input type="text" list="hsn-datalist" data-i="${i}" data-k="desc" value="${esc(it.desc)}" placeholder="Pick catalog item or type...">
+            <button type="button" class="hsn-picker-btn" data-hpick="${i}" title="Browse HSN/SKU catalog">▾</button>
+          </div>
+          <div class="hsn-row-meta">${it.sku ? esc(it.sku) + " · " : ""}${it.hsn ? "HSN " + esc(it.hsn) + " · " : ""}${esc(it.unit || "Nos")}</div>
+        </td>
+        <td><input type="text" data-i="${i}" data-k="sku" value="${esc(it.sku||"")}" placeholder="SKU"></td>
+        <td><input type="text" data-i="${i}" data-k="hsn" value="${esc(it.hsn)}"></td>
+        <td><input type="number" class="num" min="0" step="any" data-i="${i}" data-k="qty" value="${it.qty}"></td>
+        <td><input type="text" data-i="${i}" data-k="unit" value="${esc(it.unit)}"></td>
+        <td><input type="number" class="num" min="0" step="any" data-i="${i}" data-k="rate" value="${it.rate}"></td>
+        <td class="calc" id="ed-base-${i}" style="color:var(--ok)">${fmt(c.unitBaseRate)}</td>
+        <td><select data-i="${i}" data-k="taxType"><option value="IGST" ${it.taxType==="IGST"?"selected":""}>IGST</option><option value="CGST_SGST" ${it.taxType==="CGST_SGST"?"selected":""}>CGST+SGST</option><option value="CGST" ${it.taxType==="CGST"?"selected":""}>CGST</option><option value="SGST" ${it.taxType==="SGST"?"selected":""}>SGST</option><option value="NONE" ${it.taxType==="NONE"?"selected":""}>None</option></select></td>
+        <td>${taxInputHtml(it, i)}</td>
+        <td class="calc" id="ed-tot-${i}">${fmt(c.total)}</td>
+        <td><button type="button" class="btn danger sm" data-del="${i}">×</button></td>
+      </tr>`;
+    }).join("");
+
+    body.querySelectorAll("input, select").forEach(el => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.i), k = el.dataset.k, it = state.items[i];
+        if (!it) return;
+        if (k === "taxType") { it.taxType = el.value; save(); renderEditorItems(); renderSheet(); updatePaymentNote(); return; }
+        it[k] = ["qty","rate","cgst","sgst","igst"].includes(k) ? (parseFloat(el.value) || 0) : el.value;
+        if (k === "sku") {
+          const m = hsnCatalog.find(p => String(p.sku || "").trim().toLowerCase() === String(el.value || "").trim().toLowerCase());
+          if (m) {
+            it.desc = m.name || it.desc; if (m.hsn) it.hsn = m.hsn; if (m.unit) it.unit = m.unit;
+            if (m.price !== "" && Number(m.price) > 0) it.rate = Number(m.price);
+            if (m.taxType) it.taxType = m.taxType;
+            it.cgst = Number(m.cgst)||0; it.sgst = Number(m.sgst)||0; it.igst = Number(m.igst)||0;
+            save(); renderEditorItems(); renderSheet(); updatePaymentNote(); return;
+          }
+        }
+        save();
+        const c = calcRow(it);
+        const b = document.getElementById(`ed-base-${i}`), t = document.getElementById(`ed-tot-${i}`);
+        if (b) b.textContent = fmt(c.unitBaseRate);
+        if (t) t.textContent = fmt(c.total);
+        renderSheet(); updatePaymentNote();
+      });
+    });
+    body.querySelectorAll("button[data-del]").forEach(btn => {
+      btn.onclick = () => {
+        state.items.splice(Number(btn.dataset.del), 1);
+        if (!state.items.length) state.items.push({ sku:"", desc:"", hsn:"", qty:1, unit:"Nos", rate:0, taxType:"IGST", igst:18, cgst:9, sgst:9 });
+        save(); renderEditorItems(); renderSheet(); updatePaymentNote();
+      };
+    });
+  }
+
+  function renderSheet() {
+    document.documentElement.style.setProperty("--inv-logo-size", `${Math.max(36, Math.min(140, Number(state.logoSize) || 68))}px`);
+    let sumQty = 0, sumTaxable = 0, sumCGST = 0, sumSGST = 0, sumIGST = 0, sumRowTotal = 0;
+    const rows = state.items.map((it, i) => {
+      const c = calcRow(it);
+      sumQty = r2(sumQty + c.qty); sumTaxable = r2(sumTaxable + c.taxable); sumCGST = r2(sumCGST + c.cgstAmt); sumSGST = r2(sumSGST + c.sgstAmt); sumIGST = r2(sumIGST + c.igstAmt); sumRowTotal = r2(sumRowTotal + c.total);
+      const rateLbl = it.taxType === "CGST_SGST" ? `C:${c.cgst}%+S:${c.sgst}%` : it.taxType === "IGST" ? `${c.igst}%` : it.taxType === "CGST" ? `C:${c.cgst}%` : it.taxType === "SGST" ? `S:${c.sgst}%` : "0%";
+      return `<tr><td class="c">${i+1}</td><td>${esc(it.desc)}</td><td class="c">${esc(it.hsn)}</td><td class="r">${c.qty}</td><td class="c">${esc(it.unit)}</td><td class="r">${fmt(c.unitBaseRate)}</td><td class="r col-tint">${fmt(c.taxable)}</td><td class="c">${esc(rateLbl)}</td><td class="r">${fmt(c.taxAmt)}</td><td class="r">${fmt(c.total)}</td></tr>`;
+    }).join("");
+    const totalTax = r2(sumCGST + sumSGST + sumIGST), rawGrand = r2(sumTaxable + totalTax);
+    const finalGrand = state.roundMode === "AUTO" ? Math.round(rawGrand) : rawGrand, roundOff = r2(finalGrand - rawGrand);
+    const fnBase = buildFilenameBase(finalGrand);
+    document.getElementById("fn-preview").textContent = `Save/Print filename: ${fnBase}.pdf / .json`;
+
+    const supInfo = [state.supplier.addr, state.supplier.phone, state.supplier.email, `GSTIN: ${state.supplier.gstin}`, state.supplier.state].filter(Boolean).join("\n");
+    const logoHtml = state.logo ? `<img class="sh-logo" src="${state.logo}" alt="Logo">` : "";
+    const sigHtml = state.signature ? `<img class="sh-sig-img" src="${state.signature}" alt="Digital Signature">` : "";
+    let wmHtml = "";
+    if (state.watermark.enabled) {
+      const op = Number(state.watermark.opacity ?? 0.10);
+      wmHtml = state.watermark.image ? `<div class="sh-watermark" style="opacity:${op}"><img src="${state.watermark.image}" alt=""></div>`
+        : state.watermark.text ? `<div class="sh-watermark" style="opacity:${op}"><div class="sh-watermark-text">${esc(state.watermark.text)}</div></div>` : "";
+    }
+    const authStripHtml = (state.authority.enabled && (state.authority.seal || state.authority.gpg))
+      ? `<div class="sh-authority"><span><strong>AUTH SEAL (HMAC-SHA256):</strong> ${esc(state.authority.seal ? state.authority.seal.slice(0,16)+"..."+state.authority.seal.slice(-8) : "UNSIGNED")}</span>${state.authority.gpg ? `<span><strong>GPG:</strong> ${esc(state.authority.gpg)}</span>` : ""}${state.authority.verifyNote ? `<span>${esc(state.authority.verifyNote)}</span>` : ""}</div>` : "";
+    const payLine = `Payment: ${esc(state.payment.status || "UNPAID")}${state.payment.mode ? " (" + esc(state.payment.mode) + ")" : ""}${state.payment.dueDate ? " · Due: " + esc(state.payment.dueDate) : ""}`;
+
+    document.getElementById("sheet-preview").innerHTML = `${wmHtml}<div class="sh-content">
+      <div class="sh-seller-banner logo-${state.logoPos||"left"} txt-${state.sellerAlign||"left"}">${logoHtml}<div class="sh-seller-text align-${state.sellerAlign||"left"}"><h3 class="sh-seller-name">${esc(state.supplier.name)}</h3><p class="sh-seller-meta">${esc(supInfo)}</p></div></div>
+      <div class="sh-title-bar"><h2>TAX INVOICE</h2><div class="sh-flags"><span>${state.flags.orig?"☑":"☐"} Original for Recipient</span><span>${state.flags.dup?"☑":"☐"} Duplicate for Transporter</span><span>${state.flags.trip?"☑":"☐"} Triplicate for Supplier</span></div></div>
+      <div class="sh-meta">
+        <div class="meta-col"><div class="meta-row"><span class="k">Reverse Charge</span><span>: ${esc(state.meta.reverse)}</span></div><div class="meta-row"><span class="k">Invoice No.</span><span>: ${esc(state.meta.invNo)}</span></div><div class="meta-row"><span class="k">Invoice Date</span><span>: ${esc(state.meta.invDate)}</span></div><div class="meta-row"><span class="k">E-Way Bill No</span><span>: ${esc(state.meta.eway)}</span></div></div>
+        <div class="meta-col"><div class="meta-row"><span class="k">Challan No.</span><span>: ${esc(state.meta.challan)}</span></div><div class="meta-row"><span class="k">Transport Mode</span><span>: ${esc(state.meta.mode)}</span></div><div class="meta-row"><span class="k">Vehicle No.</span><span>: ${esc(state.meta.vehicle)}</span></div><div class="meta-row"><span class="k">Place of Supply</span><span>: ${esc(state.meta.pos)}</span></div></div>
+      </div>
+      <div class="sh-parties">
+        <div class="party-box"><div class="party-hdr">Details of Receiver (Billed to)</div><div class="party-line"><span>Name</span><span>: ${esc(state.receiver.name)}</span></div><div class="party-line"><span>Address</span><span>: ${esc(state.receiver.addr)}</span></div><div class="party-line"><span>GSTIN</span><span>: ${esc(state.receiver.gstin)}</span></div><div class="party-sub"><span>${esc(state.receiver.state)}</span><span>Transporter: ${esc(state.transporter.name)}</span></div></div>
+        <div class="party-box"><div class="party-hdr">Details of Consignee (Shipped to)</div><div class="party-line"><span>Name</span><span>: ${esc(state.consignee.name)}</span></div><div class="party-line"><span>Address</span><span>: ${esc(state.consignee.addr)}</span></div><div class="party-line"><span>GSTIN</span><span>: ${esc(state.consignee.gstin)}</span></div><div class="party-sub"><span>${esc(state.consignee.state)}</span><span>${payLine}</span></div></div>
+      </div>
+      <table class="sh-tbl"><thead><tr><th>Sr.</th><th>Name of Product</th><th>HSN/SAC</th><th>QTY</th><th>Unit</th><th>Rate</th><th>Taxable Value</th><th>GST Rate</th><th>Tax Amt</th><th>Total</th></tr></thead><tbody>${rows}<tr class="tot-row"><td colspan="3" class="r">Total Quantity</td><td class="r">${sumQty}</td><td colspan="2"></td><td class="r">${fmt(sumTaxable)}</td><td></td><td class="r">${fmt(totalTax)}</td><td class="r">${fmt(sumRowTotal)}</td></tr></tbody></table>
+      <div class="sh-bottom">
+        <div class="sh-left"><div class="sh-words"><strong>Total Invoice Amount in words:</strong> ${esc(wordsIN(finalGrand))}</div><div class="sh-bank"><div style="font-weight:700;margin-bottom:4px;color:var(--inv-hdr);text-transform:uppercase;font-size:10.5px">Bank Details</div><div class="bank-grid"><span class="k">Account Holder</span><span class="v">${esc(state.bank.holder)}</span><span class="k">Account No.</span><span class="v">${esc(state.bank.ac)}</span><span class="k">IFSC Code</span><span class="v">${esc(state.bank.ifsc)}</span><span class="k">Bank Name</span><span class="v">${esc(state.bank.name)}</span><span class="k">Branch</span><span class="v">${esc(state.bank.branch)}</span></div>${(state.paymentQr && state.paymentQr.enabled && state.paymentQr.image) ? `<div class="sh-qr-box"><img class="sh-qr-img" src="${state.paymentQr.image}" alt="Payment QR"><div class="sh-qr-meta"><strong>Scan to Pay</strong><br>${esc(state.bank.holder || state.supplier.name)}</div></div>` : ""}</div></div>
+        <div class="sh-right"><table><tr><td>Total Amount Before Tax</td><td class="r">${fmt(sumTaxable)}</td></tr>${sumCGST>0?`<tr><td>Add: CGST</td><td class="r">${fmt(sumCGST)}</td></tr>`:""}${sumSGST>0?`<tr><td>Add: SGST</td><td class="r">${fmt(sumSGST)}</td></tr>`:""}${sumIGST>0?`<tr><td>Add: IGST</td><td class="r">${fmt(sumIGST)}</td></tr>`:""}<tr><td>Tax Amount: GST</td><td class="r">${fmt(totalTax)}</td></tr><tr><td>Round Off Value</td><td class="r">${roundOff>=0?"+":""}${fmt(roundOff)}</td></tr><tr class="final"><td>Amount With Tax</td><td class="r">${fmt(finalGrand)}</td></tr></table></div>
+      </div>
+      <div class="sh-sign"><div class="sh-terms-box"><div class="sh-terms-hdr">Terms And Conditions</div>${esc(state.terms)}</div><div class="sh-auth"><div class="sh-cert-inline">Certified that the particulars given above are true and correct</div><div style="font-size:10px;font-weight:700">For, ${esc(state.supplier.name)}</div>${sigHtml}<div class="sh-sig-line">Authorised Signatory</div></div></div>
+      ${authStripHtml}
+      ${state.printRef.enabled ? `<div class="sh-print-ref ${state.printRef.align==="right"?"ref-right":"ref-left"}">Ref: ${esc(fnBase)}.pdf</div>` : ""}
+    </div>`;
+  }
+
+  document.getElementById("logo-pos").onchange = e => { state.logoPos = e.target.value; save(); renderSheet(); };
+  document.getElementById("logo-size").oninput = e => { state.logoSize = parseInt(e.target.value,10)||68; document.getElementById("logo-size-val").textContent = `${state.logoSize}px`; save(); renderSheet(); };
+  document.getElementById("seller-align").onchange = e => { state.sellerAlign = e.target.value; save(); renderSheet(); };
+  document.getElementById("color-preset").onchange = e => { state.colorPreset = e.target.value; if (PRESETS[e.target.value]) state.customColor = PRESETS[e.target.value]; save(); applyColor(); renderSheet(); };
+  document.getElementById("color-hex").oninput = e => { state.colorPreset = "custom"; state.customColor = e.target.value; save(); applyColor(); renderSheet(); };
+  document.getElementById("wm-enabled").onchange = e => { state.watermark.enabled = e.target.checked; save(); renderSheet(); };
+  document.getElementById("wm-opacity").oninput = e => { state.watermark.opacity = parseFloat(e.target.value)||0.10; document.getElementById("wm-op-val").textContent = `${Math.round(state.watermark.opacity*100)}%`; save(); renderSheet(); };
+  document.getElementById("wm-text").oninput = e => { state.watermark.text = e.target.value; save(); renderSheet(); };
+  document.getElementById("pref-enabled").onchange = e => { state.printRef.enabled = e.target.checked; save(); renderSheet(); };
+  document.getElementById("pref-align").onchange = e => { state.printRef.align = e.target.value; save(); renderSheet(); };
+  document.getElementById("auth-enabled").onchange = e => { state.authority.enabled = e.target.checked; save(); renderSheet(); };
+  document.getElementById("auth-gpg").oninput = e => { state.authority.gpg = e.target.value; save(); renderSheet(); };
+  document.getElementById("auth-verify-url").oninput = e => { state.authority.verifyNote = e.target.value; save(); renderSheet(); };
+  document.getElementById("price-inclusive").onchange = e => { state.priceInclusive = e.target.checked; save(); renderEditorItems(); renderSheet(); updatePaymentNote(); };
+
+  document.getElementById("btn-sign-seal").onclick = async () => {
+    const pass = document.getElementById("auth-pass").value, st = document.getElementById("auth-status");
+    if (!pass) { st.className="auth-status bad"; st.textContent="Enter Owner Passcode first."; return; }
+    const hex = await computeHmacHex(pass, canonicalPayload());
+    state.authority.seal = hex; state.authority.signedAt = new Date().toISOString(); state.authority.enabled = true;
+    document.getElementById("auth-enabled").checked = true; save(); renderSheet();
+    st.className="auth-status ok"; st.textContent=`Signed! ${hex.slice(0,16)}...${hex.slice(-8)}`;
+  };
+  document.getElementById("btn-verify-seal").onclick = async () => {
+    const pass = document.getElementById("auth-pass").value, st = document.getElementById("auth-status");
+    if (!pass || !state.authority.seal) { st.className="auth-status bad"; st.textContent="Need seal + passcode."; return; }
+    const ok = (await computeHmacHex(pass, canonicalPayload())) === state.authority.seal;
+    st.className = ok ? "auth-status ok" : "auth-status bad";
+    st.textContent = ok ? "VERIFIED ✓ Seal matches invoice." : "MISMATCH ✕ Modified or wrong passcode.";
+  };
+  document.getElementById("btn-clear-seal").onclick = () => { state.authority.seal = ""; state.authority.signedAt = ""; save(); renderSheet(); document.getElementById("auth-status").className="auth-status"; document.getElementById("auth-status").textContent="Seal cleared."; };
+
+  function bindImage(btnId, clearId, inputId, setter) {
+    document.getElementById(btnId).onclick = () => document.getElementById(inputId).click();
+    document.getElementById(inputId).addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { setter(String(r.result || "")); save(); renderThumbs(); renderSheet(); };
+      r.readAsDataURL(f); e.target.value = "";
+    });
+    document.getElementById(clearId).onclick = () => { setter(""); save(); renderThumbs(); renderSheet(); };
+  }
+  bindImage("btn-logo", "btn-logo-clear", "logo-file", v => state.logo = v);
+  bindImage("btn-sig", "btn-sig-clear", "sig-file", v => state.signature = v);
+  bindImage("btn-wm", "btn-wm-clear", "wm-file", v => state.watermark.image = v);
+  bindImage("btn-qr", "btn-qr-clear", "qr-file", v => { state.paymentQr = state.paymentQr || { enabled:false, image:"" }; state.paymentQr.image = v; if (v) { state.paymentQr.enabled = true; document.getElementById("qr-show").checked = true; } });
+  document.getElementById("qr-show").onchange = e => { state.paymentQr = state.paymentQr || { enabled:false, image:"" }; state.paymentQr.enabled = e.target.checked; save(); renderSheet(); };
+
+  document.getElementById("btn-add-rec").onclick = () => { state.items.push({ sku:"", desc:"", hsn:"", qty:1, unit:"Nos", rate:0, taxType:"IGST", igst:18, cgst:9, sgst:9 }); save(); renderEditorItems(); renderSheet(); updatePaymentNote(); };
+  document.getElementById("btn-reset").onclick = () => { state = defState(); save(); syncForm(); renderEditorItems(); renderSheet(); };
+
+  document.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === btn.dataset.tab));
+      if (btn.dataset.tab === "tab-inventory") renderInventory();
+      if (btn.dataset.tab === "tab-reports") renderReports();
+    };
+  });
+
+  function buildSlimReportRecord(baseName) {
+    let taxableTotal = 0, cgstTotal = 0, sgstTotal = 0, igstTotal = 0;
+    const slabMap = {};
+    const items = state.items.map(it => {
+      const c = calcRow(it);
+      taxableTotal = r2(taxableTotal + c.taxable); cgstTotal = r2(cgstTotal + c.cgstAmt); sgstTotal = r2(sgstTotal + c.sgstAmt); igstTotal = r2(igstTotal + c.igstAmt);
+      const slabKey = it.taxType === "CGST_SGST" ? `CGST+SGST ${c.cgst}+${c.sgst}%` : it.taxType === "IGST" ? `IGST ${c.igst}%` : it.taxType === "CGST" ? `CGST ${c.cgst}%` : it.taxType === "SGST" ? `SGST ${c.sgst}%` : "Exempt/0%";
+      slabMap[slabKey] = slabMap[slabKey] || { label: slabKey, taxable: 0, cgst: 0, sgst: 0, igst: 0 };
+      slabMap[slabKey].taxable = r2(slabMap[slabKey].taxable + c.taxable); slabMap[slabKey].cgst = r2(slabMap[slabKey].cgst + c.cgstAmt); slabMap[slabKey].sgst = r2(slabMap[slabKey].sgst + c.sgstAmt); slabMap[slabKey].igst = r2(slabMap[slabKey].igst + c.igstAmt);
+      const cat = hsnCatalog.find(p => (it.sku && p.sku === it.sku) || (it.desc && p.name === it.desc));
+      return { sku: it.sku || (cat && cat.sku) || "", desc: it.desc || "", hsn: it.hsn || "", qty: c.qty, unit: it.unit || "", baseRate: c.unitBaseRate, enteredRate: c.enteredRate, costUnit: Number(cat && cat.cost) || 0, taxType: it.taxType || "NONE", cgst: c.cgst, sgst: c.sgst, igst: c.igst, taxable: c.taxable, cgstAmt: c.cgstAmt, sgstAmt: c.sgstAmt, igstAmt: c.igstAmt, taxAmt: c.taxAmt, total: c.total };
+    });
+    const taxTotal = r2(cgstTotal + sgstTotal + igstTotal), rawGrand = r2(taxableTotal + taxTotal);
+    const grandTotal = state.roundMode === "AUTO" ? Math.round(rawGrand) : rawGrand;
+    const recAmt = Math.min(grandTotal, Math.max(0, Number(state.payment.amountReceived) || 0));
+    const status = state.payment.status === "PAID" ? "PAID" : recAmt >= grandTotal && grandTotal > 0 ? "PAID" : recAmt > 0 ? "PARTIAL" : "UNPAID";
+    return { schemaVersion: "report-v2", fileName: `${baseName}.json`, finalizedAt: state.finalizedAt || new Date().toISOString(), invNo: state.meta.invNo || "", invDate: state.meta.invDate || "", priceInclusive: !!state.priceInclusive, roundMode: state.roundMode || "AUTO", payment: { status, amountReceived: status === "PAID" ? grandTotal : recAmt, mode: state.payment.mode || "CREDIT", dueDate: state.payment.dueDate || "" }, supplier: { name: state.supplier.name || "", gstin: state.supplier.gstin || "" }, receiver: { name: state.receiver.name || "", gstin: state.receiver.gstin || "", phone: state.receiver.phone || "" }, taxableTotal, cgstTotal, sgstTotal, igstTotal, taxTotal, roundOff: r2(grandTotal - rawGrand), grandTotal, taxBreakdown: Object.values(slabMap), authority: { gpg: state.authority.gpg || "", seal: state.authority.seal || "", signedAt: state.authority.signedAt || "" }, items };
+  }
+
+  function downloadJSON(name, obj) {
+    const b = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a"); a.href = u; a.download = name; a.click(); URL.revokeObjectURL(u);
+  }
+
+  document.getElementById("btn-export-json").onclick = () => { if (!state.finalizedAt) state.finalizedAt = new Date().toISOString(); save(); renderSheet(); downloadJSON(`${buildFilenameBase(computeGrand())}.backup.json`, state); };
+  document.getElementById("btn-import-json").onclick = () => document.getElementById("file-import").click();
+  document.getElementById("file-import").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { const p = JSON.parse(r.result); if (p && Array.isArray(p.items)) { const d = defState(); state = { ...d, ...p, watermark: { ...d.watermark, ...(p.watermark||{}) }, printRef: { ...d.printRef, ...(p.printRef||{}) }, authority: { ...d.authority, ...(p.authority||{}) }, payment: { ...d.payment, ...(p.payment||{}) } }; save(); syncForm(); renderEditorItems(); renderSheet(); } } catch (err) {} };
+    r.readAsText(f); e.target.value = "";
+  });
+
+  function upsertLedgerRecord(rec) {
+    const key = `${rec.invNo}|${rec.finalizedAt.slice(0,10)}`;
+    const idx = invoiceLedger.findIndex(x => `${x.invNo}|${(x.finalizedAt||"").slice(0,10)}` === key);
+    if (idx >= 0) invoiceLedger[idx] = rec; else invoiceLedger.unshift(rec);
+    saveLedger();
+  }
+
+  document.getElementById("btn-print").onclick = () => {
+    state.finalizedAt = new Date().toISOString(); save(); renderSheet();
+    const baseName = buildFilenameBase(computeGrand()), rec = buildSlimReportRecord(baseName);
+    if (document.getElementById("autodeduct-stock").checked) {
+      upsertLedgerRecord(rec);
+      const today = rec.finalizedAt.slice(0, 10), refKey = `${rec.invNo}@${today}`;
+      if (!stockLedger.some(e => e.dir === "OUT" && e.refKey === refKey)) {
+        rec.items.forEach((it, idx) => { if (it.sku && it.qty > 0) stockLedger.unshift({ id: `sale-${rec.invNo}-${it.sku}-${idx}-${Date.now()}`, date: today, sku: it.sku, dir: "OUT", qty: it.qty, ref: rec.invNo, refKey }); });
+        saveStock(); renderHsnTable();
+      }
+    }
+    if (document.getElementById("autosave-json").checked) downloadJSON(`${baseName}.json`, rec);
+    const oldTitle = document.title; document.title = baseName; window.print(); setTimeout(() => { document.title = oldTitle; }, 1200);
+  };
+
+  function getStockMap() {
+    const m = {};
+    stockLedger.forEach(e => {
+      const code = String(e.sku || "").trim(); if (!code) return;
+      m[code] = m[code] || { inQty: 0, outQty: 0, net: 0 };
+      const q = Number(e.qty) || 0;
+      if (e.dir === "IN" || e.dir === "RETURN_IN") { m[code].inQty = r2(m[code].inQty + q); m[code].net = r2(m[code].net + q); }
+      else { m[code].outQty = r2(m[code].outQty + q); m[code].net = r2(m[code].net - q); }
+    });
+    return m;
+  }
+  function formatHsnTaxMeta(p) {
+    const t = p.taxType || "NONE";
+    return t === "CGST_SGST" ? `C:${p.cgst||0}%+S:${p.sgst||0}%` : t === "IGST" ? `IGST ${p.igst||0}%` : t === "CGST" ? `C:${p.cgst||0}%` : t === "SGST" ? `S:${p.sgst||0}%` : "0%";
+  }
+  function renderHsnDatalist() {
+    document.getElementById("hsn-datalist").innerHTML = hsnCatalog.map(p => `<option value="${esc(`${p.name || ""} [${p.sku || "NO-SKU"}]`)}" label="${esc(`HSN ${p.hsn || "-"} · ${p.unit || "Nos"} · ${formatHsnTaxMeta(p)}${p.price ? " · ₹" + p.price : ""}`)}"></option>`).join("");
+  }
+  function findCatalogMatch(raw) {
+    const q = String(raw || "").trim().toLowerCase(); if (!q) return null;
+    const bm = q.match(/\[([^\]]+)\]\s*$/);
+    if (bm) { const bySku = hsnCatalog.find(p => String(p.sku || "").trim().toLowerCase() === bm[1].trim()); if (bySku) return bySku; }
+    return hsnCatalog.find(p => String(p.name || "").trim().toLowerCase() === q || (p.sku && String(p.sku).trim().toLowerCase() === q)) || null;
+  }
+  function bindCatalogAutocomplete() {
+    const body = document.getElementById("ed-body");
+    const handler = e => {
+      const el = e.target; if (!el || el.dataset.k !== "desc") return;
+      const match = findCatalogMatch(el.value); if (!match) return;
+      const i = Number(el.dataset.i); applyCatalogToRow(i, match);
+      const next = document.querySelector(`#ed-body input[data-i="${i}"][data-k="desc"]`); if (next) next.focus();
+    };
+    body.addEventListener("change", handler);
+    body.addEventListener("input", e => { const el = e.target; if (el && el.dataset.k === "desc" && String(el.value).includes("[") && String(el.value).endsWith("]")) handler(e); });
+  }
+
+  function renderHsnTable() {
+    const sm = getStockMap();
+    document.getElementById("hsn-body").innerHTML = hsnCatalog.map((p, idx) => {
+      const code = p.sku || `ITEM-${idx + 1}`;
+      const net = (sm[p.sku] || sm[code]) ? (sm[p.sku] || sm[code]).net : 0;
+      return `<tr>
+        <td><input type="text" data-hi="${idx}" data-hk="sku" value="${esc(p.sku||"")}" placeholder="SKU-01"></td>
+        <td><input type="text" data-hi="${idx}" data-hk="name" value="${esc(p.name)}"></td>
+        <td><input type="text" data-hi="${idx}" data-hk="hsn" value="${esc(p.hsn)}"></td>
+        <td><input type="text" data-hi="${idx}" data-hk="unit" value="${esc(p.unit||"Nos")}"></td>
+        <td><input type="number" class="num" min="0" step="any" data-hi="${idx}" data-hk="cost" value="${p.cost ?? 0}"></td>
+        <td><input type="number" class="num" min="0" step="any" data-hi="${idx}" data-hk="price" value="${p.price ?? ""}"></td>
+        <td><select data-hi="${idx}" data-hk="taxType"><option value="CGST_SGST" ${p.taxType==="CGST_SGST"?"selected":""}>CGST+SGST</option><option value="IGST" ${p.taxType==="IGST"?"selected":""}>IGST</option><option value="CGST" ${p.taxType==="CGST"?"selected":""}>CGST</option><option value="SGST" ${p.taxType==="SGST"?"selected":""}>SGST</option><option value="NONE" ${p.taxType==="NONE"?"selected":""}>None</option></select></td>
+        <td><input type="number" class="num" min="0" max="100" step="any" data-hi="${idx}" data-hk="cgst" value="${p.cgst ?? 0}"></td>
+        <td><input type="number" class="num" min="0" max="100" step="any" data-hi="${idx}" data-hk="igst" value="${p.taxType==="IGST"?(p.igst??0):(p.sgst??0)}"></td>
+        <td class="r" style="color:${net<=5?"var(--danger)":"var(--ok)"}">${net}</td>
+        <td><button type="button" class="btn danger sm" data-hdel="${idx}">×</button></td>
+      </tr>`;
+    }).join("");
+    document.querySelectorAll("#hsn-body input, #hsn-body select").forEach(el => {
+      el.addEventListener("input", () => {
+        const i = Number(el.dataset.hi), k = el.dataset.hk; if (!hsnCatalog[i]) return;
+        if (k === "cost" || k === "price" || k === "cgst") hsnCatalog[i][k] = el.value === "" ? "" : (parseFloat(el.value) || 0);
+        else if (k === "igst") { if (hsnCatalog[i].taxType === "IGST") hsnCatalog[i].igst = parseFloat(el.value)||0; else hsnCatalog[i].sgst = parseFloat(el.value)||0; }
+        else hsnCatalog[i][k] = el.value;
+        saveHsn(); renderHsnDatalist();
+      });
+    });
+    document.querySelectorAll("#hsn-body [data-hdel]").forEach(b => b.onclick = () => { hsnCatalog.splice(Number(b.dataset.hdel),1); saveHsn(); renderHsnTable(); renderHsnDatalist(); });
+  }
+
+  document.getElementById("btn-hsn-add").onclick = () => { hsnCatalog.push({ sku:"", name:"", hsn:"", unit:"Nos", cost:0, price:"", taxType:"CGST_SGST", cgst:6, sgst:6, igst:12 }); saveHsn(); renderHsnTable(); renderHsnDatalist(); };
+  document.getElementById("btn-hsn-export").onclick = () => downloadJSON("hsn-sku-catalog.json", hsnCatalog);
+  document.getElementById("btn-hsn-import").onclick = () => document.getElementById("hsn-file-import").click();
+  document.getElementById("btn-load-hsn-inline").onclick = () => document.getElementById("hsn-file-import").click();
+  document.getElementById("hsn-file-import").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { const p = JSON.parse(r.result); if (Array.isArray(p)) { hsnCatalog = p.map(x => ({ sku: x.sku||"", name: x.name||x.item||"", hsn: x.hsn||"", unit: x.unit||"Nos", cost: Number(x.cost)||0, price: x.price ?? "", taxType: x.taxType||"CGST_SGST", cgst: x.cgst??0, sgst: x.sgst??0, igst: x.igst??0 })); saveHsn(); renderHsnTable(); renderHsnDatalist(); } } catch (err) {} };
+    r.readAsText(f); e.target.value = "";
+  });
+
+  const hsnMenu = document.getElementById("hsn-picker-menu");
+  let activeHsnRowIndex = null;
+  function applyCatalogToRow(i, m) {
+    const it = state.items[i]; if (!it || !m) return;
+    it.sku = m.sku || ""; it.desc = m.name || it.desc; if (m.hsn) it.hsn = m.hsn; if (m.unit) it.unit = m.unit;
+    if (m.price !== "" && Number(m.price) > 0) it.rate = Number(m.price);
+    if (m.taxType) it.taxType = m.taxType;
+    it.cgst = Number(m.cgst)||0; it.sgst = Number(m.sgst)||0; it.igst = Number(m.igst)||0;
+    save(); renderEditorItems(); renderSheet(); updatePaymentNote();
+  }
+  function openHsnPicker(rowIdx, anchorEl, filterText) {
+    const q = String(filterText||"").trim().toLowerCase();
+    const list = hsnCatalog.filter(p => !q || (p.name||"").toLowerCase().includes(q) || (p.hsn||"").toLowerCase().includes(q) || (p.sku||"").toLowerCase().includes(q));
+    hsnMenu.innerHTML = (list.length ? list : hsnCatalog).map(p => `<button type="button" class="hsn-opt" data-hidx="${hsnCatalog.indexOf(p)}"><span class="hsn-opt-title">${esc(p.name||"Untitled")} ${p.sku?`[${esc(p.sku)}]`:""}</span><span class="hsn-opt-sub">HSN ${esc(p.hsn||"-")} · ${esc(p.unit||"Nos")} · ${esc(formatHsnTaxMeta(p))}${p.price?` · ₹${fmt(p.price)}`:""}</span></button>`).join("");
+    hsnMenu.querySelectorAll(".hsn-opt").forEach(opt => opt.onclick = () => { applyCatalogToRow(rowIdx, hsnCatalog[Number(opt.dataset.hidx)]); hsnMenu.classList.remove("open"); activeHsnRowIndex = null; });
+    const rect = anchorEl.getBoundingClientRect();
+    hsnMenu.style.top = `${Math.max(8, Math.min(window.innerHeight-395, rect.bottom+4))}px`;
+    hsnMenu.style.left = `${Math.max(8, Math.min(window.innerWidth-690, rect.left))}px`;
+    hsnMenu.classList.add("open"); activeHsnRowIndex = rowIdx;
+  }
+  document.getElementById("ed-body").addEventListener("click", e => {
+    const btn = e.target.closest("[data-hpick]"); if (!btn) return;
+    e.stopPropagation();
+    const rowIdx = Number(btn.dataset.hpick), wrap = btn.closest(".hsn-picker-wrap"), inp = wrap.querySelector('input[data-k="desc"]');
+    if (activeHsnRowIndex === rowIdx && hsnMenu.classList.contains("open")) { hsnMenu.classList.remove("open"); activeHsnRowIndex = null; }
+    else openHsnPicker(rowIdx, wrap, inp ? inp.value : "");
+  });
+  document.addEventListener("click", e => { if (!hsnMenu.contains(e.target) && !e.target.closest("[data-hpick]")) { hsnMenu.classList.remove("open"); activeHsnRowIndex = null; } });
+
+  function renderBarSVG(containerId, labels, seriesA, seriesB, colorA, colorB) {
+    const el = document.getElementById(containerId);
+    if (!labels.length) { el.innerHTML = `<div style="padding:18px;text-align:center;color:var(--mut);font-size:12px">No data yet</div>`; return; }
+    const W = 540, H = 195, padL = 44, padB = 36, padT = 14, padR = 12;
+    const maxV = Math.max(1, ...seriesA, ...(seriesB || [0]));
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const step = plotW / labels.length, bw = seriesB ? Math.max(6, Math.min(22, step * 0.36)) : Math.max(10, Math.min(34, step * 0.62));
+    let bars = "", lbls = "";
+    labels.forEach((lbl, i) => {
+      const cx = padL + step * i + step / 2;
+      const hA = (seriesA[i] / maxV) * plotH;
+      bars += `<rect x="${seriesB ? cx - bw - 1 : cx - bw/2}" y="${padT + plotH - hA}" width="${bw}" height="${hA}" rx="2" fill="${colorA}"><title>${esc(lbl)}: ${fmt(seriesA[i])}</title></rect>`;
+      if (seriesB) {
+        const hB = (seriesB[i] / maxV) * plotH;
+        bars += `<rect x="${cx + 1}" y="${padT + plotH - hB}" width="${bw}" height="${hB}" rx="2" fill="${colorB}"><title>${esc(lbl)} (OUT): ${fmt(seriesB[i])}</title></rect>`;
+      }
+      if (labels.length <= 8 || i % Math.ceil(labels.length / 6) === 0) {
+        const shortLbl = lbl.split(":")[0].slice(0, 14);
+        lbls += `<text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".75"><title>${esc(lbl)}</title>${esc(shortLbl)}</text>`;
+      }
+    });
+    const grid = [0, 0.5, 1].map(f => {
+      const y = padT + plotH - f * plotH;
+      return `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" opacity=".12" /><text x="${padL - 5}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".6">${Math.round(maxV * f)}</text>`;
+    }).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${grid}${bars}${lbls}</svg>`;
+  }
+
+  function renderInventory() {
+    document.getElementById("inv-sku").innerHTML = hsnCatalog.map((p, idx) => {
+      const code = p.sku || `ITEM-${idx + 1}`;
+      return `<option value="${esc(code)}">${esc(code)} — ${esc(p.name || "Unnamed")}</option>`;
+    }).join("");
+    const sm = getStockMap(), skuNameMap = {};
+    hsnCatalog.forEach((p, idx) => { skuNameMap[p.sku || `ITEM-${idx + 1}`] = p.name || (p.sku || `ITEM-${idx + 1}`); });
+
+    document.getElementById("inv-summary-body").innerHTML = hsnCatalog.map((p, idx) => {
+      const code = p.sku || `ITEM-${idx + 1}`;
+      const s = sm[p.sku] || sm[code] || { inQty: 0, outQty: 0, net: 0 };
+      return `<tr><td>${esc(code)}</td><td>${esc(p.name || "-")}</td><td>${esc(p.hsn||"-")}</td><td class="r">${s.inQty}</td><td class="r">${s.outQty}</td><td class="r" style="color:${s.net<=5?"var(--danger)":"var(--ok)"}">${s.net}</td></tr>`;
+    }).join("") || `<tr><td colspan="6" style="color:var(--mut)">No SKUs in catalog</td></tr>`;
+
+    document.getElementById("inv-ledger-body").innerHTML = stockLedger.slice(0, 60).map(e => {
+      const cls = (e.dir === "IN" || e.dir === "RETURN_IN") ? "in" : "out";
+      const label = skuNameMap[e.sku] ? `${e.sku} (${skuNameMap[e.sku]})` : e.sku;
+      return `<tr><td>${esc(e.date)}</td><td>${esc(label)}</td><td><span class="badge ${cls}">${esc(e.dir)}</span></td><td class="r">${e.qty}</td><td>${esc(e.ref||"")}</td></tr>`;
+    }).join("") || `<tr><td colspan="5" style="color:var(--mut)">No movements logged</td></tr>`;
+
+    const skus = hsnCatalog.map((p, idx) => p.sku || `ITEM-${idx + 1}`);
+    const labels = skus.map(k => `${k}: ${skuNameMap[k] || k}`);
+    renderBarSVG("chart-inv-inout", labels, skus.map(k => (sm[k]?.inQty)||0), skus.map(k => (sm[k]?.outQty)||0), "#0f766e", "#d97706");
+  }
+
+  document.getElementById("btn-inv-add").onclick = () => {
+    const sku = document.getElementById("inv-sku").value, dir = document.getElementById("inv-dir").value;
+    const qty = parseFloat(document.getElementById("inv-qty").value) || 0, ref = document.getElementById("inv-ref").value.trim();
+    if (!sku || qty <= 0) return;
+    stockLedger.unshift({ id: `m-${Date.now()}`, date: new Date().toISOString().slice(0,10), sku, dir, qty, ref });
+    saveStock(); document.getElementById("inv-qty").value = ""; document.getElementById("inv-ref").value = "";
+    renderInventory(); renderHsnTable();
+  };
+  document.getElementById("btn-inv-export").onclick = () => downloadJSON("gst-stock-ledger.json", stockLedger);
+  document.getElementById("btn-inv-import").onclick = () => document.getElementById("inv-file-import").click();
+  document.getElementById("inv-file-import").addEventListener("change", e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { const p = JSON.parse(r.result); if (Array.isArray(p)) { stockLedger = p; saveStock(); renderInventory(); renderHsnTable(); } } catch (err) {} };
+    r.readAsText(f); e.target.value = "";
+  });
+  document.getElementById("btn-inv-clear").onclick = () => { stockLedger = []; saveStock(); renderInventory(); renderHsnTable(); };
+
+  const FILENAME_RE = /^(\d{4}-\d{2}-\d{2})-(\d{2})-(\d{2})__(.+?)__(.+?)__(\d+(?:\.\d+)?)\.json$/i;
+  let repPage = 1; const PAGE_SIZE = 25;
+  function normalizeRecDate(rec) {
+    if (rec.finalizedAt) return String(rec.finalizedAt).slice(0, 10);
+    if (rec.fileName) { const m = rec.fileName.match(FILENAME_RE); if (m) return m[1]; }
+    return "";
+  }
+  function getFilteredReports() {
+    const fromD = document.getElementById("rep-from").value, toD = document.getElementById("rep-to").value, stFilter = document.getElementById("rep-status").value;
+    const minAmt = parseFloat(document.getElementById("rep-min").value), custQ = document.getElementById("rep-cust").value.trim().toLowerCase(), sellQ = document.getElementById("rep-sell").value.trim().toLowerCase();
+    return invoiceLedger.filter(rec => {
+      const d = normalizeRecDate(rec), st = (rec.payment && rec.payment.status) || "UNPAID", cust = (rec.receiver && rec.receiver.name) || "", sell = (rec.supplier && rec.supplier.name) || "", grand = Number(rec.grandTotal) || 0;
+      if (fromD && d < fromD) return false; if (toD && d > toD) return false; if (stFilter !== "ALL" && st !== stFilter) return false;
+      if (!Number.isNaN(minAmt) && grand <= minAmt) return false; if (custQ && !cust.toLowerCase().includes(custQ)) return false; if (sellQ && !sell.toLowerCase().includes(sellQ)) return false;
+      return true;
+    });
+  }
+  function renderReports() {
+    const filtered = getFilteredReports();
+    let sumTaxable = 0, sumC = 0, sumS = 0, sumI = 0, sumTax = 0, sumRound = 0, sumGrand = 0, sumRec = 0;
+    const byDay = {}, byCust = {}, bySlab = {}, byHsn = {};
+    filtered.forEach(rec => {
+      const d = normalizeRecDate(rec) || "Unknown", cust = (rec.receiver && rec.receiver.name) || "Unknown";
+      const tx = Number(rec.taxableTotal) || 0, cg = Number(rec.cgstTotal) || 0, sg = Number(rec.sgstTotal) || 0, ig = Number(rec.igstTotal) || 0;
+      const tTot = Number(rec.taxTotal) || r2(cg + sg + ig), rOff = Number(rec.roundOff) || 0, gr = Number(rec.grandTotal) || 0;
+      const paid = rec.payment ? Number(rec.payment.amountReceived) || 0 : 0, due = r2(Math.max(0, gr - paid));
+      sumTaxable = r2(sumTaxable + tx); sumC = r2(sumC + cg); sumS = r2(sumS + sg); sumI = r2(sumI + ig);
+      sumTax = r2(sumTax + tTot); sumRound = r2(sumRound + rOff); sumGrand = r2(sumGrand + gr); sumRec = r2(sumRec + Math.min(gr, paid));
+      byDay[d] = byDay[d] || { cnt:0, tx:0, tax:0, sum:0 }; byDay[d].cnt++; byDay[d].tx = r2(byDay[d].tx+tx); byDay[d].tax = r2(byDay[d].tax+tTot); byDay[d].sum = r2(byDay[d].sum+gr);
+      byCust[cust] = byCust[cust] || { cnt:0, sum:0, due:0 }; byCust[cust].cnt++; byCust[cust].sum = r2(byCust[cust].sum+gr); byCust[cust].due = r2(byCust[cust].due+due);
+      (rec.taxBreakdown||[]).forEach(sl => { bySlab[sl.label] = bySlab[sl.label] || { label:sl.label, taxable:0, cgst:0, sgst:0, igst:0 }; bySlab[sl.label].taxable = r2(bySlab[sl.label].taxable+(Number(sl.taxable)||0)); bySlab[sl.label].cgst = r2(bySlab[sl.label].cgst+(Number(sl.cgst)||0)); bySlab[sl.label].sgst = r2(bySlab[sl.label].sgst+(Number(sl.sgst)||0)); bySlab[sl.label].igst = r2(bySlab[sl.label].igst+(Number(sl.igst)||0)); });
+      (rec.items||[]).forEach(it => { const h = it.hsn||"UNSET"; byHsn[h] = byHsn[h] || { qty:0, tx:0, tax:0, margin:0 }; byHsn[h].qty = r2(byHsn[h].qty+(Number(it.qty)||0)); byHsn[h].tx = r2(byHsn[h].tx+(Number(it.taxable)||0)); byHsn[h].tax = r2(byHsn[h].tax+(Number(it.taxAmt)||0)); const ct = r2((Number(it.costUnit)||0)*(Number(it.qty)||0)); if (ct>0) byHsn[h].margin = r2(byHsn[h].margin+((Number(it.taxable)||0)-ct)); });
+    });
+    document.getElementById("kpi-cnt").textContent = filtered.length;
+    document.getElementById("kpi-taxable").textContent = `₹ ${fmt(sumTaxable)}`;
+    document.getElementById("kpi-round").textContent = `Round off: ₹ ${fmt(sumRound)}`;
+    document.getElementById("kpi-tax").textContent = `₹ ${fmt(sumTax)}`;
+    document.getElementById("kpi-tax-split").textContent = `C:${fmt(sumC)} · S:${fmt(sumS)} · I:${fmt(sumI)}`;
+    document.getElementById("kpi-sum").textContent = `₹ ${fmt(sumGrand)}`;
+    document.getElementById("kpi-rec").textContent = `₹ ${fmt(sumRec)}`;
+    document.getElementById("kpi-due").textContent = `₹ ${fmt(r2(Math.max(0, sumGrand - sumRec)))}`;
+    const dayKeys = Object.keys(byDay).sort();
+    renderBarSVG("chart-daily", dayKeys, dayKeys.map(k => byDay[k].sum), null, "#1d4ed8");
+    const slabKeys = Object.keys(bySlab);
+    renderBarSVG("chart-slab", slabKeys, slabKeys.map(k => bySlab[k].taxable), null, "#0f766e");
+    document.getElementById("rep-slab-body").innerHTML = slabKeys.map(k => { const s = bySlab[k]; return `<tr><td>${esc(s.label)}</td><td class="r">${fmt(s.taxable)}</td><td class="r">${fmt(s.cgst)}</td><td class="r">${fmt(s.sgst)}</td><td class="r">${fmt(s.igst)}</td></tr>`; }).join("") || `<tr><td colspan="5" style="color:var(--mut)">No slab data</td></tr>`;
+    document.getElementById("rep-cust-body").innerHTML = Object.keys(byCust).sort((a,b)=>byCust[b].sum-byCust[a].sum).map(c => `<tr><td>${esc(c)}</td><td class="c">${byCust[c].cnt}</td><td class="r">₹ ${fmt(byCust[c].sum)}</td><td class="r" style="color:${byCust[c].due>0?"var(--danger)":"var(--ok)"}">₹ ${fmt(byCust[c].due)}</td></tr>`).join("") || `<tr><td colspan="4" style="color:var(--mut)">No customers</td></tr>`;
+    document.getElementById("rep-day-body").innerHTML = [...dayKeys].reverse().map(d => `<tr><td>${esc(d)}</td><td class="c">${byDay[d].cnt}</td><td class="r">${fmt(byDay[d].tx)}</td><td class="r">${fmt(byDay[d].tax)}</td><td class="r">₹ ${fmt(byDay[d].sum)}</td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--mut)">No daily sales</td></tr>`;
+    document.getElementById("rep-hsn-body").innerHTML = Object.keys(byHsn).sort((a,b)=>byHsn[b].tx-byHsn[a].tx).map(h => `<tr><td>${esc(h)}</td><td class="r">${byHsn[h].qty}</td><td class="r">${fmt(byHsn[h].tx)}</td><td class="r">${fmt(byHsn[h].tax)}</td><td class="r" style="color:var(--ok)">₹ ${fmt(byHsn[h].margin)}</td></tr>`).join("") || `<tr><td colspan="5" style="color:var(--mut)">No HSN data</td></tr>`;
+    const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)); if (repPage > totalPages) repPage = totalPages;
+    const slice = filtered.slice((repPage - 1) * PAGE_SIZE, repPage * PAGE_SIZE);
+    document.getElementById("pg-info").textContent = `Page ${repPage} of ${totalPages} (${filtered.length} bills)`;
+    document.getElementById("rep-rows-body").innerHTML = slice.map(rec => {
+      const idx = invoiceLedger.indexOf(rec), st = (rec.payment && rec.payment.status) || "UNPAID", cls = st === "PAID" ? "paid" : st === "PARTIAL" ? "partial" : "unpaid";
+      return `<tr><td>${esc(normalizeRecDate(rec))}</td><td>${esc(rec.invNo||"-")}</td><td>${esc((rec.receiver&&rec.receiver.name)||"")}</td><td class="r">${fmt(rec.taxableTotal)}</td><td class="r">${fmt(rec.taxTotal)}</td><td class="r">₹ ${fmt(rec.grandTotal)}</td><td class="r">₹ ${fmt((rec.payment&&rec.payment.amountReceived)||0)}</td><td class="c"><span class="badge ${cls}">${esc(st)}</span></td><td class="c">${st !== "PAID" ? `<button type="button" class="btn ok sm" data-markpaid="${idx}">Mark Paid</button>` : "—"}</td></tr>`;
+    }).join("") || `<tr><td colspan="9" style="color:var(--mut)">Finalize an invoice or load saved JSON files to populate reports.</td></tr>`;
+    document.querySelectorAll("[data-markpaid]").forEach(btn => { btn.onclick = () => { const rec = invoiceLedger[Number(btn.dataset.markpaid)]; if (!rec) return; rec.payment = { ...(rec.payment||{}), status:"PAID", amountReceived:rec.grandTotal }; saveLedger(); renderReports(); }; });
+  }
+
+  document.getElementById("pg-prev").onclick = () => { if (repPage > 1) { repPage--; renderReports(); } };
+  document.getElementById("pg-next").onclick = () => { repPage++; renderReports(); };
+  ["rep-from","rep-to","rep-status","rep-min","rep-cust","rep-sell"].forEach(id => document.getElementById(id).addEventListener("input", () => { repPage = 1; renderReports(); }));
+  document.getElementById("btn-rep-load").onclick = () => document.getElementById("rep-file-input").click();
+  document.getElementById("rep-file-input").addEventListener("change", async e => {
+    const files = Array.from(e.target.files || []).filter(f => f.name.toLowerCase().endsWith(".json"));
+    for (const f of files) {
+      try {
+        const obj = JSON.parse(await f.text());
+        if (obj && (obj.schemaVersion === "report-v2" || obj.schemaVersion === "report-v1")) { if (!obj.payment) obj.payment = { status:"UNPAID", amountReceived:0, mode:"CREDIT", dueDate:"" }; upsertLedgerRecord(obj); }
+        else { const m = f.name.match(FILENAME_RE); if (m) upsertLedgerRecord({ schemaVersion:"legacy-filename", fileName:f.name, finalizedAt:`${m[1]}T${m[2]}:${m[3]}:00`, invNo:f.name.slice(0,20), receiver:{name:m[4].replace(/_/g," ")}, supplier:{name:m[5].replace(/_/g," ")}, taxableTotal:0, cgstTotal:0, sgstTotal:0, igstTotal:0, taxTotal:0, roundOff:0, grandTotal:parseFloat(m[6])||0, payment:{status:"UNPAID",amountReceived:0,mode:"CREDIT",dueDate:""}, taxBreakdown:[], items:[] }); }
+      } catch (err) {}
+    }
+    e.target.value = ""; renderReports();
+  });
+  document.getElementById("btn-rep-export-all").onclick = () => downloadJSON("gst-suite-full-data-export.json", { exportedAt: new Date().toISOString(), hsnCatalog, stockLedger, invoiceLedger });
+  document.getElementById("btn-rep-clear").onclick = () => { invoiceLedger = []; saveLedger(); renderReports(); };
+  document.getElementById("btn-rep-csv").onclick = () => {
+    const rows = getFilteredReports();
+    const csv = ["Date,InvNo,Customer,Seller,Taxable,CGST,SGST,IGST,TotalGST,RoundOff,GrandTotal,Received,Status"].concat(
+      rows.map(r => `"${normalizeRecDate(r)}","${(r.invNo||"").replace(/"/g,'""')}","${((r.receiver&&r.receiver.name)||"").replace(/"/g,'""')}","${((r.supplier&&r.supplier.name)||"").replace(/"/g,'""')}",${r.taxableTotal||0},${r.cgstTotal||0},${r.sgstTotal||0},${r.igstTotal||0},${r.taxTotal||0},${r.roundOff||0},${r.grandTotal||0},${(r.payment&&r.payment.amountReceived)||0},"${(r.payment&&r.payment.status)||"UNPAID"}"`)
+    ).join("\n");
+    downloadJSON("gst-sales-tax-report.csv", csv);
+  };
+
+  renderHsnDatalist(); renderHsnTable(); syncForm(); renderEditorItems(); bindCatalogAutocomplete(); renderSheet(); renderInventory(); renderReports();
+})();
+</script>
+<div class="hsn-menu" id="hsn-picker-menu" role="listbox" aria-label="HSN Product Index"></div>
+</body>
+</html>
