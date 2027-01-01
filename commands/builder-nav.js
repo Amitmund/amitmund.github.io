@@ -26,7 +26,29 @@
   const currentFile = window.location.pathname.split("/").pop() || "";
 
   // =========================================================================
-  // 2. HELPERS (TITLES & GROUPING)
+  // 2. BROWSER TAB FAVICON INJECTION
+  // =========================================================================
+  function injectFavicon() {
+    if (!LOGO_URL) return;
+
+    // Update existing icon links if present, otherwise create them
+    const rels = ["icon", "shortcut icon"];
+    rels.forEach(rel => {
+      let link = document.head.querySelector(`link[rel="${rel}"]`);
+      if (!link) {
+        link = document.createElement("link");
+        link.rel = rel;
+        document.head.appendChild(link);
+      }
+      link.type = "image/svg+xml";
+      link.href = LOGO_URL;
+    });
+  }
+
+  injectFavicon();
+
+  // =========================================================================
+  // 3. HELPERS (TITLES & GROUPING)
   // =========================================================================
   function toTitle(filename) {
     return filename
@@ -46,7 +68,7 @@
   }
 
   // =========================================================================
-  // 3. STYLES (TOP BAR, LOGO, MOBILE DRAWER, ANDROID DOWNLOAD & INDEX GRID)
+  // 4. STYLES (TOP BAR, LOGO, MOBILE DRAWER, ANDROID DOWNLOAD & INDEX GRID)
   // =========================================================================
   const style = document.createElement("style");
   style.textContent = `
@@ -285,7 +307,7 @@
   document.head.appendChild(style);
 
   // =========================================================================
-  // 4. DOM MOUNTING (TOP NAVBAR, LOGO & BACKDROP)
+  // 5. DOM MOUNTING (TOP NAVBAR, LOGO & BACKDROP)
   // =========================================================================
   const bar = document.createElement("header");
   bar.id = "sre-site-nav";
@@ -320,7 +342,7 @@
   document.body.appendChild(backdrop);
 
   // =========================================================================
-  // 5. MOBILE DRAWER & ANDROID DOWNLOAD VISIBILITY
+  // 6. MOBILE DRAWER & ANDROID DOWNLOAD VISIBILITY
   // =========================================================================
   const burgerBtn = document.getElementById("sre-burger");
   const androidBtn = document.getElementById("sre-android-download");
@@ -385,7 +407,7 @@
   window.addEventListener("resize", syncAndroidDownloadVisibility);
 
   // =========================================================================
-  // 6. TOOL SWITCHER & LANDING PAGE GROUP RENDERING
+  // 7. TOOL SWITCHER & LANDING PAGE GROUP RENDERING
   // =========================================================================
   const selectEl = document.getElementById("sre-builder-jump");
 
@@ -439,7 +461,7 @@
   };
 
   // =========================================================================
-  // 7. GITHUB CONTENTS FETCH (POPULATES DROPDOWN & INDEX)
+  // 8. GITHUB CONTENTS FETCH (POPULATES DROPDOWN & INDEX)
   // =========================================================================
   fetch(`https://api.github.com/repos/${REPO}/contents/${FOLDER}`)
     .then(r => (r.ok ? r.json() : Promise.reject()))
